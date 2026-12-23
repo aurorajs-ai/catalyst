@@ -1,0 +1,9 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:0606cf9d9bc146b0109825f470df8cf2151233e3",
+      "path": "backend/src/@app/business-partner-portal/agents/invoice-step-one.agent.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

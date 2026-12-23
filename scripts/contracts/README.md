@@ -66,6 +66,10 @@ almost always belongs to one of the two sides it spans.
   resolve in `frontend/public/i18n/iam/{en,es}.json` and `backend/src/i18n/{en,es}/iam.json`, each is
   thrown by a non-spec file under `backend/src/@app/iam`, and the frontend text interpolates the same
   params (`{{ name }}`) as the backend text (`{name}`).
+- `tools-agent-error-i18n.test.ts` — every `agent*` error of
+  `backend/src/@app/tools/agent/domain/tools-agent-errors.function.ts` has its
+  `tools.error.<key>` text in `frontend/public/i18n/tools/{en,es}.json`, and each text interpolates
+  exactly the `params` the backend sends.
 - `openspec-spec-headers.test.ts` — every `openspec/specs/<capability>/spec.md` carries the two
   top-level sections the `openspec validate` CLI requires, `## Purpose` and `## Requirements`. The
   `openspec` CLI is a global install (`pnpm add -g @fission-ai/openspec`), not a project dependency,

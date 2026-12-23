@@ -1,0 +1,108 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: agent-case
+moduleNames: agent-cases
+aggregateName: ToolsAgentCase
+hasOAuth: true
+hasTenant: false
+front:
+  displayField: "{name}"
+  outlineIcon: lucideFlaskConical
+  solidIcon: lucideFlaskConical
+description: |
+  Module holding the test cases of a major version: an input, or the starting data from which the consumer prepares it, and the values expected in the answer. A case comes from reviewed corrections, from a consumer or from a loaded file. It holds customer data, so it has permissions of its own and is not audited. A person can delete a case; it is created only through the agent manager.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the test case. UUID v4 format, generated on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing number used for stable sorting and internal ordering.
+  - name: majorId
+    type: id
+    index: index
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentMajor
+      modulePath: tools/agent-major
+      key: id
+      field: major
+      avoidConstraint: false
+      onDelete: restrict
+    description: |
+      Major version whose shape the input and the expected values follow.
+  - name: name
+    type: varchar
+    maxLength: 255
+    nullable: false
+    description: |
+      Label a person reads to recognise the case in a battery result.
+  - name: input
+    type: json
+    nullable: true
+    description: |
+      Complete input of the agent, when the case stores it fixed. Null when the case stores startingData.
+  - name: startingData
+    type: json
+    nullable: true
+    description: |
+      Data from which the code of the consumer prepares the input each time a battery runs, so that the case follows its current sources. Null when the case stores a fixed input.
+  - name: expectedValues
+    type: json
+    nullable: false
+    description: |
+      Expected values in the output shape. A field that is absent is not checked.
+  - name: runId
+    type: id
+    nullable: true
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentRun
+      modulePath: tools/agent-run
+      key: id
+      field: run
+      avoidConstraint: false
+      onDelete: cascade
+    description: |
+      Run whose reviewed corrections produced the case. Null for a case written by hand or created by a consumer. Deleting the run deletes the case, because it copies the data of that run.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the test case was created. Set automatically.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant of the last change of the test case. Set automatically.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Column required by the module contract. Not used: a delete removes the row.
+additionalApis:
+  - path: tools/agent-case/load
+    resolverType: mutation
+    httpMethod: post
+excludedOperations:
+  - count
+  - create
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - updateById
+  - upsert

@@ -3,6 +3,7 @@
  * @source blueprint/tools
  */
 import type { Routes } from '@angular/router';
+import { agentDetailResolver, agentListResolver } from './agent/data-access';
 import { assistantConversationListResolver } from './assistant-conversation/data-access';
 import { assistantUsagePolicyListResolver } from './assistant-usage-policy/data-access';
 import { assistantUsageListResolver } from './assistant-usage/data-access';
@@ -255,5 +256,16 @@ export const toolsRoutes: Routes = [
     loadComponent: () => import('./file-storage/features/file-storage-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: fileStorageDetailResolver },
+  },
+  {
+    path: 'agent',
+    loadComponent: () => import('./agent/features/agent-list.component'),
+    resolve: { pagination: agentListResolver },
+  },
+  {
+    path: 'agent/edit/:id',
+    loadComponent: () => import('./agent/features/agent-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: agentDetailResolver },
   },
 ];

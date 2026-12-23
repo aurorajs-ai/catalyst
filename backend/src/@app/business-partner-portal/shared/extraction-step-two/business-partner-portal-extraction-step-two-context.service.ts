@@ -133,7 +133,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
     if (decision.requestedFields.length === 0 && !doubtReview) {
       return {
         request: {
-          document: { content: Buffer.alloc(0), mediaType: '' },
+          document: { content: Buffer.alloc(0), mediaType: '', reference: '' },
           requestedFields: [],
           positions: [],
           doubtReview: null,
@@ -308,7 +308,7 @@ export class BusinessPartnerPortalExtractionStepTwoContextService {
       : null;
 
     return {
-      document: { content, mediaType: file.mimetype },
+      document: { content, mediaType: file.mimetype, reference: document!.id },
       // The master's tin, never the header's OCR-read one: that value may be the wrong one.
       legalEntityTin: legalEntity?.tin ?? null,
       legalEntity,

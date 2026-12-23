@@ -25,7 +25,7 @@
       "path": "backend/src/@app/tools/assistant-usage-policy/application/delete/tools-delete-assistant-usage-policy-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:d5a019815d3fa1397265307ab1705e105aa2b6d8",
+      "integrity": "sha1:7e3be7317f57928cb35466563b31617f11604b28",
       "path": "backend/src/@app/tools/assistant-usage-policy/application/delete/tools-delete-assistant-usage-policy-by-id.service.ts"
     },
     {

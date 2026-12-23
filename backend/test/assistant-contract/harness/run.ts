@@ -2,10 +2,7 @@ import {
   ToolsAssistantModelError,
   type ToolsAssistantModel,
 } from '@app/tools/assistant-usage/domain/index.js';
-import {
-  toolsAssistantBuildModelMessages,
-  toolsAssistantReadOpenScreen,
-} from '@app/tools/assistant-usage/shared/index.js';
+import { toolsAssistantBuildModelContext } from '@app/tools/assistant-usage/shared/index.js';
 import {
   ManualCatalogSectionReader,
   ManualSearchHandler,
@@ -34,7 +31,7 @@ export interface RunOptions {
 
 /**
  * Asks the model through the port: the suite exercises the prompt, the output schema and the
- * parser of the adapter it is given, not the quota. The principal is assumed to hold every permission, so no section or action is filtered.
+ * validation of the version the adapter it is given runs, not the quota. The principal is assumed to hold every permission, so no section or action is filtered.
  */
 export async function runQuestions(options: RunOptions): Promise<RunResult> {
   const outcomes: QuestionOutcome[] = [];
@@ -79,10 +76,8 @@ async function runQuestion(
     sectionIds: hits.slice(0, options.candidates).map(({ id }) => id),
     permissions,
   });
-  const offered = new Map(
-    sent.flatMap((section) => section.actions).map((action) => [action.id, action]),
-  );
-
+  const context = toolsAssistantBuildModelContext(sent, question.route);
+  const offered = new Set(context.actions.map(({ id }) => id));
   const sentSectionIds = sent.map(({ id }) => id);
 
   let answer;
@@ -91,25 +86,10 @@ async function runQuestion(
       question: question.question,
       lang: options.lang,
       channel: 'text',
-      sections: sent.map(({ id, title, text, screen, route, navPath, linkedFrom }) => ({
-        id,
-        title,
-        text,
-        screen,
-        route,
-        navPath,
-        linkedFrom,
-      })),
-      actions: [...offered.values()].map(({ id, label, kind, prefill }) => ({
-        id,
-        label,
-        kind,
-        prefill,
-      })),
+      // The production mapping, so the model receives the manual and the open screen as in the chat.
+      ...context,
       form: null,
       screen: null,
-      // The production resolution, so the model learns the open screen exactly as in the chat.
-      openScreen: toolsAssistantReadOpenScreen(question.route, sent),
       previousTurns: [],
     });
   } catch (error) {
@@ -139,17 +119,3 @@ async function runQuestion(
 
   return { kind: 'scored', scored: scoreCase(question, observed) };
 }
-
-/** The system prompt every adapter sends, read from the shared builder. */
-export const productionSystemPrompt = (): string =>
-  toolsAssistantBuildModelMessages({
-    question: '',
-    lang: 'es',
-    channel: 'text',
-    sections: [],
-    actions: [],
-    form: null,
-    screen: null,
-    openScreen: null,
-    previousTurns: [],
-  }).system;

@@ -153,6 +153,8 @@ export interface ToolsAssistantModelOutput {
   usage: ToolsAssistantModelUsage;
   /** Id of the model the provider answered with, which may differ from the one requested. */
   model: string;
+  /** Version of the assistant agent that answered, as `<major>.<minor>`. */
+  agentVersion: string;
 }
 
 /** What a streamed call yields: the decoded `answer` text in order, then the parsed result. */
@@ -160,8 +162,8 @@ export type ToolsAssistantModelStreamEvent =
   { type: 'answer-delta'; text: string } | { type: 'complete'; output: ToolsAssistantModelOutput };
 
 /**
- * Neutral port to the model provider. The handler never sees a provider type: an adapter binds this
- * token at `@config/tools-assistant/` (HR-PORTS-001).
+ * Neutral port to the model. The handler never sees a provider type: an adapter binds this token at
+ * `@config/tools-assistant/` (HR-PORTS-001).
  */
 export interface ToolsAssistantModel {
   ask(input: ToolsAssistantModelInput): Promise<ToolsAssistantModelOutput>;
@@ -184,5 +186,13 @@ export class ToolsAssistantModelError extends Error {
   ) {
     super(message, options);
     this.name = 'ToolsAssistantModelError';
+  }
+}
+
+/** The monthly token limit of the assistant agent is reached: no provider was called. */
+export class ToolsAssistantModelLimitError extends ToolsAssistantModelError {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ToolsAssistantModelLimitError';
   }
 }

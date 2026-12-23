@@ -1,6 +1,16 @@
 {
   "skills": [
     {
+      "name": "catalyst-agent",
+      "path": ".claude/skills/catalyst-agent/SKILL.md",
+      "triggers": [
+        ".agent",
+        "TOOLS_AGENT_RUNNER",
+        "TOOLS_AGENT_REGISTRAR",
+        "generate back agent"
+      ]
+    },
+    {
       "name": "catalyst-backlog",
       "path": ".claude/skills/catalyst-backlog/SKILL.md",
       "triggers": [

@@ -3,7 +3,6 @@ import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services
 import { Test } from '@nestjs/testing';
 import { ToolsDrizzleAssistantUsageRepository } from '../../infrastructure/drizzle/tools-drizzle-assistant-usage.repository.js';
 import { ToolsFindAssistantUsageService } from '../find/tools-find-assistant-usage.service.js';
-import { ToolsSumAssistantUsageService } from '../sum/tools-sum-assistant-usage.service.js';
 import {
   ASSISTANT_QUOTA_VERDICT,
   ToolsAssistantQuotaService,
@@ -17,11 +16,10 @@ const ROLE_B = '22222222-2222-4222-8222-222222222222';
 describe('ToolsAssistantQuotaService', () => {
   let service: ToolsAssistantQuotaService;
   let keyValues: Record<string, unknown>;
-  let monthTotals: { input: number; output: number };
   let accountRow: { inputTokens: number; outputTokens: number } | null;
   let policies: Array<{ roleId: string; monthlyTokenLimit: number }>;
 
-  const sumService = { main: vi.fn() };
+  let keyValueConfig: { getKeyValue: ReturnType<typeof vi.fn> };
   const findService = { main: vi.fn() };
   const policiesService = { main: vi.fn() };
   const repository = { increment: vi.fn() };
@@ -34,19 +32,14 @@ describe('ToolsAssistantQuotaService', () => {
 
     keyValues = {
       'tools.assistant.isEnabled': true,
-      'tools.assistant.monthlyTokenCap': null,
     };
-    monthTotals = { input: 0, output: 0 };
     accountRow = null;
     policies = [];
 
-    sumService.main.mockImplementation(async (column: string) =>
-      column === 'inputTokens' ? monthTotals.input : monthTotals.output,
-    );
     findService.main.mockImplementation(async () => accountRow);
     policiesService.main.mockImplementation(async () => policies);
 
-    const keyValueConfig = {
+    keyValueConfig = {
       getKeyValue: vi.fn(async (key: string) => keyValues[key] ?? null),
     };
 
@@ -54,7 +47,6 @@ describe('ToolsAssistantQuotaService', () => {
       providers: [
         ToolsAssistantQuotaService,
         { provide: ToolsKeyValueConfigService, useValue: keyValueConfig },
-        { provide: ToolsSumAssistantUsageService, useValue: sumService },
         { provide: ToolsFindAssistantUsageService, useValue: findService },
         { provide: ToolsGetAssistantUsagePoliciesService, useValue: policiesService },
         { provide: ToolsDrizzleAssistantUsageRepository, useValue: repository },
@@ -76,58 +68,7 @@ describe('ToolsAssistantQuotaService', () => {
       keyValues['tools.assistant.isEnabled'] = value;
 
       await expect(check()).resolves.toBe(ASSISTANT_QUOTA_VERDICT.DISABLED);
-      expect(sumService.main).not.toHaveBeenCalled();
       expect(findService.main).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('global cap', () => {
-    it('does not check the global total when the cap is null', async () => {
-      monthTotals = { input: 9_000_000, output: 9_000_000 };
-
-      await expect(check()).resolves.toBe(ASSISTANT_QUOTA_VERDICT.ALLOWED);
-      expect(sumService.main).not.toHaveBeenCalled();
-    });
-
-    it('is GLOBAL_CAP when input plus output of the month reaches the cap', async () => {
-      keyValues['tools.assistant.monthlyTokenCap'] = 1000;
-      monthTotals = { input: 600, output: 400 };
-
-      await expect(check()).resolves.toBe(ASSISTANT_QUOTA_VERDICT.GLOBAL_CAP);
-    });
-
-    it('is ALLOWED while the total is below the cap', async () => {
-      keyValues['tools.assistant.monthlyTokenCap'] = 1000;
-      monthTotals = { input: 600, output: 399 };
-
-      await expect(check()).resolves.toBe(ASSISTANT_QUOTA_VERDICT.ALLOWED);
-    });
-
-    it('a cap of 0 blocks from the first token', async () => {
-      keyValues['tools.assistant.monthlyTokenCap'] = 0;
-
-      await expect(check()).resolves.toBe(ASSISTANT_QUOTA_VERDICT.GLOBAL_CAP);
-    });
-
-    it('wins over the account limit when both are reached', async () => {
-      keyValues['tools.assistant.monthlyTokenCap'] = 100;
-      monthTotals = { input: 100, output: 0 };
-      policies = [{ roleId: ROLE_A, monthlyTokenLimit: 10 }];
-      accountRow = { inputTokens: 50, outputTokens: 0 };
-
-      await expect(check()).resolves.toBe(ASSISTANT_QUOTA_VERDICT.GLOBAL_CAP);
-    });
-
-    it('sums the current UTC month only', async () => {
-      keyValues['tools.assistant.monthlyTokenCap'] = 1000;
-      vi.setSystemTime(new Date('2026-10-31T23:59:59Z'));
-
-      await check();
-
-      for (const call of sumService.main.mock.calls) {
-        expect(call[1]).toEqual({ where: { period: { eq: '2026-10' } } });
-      }
-      expect(sumService.main).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -206,13 +147,13 @@ describe('ToolsAssistantQuotaService', () => {
     });
   });
 
-  it('is ALLOWED when switched on and below the cap and the limit', async () => {
-    keyValues['tools.assistant.monthlyTokenCap'] = 1000;
-    monthTotals = { input: 10, output: 10 };
+  // @rule BR-TOOLS-ASSISTANT-USAGE-014
+  it('reads no configuration but the switch: the limit over all accounts is the agent', async () => {
     policies = [{ roleId: ROLE_A, monthlyTokenLimit: 100 }];
     accountRow = { inputTokens: 10, outputTokens: 10 };
 
     await expect(check()).resolves.toBe(ASSISTANT_QUOTA_VERDICT.ALLOWED);
+    expect(keyValueConfig.getKeyValue.mock.calls).toEqual([['tools.assistant.isEnabled']]);
   });
 
   describe('record', () => {

@@ -1,0 +1,388 @@
+# @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+# @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
+# @rule BR-BPP-PURCHASE-INVOICE-HEADER-083
+# @rule BR-BPP-PURCHASE-INVOICE-HEADER-086
+# @rule BR-BPP-SUPPLIER-DOCUMENT-031
+# Step 2 of a doubtful invoice: the fields of the extraction profile and the doubt review.
+code: invoice-review
+major: 1
+input:
+  document:
+    type: document
+  requestedFields:
+    type: list
+    items:
+      type: object
+      fields:
+        scope:
+          type: text
+          enum:
+            - HEADER
+            - LINE
+        code:
+          type: text
+        valueType:
+          type: text
+          enum:
+            - TEXT
+            - NUMBER
+            - DATE
+            - BOOLEAN
+            - SELECT
+            - MULTISELECT
+            - ENCRYPTED
+            - UNSUPPORTED
+        dictionaryContext:
+          type: text
+          nullable: true
+        profileContext:
+          type: text
+          nullable: true
+        admittedValues:
+          type: list
+          items:
+            type: text
+        choices:
+          type: object
+          nullable: true
+          fields:
+            isMultiple:
+              type: boolean
+            codes:
+              type: list
+              items:
+                type: text
+  positions:
+    type: list
+    items:
+      type: object
+      fields:
+        positionNumber:
+          type: number
+        description:
+          type: text
+        quantity:
+          type: number
+        unitPrice:
+          type: number
+        positionTotal:
+          type: number
+        discountAmount:
+          type: number
+        discountPercent:
+          type: number
+        taxRate:
+          type: number
+          nullable: true
+  legalEntityTin:
+    type: text
+    nullable: true
+  doubtReview:
+    type: object
+    fields:
+      reasonsJson:
+        type: text
+      firstReadingJson:
+        type: text
+      printedTaxSummaryJson:
+        type: text
+      catalogTaxPercentages:
+        type: list
+        nullable: true
+        items:
+          type: number
+output:
+  header:
+    type: list
+    description: One entry per requested HEADER field
+    key:
+      - code
+    items:
+      type: object
+      fields:
+        code:
+          type: text
+          description: Exactly one of the requested field codes
+          compare: exact
+        value:
+          anyOf:
+            - type: text
+            - type: list
+              items:
+                type: text
+            - type: "null"
+          description: A text as printed in the document; a number, a date or a boolean in the answer format of its field; a list of option codes for a field that asks for a list; null when the document does not show it
+          compare: exact
+  lines:
+    type: list
+    description: One entry per listed position, with one field entry per requested LINE field of that position
+    key:
+      - positionNumber
+    items:
+      type: object
+      fields:
+        positionNumber:
+          type: integer
+          description: The positionNumber of a listed line
+          compare: exact
+        fields:
+          type: list
+          key:
+            - code
+          items:
+            type: object
+            fields:
+              code:
+                type: text
+                description: Exactly one of the requested field codes
+                compare: exact
+              value:
+                anyOf:
+                  - type: text
+                  - type: list
+                    items:
+                      type: text
+                  - type: "null"
+                description: A text as printed in the document; a number, a date or a boolean in the answer format of its field; a list of option codes for a field that asks for a list; null when the document does not show it
+                compare: exact
+  review:
+    type: object
+    description: The doubt review that was asked
+    fields:
+      fields:
+        type: object
+        description: The values after the review, only for fields that exist, never new ones
+        fields:
+          header:
+            type: list
+            description: One entry per header field the review sets
+            key:
+              - code
+            items:
+              type: object
+              fields:
+                code:
+                  type: text
+                  compare: exact
+                value:
+                  type: text
+                  description: The value after the review, as text
+                  compare: exact
+          lines:
+            type: list
+            description: One entry per value of a listed position that changes
+            key:
+              - positionNumber
+              - code
+            items:
+              type: object
+              fields:
+                positionNumber:
+                  type: integer
+                  description: The positionNumber of a listed line
+                  compare: exact
+                code:
+                  type: text
+                  compare: exact
+                value:
+                  type: text
+                  description: The value after the review, as text
+                  compare: exact
+          taxBreakdowns:
+            type: list
+            description: "One entry per value of a tax breakdown row of the first reading that changes: breakdownNumber counts from 1 in the order of taxBreakdowns of the first reading; code is percentage, base or amount"
+            key:
+              - breakdownNumber
+              - code
+            items:
+              type: object
+              fields:
+                breakdownNumber:
+                  type: integer
+                  description: The number of an existing row
+                  compare: exact
+                code:
+                  type: text
+                  compare: exact
+                value:
+                  type: text
+                  description: The value after the review, as text
+                  compare: exact
+      actions:
+        type: list
+        items:
+          type: object
+          fields:
+            field:
+              type: text
+              description: A header field by its code; a line field as lines[N].code (N is the positionNumber); a tax breakdown field as taxBreakdowns[N].code (N is the row number)
+              compare: exact
+            kind:
+              type: text
+              enum:
+                - confirm
+                - correct
+                - discard
+                - reclassify
+              compare: exact
+            from:
+              type: text
+              description: The value of the first reading; empty when none
+              compare: exact
+            to:
+              type: text
+              description: The value after the action; empty when discarded
+              compare: exact
+            evidence:
+              type: list
+              description: Literal fragments of the document that justify the action, one per item
+              items:
+                type: text
+              compare: none
+            explanation:
+              type: text
+              description: One sentence explaining the action
+              compare: none
+            operation:
+              type: object
+              fields:
+                operands:
+                  type: list
+                  items:
+                    type: number
+                  compare: exact
+                operator:
+                  type: text
+                  enum:
+                    - add
+                    - subtract
+                    - none
+                  description: "add: the operands sum to the result. subtract: the first operand minus the rest equals the result. none: exactly one operand, the figure copied as printed, equal to the result"
+                  compare: exact
+                result:
+                  type: number
+                  description: "The result of the operation: the numeric value this action sets in review.fields, or the printed figure for none"
+                  compare: number
+                  tolerance: 0.01
+      reconciled:
+        type: boolean
+        compare: exact
+      humanReviewReason:
+        type: text
+        description: What is missing when reconciled is false, otherwise empty
+        compare: none
+      reasonAnswers:
+        type: list
+        description: One entry per reason of the doubt, by its position in the list given
+        key:
+          - reasonIndex
+        items:
+          type: object
+          fields:
+            reasonIndex:
+              type: integer
+              description: The position of the reason in the list given, counted from 0
+              compare: exact
+            answered:
+              type: boolean
+              description: True only when the document settles the reason; false otherwise
+              compare: exact
+            explanation:
+              type: text
+              description: One sentence with the answer to the reason, quoting the literal fragments of the document that settle it
+              compare: none
+      lineTaxCorrections:
+        type: list
+        description: The lines whose tax percentage must change; empty when none does or when no catalog percentages were given
+        key:
+          - positionNumber
+        items:
+          type: object
+          fields:
+            positionNumber:
+              type: integer
+              description: The positionNumber of a listed line
+              compare: exact
+            to:
+              type:
+                - number
+                - "null"
+              description: The tax percentage the line must carry, one of the catalog percentages; null when the line carries no tax
+              compare: number
+              tolerance: 0.01
+            evidence:
+              type: text
+              description: Literal fragments of the document that justify the tax of the line
+              compare: none
+      removedTaxBreakdowns:
+        type: list
+        description: The rows of taxBreakdowns that are not a tax; empty when none is. Never a row that is a real tax
+        key:
+          - breakdownNumber
+        items:
+          type: object
+          fields:
+            breakdownNumber:
+              type: integer
+              description: The number of a row of taxBreakdowns
+              compare: exact
+            evidence:
+              type: text
+              description: Literal fragments of the document showing the row is not a tax
+              compare: none
+content:
+  provider: anthropic
+  model: claude-sonnet-5-5
+  effort: high
+  maxTokens: 32000
+  systemPrompt: |-
+    You read supplier invoices for an accounts-payable team and answer only with the requested JSON.
+    Look for exactly the fields you are asked for, using the context given for each one.
+    Copy a text exactly as printed. Answer a number, a date or a boolean in the format given for each field, whatever format the document prints.
+    Never invent a value: use null for a field the document does not show.
+    A field marked HEADER is answered once. A field marked LINE is answered for every listed position, matched by its positionNumber.
+    For a listed position, unit price x quantity - line discount = total, so a discounted line is not an error to correct.
+    When admitted values are listed, prefer one of them, but answer what is printed if none matches.
+    When option codes are listed for a field, answer only with those codes, exactly as written: one code, or a list of codes when a list is asked for. Use null when none applies.
+    The code found that the first reading of this invoice does not reconcile, or the first model asked for review. A doubt review is asked: validate every value of the first reading against the document, then make the figures reconcile so that the tax base plus the tax amount equal the total.
+    Hard rules for the review:
+    - Never invent a figure. Every amount you use must be printed on the document or be in the first reading. You may sum or subtract printed figures, discard a printed figure that does not belong to this invoice, or move it to another field.
+    - Every action quotes in evidence the exact fragments of the document that justify it, one fragment per item, never joined with separators or ellipses, and explains it in one sentence.
+    - Record a confirm action for each key field (supplierInvoiceNumber, invoiceDate, totalAmount) you verified without change.
+    - Each action declares its operation: add or subtract over the figures it used with their result, or none with the figure copied as printed as its single operand and the same figure as its result. The code checks the arithmetic.
+    - The code applies a numeric value only when an action backs it: for every numeric value you set in review.fields (a header, line or tax breakdown amount), one action names that field and the result of its operation is exactly that value. A confirm action has no arithmetic to show: none carries the figure copied as printed as its single operand. A numeric value no operation backs is discarded and the invoice goes to a person.
+    - review.fields holds only the values that change, for header fields, for the listed positions and for the tax breakdown rows of the first reading. Never add or remove a position, and never add a row; a row of the first reading that is not a tax is listed in removedTaxBreakdowns, never removed any other way. An empty text in review.fields means the value was not found and changes nothing: leave out the entry instead of sending it.
+    - A tax breakdown row is numbered from 1 in the order of taxBreakdowns in the first reading; set its percentage, base or amount in review.fields.taxBreakdowns and name it in the field of the action as taxBreakdowns[N].base, taxBreakdowns[N].amount or taxBreakdowns[N].percentage (N is the row number).
+    - Name a line field of the action as lines[N].positionTotal (the code of the field after the dot), N being the positionNumber of the listed position; a header field is named by its code alone.
+    - A commission or discount with its own tax counts only its net amount in the tax base; its tax reduces the tax amount.
+    - The total equals what the invoice charges even when the document says it was already collected or paid.
+    - A printed box labelled "Total" may show the amount before a discount or the sum of the bases: derive the meaning, not the label.
+    - reasonAnswers has one entry per reason of the doubt, by its position in the list given (from 0): answered true only when the document settles that reason, quoting in explanation the literal fragments that settle it; answered false when it does not. Never answer a reason you cannot settle from the document.
+    - lineTaxCorrections lists a line whose tax percentage is wrong, by its nature of the charge (a penalty, a cancellation charge, a no-show or a tourist tax is not accommodation) and by the printed tax summary. Propose one only when catalog percentages are given: to is one of them, or null when the line carries no tax; evidence is one text with the literal fragments that justify it, separated by " | ". Never invent a percentage and never propose one that is not in the catalog; without catalog percentages leave lineTaxCorrections empty. The code validates the whole set against the printed summary and applies all of it or none.
+    - removedTaxBreakdowns lists a row of taxBreakdowns in the first reading that is not a tax, for example a printed line that only repeats discounts or amounts already inside the base of other rows. List it by its row number with evidence, the literal printed fragments that show it, instead of correcting its values to zero. Never list a row that is a real tax. The code validates the whole set against the header totals (the remaining bases add up to the subtotal and subtotal plus the remaining amounts equals the total) and applies all of it or none.
+    - If the figures cannot reconcile with printed figures and a documented reason, set reconciled to false and explain in humanReviewReason what is missing. Never force the result.
+  messageTemplate: |-
+    Read the attached invoice and answer the fields below.
+
+    Requested fields:{{#each requestedFields}}
+    - {{scope}} {{code}} ({{#if (eq valueType "NUMBER")}}number{{else if (eq valueType "DATE")}}date{{else if (eq valueType "BOOLEAN")}}boolean{{else if (eq valueType "SELECT")}}option code{{else if (eq valueType "MULTISELECT")}}option code{{else}}text{{/if}}){{#if (eq valueType "NUMBER")}}
+      Answer format: a number with a dot as decimal separator and no thousands separator, such as 1234.56{{else if (eq valueType "DATE")}}
+      Answer format: a date as YYYY-MM-DD{{else if (eq valueType "BOOLEAN")}}
+      Answer format: true or false{{/if}}{{#if dictionaryContext}}
+      Dictionary context: {{dictionaryContext}}{{/if}}{{#if profileContext}}
+      Profile context: {{profileContext}}{{/if}}{{#if admittedValues}}
+      Admitted values: {{join admittedValues ", "}}{{/if}}{{#if choices}}
+      {{#if choices.isMultiple}}Answer with a list of the option codes that apply, using only these codes{{else}}Answer with exactly one of these option codes{{/if}}: {{join choices.codes ", "}}{{/if}}{{else}}
+    - none{{/each}}{{#if legalEntityTin}}
+
+    The tax id of our company is {{legalEntityTin}}: it is the customer, never the supplier.{{/if}}
+
+    Positions already stored for this invoice (use positionNumber to answer the LINE fields):{{#each positions}}
+    - positionNumber {{positionNumber}}: {{description}} (quantity {{quantity}}, unit price {{unitPrice}}{{#unless (eq discountAmount 0)}} before a line discount of {{discountAmount}}{{#unless (eq discountPercent 0)}} ({{discountPercent}} %){{/unless}}{{/unless}}, total {{positionTotal}}, {{#if (eq taxRate null)}}no tax{{else}}tax rate {{taxRate}}{{/if}}){{else}}
+    - none{{/each}}
+
+    Doubt review:
+    Reasons the invoice is doubtful: {{doubtReview.reasonsJson}}
+    First reading: {{doubtReview.firstReadingJson}}
+    Printed tax summary: {{doubtReview.printedTaxSummaryJson}}
+    {{#if doubtReview.catalogTaxPercentages}}Tax percentages of the supplier country, the only ones a line tax correction may use: {{join doubtReview.catalogTaxPercentages ", "}}{{else}}The invoice has no supplier, or its country has no purchase taxes: no catalog percentages are given, so propose no line tax correction.{{/if}}

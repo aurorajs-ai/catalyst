@@ -26,7 +26,7 @@ import {
  * stays empty but `permissionsLoaded` still flips `true` — best-effort, never stalls consumers.
  *
  * `dPermissions` is typed as `Scalars['JSON']['output']` (i.e. `any`). We narrow `dPermissions.all`
- * to `string[]` with a local type guard rather than a double cast, per HR-ACL-001.
+ * to `string[]` with a local type guard rather than a double cast, per HR-ACL-002.
  */
 @Injectable()
 export class CurrentAccountIamAdapter extends CurrentAccountService {
@@ -253,7 +253,7 @@ function extractMetaList(meta: unknown, key: string): readonly unknown[] {
 
 /**
  * Narrows `dPermissions.all` from the GraphQL `JSON` scalar (`any`) to `string[]`.
- * Uses a runtime type guard (not a cast) per HR-ACL-001.
+ * Uses a runtime type guard (not a cast) per HR-ACL-002.
  *
  * `dPermissions` shape (from backend): `{ all: string[], roles: Record<string, string[]> }`.
  * We only need `all` — the flat list of all permissions the account holds.

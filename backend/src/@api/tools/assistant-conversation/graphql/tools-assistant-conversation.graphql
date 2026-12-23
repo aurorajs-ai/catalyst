@@ -76,9 +76,13 @@ type ToolsAssistantConversation {
   """
   outputTokens: GraphQLInt!
   """
-  Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the configured model changes without a deploy. Null for turns stored before this property existed.
+  Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the model of the active agent version changes without a deploy. Null for turns stored before this property existed.
   """
   model: GraphQLString
+  """
+  Version of the `tools/assistant` agent that answered, as `<major>.<minor>` (for example `1.2`). Lets reviewers compare feedback before and after a version is activated. Null for turns stored before this property existed.
+  """
+  agentVersion: GraphQLString
   """
   Where the model that answered runs: `HOSTED`: a third-party service billed per token; `SELF_HOSTED`: a server the owners run. Read only from the `tools.assistant.models` key-value table by model id, never inferred from the adapter. Null when the model is not in the table, and for turns stored before this property existed.
   """
@@ -135,6 +139,7 @@ input ToolsCreateAssistantConversationInput {
   inputTokens: GraphQLInt!
   outputTokens: GraphQLInt!
   model: GraphQLString
+  agentVersion: GraphQLString
   modelHosting: ToolsAssistantConversationModelHostingEnum
   estimatedCost: GraphQLFloat
   offeredActionIds: [GraphQLString!]!
@@ -158,6 +163,7 @@ input ToolsUpdateAssistantConversationByIdInput {
   inputTokens: GraphQLInt
   outputTokens: GraphQLInt
   model: GraphQLString
+  agentVersion: GraphQLString
   modelHosting: ToolsAssistantConversationModelHostingEnum
   estimatedCost: GraphQLFloat
   offeredActionIds: [GraphQLString!]
@@ -180,6 +186,19 @@ input ToolsReportAssistantActionInput {
   isTourCompleted: Boolean
 }
 
+# AI customization: dedicated payload of the test case operation
+input ToolsCreateAssistantCaseInput {
+  turnId: ID!
+  name: GraphQLString!
+  """
+  The question the case asks, edited by the person. The one of the turn when absent.
+  """
+  question: GraphQLString
+  route: GraphQLString!
+  coverage: ToolsAssistantConversationCoverageEnum!
+  citedSectionIds: [GraphQLString!]!
+}
+
 input ToolsUpdateAssistantConversationsInput {
   id: ID
   accountId: ID
@@ -194,6 +213,7 @@ input ToolsUpdateAssistantConversationsInput {
   inputTokens: GraphQLInt
   outputTokens: GraphQLInt
   model: GraphQLString
+  agentVersion: GraphQLString
   modelHosting: ToolsAssistantConversationModelHostingEnum
   estimatedCost: GraphQLFloat
   offeredActionIds: [GraphQLString!]
@@ -253,4 +273,6 @@ type Mutation {
   toolsReportAssistantActionAssistantConversation(
     payload: ToolsReportAssistantActionInput!
   ): Boolean!
+
+  toolsCreateAssistantCaseAssistantConversation(payload: ToolsCreateAssistantCaseInput!): ID!
 }

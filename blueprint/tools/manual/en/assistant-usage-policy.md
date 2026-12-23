@@ -18,7 +18,7 @@ A token is the unit in which the assistant measures the text it processes; quest
 
 - The policy of a role sets the tokens each account holding that role may spend, per calendar month.
 - If an account has several roles with a policy, the highest limit applies.
-- A role without a policy adds no limit. If none of the roles of an account has a policy, the account has no limit of its own and is only held back by the platform's global cap, which is configured in [Key-values](/manual/tools.key-value).
+- A role without a policy adds no limit. If none of the roles of an account has a policy, the account has no limit of its own and is only held back by the monthly limit of the assistant itself, which applies to all accounts together.
 - When an account reaches its limit, the assistant refuses its questions until the next month. You can see what it has spent in [Usage](/manual/tools.assistant-usage).
 
 ## Create a policy

@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-22T20:43:58Z'
+updated_date: '2026-12-23T16:26:59Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -31,18 +31,16 @@ LISTAS — sin dependencias abiertas
   T-231 [To Do] - Login por magic link activable por configuración
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
-  T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
   T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
-  T-472 [In Progress] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
-  T-524 [To Do] - Los tokens de sesión dejan de llegar al navegador (F-002)
+  T-524 [In Progress] - Los tokens de sesión dejan de llegar al navegador (F-002)
+  T-527 [To Do] - El tipo de GraphQL para subir ficheros valida sus valores de forma síncrona
 EN ESPERA
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
-  T-523 [To Do] - Gestor de agentes de IA versionados con batería de pruebas, y migración de los agentes de facturas y del asistente  espera a: T-472
 <!-- SECTION:DESCRIPTION:END -->

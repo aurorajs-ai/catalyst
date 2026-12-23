@@ -9,7 +9,7 @@ import { Injectable, Logger, NotFoundException, OnApplicationBootstrap } from '@
  * `CommonLangDirEnum` (this BC's generated GraphQL enum) share the same key set and
  * string values by construction — the YAML mirrors `CoreLang`'s shape (design D2). This
  * map is the single explicit conversion point between the two nominal types (no `as
- * unknown as`, HR-ACL-001).
+ * unknown as`, HR-ACL-002).
  */
 const DIR_MAP: Record<CoreLangDir, CommonLangDirEnum> = {
   [CoreLangDir.LTR]: CommonLangDirEnum.LTR,

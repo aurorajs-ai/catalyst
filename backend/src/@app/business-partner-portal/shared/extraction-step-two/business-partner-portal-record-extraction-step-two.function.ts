@@ -30,8 +30,8 @@ import type { BusinessPartnerPortalValidateTaxBreakdownRemovalsResult } from './
  * `TAX_BREAKDOWN_REMOVAL_REJECTED` when the removal of tax breakdown rows was), the rows an
  * accepted removal takes out of `taxBreakdowns`, the new tax and
  * amounts of the positions an applied set changed (`positions[N].taxes`, `positions[N].positionTotal`
- * in `replacedFields`) and one `STEP_TWO` entry in `readings` with the model, the prompt version and
- * the fields that were replaced, and under `stepTwo.requested` the profile fields this run asked
+ * in `replacedFields`) and one `STEP_TWO` entry in `readings` with the agent, its version, the run,
+ * the model and the fields that were replaced, and under `stepTwo.requested` the profile fields this run asked
  * (`askedFields`, as submitted: never the profile as it is when the answer is collected), added to
  * what earlier runs asked so the next one asks only what is new. Without a reading the model was not
  * called (or the run failed) and nothing is recorded. Returns a copy; null without a snapshot. Pure.
@@ -55,6 +55,8 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
   /** The tax amounts of positions whose total the field read replaced, outside any line tax change. */
   taxAmountChanges?: readonly BusinessPartnerPortalLineTaxAmountOnlyChange[];
   askedFields: readonly BusinessPartnerPortalExtractionStepTwoAskedField[];
+  /** The fields no model is ever asked for: recorded as asked even when no model was called. */
+  settledFields?: readonly BusinessPartnerPortalExtractionStepTwoAskedField[];
   reading: BusinessPartnerPortalExtractionStepTwoReading | null;
   entries: readonly BusinessPartnerPortalExtractionStepTwoFieldRead[];
   breakdownEntries?: readonly BusinessPartnerPortalExtractionStepTwoTaxBreakdownRead[];
@@ -64,6 +66,8 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
   }
 
   const snapshot = structuredClone(input.snapshot);
+
+  recordAskedFields(snapshot, input.settledFields ?? []);
 
   if (!input.reading) {
     return snapshot;
@@ -157,8 +161,7 @@ export function businessPartnerPortalRecordExtractionStepTwo(input: {
     ...(snapshot.readings ?? []),
     {
       step: 'STEP_TWO',
-      model: input.reading.model,
-      promptVersion: input.reading.promptVersion,
+      ...input.reading,
       replacedFields: [
         ...new Set([
           ...input.entries

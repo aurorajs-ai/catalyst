@@ -51,7 +51,8 @@ does not respond, continue the session without a browser.
 - Each fix must stay **Minor**: 1–2 files, no `catalyst generate`, no new logic. Anything larger
   becomes a new task through `catalyst-backlog`, referenced from this one, and the session goes on.
 - For each fix, in this order:
-  1. Apply it.
+  1. If it corrects a behavior, write the test that reproduces the failure and see it fail
+     (`CLAUDE.md`, "TDD forwarding"); a purely visual adjustment carries no test. Then apply the fix.
   2. Re-inject the overlay with the one line from `annotate.md`, right after the edit. The developer
      is waiting for it to mark the next thing, so it goes before any check, screenshot or question.
   3. Verify it in the browser and ask the developer whether they accept it.

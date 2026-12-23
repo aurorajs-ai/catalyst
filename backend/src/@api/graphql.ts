@@ -345,6 +345,36 @@ export enum SapIntegrationSapSyncErrorStageEnum {
   PROJECT = 'PROJECT',
 }
 
+export enum ToolsAgentBatteryRunStatusEnum {
+  PENDING = 'PENDING',
+  RUNNING = 'RUNNING',
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+}
+
+export enum ToolsAgentCorrectionStatusEnum {
+  PENDING = 'PENDING',
+  AGENT_ERROR = 'AGENT_ERROR',
+  DISCARDED = 'DISCARDED',
+}
+
+export enum ToolsAgentMajorStateEnum {
+  READY = 'READY',
+  ERROR = 'ERROR',
+}
+
+export enum ToolsAgentRunStatusEnum {
+  PENDING = 'PENDING',
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+}
+
+export enum ToolsAgentVersionStatusEnum {
+  DRAFT = 'DRAFT',
+  ACTIVE = 'ACTIVE',
+  RETIRED = 'RETIRED',
+}
+
 export enum ToolsAssistantConversationCoverageEnum {
   ANSWERED = 'ANSWERED',
   PARTIAL = 'PARTIAL',
@@ -3792,6 +3822,380 @@ export interface StorageAccountFileManagerFileUploadedInput {
   containerName?: Nullable<GraphQLString>;
 }
 
+export interface ToolsCreateAgentActivationInput {
+  id: string;
+  versionId: string;
+  previousVersionId?: Nullable<string>;
+  accountId?: Nullable<string>;
+  accountUsername?: Nullable<GraphQLString>;
+  batteryRunId?: Nullable<string>;
+  reason?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateAgentActivationByIdInput {
+  id: string;
+  versionId?: Nullable<string>;
+  previousVersionId?: Nullable<string>;
+  accountId?: Nullable<string>;
+  accountUsername?: Nullable<GraphQLString>;
+  batteryRunId?: Nullable<string>;
+  reason?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateAgentActivationsInput {
+  id?: Nullable<string>;
+  versionId?: Nullable<string>;
+  previousVersionId?: Nullable<string>;
+  accountId?: Nullable<string>;
+  accountUsername?: Nullable<GraphQLString>;
+  batteryRunId?: Nullable<string>;
+  reason?: Nullable<GraphQLString>;
+}
+
+export interface ToolsCreateAgentBatteryResultInput {
+  id: string;
+  batteryRunId: string;
+  agentCaseId: string;
+  versionId: string;
+  repetition: GraphQLInt;
+  output?: Nullable<JSON>;
+  hits?: Nullable<JSON>;
+  inputTokens: GraphQLInt;
+  outputTokens: GraphQLInt;
+  durationMs?: Nullable<GraphQLInt>;
+  error?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateAgentBatteryResultByIdInput {
+  id: string;
+  batteryRunId?: Nullable<string>;
+  agentCaseId?: Nullable<string>;
+  versionId?: Nullable<string>;
+  repetition?: Nullable<GraphQLInt>;
+  output?: Nullable<JSON>;
+  hits?: Nullable<JSON>;
+  inputTokens?: Nullable<GraphQLInt>;
+  outputTokens?: Nullable<GraphQLInt>;
+  durationMs?: Nullable<GraphQLInt>;
+  error?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateAgentBatteryResultsInput {
+  id?: Nullable<string>;
+  batteryRunId?: Nullable<string>;
+  agentCaseId?: Nullable<string>;
+  versionId?: Nullable<string>;
+  repetition?: Nullable<GraphQLInt>;
+  output?: Nullable<JSON>;
+  hits?: Nullable<JSON>;
+  inputTokens?: Nullable<GraphQLInt>;
+  outputTokens?: Nullable<GraphQLInt>;
+  durationMs?: Nullable<GraphQLInt>;
+  error?: Nullable<GraphQLString>;
+}
+
+export interface ToolsCreateAgentBatteryRunInput {
+  id: string;
+  majorId: string;
+  candidateVersionId: string;
+  activeVersionId?: Nullable<string>;
+  repetitions: GraphQLInt;
+  threshold: GraphQLInt;
+  status: ToolsAgentBatteryRunStatusEnum;
+  hasPassed?: Nullable<GraphQLBoolean>;
+  accountId?: Nullable<string>;
+  accountUsername?: Nullable<GraphQLString>;
+  finishedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsUpdateAgentBatteryRunByIdInput {
+  id: string;
+  majorId?: Nullable<string>;
+  candidateVersionId?: Nullable<string>;
+  activeVersionId?: Nullable<string>;
+  repetitions?: Nullable<GraphQLInt>;
+  threshold?: Nullable<GraphQLInt>;
+  status?: Nullable<ToolsAgentBatteryRunStatusEnum>;
+  hasPassed?: Nullable<GraphQLBoolean>;
+  accountId?: Nullable<string>;
+  accountUsername?: Nullable<GraphQLString>;
+  finishedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsUpdateAgentBatteryRunsInput {
+  id?: Nullable<string>;
+  majorId?: Nullable<string>;
+  candidateVersionId?: Nullable<string>;
+  activeVersionId?: Nullable<string>;
+  repetitions?: Nullable<GraphQLInt>;
+  threshold?: Nullable<GraphQLInt>;
+  status?: Nullable<ToolsAgentBatteryRunStatusEnum>;
+  hasPassed?: Nullable<GraphQLBoolean>;
+  accountId?: Nullable<string>;
+  accountUsername?: Nullable<GraphQLString>;
+  finishedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsStartAgentBatteryRunInput {
+  id: string;
+  candidateVersionId: string;
+  repetitions?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsCreateAgentCaseInput {
+  id: string;
+  majorId: string;
+  name: GraphQLString;
+  input?: Nullable<JSON>;
+  startingData?: Nullable<JSON>;
+  expectedValues: JSON;
+  runId?: Nullable<string>;
+}
+
+export interface ToolsUpdateAgentCaseByIdInput {
+  id: string;
+  majorId?: Nullable<string>;
+  name?: Nullable<GraphQLString>;
+  input?: Nullable<JSON>;
+  startingData?: Nullable<JSON>;
+  expectedValues?: Nullable<JSON>;
+  runId?: Nullable<string>;
+}
+
+export interface ToolsUpdateAgentCasesInput {
+  id?: Nullable<string>;
+  majorId?: Nullable<string>;
+  name?: Nullable<GraphQLString>;
+  input?: Nullable<JSON>;
+  startingData?: Nullable<JSON>;
+  expectedValues?: Nullable<JSON>;
+  runId?: Nullable<string>;
+}
+
+export interface ToolsLoadAgentCaseInput {
+  content: GraphQLString;
+}
+
+export interface ToolsCreateAgentCorrectionInput {
+  id: string;
+  runId: string;
+  fieldPath: GraphQLString;
+  answeredValue?: Nullable<JSON>;
+  finalValue?: Nullable<JSON>;
+  status: ToolsAgentCorrectionStatusEnum;
+}
+
+export interface ToolsUpdateAgentCorrectionByIdInput {
+  id: string;
+  runId?: Nullable<string>;
+  fieldPath?: Nullable<GraphQLString>;
+  answeredValue?: Nullable<JSON>;
+  finalValue?: Nullable<JSON>;
+  status?: Nullable<ToolsAgentCorrectionStatusEnum>;
+}
+
+export interface ToolsUpdateAgentCorrectionsInput {
+  id?: Nullable<string>;
+  runId?: Nullable<string>;
+  fieldPath?: Nullable<GraphQLString>;
+  answeredValue?: Nullable<JSON>;
+  finalValue?: Nullable<JSON>;
+  status?: Nullable<ToolsAgentCorrectionStatusEnum>;
+}
+
+export interface ToolsReviewAgentCorrectionInput {
+  id: string;
+  status: ToolsAgentCorrectionStatusEnum;
+}
+
+export interface ToolsCreateAgentMajorInput {
+  id: string;
+  agentId: string;
+  number: GraphQLInt;
+  inputDefinition: JSON;
+  outputSchema: GraphQLString;
+  comparators: JSON;
+  notStored: JSON;
+  shapeHash: GraphQLString;
+  state?: Nullable<ToolsAgentMajorStateEnum>;
+  stateMessage?: Nullable<GraphQLString>;
+  checkedAt?: Nullable<GraphQLISODateTime>;
+  modelRetiresAt?: Nullable<GraphQLISODateTime>;
+  modelWarning?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateAgentMajorByIdInput {
+  id: string;
+  agentId?: Nullable<string>;
+  number?: Nullable<GraphQLInt>;
+  inputDefinition?: Nullable<JSON>;
+  outputSchema?: Nullable<GraphQLString>;
+  comparators?: Nullable<JSON>;
+  notStored?: Nullable<JSON>;
+  shapeHash?: Nullable<GraphQLString>;
+  state?: Nullable<ToolsAgentMajorStateEnum>;
+  stateMessage?: Nullable<GraphQLString>;
+  checkedAt?: Nullable<GraphQLISODateTime>;
+  modelRetiresAt?: Nullable<GraphQLISODateTime>;
+  modelWarning?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateAgentMajorsInput {
+  id?: Nullable<string>;
+  agentId?: Nullable<string>;
+  number?: Nullable<GraphQLInt>;
+  inputDefinition?: Nullable<JSON>;
+  outputSchema?: Nullable<GraphQLString>;
+  comparators?: Nullable<JSON>;
+  notStored?: Nullable<JSON>;
+  shapeHash?: Nullable<GraphQLString>;
+  state?: Nullable<ToolsAgentMajorStateEnum>;
+  stateMessage?: Nullable<GraphQLString>;
+  checkedAt?: Nullable<GraphQLISODateTime>;
+  modelRetiresAt?: Nullable<GraphQLISODateTime>;
+  modelWarning?: Nullable<GraphQLString>;
+}
+
+export interface ToolsCreateAgentRunInput {
+  id: string;
+  versionId: string;
+  model?: Nullable<GraphQLString>;
+  status: ToolsAgentRunStatusEnum;
+  isPinned: GraphQLBoolean;
+  isDeferred: GraphQLBoolean;
+  input?: Nullable<JSON>;
+  output?: Nullable<JSON>;
+  finalValues?: Nullable<JSON>;
+  inputTokens: GraphQLInt;
+  outputTokens: GraphQLInt;
+  durationMs?: Nullable<GraphQLInt>;
+  error?: Nullable<GraphQLString>;
+  deferredReference?: Nullable<GraphQLString>;
+  erasedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsUpdateAgentRunByIdInput {
+  id: string;
+  versionId?: Nullable<string>;
+  model?: Nullable<GraphQLString>;
+  status?: Nullable<ToolsAgentRunStatusEnum>;
+  isPinned?: Nullable<GraphQLBoolean>;
+  isDeferred?: Nullable<GraphQLBoolean>;
+  input?: Nullable<JSON>;
+  output?: Nullable<JSON>;
+  finalValues?: Nullable<JSON>;
+  inputTokens?: Nullable<GraphQLInt>;
+  outputTokens?: Nullable<GraphQLInt>;
+  durationMs?: Nullable<GraphQLInt>;
+  error?: Nullable<GraphQLString>;
+  deferredReference?: Nullable<GraphQLString>;
+  erasedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsUpdateAgentRunsInput {
+  id?: Nullable<string>;
+  versionId?: Nullable<string>;
+  model?: Nullable<GraphQLString>;
+  status?: Nullable<ToolsAgentRunStatusEnum>;
+  isPinned?: Nullable<GraphQLBoolean>;
+  isDeferred?: Nullable<GraphQLBoolean>;
+  input?: Nullable<JSON>;
+  output?: Nullable<JSON>;
+  finalValues?: Nullable<JSON>;
+  inputTokens?: Nullable<GraphQLInt>;
+  outputTokens?: Nullable<GraphQLInt>;
+  durationMs?: Nullable<GraphQLInt>;
+  error?: Nullable<GraphQLString>;
+  deferredReference?: Nullable<GraphQLString>;
+  erasedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsCreateAgentVersionInput {
+  id: string;
+  majorId: string;
+  minor: GraphQLInt;
+  status: ToolsAgentVersionStatusEnum;
+  provider: GraphQLString;
+  model: GraphQLString;
+  effort: GraphQLString;
+  maxTokens: GraphQLInt;
+  systemPrompt: GraphQLString;
+  messageTemplate: GraphQLString;
+  descriptions: JSON;
+}
+
+export interface ToolsUpdateAgentVersionByIdInput {
+  id: string;
+  majorId?: Nullable<string>;
+  minor?: Nullable<GraphQLInt>;
+  status?: Nullable<ToolsAgentVersionStatusEnum>;
+  provider?: Nullable<GraphQLString>;
+  model?: Nullable<GraphQLString>;
+  effort?: Nullable<GraphQLString>;
+  maxTokens?: Nullable<GraphQLInt>;
+  systemPrompt?: Nullable<GraphQLString>;
+  messageTemplate?: Nullable<GraphQLString>;
+  descriptions?: Nullable<JSON>;
+}
+
+export interface ToolsUpdateAgentVersionsInput {
+  id?: Nullable<string>;
+  majorId?: Nullable<string>;
+  minor?: Nullable<GraphQLInt>;
+  status?: Nullable<ToolsAgentVersionStatusEnum>;
+  provider?: Nullable<GraphQLString>;
+  model?: Nullable<GraphQLString>;
+  effort?: Nullable<GraphQLString>;
+  maxTokens?: Nullable<GraphQLInt>;
+  systemPrompt?: Nullable<GraphQLString>;
+  messageTemplate?: Nullable<GraphQLString>;
+  descriptions?: Nullable<JSON>;
+}
+
+export interface ToolsCreateDraftAgentVersionInput {
+  id: string;
+  sourceVersionId: string;
+}
+
+export interface ToolsUpdateDraftAgentVersionInput {
+  id: string;
+  provider?: Nullable<GraphQLString>;
+  model?: Nullable<GraphQLString>;
+  effort?: Nullable<GraphQLString>;
+  maxTokens?: Nullable<GraphQLInt>;
+  systemPrompt?: Nullable<GraphQLString>;
+  messageTemplate?: Nullable<GraphQLString>;
+  descriptions?: Nullable<JSON>;
+}
+
+export interface ToolsActivateAgentVersionInput {
+  id: string;
+  reason?: Nullable<GraphQLString>;
+}
+
+export interface ToolsImportAgentVersionInput {
+  id: string;
+  content: GraphQLString;
+}
+
+export interface ToolsCreateAgentInput {
+  id: string;
+  threshold: GraphQLInt;
+  monthlyTokenLimit?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsUpdateAgentByIdInput {
+  id: string;
+  threshold?: Nullable<GraphQLInt>;
+  monthlyTokenLimit?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsUpdateAgentsInput {
+  id?: Nullable<string>;
+  threshold?: Nullable<GraphQLInt>;
+  monthlyTokenLimit?: Nullable<GraphQLInt>;
+}
+
 export interface ToolsCreateAssistantConversationInput {
   id: string;
   accountId: string;
@@ -3806,6 +4210,7 @@ export interface ToolsCreateAssistantConversationInput {
   inputTokens: GraphQLInt;
   outputTokens: GraphQLInt;
   model?: Nullable<GraphQLString>;
+  agentVersion?: Nullable<GraphQLString>;
   modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
   estimatedCost?: Nullable<GraphQLFloat>;
   offeredActionIds: GraphQLString[];
@@ -3829,6 +4234,7 @@ export interface ToolsUpdateAssistantConversationByIdInput {
   inputTokens?: Nullable<GraphQLInt>;
   outputTokens?: Nullable<GraphQLInt>;
   model?: Nullable<GraphQLString>;
+  agentVersion?: Nullable<GraphQLString>;
   modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
   estimatedCost?: Nullable<GraphQLFloat>;
   offeredActionIds?: Nullable<GraphQLString[]>;
@@ -3850,6 +4256,15 @@ export interface ToolsReportAssistantActionInput {
   isTourCompleted?: Nullable<boolean>;
 }
 
+export interface ToolsCreateAssistantCaseInput {
+  turnId: string;
+  name: GraphQLString;
+  question?: Nullable<GraphQLString>;
+  route: GraphQLString;
+  coverage: ToolsAssistantConversationCoverageEnum;
+  citedSectionIds: GraphQLString[];
+}
+
 export interface ToolsUpdateAssistantConversationsInput {
   id?: Nullable<string>;
   accountId?: Nullable<string>;
@@ -3864,6 +4279,7 @@ export interface ToolsUpdateAssistantConversationsInput {
   inputTokens?: Nullable<GraphQLInt>;
   outputTokens?: Nullable<GraphQLInt>;
   model?: Nullable<GraphQLString>;
+  agentVersion?: Nullable<GraphQLString>;
   modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
   estimatedCost?: Nullable<GraphQLFloat>;
   offeredActionIds?: Nullable<GraphQLString[]>;
@@ -5852,6 +6268,164 @@ export interface IQuery {
   ):
     | Nullable<Nullable<StorageAccountFileManagerBase64>[]>
     | Promise<Nullable<Nullable<StorageAccountFileManagerBase64>[]>>;
+  toolsFindAgentActivation(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentActivation> | Promise<Nullable<ToolsAgentActivation>>;
+  toolsFindAgentActivationById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentActivation> | Promise<Nullable<ToolsAgentActivation>>;
+  toolsGetAgentActivations(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentActivation>[] | Promise<Nullable<ToolsAgentActivation>[]>;
+  toolsPaginateAgentActivations(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Pagination | Promise<Pagination>;
+  toolsFindAgentBatteryResult(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentBatteryResult> | Promise<Nullable<ToolsAgentBatteryResult>>;
+  toolsFindAgentBatteryResultById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentBatteryResult> | Promise<Nullable<ToolsAgentBatteryResult>>;
+  toolsGetAgentBatteryResults(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentBatteryResult>[] | Promise<Nullable<ToolsAgentBatteryResult>[]>;
+  toolsGetComparisonAgentBatteryResult(
+    id: string,
+    constraint?: Nullable<QueryStatementInput>,
+  ): ToolsAgentBatteryComparison | Promise<ToolsAgentBatteryComparison>;
+  toolsPaginateAgentBatteryResults(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Pagination | Promise<Pagination>;
+  toolsFindAgentBatteryRun(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentBatteryRun> | Promise<Nullable<ToolsAgentBatteryRun>>;
+  toolsFindAgentBatteryRunById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentBatteryRun> | Promise<Nullable<ToolsAgentBatteryRun>>;
+  toolsGetAgentBatteryRuns(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentBatteryRun>[] | Promise<Nullable<ToolsAgentBatteryRun>[]>;
+  toolsPaginateAgentBatteryRuns(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Pagination | Promise<Pagination>;
+  toolsFindAgentCase(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentCase> | Promise<Nullable<ToolsAgentCase>>;
+  toolsFindAgentCaseById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentCase> | Promise<Nullable<ToolsAgentCase>>;
+  toolsGetAgentCases(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentCase>[] | Promise<Nullable<ToolsAgentCase>[]>;
+  toolsPaginateAgentCases(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Pagination | Promise<Pagination>;
+  toolsFindAgentCorrection(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentCorrection> | Promise<Nullable<ToolsAgentCorrection>>;
+  toolsFindAgentCorrectionById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentCorrection> | Promise<Nullable<ToolsAgentCorrection>>;
+  toolsGetAgentCorrections(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentCorrection>[] | Promise<Nullable<ToolsAgentCorrection>[]>;
+  toolsPaginateAgentCorrections(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Pagination | Promise<Pagination>;
+  toolsFindAgentMajor(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentMajor> | Promise<Nullable<ToolsAgentMajor>>;
+  toolsFindAgentMajorById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentMajor> | Promise<Nullable<ToolsAgentMajor>>;
+  toolsGetAgentMajors(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentMajor>[] | Promise<Nullable<ToolsAgentMajor>[]>;
+  toolsPaginateAgentMajors(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Pagination | Promise<Pagination>;
+  toolsFindAgentRun(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentRun> | Promise<Nullable<ToolsAgentRun>>;
+  toolsFindAgentRunById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentRun> | Promise<Nullable<ToolsAgentRun>>;
+  toolsGetAgentRuns(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentRun>[] | Promise<Nullable<ToolsAgentRun>[]>;
+  toolsPaginateAgentRuns(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Pagination | Promise<Pagination>;
+  toolsFindAgentVersion(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentVersion> | Promise<Nullable<ToolsAgentVersion>>;
+  toolsFindAgentVersionById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentVersion> | Promise<Nullable<ToolsAgentVersion>>;
+  toolsGetAgentVersions(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentVersion>[] | Promise<Nullable<ToolsAgentVersion>[]>;
+  toolsPaginateAgentVersions(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Pagination | Promise<Pagination>;
+  toolsExportAgentVersion(
+    id: string,
+    constraint?: Nullable<QueryStatementInput>,
+  ): ToolsAgentVersionFile | Promise<ToolsAgentVersionFile>;
+  toolsFindAgent(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgent> | Promise<Nullable<ToolsAgent>>;
+  toolsFindAgentById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgent> | Promise<Nullable<ToolsAgent>>;
+  toolsGetAgents(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgent>[] | Promise<Nullable<ToolsAgent>[]>;
+  toolsPaginateAgents(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Pagination | Promise<Pagination>;
+  toolsGetUsageAgent(
+    id: string,
+    from: GraphQLISODateTime,
+    to: GraphQLISODateTime,
+    constraint?: Nullable<QueryStatementInput>,
+  ): ToolsAgentUsageFigures | Promise<ToolsAgentUsageFigures>;
   toolsFindAssistantConversation(
     query?: Nullable<QueryStatementInput>,
     constraint?: Nullable<QueryStatementInput>,
@@ -7287,12 +7861,55 @@ export interface IMutation {
   storageAccountUploadFilesFileManager(
     files: StorageAccountFileManagerFileUploadedInput[],
   ): Nullable<StorageAccountFileManagerFile>[] | Promise<Nullable<StorageAccountFileManagerFile>[]>;
+  toolsStartAgentBatteryRun(
+    payload: ToolsStartAgentBatteryRunInput,
+    constraint?: Nullable<QueryStatementInput>,
+  ): boolean | Promise<boolean>;
+  toolsDeleteAgentCaseById(
+    id: string,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgentCase> | Promise<Nullable<ToolsAgentCase>>;
+  toolsLoadAgentCase(payload: ToolsLoadAgentCaseInput): boolean | Promise<boolean>;
+  toolsReviewAgentCorrection(
+    payload: ToolsReviewAgentCorrectionInput,
+    constraint?: Nullable<QueryStatementInput>,
+  ): boolean | Promise<boolean>;
+  toolsCheckStateAgentMajor(
+    id: string,
+    constraint?: Nullable<QueryStatementInput>,
+  ): ToolsAgentMajor | Promise<ToolsAgentMajor>;
+  toolsCreateDraftAgentVersion(
+    payload: ToolsCreateDraftAgentVersionInput,
+    constraint?: Nullable<QueryStatementInput>,
+  ): ToolsAgentVersion | Promise<ToolsAgentVersion>;
+  toolsUpdateDraftAgentVersion(
+    payload: ToolsUpdateDraftAgentVersionInput,
+    constraint?: Nullable<QueryStatementInput>,
+  ): boolean | Promise<boolean>;
+  toolsActivateAgentVersion(
+    payload: ToolsActivateAgentVersionInput,
+    constraint?: Nullable<QueryStatementInput>,
+  ): boolean | Promise<boolean>;
+  toolsDeleteDraftAgentVersion(
+    id: string,
+    constraint?: Nullable<QueryStatementInput>,
+  ): boolean | Promise<boolean>;
+  toolsImportAgentVersion(
+    payload: ToolsImportAgentVersionInput,
+  ): ToolsAgentVersion | Promise<ToolsAgentVersion>;
+  toolsUpdateAgentById(
+    payload: ToolsUpdateAgentByIdInput,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<ToolsAgent> | Promise<Nullable<ToolsAgent>>;
   toolsRateAssistantAnswerAssistantConversation(
     payload: ToolsRateAssistantAnswerInput,
   ): boolean | Promise<boolean>;
   toolsReportAssistantActionAssistantConversation(
     payload: ToolsReportAssistantActionInput,
   ): boolean | Promise<boolean>;
+  toolsCreateAssistantCaseAssistantConversation(
+    payload: ToolsCreateAssistantCaseInput,
+  ): string | Promise<string>;
   toolsCreateAssistantUsagePolicy(
     payload: ToolsCreateAssistantUsagePolicyInput,
   ): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;
@@ -9418,6 +10035,226 @@ export interface StorageAccountFileManagerFile {
   meta?: Nullable<JSON>;
 }
 
+export interface ToolsAgentActivation {
+  id: string;
+  rowId: GraphQLInt;
+  versionId: string;
+  version?: Nullable<ToolsAgentVersion>;
+  previousVersionId?: Nullable<string>;
+  previousVersion?: Nullable<ToolsAgentVersion>;
+  accountId?: Nullable<string>;
+  accountUsername?: Nullable<GraphQLString>;
+  batteryRunId?: Nullable<string>;
+  batteryRun?: Nullable<ToolsAgentBatteryRun>;
+  reason?: Nullable<GraphQLString>;
+  createdAt?: Nullable<GraphQLISODateTime>;
+  updatedAt?: Nullable<GraphQLISODateTime>;
+  deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentBatteryResult {
+  id: string;
+  rowId: GraphQLInt;
+  batteryRunId: string;
+  batteryRun?: Nullable<ToolsAgentBatteryRun>;
+  agentCaseId: string;
+  agentCase?: Nullable<ToolsAgentCase>;
+  versionId: string;
+  version?: Nullable<ToolsAgentVersion>;
+  repetition: GraphQLInt;
+  output?: Nullable<JSON>;
+  hits?: Nullable<JSON>;
+  inputTokens: GraphQLInt;
+  outputTokens: GraphQLInt;
+  durationMs?: Nullable<GraphQLInt>;
+  error?: Nullable<GraphQLString>;
+  createdAt?: Nullable<GraphQLISODateTime>;
+  updatedAt?: Nullable<GraphQLISODateTime>;
+  deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentBatteryComparison {
+  candidateVersionId: string;
+  activeVersionId?: Nullable<string>;
+  status: ToolsAgentBatteryRunStatusEnum;
+  hasPassed?: Nullable<GraphQLBoolean>;
+  comparedCases: GraphQLInt;
+  fields: ToolsAgentBatteryFieldFigures[];
+  versions: ToolsAgentBatteryVersionFigures[];
+  differingCases: ToolsAgentBatteryDifferingCase[];
+  errorCaseIds: string[];
+}
+
+export interface ToolsAgentBatteryFieldFigures {
+  field: GraphQLString;
+  cases: GraphQLInt;
+  candidateHits: GraphQLInt;
+  activeHits?: Nullable<GraphQLInt>;
+  difference?: Nullable<GraphQLInt>;
+  isWorse: GraphQLBoolean;
+  isUnstable: GraphQLBoolean;
+}
+
+export interface ToolsAgentBatteryVersionFigures {
+  versionId: string;
+  inputTokens: GraphQLFloat;
+  outputTokens: GraphQLFloat;
+}
+
+export interface ToolsAgentBatteryDifferingCase {
+  agentCaseId: string;
+  fields: GraphQLString[];
+}
+
+export interface ToolsAgentBatteryRun {
+  id: string;
+  rowId: GraphQLInt;
+  majorId: string;
+  major?: Nullable<ToolsAgentMajor>;
+  candidateVersionId: string;
+  candidateVersion?: Nullable<ToolsAgentVersion>;
+  activeVersionId?: Nullable<string>;
+  activeVersion?: Nullable<ToolsAgentVersion>;
+  repetitions: GraphQLInt;
+  threshold: GraphQLInt;
+  status: ToolsAgentBatteryRunStatusEnum;
+  hasPassed?: Nullable<GraphQLBoolean>;
+  accountId?: Nullable<string>;
+  accountUsername?: Nullable<GraphQLString>;
+  finishedAt?: Nullable<GraphQLISODateTime>;
+  createdAt?: Nullable<GraphQLISODateTime>;
+  updatedAt?: Nullable<GraphQLISODateTime>;
+  deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentCase {
+  id: string;
+  rowId: GraphQLInt;
+  majorId: string;
+  major?: Nullable<ToolsAgentMajor>;
+  name: GraphQLString;
+  input?: Nullable<JSON>;
+  startingData?: Nullable<JSON>;
+  expectedValues: JSON;
+  runId?: Nullable<string>;
+  run?: Nullable<ToolsAgentRun>;
+  createdAt?: Nullable<GraphQLISODateTime>;
+  updatedAt?: Nullable<GraphQLISODateTime>;
+  deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentCorrection {
+  id: string;
+  rowId: GraphQLInt;
+  runId: string;
+  run?: Nullable<ToolsAgentRun>;
+  fieldPath: GraphQLString;
+  answeredValue?: Nullable<JSON>;
+  finalValue?: Nullable<JSON>;
+  status: ToolsAgentCorrectionStatusEnum;
+  createdAt?: Nullable<GraphQLISODateTime>;
+  updatedAt?: Nullable<GraphQLISODateTime>;
+  deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentMajor {
+  id: string;
+  rowId: GraphQLInt;
+  agentId: string;
+  agent?: Nullable<ToolsAgent>;
+  number: GraphQLInt;
+  inputDefinition: JSON;
+  outputSchema: GraphQLString;
+  comparators: JSON;
+  notStored: JSON;
+  shapeHash: GraphQLString;
+  state?: Nullable<ToolsAgentMajorStateEnum>;
+  stateMessage?: Nullable<GraphQLString>;
+  checkedAt?: Nullable<GraphQLISODateTime>;
+  modelRetiresAt?: Nullable<GraphQLISODateTime>;
+  modelWarning?: Nullable<GraphQLString>;
+  createdAt?: Nullable<GraphQLISODateTime>;
+  updatedAt?: Nullable<GraphQLISODateTime>;
+  deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentRun {
+  id: string;
+  rowId: GraphQLInt;
+  versionId: string;
+  version?: Nullable<ToolsAgentVersion>;
+  model?: Nullable<GraphQLString>;
+  status: ToolsAgentRunStatusEnum;
+  isPinned: GraphQLBoolean;
+  isDeferred: GraphQLBoolean;
+  input?: Nullable<JSON>;
+  output?: Nullable<JSON>;
+  finalValues?: Nullable<JSON>;
+  inputTokens: GraphQLInt;
+  outputTokens: GraphQLInt;
+  durationMs?: Nullable<GraphQLInt>;
+  error?: Nullable<GraphQLString>;
+  deferredReference?: Nullable<GraphQLString>;
+  erasedAt?: Nullable<GraphQLISODateTime>;
+  createdAt?: Nullable<GraphQLISODateTime>;
+  updatedAt?: Nullable<GraphQLISODateTime>;
+  deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentVersion {
+  id: string;
+  rowId: GraphQLInt;
+  majorId: string;
+  major?: Nullable<ToolsAgentMajor>;
+  minor: GraphQLInt;
+  status: ToolsAgentVersionStatusEnum;
+  provider: GraphQLString;
+  model: GraphQLString;
+  effort: GraphQLString;
+  maxTokens: GraphQLInt;
+  systemPrompt: GraphQLString;
+  messageTemplate: GraphQLString;
+  descriptions: JSON;
+  createdAt?: Nullable<GraphQLISODateTime>;
+  updatedAt?: Nullable<GraphQLISODateTime>;
+  deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentVersionFile {
+  fileName: GraphQLString;
+  content: GraphQLString;
+}
+
+export interface ToolsAgent {
+  id: string;
+  rowId: GraphQLInt;
+  code: GraphQLString;
+  boundedContext: GraphQLString;
+  threshold: GraphQLInt;
+  monthlyTokenLimit?: Nullable<GraphQLInt>;
+  createdAt?: Nullable<GraphQLISODateTime>;
+  updatedAt?: Nullable<GraphQLISODateTime>;
+  deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentUsageFigures {
+  versions: ToolsAgentVersionFigures[];
+  monthTokens: GraphQLFloat;
+  monthlyTokenLimit?: Nullable<GraphQLInt>;
+  isLimitReached: boolean;
+}
+
+export interface ToolsAgentVersionFigures {
+  versionId: string;
+  version: GraphQLString;
+  runs: GraphQLInt;
+  failures: GraphQLInt;
+  medianDurationMs?: Nullable<GraphQLFloat>;
+  p95DurationMs?: Nullable<GraphQLFloat>;
+  inputTokens: GraphQLFloat;
+  outputTokens: GraphQLFloat;
+}
+
 export interface ToolsAssistantConversation {
   id: string;
   rowId: GraphQLInt;
@@ -9433,6 +10270,7 @@ export interface ToolsAssistantConversation {
   inputTokens: GraphQLInt;
   outputTokens: GraphQLInt;
   model?: Nullable<GraphQLString>;
+  agentVersion?: Nullable<GraphQLString>;
   modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
   estimatedCost?: Nullable<GraphQLFloat>;
   offeredActionIds: GraphQLString[];

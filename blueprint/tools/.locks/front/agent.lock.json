@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/es.json"
+    },
+    {
+      "integrity": "sha1:fce73af1ce27f8cae9685778aaa5de41526e3705",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
+    },
+    {
+      "integrity": "sha1:316e4937dc3a156627e80565afe15c8d090ecd6e",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
+    },
+    {
+      "integrity": "sha1:34585db33ea547beffd131473b7b1cc1f790af60",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:415fc419016f5c7fd4f938c0e58836efa929249b",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/agent.columns.ts"
+    },
+    {
+      "integrity": "sha1:23d2d2de394219b2449f91d40b546150a212b7fd",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/data-access/agent.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:9cdb49202791b1da8720dc25dbfba11ee57acc99",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/data-access/agent.graphql.ts"
+    },
+    {
+      "integrity": "sha1:dc8d664229ad2fdef34124f655aa2e369d1e4c66",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/data-access/agent.list-config.ts"
+    },
+    {
+      "integrity": "sha1:f26489bd94f7182a2195266b839a5b0b9a94e62a",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/data-access/agent.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:fd0354a188617a08699980a49324885104b39ebd",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:07c497a108b95a6907ffcb891982d42555aa1232",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/features/agent-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:490fc8a09e5736a9b6e9f1f2918f28fbf4067e06",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/features/agent-form.component.ts"
+    },
+    {
+      "integrity": "sha1:a7570ffb33fae92fa37e841b1338e3bb0f3206ea",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/features/agent-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:9633fc4bf9cc3a6684c3a2a2d2438cd29637b62f",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/features/agent-list.component.ts"
+    },
+    {
+      "integrity": "sha1:4ef59a8549cee07ef01fad9364499fe9218e811c",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/features/index.ts"
+    },
+    {
+      "integrity": "sha1:84baeac5f822ce9f34be7b795c6275715ca93655",
+      "path": "frontend/src/app/domains/admin/apps/tools/agent/index.ts"
+    },
+    {
+      "integrity": "sha1:70af855a6c2589a4ee7b361e8e24b3ef97f430ae",
+      "path": "frontend/src/app/domains/admin/apps/tools/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

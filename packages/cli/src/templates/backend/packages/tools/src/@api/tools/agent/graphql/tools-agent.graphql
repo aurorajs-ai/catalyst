@@ -1,0 +1,113 @@
+# @aurora-catalyst-generated
+# @source blueprint/tools/agent.module.yaml
+
+type ToolsAgent {
+  """
+  Unique identifier of the agent. UUID v4 format, generated on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing number used for stable sorting and internal ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Stable name of the agent inside its bounded context, as its `.agent` file declares it. Code asks for the agent by this value, so it never changes. Unique together with boundedContext.
+  """
+  code: GraphQLString!
+  """
+  Bounded context that declares the agent, in kebab-case. Written by the application when it registers the agent.
+  """
+  boundedContext: GraphQLString!
+  """
+  Number of test cases a field may lose against the active version in a battery without counting as a regression. A non-negative count of cases, not a percentage; 0 means no case may be lost.
+  """
+  threshold: GraphQLInt!
+  """
+  Maximum tokens (input plus output) the runs of this agent, all versions together, may use in a calendar month (UTC). Non-negative; 0 refuses every run; null means no limit.
+  """
+  monthlyTokenLimit: GraphQLInt
+  """
+  Instant the agent was created. Set automatically.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Instant of the last change of the agent. Set automatically.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Column required by the module contract. Not used: a delete removes the row.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateAgentInput {
+  id: ID!
+  threshold: GraphQLInt!
+  monthlyTokenLimit: GraphQLInt
+}
+
+input ToolsUpdateAgentByIdInput {
+  id: ID!
+  threshold: GraphQLInt
+  monthlyTokenLimit: GraphQLInt
+}
+
+input ToolsUpdateAgentsInput {
+  id: ID
+  threshold: GraphQLInt
+  monthlyTokenLimit: GraphQLInt
+}
+type Query {
+  toolsFindAgent(query: QueryStatementInput, constraint: QueryStatementInput): ToolsAgent
+
+  toolsFindAgentById(id: ID, constraint: QueryStatementInput): ToolsAgent
+
+  toolsGetAgents(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsAgent]!
+
+  toolsPaginateAgents(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+
+  # additionalApis
+  toolsGetUsageAgent(
+    id: ID!
+    from: GraphQLISODateTime!
+    to: GraphQLISODateTime!
+    constraint: QueryStatementInput
+  ): ToolsAgentUsageFigures!
+}
+
+"""
+Figures of the runs of an agent: never their content.
+"""
+type ToolsAgentUsageFigures {
+  """
+  One row per version with runs in the period.
+  """
+  versions: [ToolsAgentVersionFigures!]!
+  """
+  Input and output tokens of the current calendar month (UTC).
+  """
+  monthTokens: GraphQLFloat!
+  monthlyTokenLimit: GraphQLInt
+  isLimitReached: Boolean!
+}
+
+type ToolsAgentVersionFigures {
+  versionId: ID!
+  """
+  Major and minor number of the version.
+  """
+  version: GraphQLString!
+  runs: GraphQLInt!
+  failures: GraphQLInt!
+  medianDurationMs: GraphQLFloat
+  p95DurationMs: GraphQLFloat
+  inputTokens: GraphQLFloat!
+  outputTokens: GraphQLFloat!
+}
+
+type Mutation {
+  toolsUpdateAgentById(
+    payload: ToolsUpdateAgentByIdInput!
+    constraint: QueryStatementInput
+  ): ToolsAgent
+}

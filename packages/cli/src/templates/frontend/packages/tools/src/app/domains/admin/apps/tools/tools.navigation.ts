@@ -114,6 +114,13 @@ export const toolsNavigation: NavItem[] = [
           },
         ],
       },
+      {
+        title: 'Agents',
+        translation: 'navigation.Agents',
+        url: '/tools/agent',
+        icon: 'lucideBot',
+        permission: 'tools.agent.access',
+      },
     ],
   },
 ];

@@ -177,6 +177,7 @@ describe('BusinessPartnerPortalExtractionStepTwoContextService', () => {
     expect(request.document).toEqual({
       content: Buffer.from('%PDF'),
       mediaType: 'application/pdf',
+      reference: 'doc-1',
     });
   });
 

@@ -20,7 +20,7 @@ The system SHALL expose the file manager to other bounded contexts through a hex
 
 ### Requirement: Zero-leak adapter registration
 
-The system SHALL follow the zero-leak cross-BC variant: the adapter lives at `@bridges/storage-account/file-manager/adapters/`, is registered as a provider inside `StorageAccountModule`, and `StorageAccountModule` exports ONLY the adapter (the internal `StorageAccountFileManagerService` is never exported). The bridge entry maps the token to the adapter with `useExisting` and is registered in `BridgesModule`, whose `exports` publishes the token. The adapter SHALL use canonical `@api/graphql` types with no `as unknown as` double cast, per HR-ACL-001.
+The system SHALL follow the zero-leak cross-BC variant: the adapter lives at `@bridges/storage-account/file-manager/adapters/`, is registered as a provider inside `StorageAccountModule`, and `StorageAccountModule` exports ONLY the adapter (the internal `StorageAccountFileManagerService` is never exported). The bridge entry maps the token to the adapter with `useExisting` and is registered in `BridgesModule`, whose `exports` publishes the token. The adapter SHALL use canonical `@api/graphql` types with no `as unknown as` double cast, per HR-ACL-002.
 
 #### Scenario: Internal service is not exported
 
@@ -49,7 +49,7 @@ The system SHALL expose the read-time signing capability to other bounded contex
 
 ### Requirement: Zero-leak signed-url adapter registration
 
-The system SHALL follow the zero-leak cross-BC variant for the signed-url port: the adapter `StorageAccountSignedUrlAdapter` lives at `@bridges/storage-account/signed-url/adapters/`, is registered as a provider inside `StorageAccountModule`, and `StorageAccountModule` exports ONLY the adapter (the internal `StorageAccountSharedAccessSignatureService` is never exported). The bridge entry SHALL map the `STORAGE_ACCOUNT_SIGNED_URL` token to the adapter with `useExisting` and be registered in `BridgesModule`, whose `exports` publishes the token. The adapter SHALL use canonical types with no `as unknown as` double cast, per HR-ACL-001, and the module barrel SHALL expose the port + token while the adapter lives in its `adapters/` sub-barrel, per HR-BARRELS-002.
+The system SHALL follow the zero-leak cross-BC variant for the signed-url port: the adapter `StorageAccountSignedUrlAdapter` lives at `@bridges/storage-account/signed-url/adapters/`, is registered as a provider inside `StorageAccountModule`, and `StorageAccountModule` exports ONLY the adapter (the internal `StorageAccountSharedAccessSignatureService` is never exported). The bridge entry SHALL map the `STORAGE_ACCOUNT_SIGNED_URL` token to the adapter with `useExisting` and be registered in `BridgesModule`, whose `exports` publishes the token. The adapter SHALL use canonical types with no `as unknown as` double cast, per HR-ACL-002, and the module barrel SHALL expose the port + token while the adapter lives in its `adapters/` sub-barrel, per HR-BARRELS-002.
 
 #### Scenario: Internal SAS service is not exported
 

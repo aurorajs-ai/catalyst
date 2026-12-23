@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-23T05:54:51.531Z",
-  "totalFiles": 45,
-  "totalRules": 395,
-  "activeRules": 259,
-  "derogatedRules": 136,
+  "generatedAt": "2026-12-23T17:24:00.558Z",
+  "totalFiles": 46,
+  "totalRules": 406,
+  "activeRules": 267,
+  "derogatedRules": 139,
   "proposedRules": 0,
   "byId": {
     "BR-AUDITING-DATA-CHANGE-001": {
@@ -2348,7 +2348,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-003": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-003",
@@ -2459,7 +2459,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-011": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-011",
@@ -2570,7 +2570,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-017": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-017",
@@ -2681,7 +2681,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-018": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-018",
@@ -2792,7 +2792,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-021": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-021",
@@ -2903,7 +2903,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-040": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-040",
@@ -3014,7 +3014,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-041": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-041",
@@ -3125,7 +3125,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-042": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-042",
@@ -3236,7 +3236,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-043": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-043",
@@ -3347,7 +3347,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-047": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-047",
@@ -3458,7 +3458,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-048": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-048",
@@ -3569,7 +3569,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-050": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-050",
@@ -3680,7 +3680,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-051": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-051",
@@ -3791,7 +3791,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-052": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-052",
@@ -3902,7 +3902,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-053": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-053",
@@ -4013,7 +4013,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-055": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-055",
@@ -4124,7 +4124,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-056": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-056",
@@ -4235,7 +4235,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-057": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-057",
@@ -4346,7 +4346,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-058": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-058",
@@ -4457,7 +4457,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-059": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-059",
@@ -4568,7 +4568,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-063": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-063",
@@ -4679,7 +4679,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-065": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-065",
@@ -4790,7 +4790,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-066": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-066",
@@ -4901,7 +4901,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-068": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-068",
@@ -5012,11 +5012,11 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-069": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-069",
-      "title": "Extiende -017: `extractedData.doubt` guarda los motivos de duda del paso 1 y la revisión del paso 2, y `extractedData.readings` una entrada por cada lectura de un modelo con su modelo y la versión de su prompt",
+      "title": "Extiende -017: `extractedData.doubt` guarda los motivos de duda del paso 1 y la revisión del paso 2, y `extractedData.readings` una entrada por cada lectura de un modelo con su agente, su versión, su ejecución y su modelo",
       "filePath": "blueprint/business-partner-portal/business-rules/purchase-invoice-header.md",
       "bounded_contexts": [
         "business-partner-portal"
@@ -5123,7 +5123,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-072": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-072",
@@ -5234,7 +5234,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-074": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-074",
@@ -5345,7 +5345,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-075": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-075",
@@ -5456,7 +5456,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-076": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-076",
@@ -5567,7 +5567,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-078": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-078",
@@ -5678,7 +5678,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-079": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-079",
@@ -5789,7 +5789,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-080": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-080",
@@ -5900,7 +5900,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-082": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-082",
@@ -6011,7 +6011,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-083": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-083",
@@ -6122,7 +6122,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-084": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-084",
@@ -6233,7 +6233,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-085": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-085",
@@ -6344,7 +6344,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-086": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-086",
@@ -6455,7 +6455,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-087": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-087",
@@ -6566,11 +6566,11 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-090": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-090",
-      "title": "Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-022: borrar una factura borra también sus líneas, los impuestos de esas líneas, su desglose y sus trazas, en la misma transacción; las decisiones del motor y el historial de estados de la factura se conservan",
+      "title": "Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-022: borrar una factura borra también sus líneas, los impuestos de esas líneas, su desglose y sus trazas, en la misma transacción; las decisiones del motor y el historial de estados de la factura se conservan; también borra el contenido de las ejecuciones de agente que leyeron su documento, con sus correcciones y casos de prueba",
       "filePath": "blueprint/business-partner-portal/business-rules/purchase-invoice-header.md",
       "bounded_contexts": [
         "business-partner-portal"
@@ -6677,7 +6677,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-091": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-091",
@@ -6788,7 +6788,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-PURCHASE-INVOICE-HEADER-092": {
       "id": "BR-BPP-PURCHASE-INVOICE-HEADER-092",
@@ -6899,7 +6899,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-14"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-001": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -6915,7 +6915,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -6988,7 +6988,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-002": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-002",
@@ -7004,7 +7004,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7077,7 +7077,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-003": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -7093,7 +7093,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7166,7 +7166,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-009": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-009",
@@ -7182,7 +7182,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7255,7 +7255,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-011": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-011",
@@ -7271,7 +7271,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7344,7 +7344,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-016": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-016",
@@ -7360,7 +7360,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7433,7 +7433,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-017": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-017",
@@ -7449,7 +7449,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7522,7 +7522,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-019": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-019",
@@ -7538,7 +7538,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7611,7 +7611,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-020": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-020",
@@ -7627,7 +7627,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7700,7 +7700,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-021": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-021",
@@ -7716,7 +7716,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7789,7 +7789,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-022": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-022",
@@ -7805,7 +7805,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7878,96 +7878,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
-    },
-    "BR-BPP-SUPPLIER-DOCUMENT-026": {
-      "id": "BR-BPP-SUPPLIER-DOCUMENT-026",
-      "title": "Sustituye a BR-BPP-SUPPLIER-DOCUMENT-014: el job de extracción no lee umbrales; el adaptador del paso 1 lee el modelo de `businessPartnerPortal.extractionStepOne.model` en cada llamada y, sin valor, el job falla con `CONFIG_INVALID` sin reintentos; los campos adicionales salen de las definiciones activas de campos personalizados",
-      "filePath": "blueprint/business-partner-portal/business-rules/supplier-document.md",
-      "bounded_contexts": [
-        "business-partner-portal"
-      ],
-      "aggregates": [
-        "business-partner-portal/supplier-document"
-      ],
-      "paths": [
-        "backend/src/@app/business-partner-portal/supplier-document/**",
-        "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
-        "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
-        "backend/src/@api/business-partner-portal/supplier-document/**",
-        "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
-      ],
-      "keywords": [
-        "supplier document",
-        "documento de proveedor",
-        "private file",
-        "archivo privado",
-        "signed url",
-        "url firmada",
-        "short ttl",
-        "expiración corta",
-        "file visibility",
-        "visibilidad de archivo",
-        "download link",
-        "enlace de descarga",
-        "supplier document status",
-        "estado de documento de proveedor",
-        "validate supplier document",
-        "validar documento de proveedor",
-        "reject supplier document",
-        "rechazar documento de proveedor",
-        "recover supplier document",
-        "recuperar documento de proveedor",
-        "validation transition guard",
-        "guard de transición de validación",
-        "recovery transition guard",
-        "guard de transición de recuperación",
-        "rejection notes cleanup",
-        "limpieza de notas de rechazo",
-        "one to one purchase invoice",
-        "uno a uno factura de compra",
-        "unique purchase invoice link",
-        "vínculo único con factura de compra",
-        "duplicate link guard",
-        "guard de vínculo duplicado",
-        "raw received document",
-        "documento recibido en bruto",
-        "reception channel",
-        "canal de recepción",
-        "legal entity",
-        "sociedad",
-        "ocr data write once",
-        "extraction job",
-        "job de extracción",
-        "classification",
-        "clasificación",
-        "doubt check",
-        "comprobación de duda",
-        "extraction step one",
-        "paso 1 de la extracción",
-        "global discount line",
-        "línea de descuento global",
-        "discarded document",
-        "documento descartado",
-        "extraction retry",
-        "reintento de extracción",
-        "missing configuration",
-        "configuración ausente",
-        "reception service",
-        "servicio de recepción",
-        "ocrData de solo lectura",
-        "read-only ocrData",
-        "unidentified document",
-        "documento sin identificar",
-        "purchase invoice creation",
-        "creación de la factura de compra",
-        "single transaction",
-        "transacción única"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-033": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-033",
@@ -7983,7 +7894,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8056,7 +7967,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-028": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-028",
@@ -8072,7 +7983,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8145,7 +8056,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-031": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -8161,7 +8072,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8234,7 +8145,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-032": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-032",
@@ -8250,7 +8161,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8323,7 +8234,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-034": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-034",
@@ -8339,7 +8250,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8412,7 +8323,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-035": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-035",
@@ -8428,7 +8339,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8501,7 +8412,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-036": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-036",
@@ -8517,7 +8428,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8590,7 +8501,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-037": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-037",
@@ -8606,7 +8517,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8679,7 +8590,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-038": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-038",
@@ -8695,7 +8606,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8768,7 +8679,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-040": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-040",
@@ -8784,7 +8695,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8857,7 +8768,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-041": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-041",
@@ -8873,7 +8784,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8946,7 +8857,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-042": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-042",
@@ -8962,7 +8873,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -9035,7 +8946,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-043": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-043",
@@ -9051,7 +8962,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -9124,7 +9035,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-044": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-044",
@@ -9140,7 +9051,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -9213,7 +9124,96 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-03"
+      "last_updated": "2026-12-23"
+    },
+    "BR-BPP-SUPPLIER-DOCUMENT-045": {
+      "id": "BR-BPP-SUPPLIER-DOCUMENT-045",
+      "title": "Sustituye a BR-BPP-SUPPLIER-DOCUMENT-026: el job de extracción no lee umbrales ni el modelo de key-value; la versión activa del agente `invoice-step-one` elige proveedor y modelo, y un fallo que repetir no arregla deja el job en `CONFIG_INVALID` sin reintentos; los campos adicionales salen de las definiciones activas de campos personalizados",
+      "filePath": "blueprint/business-partner-portal/business-rules/supplier-document.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/supplier-document"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/supplier-document/**",
+        "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
+        "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
+        "backend/src/@app/business-partner-portal/agents/**",
+        "backend/src/@api/business-partner-portal/supplier-document/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
+      ],
+      "keywords": [
+        "supplier document",
+        "documento de proveedor",
+        "private file",
+        "archivo privado",
+        "signed url",
+        "url firmada",
+        "short ttl",
+        "expiración corta",
+        "file visibility",
+        "visibilidad de archivo",
+        "download link",
+        "enlace de descarga",
+        "supplier document status",
+        "estado de documento de proveedor",
+        "validate supplier document",
+        "validar documento de proveedor",
+        "reject supplier document",
+        "rechazar documento de proveedor",
+        "recover supplier document",
+        "recuperar documento de proveedor",
+        "validation transition guard",
+        "guard de transición de validación",
+        "recovery transition guard",
+        "guard de transición de recuperación",
+        "rejection notes cleanup",
+        "limpieza de notas de rechazo",
+        "one to one purchase invoice",
+        "uno a uno factura de compra",
+        "unique purchase invoice link",
+        "vínculo único con factura de compra",
+        "duplicate link guard",
+        "guard de vínculo duplicado",
+        "raw received document",
+        "documento recibido en bruto",
+        "reception channel",
+        "canal de recepción",
+        "legal entity",
+        "sociedad",
+        "ocr data write once",
+        "extraction job",
+        "job de extracción",
+        "classification",
+        "clasificación",
+        "doubt check",
+        "comprobación de duda",
+        "extraction step one",
+        "paso 1 de la extracción",
+        "global discount line",
+        "línea de descuento global",
+        "discarded document",
+        "documento descartado",
+        "extraction retry",
+        "reintento de extracción",
+        "missing configuration",
+        "configuración ausente",
+        "reception service",
+        "servicio de recepción",
+        "ocrData de solo lectura",
+        "read-only ocrData",
+        "unidentified document",
+        "documento sin identificar",
+        "purchase invoice creation",
+        "creación de la factura de compra",
+        "single transaction",
+        "transacción única"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-23"
     },
     "BR-COMMON-LANG-001": {
       "id": "BR-COMMON-LANG-001",
@@ -16529,6 +16529,350 @@
       "severity": "blocking",
       "last_updated": "2026-10-08"
     },
+    "BR-TOOLS-AGENT-001": {
+      "id": "BR-TOOLS-AGENT-001",
+      "title": "Un cambio de forma exige una versión mayor nueva; el arranque falla si cambia una registrada",
+      "filePath": "blueprint/tools/business-rules/agent.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/agent"
+      ],
+      "paths": [
+        "blueprint/tools/agent*.module.yaml",
+        "backend/src/@app/tools/agent/**",
+        "backend/src/@app/tools/agent-*/**",
+        "backend/src/@api/tools/agent*/**",
+        "backend/src/@bridges/tools/agent/**"
+      ],
+      "keywords": [
+        "agente de IA",
+        "AI agent",
+        "versión de agente",
+        "agent version",
+        "versión mayor",
+        "major version",
+        "activación",
+        "activation",
+        "batería de pruebas",
+        "test battery",
+        "importar versión",
+        "import version",
+        "campo no guardable",
+        "not stored field",
+        "corrección",
+        "correction",
+        "caso de prueba",
+        "test case",
+        "límite mensual de tokens",
+        "monthly token limit"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-23"
+    },
+    "BR-TOOLS-AGENT-002": {
+      "id": "BR-TOOLS-AGENT-002",
+      "title": "Se ejecuta la versión menor activa de la versión mayor que espera el código, salvo versión fijada",
+      "filePath": "blueprint/tools/business-rules/agent.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/agent"
+      ],
+      "paths": [
+        "blueprint/tools/agent*.module.yaml",
+        "backend/src/@app/tools/agent/**",
+        "backend/src/@app/tools/agent-*/**",
+        "backend/src/@api/tools/agent*/**",
+        "backend/src/@bridges/tools/agent/**"
+      ],
+      "keywords": [
+        "agente de IA",
+        "AI agent",
+        "versión de agente",
+        "agent version",
+        "versión mayor",
+        "major version",
+        "activación",
+        "activation",
+        "batería de pruebas",
+        "test battery",
+        "importar versión",
+        "import version",
+        "campo no guardable",
+        "not stored field",
+        "corrección",
+        "correction",
+        "caso de prueba",
+        "test case",
+        "límite mensual de tokens",
+        "monthly token limit"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-23"
+    },
+    "BR-TOOLS-AGENT-003": {
+      "id": "BR-TOOLS-AGENT-003",
+      "title": "Una versión activada es inmutable y nunca se borra; solo se borra un borrador que nunca estuvo activo",
+      "filePath": "blueprint/tools/business-rules/agent.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/agent"
+      ],
+      "paths": [
+        "blueprint/tools/agent*.module.yaml",
+        "backend/src/@app/tools/agent/**",
+        "backend/src/@app/tools/agent-*/**",
+        "backend/src/@api/tools/agent*/**",
+        "backend/src/@bridges/tools/agent/**"
+      ],
+      "keywords": [
+        "agente de IA",
+        "AI agent",
+        "versión de agente",
+        "agent version",
+        "versión mayor",
+        "major version",
+        "activación",
+        "activation",
+        "batería de pruebas",
+        "test battery",
+        "importar versión",
+        "import version",
+        "campo no guardable",
+        "not stored field",
+        "corrección",
+        "correction",
+        "caso de prueba",
+        "test case",
+        "límite mensual de tokens",
+        "monthly token limit"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-23"
+    },
+    "BR-TOOLS-AGENT-004": {
+      "id": "BR-TOOLS-AGENT-004",
+      "title": "Activar sin una batería superada frente a la versión activa exige un motivo escrito",
+      "filePath": "blueprint/tools/business-rules/agent.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/agent"
+      ],
+      "paths": [
+        "blueprint/tools/agent*.module.yaml",
+        "backend/src/@app/tools/agent/**",
+        "backend/src/@app/tools/agent-*/**",
+        "backend/src/@api/tools/agent*/**",
+        "backend/src/@bridges/tools/agent/**"
+      ],
+      "keywords": [
+        "agente de IA",
+        "AI agent",
+        "versión de agente",
+        "agent version",
+        "versión mayor",
+        "major version",
+        "activación",
+        "activation",
+        "batería de pruebas",
+        "test battery",
+        "importar versión",
+        "import version",
+        "campo no guardable",
+        "not stored field",
+        "corrección",
+        "correction",
+        "caso de prueba",
+        "test case",
+        "límite mensual de tokens",
+        "monthly token limit"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-23"
+    },
+    "BR-TOOLS-AGENT-005": {
+      "id": "BR-TOOLS-AGENT-005",
+      "title": "Importar una versión que ya existe se rechaza",
+      "filePath": "blueprint/tools/business-rules/agent.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/agent"
+      ],
+      "paths": [
+        "blueprint/tools/agent*.module.yaml",
+        "backend/src/@app/tools/agent/**",
+        "backend/src/@app/tools/agent-*/**",
+        "backend/src/@api/tools/agent*/**",
+        "backend/src/@bridges/tools/agent/**"
+      ],
+      "keywords": [
+        "agente de IA",
+        "AI agent",
+        "versión de agente",
+        "agent version",
+        "versión mayor",
+        "major version",
+        "activación",
+        "activation",
+        "batería de pruebas",
+        "test battery",
+        "importar versión",
+        "import version",
+        "campo no guardable",
+        "not stored field",
+        "corrección",
+        "correction",
+        "caso de prueba",
+        "test case",
+        "límite mensual de tokens",
+        "monthly token limit"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-23"
+    },
+    "BR-TOOLS-AGENT-006": {
+      "id": "BR-TOOLS-AGENT-006",
+      "title": "Un campo marcado como no guardable no se escribe; si es de la entrada, su ejecución no puede ser un caso",
+      "filePath": "blueprint/tools/business-rules/agent.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/agent"
+      ],
+      "paths": [
+        "blueprint/tools/agent*.module.yaml",
+        "backend/src/@app/tools/agent/**",
+        "backend/src/@app/tools/agent-*/**",
+        "backend/src/@api/tools/agent*/**",
+        "backend/src/@bridges/tools/agent/**"
+      ],
+      "keywords": [
+        "agente de IA",
+        "AI agent",
+        "versión de agente",
+        "agent version",
+        "versión mayor",
+        "major version",
+        "activación",
+        "activation",
+        "batería de pruebas",
+        "test battery",
+        "importar versión",
+        "import version",
+        "campo no guardable",
+        "not stored field",
+        "corrección",
+        "correction",
+        "caso de prueba",
+        "test case",
+        "límite mensual de tokens",
+        "monthly token limit"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-23"
+    },
+    "BR-TOOLS-AGENT-007": {
+      "id": "BR-TOOLS-AGENT-007",
+      "title": "Una corrección solo entra en la batería cuando una persona la marca como fallo del agente",
+      "filePath": "blueprint/tools/business-rules/agent.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/agent"
+      ],
+      "paths": [
+        "blueprint/tools/agent*.module.yaml",
+        "backend/src/@app/tools/agent/**",
+        "backend/src/@app/tools/agent-*/**",
+        "backend/src/@api/tools/agent*/**",
+        "backend/src/@bridges/tools/agent/**"
+      ],
+      "keywords": [
+        "agente de IA",
+        "AI agent",
+        "versión de agente",
+        "agent version",
+        "versión mayor",
+        "major version",
+        "activación",
+        "activation",
+        "batería de pruebas",
+        "test battery",
+        "importar versión",
+        "import version",
+        "campo no guardable",
+        "not stored field",
+        "corrección",
+        "correction",
+        "caso de prueba",
+        "test case",
+        "límite mensual de tokens",
+        "monthly token limit"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-23"
+    },
+    "BR-TOOLS-AGENT-008": {
+      "id": "BR-TOOLS-AGENT-008",
+      "title": "Un agente que alcanza su límite mensual de tokens no llama al proveedor; las baterías no cuentan",
+      "filePath": "blueprint/tools/business-rules/agent.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/agent"
+      ],
+      "paths": [
+        "blueprint/tools/agent*.module.yaml",
+        "backend/src/@app/tools/agent/**",
+        "backend/src/@app/tools/agent-*/**",
+        "backend/src/@api/tools/agent*/**",
+        "backend/src/@bridges/tools/agent/**"
+      ],
+      "keywords": [
+        "agente de IA",
+        "AI agent",
+        "versión de agente",
+        "agent version",
+        "versión mayor",
+        "major version",
+        "activación",
+        "activation",
+        "batería de pruebas",
+        "test battery",
+        "importar versión",
+        "import version",
+        "campo no guardable",
+        "not stored field",
+        "corrección",
+        "correction",
+        "caso de prueba",
+        "test case",
+        "límite mensual de tokens",
+        "monthly token limit"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-23"
+    },
     "BR-TOOLS-ASSISTANT-CONVERSATION-001": {
       "id": "BR-TOOLS-ASSISTANT-CONVERSATION-001",
       "title": "Los turnos se borran de forma definitiva al superar la retención configurada, y leerlos exige un permiso propio",
@@ -16560,11 +16904,11 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
+      "last_updated": "2026-12-23"
     },
-    "BR-TOOLS-ASSISTANT-USAGE-POLICY-001": {
-      "id": "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
-      "title": "El límite mensual de una cuenta es el mayor entre las políticas de sus roles",
+    "BR-TOOLS-ASSISTANT-USAGE-POLICY-002": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-POLICY-002",
+      "title": "El límite mensual de una cuenta es el mayor entre las políticas de sus roles; sin política solo rige el límite del agente",
       "filePath": "blueprint/tools/business-rules/assistant-usage-policy.md",
       "bounded_contexts": [
         "tools"
@@ -16586,54 +16930,14 @@
         "monthly token limit",
         "límite efectivo",
         "effective limit",
-        "tope global",
-        "global cap",
+        "límite del agente",
+        "agent limit",
         "rol sin política",
         "role without policy"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-11-03"
-    },
-    "BR-TOOLS-ASSISTANT-USAGE-001": {
-      "id": "BR-TOOLS-ASSISTANT-USAGE-001",
-      "title": "Toda llamada al proveedor registra los tokens que este reporta; con el límite o el tope alcanzados no se llama",
-      "filePath": "blueprint/tools/business-rules/assistant-usage.md",
-      "bounded_contexts": [
-        "tools"
-      ],
-      "aggregates": [
-        "tools/assistant-usage"
-      ],
-      "paths": [
-        "blueprint/tools/assistant-usage.module.yaml",
-        "backend/src/@app/tools/assistant-usage/**",
-        "backend/src/@api/tools/assistant-usage/**",
-        "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
-        "frontend/src/app/domains/admin/apps/tools/assistant/**",
-        "frontend/src/@aurora/modules/assisted-form/**",
-        "frontend/src/@aurora/modules/guided-action/**",
-        "scripts/manual/compile.ts"
-      ],
-      "keywords": [
-        "uso del asistente",
-        "assistant usage",
-        "registro de tokens",
-        "token ledger",
-        "cuota",
-        "quota",
-        "tope global",
-        "global cap",
-        "límite de la cuenta",
-        "account limit",
-        "acciones guiadas",
-        "guided actions",
-        "proveedor",
-        "provider"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-12-21"
+      "last_updated": "2026-12-23"
     },
     "BR-TOOLS-ASSISTANT-USAGE-003": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-003",
@@ -16662,8 +16966,8 @@
         "token ledger",
         "cuota",
         "quota",
-        "tope global",
-        "global cap",
+        "límite del agente",
+        "agent limit",
         "límite de la cuenta",
         "account limit",
         "acciones guiadas",
@@ -16673,7 +16977,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-21"
+      "last_updated": "2026-12-23"
     },
     "BR-TOOLS-ASSISTANT-USAGE-004": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-004",
@@ -16702,8 +17006,8 @@
         "token ledger",
         "cuota",
         "quota",
-        "tope global",
-        "global cap",
+        "límite del agente",
+        "agent limit",
         "límite de la cuenta",
         "account limit",
         "acciones guiadas",
@@ -16713,7 +17017,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-21"
+      "last_updated": "2026-12-23"
     },
     "BR-TOOLS-ASSISTANT-USAGE-005": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -16742,8 +17046,8 @@
         "token ledger",
         "cuota",
         "quota",
-        "tope global",
-        "global cap",
+        "límite del agente",
+        "agent limit",
         "límite de la cuenta",
         "account limit",
         "acciones guiadas",
@@ -16753,7 +17057,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-21"
+      "last_updated": "2026-12-23"
     },
     "BR-TOOLS-ASSISTANT-USAGE-006": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-006",
@@ -16782,8 +17086,8 @@
         "token ledger",
         "cuota",
         "quota",
-        "tope global",
-        "global cap",
+        "límite del agente",
+        "agent limit",
         "límite de la cuenta",
         "account limit",
         "acciones guiadas",
@@ -16793,7 +17097,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-21"
+      "last_updated": "2026-12-23"
     },
     "BR-TOOLS-ASSISTANT-USAGE-010": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-010",
@@ -16822,8 +17126,8 @@
         "token ledger",
         "cuota",
         "quota",
-        "tope global",
-        "global cap",
+        "límite del agente",
+        "agent limit",
         "límite de la cuenta",
         "account limit",
         "acciones guiadas",
@@ -16833,7 +17137,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-21"
+      "last_updated": "2026-12-23"
     },
     "BR-TOOLS-ASSISTANT-USAGE-011": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-011",
@@ -16862,8 +17166,8 @@
         "token ledger",
         "cuota",
         "quota",
-        "tope global",
-        "global cap",
+        "límite del agente",
+        "agent limit",
         "límite de la cuenta",
         "account limit",
         "acciones guiadas",
@@ -16873,7 +17177,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-21"
+      "last_updated": "2026-12-23"
     },
     "BR-TOOLS-ASSISTANT-USAGE-012": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-012",
@@ -16902,8 +17206,8 @@
         "token ledger",
         "cuota",
         "quota",
-        "tope global",
-        "global cap",
+        "límite del agente",
+        "agent limit",
         "límite de la cuenta",
         "account limit",
         "acciones guiadas",
@@ -16913,7 +17217,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-21"
+      "last_updated": "2026-12-23"
     },
     "BR-TOOLS-ASSISTANT-USAGE-013": {
       "id": "BR-TOOLS-ASSISTANT-USAGE-013",
@@ -16942,8 +17246,8 @@
         "token ledger",
         "cuota",
         "quota",
-        "tope global",
-        "global cap",
+        "límite del agente",
+        "agent limit",
         "límite de la cuenta",
         "account limit",
         "acciones guiadas",
@@ -16953,7 +17257,47 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-21"
+      "last_updated": "2026-12-23"
+    },
+    "BR-TOOLS-ASSISTANT-USAGE-014": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-014",
+      "title": "Toda llamada consume los tokens que reporta; alcanzar el límite de la cuenta o el del agente rechaza la pregunta antes del proveedor",
+      "filePath": "blueprint/tools/business-rules/assistant-usage.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/assistant-usage"
+      ],
+      "paths": [
+        "blueprint/tools/assistant-usage.module.yaml",
+        "backend/src/@app/tools/assistant-usage/**",
+        "backend/src/@api/tools/assistant-usage/**",
+        "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
+        "frontend/src/app/domains/admin/apps/tools/assistant/**",
+        "frontend/src/@aurora/modules/assisted-form/**",
+        "frontend/src/@aurora/modules/guided-action/**",
+        "scripts/manual/compile.ts"
+      ],
+      "keywords": [
+        "uso del asistente",
+        "assistant usage",
+        "registro de tokens",
+        "token ledger",
+        "cuota",
+        "quota",
+        "límite del agente",
+        "agent limit",
+        "límite de la cuenta",
+        "account limit",
+        "acciones guiadas",
+        "guided actions",
+        "proveedor",
+        "provider"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-23"
     },
     "BR-TOOLS-CUSTOM-FIELD-001": {
       "id": "BR-TOOLS-CUSTOM-FIELD-001",
@@ -19865,6 +20209,27 @@
         ]
       }
     },
+    "BR-BPP-SUPPLIER-DOCUMENT-026": {
+      "id": "BR-BPP-SUPPLIER-DOCUMENT-026",
+      "title": "Sustituye a BR-BPP-SUPPLIER-DOCUMENT-014: el job de extracción no lee umbrales; el adaptador del paso 1 lee el modelo de `businessPartnerPortal.extractionStepOne.model` en cada llamada y, sin valor, el job falla con `CONFIG_INVALID` sin reintentos; los campos adicionales salen de las definiciones activas de campos personalizados",
+      "filePath": "blueprint/business-partner-portal/business-rules/_tombstones.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [],
+      "paths": [],
+      "keywords": [],
+      "state": "derogated",
+      "severity": "",
+      "last_updated": "2026-12-23",
+      "tombstone": {
+        "derogatedOn": "2026-12-23",
+        "change": "openspec/changes/archive/2026-12-23-add-agent-manager/",
+        "successors": [
+          "BR-BPP-SUPPLIER-DOCUMENT-045"
+        ]
+      }
+    },
     "BR-HUB-APP-ACCOUNT-003": {
       "id": "BR-HUB-APP-ACCOUNT-003",
       "title": "Alternar el favorito resetea el `sort` personal al cambiar de grupo",
@@ -20785,6 +21150,48 @@
         "change": "openspec/changes/archive/2026-12-02-add-table-views-manager/",
         "successors": []
       }
+    },
+    "BR-TOOLS-ASSISTANT-USAGE-001": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-001",
+      "title": "Toda llamada al proveedor registra los tokens que este reporta; con el límite o el tope alcanzados no se llama",
+      "filePath": "blueprint/tools/business-rules/_tombstones.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [],
+      "paths": [],
+      "keywords": [],
+      "state": "derogated",
+      "severity": "",
+      "last_updated": "2026-12-23",
+      "tombstone": {
+        "derogatedOn": "2026-12-23",
+        "change": "openspec/changes/archive/2026-12-23-add-agent-manager/",
+        "successors": [
+          "BR-TOOLS-ASSISTANT-USAGE-014"
+        ]
+      }
+    },
+    "BR-TOOLS-ASSISTANT-USAGE-POLICY-001": {
+      "id": "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
+      "title": "El límite mensual de una cuenta es el mayor entre las políticas de sus roles",
+      "filePath": "blueprint/tools/business-rules/_tombstones.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [],
+      "paths": [],
+      "keywords": [],
+      "state": "derogated",
+      "severity": "",
+      "last_updated": "2026-12-23",
+      "tombstone": {
+        "derogatedOn": "2026-12-23",
+        "change": "openspec/changes/archive/2026-12-23-add-agent-manager/",
+        "successors": [
+          "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
+        ]
+      }
     }
   },
   "byBoundedContext": {
@@ -20899,7 +21306,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -20914,6 +21320,7 @@
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
       "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045",
       "BR-TOOLS-FILE-STORAGE-001",
       "BR-TOOLS-FILE-STORAGE-002",
       "BR-TOOLS-FILE-STORAGE-003",
@@ -21083,9 +21490,16 @@
       "BR-SAP-PULL-SOURCE-003"
     ],
     "tools": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008",
       "BR-TOOLS-ASSISTANT-CONVERSATION-001",
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
-      "BR-TOOLS-ASSISTANT-USAGE-001",
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -21094,6 +21508,7 @@
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
       "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014",
       "BR-TOOLS-CUSTOM-FIELD-001",
       "BR-TOOLS-CUSTOM-FIELD-004",
       "BR-TOOLS-CUSTOM-FIELD-005",
@@ -21557,7 +21972,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -21571,7 +21985,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "common/lang": [
       "BR-COMMON-LANG-001",
@@ -21844,14 +22259,23 @@
       "BR-SAP-PULL-SOURCE-002",
       "BR-SAP-PULL-SOURCE-003"
     ],
+    "tools/agent": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
     "tools/assistant-conversation": [
       "BR-TOOLS-ASSISTANT-CONVERSATION-001"
     ],
     "tools/assistant-usage-policy": [
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
     ],
     "tools/assistant-usage": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -21859,7 +22283,8 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "tools/custom-field-definition": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -22673,7 +23098,6 @@
     "proveedor": [
       "BR-BPP-001",
       "BR-BPP-002",
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -22681,7 +23105,8 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "iam tenant provisioning": [
       "BR-BPP-001",
@@ -22856,7 +23281,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -22870,7 +23294,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "sociedad": [
       "BR-BPP-LEGAL-ENTITY-004",
@@ -22885,7 +23310,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -22899,7 +23323,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "configuration complete": [
       "BR-BPP-LEGAL-ENTITY-004"
@@ -26232,7 +26657,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26246,7 +26670,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26260,7 +26685,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26274,7 +26698,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "private file": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26288,7 +26713,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26302,7 +26726,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "archivo privado": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26316,7 +26741,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26330,7 +26754,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "signed url": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26344,7 +26769,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26358,7 +26782,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "url firmada": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26372,7 +26797,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26386,7 +26810,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "short ttl": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26400,7 +26825,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26414,7 +26838,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "expiración corta": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26428,7 +26853,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26442,7 +26866,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "file visibility": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26456,7 +26881,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26470,7 +26894,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "visibilidad de archivo": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26484,7 +26909,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26498,7 +26922,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "download link": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26512,7 +26937,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26526,7 +26950,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "enlace de descarga": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26540,7 +26965,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26554,7 +26978,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "supplier document status": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26568,7 +26993,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26582,7 +27006,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "estado de documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26596,7 +27021,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26610,7 +27034,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "validate supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26624,7 +27049,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26638,7 +27062,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "validar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26652,7 +27077,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26666,7 +27090,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "reject supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26680,7 +27105,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26694,7 +27118,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "rechazar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26708,7 +27133,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26722,7 +27146,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "recover supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26736,7 +27161,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26750,7 +27174,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "recuperar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26764,7 +27189,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26778,7 +27202,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "validation transition guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26792,7 +27217,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26806,7 +27230,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "guard de transición de validación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26820,7 +27245,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26834,7 +27258,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "recovery transition guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26848,7 +27273,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26862,7 +27286,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "guard de transición de recuperación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26876,7 +27301,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26890,7 +27314,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "rejection notes cleanup": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26904,7 +27329,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26918,7 +27342,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "limpieza de notas de rechazo": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26932,7 +27357,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26946,7 +27370,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "one to one purchase invoice": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26960,7 +27385,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -26974,7 +27398,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "uno a uno factura de compra": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -26988,7 +27413,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27002,7 +27426,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "unique purchase invoice link": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27016,7 +27441,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27030,7 +27454,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "vínculo único con factura de compra": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27044,7 +27469,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27058,7 +27482,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "duplicate link guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27072,7 +27497,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27086,7 +27510,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "guard de vínculo duplicado": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27100,7 +27525,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27114,7 +27538,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "raw received document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27128,7 +27553,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27142,7 +27566,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "documento recibido en bruto": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27156,7 +27581,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27170,7 +27594,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "reception channel": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27184,7 +27609,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27198,7 +27622,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "canal de recepción": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27212,7 +27637,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27226,7 +27650,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "ocr data write once": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27240,7 +27665,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27254,7 +27678,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "extraction job": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27268,7 +27693,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27282,7 +27706,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "job de extracción": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27296,7 +27721,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27310,7 +27734,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "classification": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27324,7 +27749,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27338,7 +27762,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "clasificación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27352,7 +27777,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27366,7 +27790,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "doubt check": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27380,7 +27805,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27394,7 +27818,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "comprobación de duda": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27408,7 +27833,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27422,7 +27846,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "extraction step one": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27436,7 +27861,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27450,7 +27874,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "paso 1 de la extracción": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27464,7 +27889,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27478,7 +27902,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "global discount line": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27492,7 +27917,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27506,7 +27930,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "línea de descuento global": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27520,7 +27945,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27534,7 +27958,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "discarded document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27548,7 +27973,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27562,7 +27986,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "documento descartado": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27576,7 +28001,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27590,7 +28014,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "extraction retry": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27604,7 +28029,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27618,7 +28042,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "reintento de extracción": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27632,7 +28057,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27646,7 +28070,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "missing configuration": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27660,7 +28085,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27674,7 +28098,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "configuración ausente": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27688,7 +28113,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27702,7 +28126,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "reception service": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27716,7 +28141,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27730,7 +28154,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "servicio de recepción": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27744,7 +28169,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27758,7 +28182,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "ocrdata de solo lectura": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27772,7 +28197,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27786,7 +28210,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "read-only ocrdata": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27800,7 +28225,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27814,7 +28238,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "unidentified document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27828,7 +28253,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27842,7 +28266,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "documento sin identificar": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27856,7 +28281,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27870,7 +28294,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "purchase invoice creation": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27884,7 +28309,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27898,7 +28322,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "creación de la factura de compra": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27912,7 +28337,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27926,7 +28350,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "single transaction": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27940,7 +28365,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27954,7 +28378,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "transacción única": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
@@ -27968,7 +28393,6 @@
       "BR-BPP-SUPPLIER-DOCUMENT-020",
       "BR-BPP-SUPPLIER-DOCUMENT-021",
       "BR-BPP-SUPPLIER-DOCUMENT-022",
-      "BR-BPP-SUPPLIER-DOCUMENT-026",
       "BR-BPP-SUPPLIER-DOCUMENT-033",
       "BR-BPP-SUPPLIER-DOCUMENT-028",
       "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -27982,7 +28406,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-041",
       "BR-BPP-SUPPLIER-DOCUMENT-042",
       "BR-BPP-SUPPLIER-DOCUMENT-043",
-      "BR-BPP-SUPPLIER-DOCUMENT-044"
+      "BR-BPP-SUPPLIER-DOCUMENT-044",
+      "BR-BPP-SUPPLIER-DOCUMENT-045"
     ],
     "catálogo de idiomas": [
       "BR-COMMON-LANG-001",
@@ -32416,6 +32841,208 @@
       "BR-SAP-PULL-SOURCE-002",
       "BR-SAP-PULL-SOURCE-003"
     ],
+    "agente de ia": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "ai agent": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "versión de agente": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "agent version": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "versión mayor": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "major version": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "activación": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "activation": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "batería de pruebas": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "test battery": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "importar versión": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "import version": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "campo no guardable": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "not stored field": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "corrección": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "correction": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "caso de prueba": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "test case": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008"
+    ],
+    "límite mensual de tokens": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008",
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
+    ],
+    "monthly token limit": [
+      "BR-TOOLS-AGENT-001",
+      "BR-TOOLS-AGENT-002",
+      "BR-TOOLS-AGENT-003",
+      "BR-TOOLS-AGENT-004",
+      "BR-TOOLS-AGENT-005",
+      "BR-TOOLS-AGENT-006",
+      "BR-TOOLS-AGENT-007",
+      "BR-TOOLS-AGENT-008",
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
+    ],
     "conversación del asistente": [
       "BR-TOOLS-ASSISTANT-CONVERSATION-001"
     ],
@@ -32444,26 +33071,19 @@
       "BR-TOOLS-ASSISTANT-CONVERSATION-001"
     ],
     "política de uso del asistente": [
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
     ],
     "assistant usage policy": [
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
-    ],
-    "límite mensual de tokens": [
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
-    ],
-    "monthly token limit": [
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
     ],
     "límite efectivo": [
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
     ],
     "effective limit": [
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
     ],
-    "tope global": [
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
-      "BR-TOOLS-ASSISTANT-USAGE-001",
+    "límite del agente": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32471,11 +33091,11 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
-    "global cap": [
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001",
-      "BR-TOOLS-ASSISTANT-USAGE-001",
+    "agent limit": [
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32483,16 +33103,16 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "rol sin política": [
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
     ],
     "role without policy": [
-      "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+      "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
     ],
     "uso del asistente": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32500,10 +33120,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "assistant usage": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32511,10 +33131,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "registro de tokens": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32522,10 +33142,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "token ledger": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32533,10 +33153,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "cuota": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32544,10 +33164,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "quota": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32555,10 +33175,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "límite de la cuenta": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32566,10 +33186,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "account limit": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32577,10 +33197,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "acciones guiadas": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32588,10 +33208,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "guided actions": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32599,10 +33219,10 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "provider": [
-      "BR-TOOLS-ASSISTANT-USAGE-001",
       "BR-TOOLS-ASSISTANT-USAGE-003",
       "BR-TOOLS-ASSISTANT-USAGE-004",
       "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -32610,7 +33230,8 @@
       "BR-TOOLS-ASSISTANT-USAGE-010",
       "BR-TOOLS-ASSISTANT-USAGE-011",
       "BR-TOOLS-ASSISTANT-USAGE-012",
-      "BR-TOOLS-ASSISTANT-USAGE-013"
+      "BR-TOOLS-ASSISTANT-USAGE-013",
+      "BR-TOOLS-ASSISTANT-USAGE-014"
     ],
     "campos personalizados": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -33765,7 +34386,6 @@
         "BR-BPP-SUPPLIER-DOCUMENT-020",
         "BR-BPP-SUPPLIER-DOCUMENT-021",
         "BR-BPP-SUPPLIER-DOCUMENT-022",
-        "BR-BPP-SUPPLIER-DOCUMENT-026",
         "BR-BPP-SUPPLIER-DOCUMENT-033",
         "BR-BPP-SUPPLIER-DOCUMENT-028",
         "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -33779,7 +34399,8 @@
         "BR-BPP-SUPPLIER-DOCUMENT-041",
         "BR-BPP-SUPPLIER-DOCUMENT-042",
         "BR-BPP-SUPPLIER-DOCUMENT-043",
-        "BR-BPP-SUPPLIER-DOCUMENT-044"
+        "BR-BPP-SUPPLIER-DOCUMENT-044",
+        "BR-BPP-SUPPLIER-DOCUMENT-045"
       ]
     },
     {
@@ -34783,7 +35404,6 @@
         "BR-BPP-SUPPLIER-DOCUMENT-020",
         "BR-BPP-SUPPLIER-DOCUMENT-021",
         "BR-BPP-SUPPLIER-DOCUMENT-022",
-        "BR-BPP-SUPPLIER-DOCUMENT-026",
         "BR-BPP-SUPPLIER-DOCUMENT-033",
         "BR-BPP-SUPPLIER-DOCUMENT-028",
         "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -34797,7 +35417,8 @@
         "BR-BPP-SUPPLIER-DOCUMENT-041",
         "BR-BPP-SUPPLIER-DOCUMENT-042",
         "BR-BPP-SUPPLIER-DOCUMENT-043",
-        "BR-BPP-SUPPLIER-DOCUMENT-044"
+        "BR-BPP-SUPPLIER-DOCUMENT-044",
+        "BR-BPP-SUPPLIER-DOCUMENT-045"
       ]
     },
     {
@@ -34814,7 +35435,6 @@
         "BR-BPP-SUPPLIER-DOCUMENT-020",
         "BR-BPP-SUPPLIER-DOCUMENT-021",
         "BR-BPP-SUPPLIER-DOCUMENT-022",
-        "BR-BPP-SUPPLIER-DOCUMENT-026",
         "BR-BPP-SUPPLIER-DOCUMENT-033",
         "BR-BPP-SUPPLIER-DOCUMENT-028",
         "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -34828,11 +35448,12 @@
         "BR-BPP-SUPPLIER-DOCUMENT-041",
         "BR-BPP-SUPPLIER-DOCUMENT-042",
         "BR-BPP-SUPPLIER-DOCUMENT-043",
-        "BR-BPP-SUPPLIER-DOCUMENT-044"
+        "BR-BPP-SUPPLIER-DOCUMENT-044",
+        "BR-BPP-SUPPLIER-DOCUMENT-045"
       ]
     },
     {
-      "pattern": "backend/src/@app/business-partner-portal/anthropic/**",
+      "pattern": "backend/src/@app/business-partner-portal/agents/**",
       "ruleIds": [
         "BR-BPP-SUPPLIER-DOCUMENT-001",
         "BR-BPP-SUPPLIER-DOCUMENT-002",
@@ -34845,7 +35466,6 @@
         "BR-BPP-SUPPLIER-DOCUMENT-020",
         "BR-BPP-SUPPLIER-DOCUMENT-021",
         "BR-BPP-SUPPLIER-DOCUMENT-022",
-        "BR-BPP-SUPPLIER-DOCUMENT-026",
         "BR-BPP-SUPPLIER-DOCUMENT-033",
         "BR-BPP-SUPPLIER-DOCUMENT-028",
         "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -34859,7 +35479,8 @@
         "BR-BPP-SUPPLIER-DOCUMENT-041",
         "BR-BPP-SUPPLIER-DOCUMENT-042",
         "BR-BPP-SUPPLIER-DOCUMENT-043",
-        "BR-BPP-SUPPLIER-DOCUMENT-044"
+        "BR-BPP-SUPPLIER-DOCUMENT-044",
+        "BR-BPP-SUPPLIER-DOCUMENT-045"
       ]
     },
     {
@@ -34876,7 +35497,6 @@
         "BR-BPP-SUPPLIER-DOCUMENT-020",
         "BR-BPP-SUPPLIER-DOCUMENT-021",
         "BR-BPP-SUPPLIER-DOCUMENT-022",
-        "BR-BPP-SUPPLIER-DOCUMENT-026",
         "BR-BPP-SUPPLIER-DOCUMENT-033",
         "BR-BPP-SUPPLIER-DOCUMENT-028",
         "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -34890,7 +35510,8 @@
         "BR-BPP-SUPPLIER-DOCUMENT-041",
         "BR-BPP-SUPPLIER-DOCUMENT-042",
         "BR-BPP-SUPPLIER-DOCUMENT-043",
-        "BR-BPP-SUPPLIER-DOCUMENT-044"
+        "BR-BPP-SUPPLIER-DOCUMENT-044",
+        "BR-BPP-SUPPLIER-DOCUMENT-045"
       ]
     },
     {
@@ -34907,7 +35528,6 @@
         "BR-BPP-SUPPLIER-DOCUMENT-020",
         "BR-BPP-SUPPLIER-DOCUMENT-021",
         "BR-BPP-SUPPLIER-DOCUMENT-022",
-        "BR-BPP-SUPPLIER-DOCUMENT-026",
         "BR-BPP-SUPPLIER-DOCUMENT-033",
         "BR-BPP-SUPPLIER-DOCUMENT-028",
         "BR-BPP-SUPPLIER-DOCUMENT-031",
@@ -34921,7 +35541,8 @@
         "BR-BPP-SUPPLIER-DOCUMENT-041",
         "BR-BPP-SUPPLIER-DOCUMENT-042",
         "BR-BPP-SUPPLIER-DOCUMENT-043",
-        "BR-BPP-SUPPLIER-DOCUMENT-044"
+        "BR-BPP-SUPPLIER-DOCUMENT-044",
+        "BR-BPP-SUPPLIER-DOCUMENT-045"
       ]
     },
     {
@@ -37618,6 +38239,71 @@
       ]
     },
     {
+      "pattern": "blueprint/tools/agent*.module.yaml",
+      "ruleIds": [
+        "BR-TOOLS-AGENT-001",
+        "BR-TOOLS-AGENT-002",
+        "BR-TOOLS-AGENT-003",
+        "BR-TOOLS-AGENT-004",
+        "BR-TOOLS-AGENT-005",
+        "BR-TOOLS-AGENT-006",
+        "BR-TOOLS-AGENT-007",
+        "BR-TOOLS-AGENT-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/agent/**",
+      "ruleIds": [
+        "BR-TOOLS-AGENT-001",
+        "BR-TOOLS-AGENT-002",
+        "BR-TOOLS-AGENT-003",
+        "BR-TOOLS-AGENT-004",
+        "BR-TOOLS-AGENT-005",
+        "BR-TOOLS-AGENT-006",
+        "BR-TOOLS-AGENT-007",
+        "BR-TOOLS-AGENT-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/agent-*/**",
+      "ruleIds": [
+        "BR-TOOLS-AGENT-001",
+        "BR-TOOLS-AGENT-002",
+        "BR-TOOLS-AGENT-003",
+        "BR-TOOLS-AGENT-004",
+        "BR-TOOLS-AGENT-005",
+        "BR-TOOLS-AGENT-006",
+        "BR-TOOLS-AGENT-007",
+        "BR-TOOLS-AGENT-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/tools/agent*/**",
+      "ruleIds": [
+        "BR-TOOLS-AGENT-001",
+        "BR-TOOLS-AGENT-002",
+        "BR-TOOLS-AGENT-003",
+        "BR-TOOLS-AGENT-004",
+        "BR-TOOLS-AGENT-005",
+        "BR-TOOLS-AGENT-006",
+        "BR-TOOLS-AGENT-007",
+        "BR-TOOLS-AGENT-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/tools/agent/**",
+      "ruleIds": [
+        "BR-TOOLS-AGENT-001",
+        "BR-TOOLS-AGENT-002",
+        "BR-TOOLS-AGENT-003",
+        "BR-TOOLS-AGENT-004",
+        "BR-TOOLS-AGENT-005",
+        "BR-TOOLS-AGENT-006",
+        "BR-TOOLS-AGENT-007",
+        "BR-TOOLS-AGENT-008"
+      ]
+    },
+    {
       "pattern": "blueprint/tools/assistant-conversation.module.yaml",
       "ruleIds": [
         "BR-TOOLS-ASSISTANT-CONVERSATION-001"
@@ -37650,37 +38336,36 @@
     {
       "pattern": "blueprint/tools/assistant-usage-policy.module.yaml",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+        "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
       ]
     },
     {
       "pattern": "backend/src/@app/tools/assistant-usage-policy/**",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+        "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
       ]
     },
     {
       "pattern": "backend/src/@api/tools/assistant-usage-policy/**",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+        "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
       ]
     },
     {
       "pattern": "backend/src/@app/tools/assistant-usage/application/quota/**",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+        "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/tools/assistant-usage-policy/**",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-POLICY-001"
+        "BR-TOOLS-ASSISTANT-USAGE-POLICY-002"
       ]
     },
     {
       "pattern": "blueprint/tools/assistant-usage.module.yaml",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -37688,13 +38373,13 @@
         "BR-TOOLS-ASSISTANT-USAGE-010",
         "BR-TOOLS-ASSISTANT-USAGE-011",
         "BR-TOOLS-ASSISTANT-USAGE-012",
-        "BR-TOOLS-ASSISTANT-USAGE-013"
+        "BR-TOOLS-ASSISTANT-USAGE-013",
+        "BR-TOOLS-ASSISTANT-USAGE-014"
       ]
     },
     {
       "pattern": "backend/src/@app/tools/assistant-usage/**",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -37702,13 +38387,13 @@
         "BR-TOOLS-ASSISTANT-USAGE-010",
         "BR-TOOLS-ASSISTANT-USAGE-011",
         "BR-TOOLS-ASSISTANT-USAGE-012",
-        "BR-TOOLS-ASSISTANT-USAGE-013"
+        "BR-TOOLS-ASSISTANT-USAGE-013",
+        "BR-TOOLS-ASSISTANT-USAGE-014"
       ]
     },
     {
       "pattern": "backend/src/@api/tools/assistant-usage/**",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -37716,13 +38401,13 @@
         "BR-TOOLS-ASSISTANT-USAGE-010",
         "BR-TOOLS-ASSISTANT-USAGE-011",
         "BR-TOOLS-ASSISTANT-USAGE-012",
-        "BR-TOOLS-ASSISTANT-USAGE-013"
+        "BR-TOOLS-ASSISTANT-USAGE-013",
+        "BR-TOOLS-ASSISTANT-USAGE-014"
       ]
     },
     {
       "pattern": "backend/src/@aurora/modules/manual/application/manual-catalog-section-reader.ts",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -37730,13 +38415,13 @@
         "BR-TOOLS-ASSISTANT-USAGE-010",
         "BR-TOOLS-ASSISTANT-USAGE-011",
         "BR-TOOLS-ASSISTANT-USAGE-012",
-        "BR-TOOLS-ASSISTANT-USAGE-013"
+        "BR-TOOLS-ASSISTANT-USAGE-013",
+        "BR-TOOLS-ASSISTANT-USAGE-014"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/tools/assistant/**",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -37744,13 +38429,13 @@
         "BR-TOOLS-ASSISTANT-USAGE-010",
         "BR-TOOLS-ASSISTANT-USAGE-011",
         "BR-TOOLS-ASSISTANT-USAGE-012",
-        "BR-TOOLS-ASSISTANT-USAGE-013"
+        "BR-TOOLS-ASSISTANT-USAGE-013",
+        "BR-TOOLS-ASSISTANT-USAGE-014"
       ]
     },
     {
       "pattern": "frontend/src/@aurora/modules/assisted-form/**",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -37758,13 +38443,13 @@
         "BR-TOOLS-ASSISTANT-USAGE-010",
         "BR-TOOLS-ASSISTANT-USAGE-011",
         "BR-TOOLS-ASSISTANT-USAGE-012",
-        "BR-TOOLS-ASSISTANT-USAGE-013"
+        "BR-TOOLS-ASSISTANT-USAGE-013",
+        "BR-TOOLS-ASSISTANT-USAGE-014"
       ]
     },
     {
       "pattern": "frontend/src/@aurora/modules/guided-action/**",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -37772,13 +38457,13 @@
         "BR-TOOLS-ASSISTANT-USAGE-010",
         "BR-TOOLS-ASSISTANT-USAGE-011",
         "BR-TOOLS-ASSISTANT-USAGE-012",
-        "BR-TOOLS-ASSISTANT-USAGE-013"
+        "BR-TOOLS-ASSISTANT-USAGE-013",
+        "BR-TOOLS-ASSISTANT-USAGE-014"
       ]
     },
     {
       "pattern": "scripts/manual/compile.ts",
       "ruleIds": [
-        "BR-TOOLS-ASSISTANT-USAGE-001",
         "BR-TOOLS-ASSISTANT-USAGE-003",
         "BR-TOOLS-ASSISTANT-USAGE-004",
         "BR-TOOLS-ASSISTANT-USAGE-005",
@@ -37786,7 +38471,8 @@
         "BR-TOOLS-ASSISTANT-USAGE-010",
         "BR-TOOLS-ASSISTANT-USAGE-011",
         "BR-TOOLS-ASSISTANT-USAGE-012",
-        "BR-TOOLS-ASSISTANT-USAGE-013"
+        "BR-TOOLS-ASSISTANT-USAGE-013",
+        "BR-TOOLS-ASSISTANT-USAGE-014"
       ]
     },
     {

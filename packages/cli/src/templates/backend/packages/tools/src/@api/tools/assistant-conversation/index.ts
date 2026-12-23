@@ -4,6 +4,7 @@
  */
 // 1 - export DTOs
 export { ToolsAssistantConversationDto } from './dto/tools-assistant-conversation.dto.js';
+export { ToolsCreateAssistantCaseDto } from './dto/tools-create-assistant-case.dto.js';
 export { ToolsRateAssistantAnswerDto } from './dto/tools-rate-assistant-answer.dto.js';
 export { ToolsReportAssistantActionDto } from './dto/tools-report-assistant-action.dto.js';
 export { ToolsUpdateAssistantConversationByIdDto } from './dto/tools-update-assistant-conversation-by-id.dto.js';
@@ -12,6 +13,7 @@ export { ToolsUpdateAssistantConversationsDto } from './dto/tools-update-assista
 // 2 - export controllers
 export {
   ToolsCountAssistantConversationController,
+  ToolsCreateAssistantCaseAssistantConversationController,
   ToolsFindAssistantConversationByIdController,
   ToolsFindAssistantConversationController,
   ToolsGetAssistantConversationsController,
@@ -26,6 +28,7 @@ export {
 // 3 - export resolvers
 export {
   ToolsCountAssistantConversationResolver,
+  ToolsCreateAssistantCaseAssistantConversationResolver,
   ToolsFindAssistantConversationByIdResolver,
   ToolsFindAssistantConversationResolver,
   ToolsGetAssistantConversationsResolver,
@@ -39,6 +42,7 @@ export {
 
 // 4 - import controllers
 import { ToolsCountAssistantConversationController } from './controllers/tools-count-assistant-conversation.controller.js';
+import { ToolsCreateAssistantCaseAssistantConversationController } from './controllers/tools-create-assistant-case-assistant-conversation.controller.js';
 import { ToolsFindAssistantConversationByIdController } from './controllers/tools-find-assistant-conversation-by-id.controller.js';
 import { ToolsFindAssistantConversationController } from './controllers/tools-find-assistant-conversation.controller.js';
 import { ToolsGetAssistantConversationsController } from './controllers/tools-get-assistant-conversations.controller.js';
@@ -51,6 +55,7 @@ import { ToolsSumAssistantConversationController } from './controllers/tools-sum
 
 // 5 - import resolvers
 import { ToolsCountAssistantConversationResolver } from './resolvers/tools-count-assistant-conversation.resolver.js';
+import { ToolsCreateAssistantCaseAssistantConversationResolver } from './resolvers/tools-create-assistant-case-assistant-conversation.resolver.js';
 import { ToolsFindAssistantConversationByIdResolver } from './resolvers/tools-find-assistant-conversation-by-id.resolver.js';
 import { ToolsFindAssistantConversationResolver } from './resolvers/tools-find-assistant-conversation.resolver.js';
 import { ToolsGetAssistantConversationsResolver } from './resolvers/tools-get-assistant-conversations.resolver.js';
@@ -72,6 +77,7 @@ export const ToolsAssistantConversationApiControllers = [
   ToolsMinAssistantConversationController,
   ToolsRateAssistantAnswerAssistantConversationController,
   ToolsReportAssistantActionAssistantConversationController,
+  ToolsCreateAssistantCaseAssistantConversationController,
 ];
 
 export const ToolsAssistantConversationApiResolvers = [
@@ -85,4 +91,5 @@ export const ToolsAssistantConversationApiResolvers = [
   ToolsMinAssistantConversationResolver,
   ToolsRateAssistantAnswerAssistantConversationResolver,
   ToolsReportAssistantActionAssistantConversationResolver,
+  ToolsCreateAssistantCaseAssistantConversationResolver,
 ];

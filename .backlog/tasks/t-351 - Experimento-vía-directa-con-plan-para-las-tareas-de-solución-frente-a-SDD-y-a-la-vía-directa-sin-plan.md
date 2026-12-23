@@ -3,11 +3,11 @@ id: T-351
 title: >-
   Experimento: vía directa con plan para las tareas de solución, frente a SDD y
   a la vía directa sin plan
-status: To Do
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-02T09:19:00Z'
-updated_date: '2026-12-21T19:11:59Z'
+updated_date: '2026-12-23T08:05:14Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -39,18 +39,18 @@ Files to touch: .backlog/docs/doc-10 - Línea-base-de-estadísticas-del-harness.
 <!-- AC:BEGIN -->
 - [x] #1 Medición base del histórico con el método de doc-14 (arreglos tras el merge contados a posteriori, rondas de judgment-day, hallazgos graves, tiempo de ciclo), por tier y por vía
 - [x] #2 Las 10 tareas de solución del experimento siguen doc-14 y están medidas con el mismo método
-- [ ] #3 En cada Complex del experimento, la comprobación de cobertura dice dónde quedó cada requisito de dominio (regla, proceso, CONTEXT.md o ninguno); framework y operación del desarrollador quedan fuera
-- [ ] #4 En cada tarea del experimento, el juez de conformidad verificó que cada criterio de dominio tiene su regla o su sección de CONTEXT.md en el PR
-- [ ] #5 doc-10 tiene una sección nueva con fecha que compara las tres vías y recomienda: mantener SDD, adoptar la vía nueva para soluciones o ampliar la medición
-- [ ] #6 Si la recomendación es la vía nueva, existe una tarea de seguimiento que cambia la tabla de triaje de CLAUDE.md y la skill catalyst-backlog
+- [x] #3 En cada Complex del experimento, la comprobación de cobertura dice dónde quedó cada requisito de dominio (regla, proceso, CONTEXT.md o ninguno); framework y operación del desarrollador quedan fuera
+- [x] #4 En cada tarea del experimento, el juez de conformidad verificó que cada criterio de dominio tiene su regla o su sección de CONTEXT.md en el PR
+- [x] #5 doc-10 tiene una sección nueva con fecha que compara las tres vías y recomienda: mantener SDD, adoptar la vía nueva para soluciones o ampliar la medición
+- [x] #6 Si la recomendación es la vía nueva, existe una tarea de seguimiento que cambia la tabla de triaje de CLAUDE.md y la skill catalyst-backlog
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -89,6 +89,26 @@ Criterio 2 (2026-12-09): doc-10, sección «Medición del 2026-12-09 — tareas 
 2026-12-21: tras sustituir el repositorio (T-517), la PR #7 del repositorio nuevo fusionó en main la rama task/T-351 (los 4 commits de doc-10: la línea base del criterio #1) y GitHub borró la rama. El propietario aceptó esa fusión. La PR #611 del repositorio archivado ya no aplica.
 
 Aviso para quien la retome: el reconciliador pasa a Done una tarea In Progress si gh pr view task/T-351 devuelve una PR fusionada (maintenance.ts, paso 3; dispatch.ts isPrMerged). Sin una PR abierta desde task/T-351, esa consulta devuelve la #7 fusionada. Antes de pasar T-351 a In Progress, crea task/T-351 desde main y abre su PR en borrador.
+
+Criterios 3 a 5 (2026-12-23): doc-10, sección «Medición del 2026-12-23 — comparación de las tres vías», PR #15 en borrador (rama task/T-351 creada de nuevo desde main).
+- Criterio 3: comprobación de cobertura de las 5 Complex: 61 de 68 requisitos de dominio en una regla o en CONTEXT.md, 7 en ninguno (5 de T-367, 1 de T-368, 1 de T-369).
+- Criterio 4: 35 de 36 criterios de dominio de las 10 tareas tienen sitio. Sin sitio: criterio 4 de T-367 (orden de la lista de facturas por el orden del estado). La verificación es posterior a los merges (tres jueces en contexto nuevo): antes del merge casi no se registró.
+- Criterio 5: recomendación de doc-10: mantener SDD para las Complex de solución y la vía directa para las Medium, sin exigir el plan de doc-14.
+Criterio 6: pendiente de que el propietario acepte la recomendación.
+
+Criterio 6 (2026-12-23): no aplica, la recomendación no es la vía nueva. Decisión del propietario: la tabla de triaje no cambia. Medium: SDD recomendado y el propietario elige; la otra opción es la vía directa, sin plan. Si una Medium necesita un plan, eso justifica SDD. doc-14 deja de usarse.
+Definition of Done: los puntos 1 y 2 no aplican; la tarea no declara comando de test y el diff solo toca doc-10 (Markdown del tablero). El documento no pasó una revisión independiente.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — experimento de medición con decisión final del propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: ninguno
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #15
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -123,6 +143,14 @@ created: 2026-12-09T22:15:41Z
 ---
 
 Pausa (2026-12-09): retomar después del 2026-12-22, cuando cierre la ventana de 28 días de las 22 tareas posteriores que siguieron doc-14. Entonces: repetir la medición con los scripts de doc-10 § Método («Tareas del experimento» y «Grupo de control del experimento»), comparar por BC, tier y vía, y escribir la sección del criterio 5. Worktree .claude/worktrees/T-351 y PR #611 en borrador se conservan.
+
+---
+
+created: 2026-12-23T08:05:14Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->

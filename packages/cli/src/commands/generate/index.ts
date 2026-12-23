@@ -12,6 +12,7 @@ import {
 } from '../../generator/domain/schema-loader.ts';
 import { loadLockFiles } from '../../generator/engine/lock-file.ts';
 import { getBaseTemplatesDir } from '../../generator/engine/template-engine.ts';
+import { generateBackAgent } from '../../generator/handlers/agent.handler.ts';
 import { generateBackModule } from '../../generator/handlers/back.handler.ts';
 import { generateFrontModule } from '../../generator/handlers/front.handler.ts';
 import { toCurrentPath } from '../../origin/domain/origin-file.ts';
@@ -31,17 +32,18 @@ export default class Generate extends Command {
     // eslint-disable-next-line perfectionist/sort-objects -- positional order matters for oclif
     element: Args.string({
       description: 'Type of element to generate.',
-      options: ['module'],
+      options: ['module', 'agent'],
       required: true,
     }),
   };
   static override description =
-    "Generate a module's source code from its YAML definition.";
+    "Generate a module's source code from its YAML definition, or an agent's from its .agent file.";
   static override examples = [
     '<%= config.bin %> generate back module --name=iam/account',
     '<%= config.bin %> generate front module --name=iam/account',
     '<%= config.bin %> generate back module --name=iam/account --tests --force',
     '<%= config.bin %> generate back module --name=iam/account --target=api',
+    '<%= config.bin %> generate back agent --name=tools/assistant',
   ];
   static override flags = {
     force: Flags.boolean({
@@ -51,7 +53,7 @@ export default class Generate extends Command {
     }),
     name: Flags.string({
       char: 'n',
-      description: 'Bounded context and module (e.g. "iam/account").',
+      description: 'Bounded context and module or agent (e.g. "iam/account").',
       required: true,
     }),
     'no-review': Flags.boolean({
@@ -94,7 +96,10 @@ export default class Generate extends Command {
   public async run(): Promise<void> {
     const { args, flags } = await this.parse(Generate);
 
-    if (args.element !== 'module') return;
+    if (args.element === 'agent') {
+      await this.generateAgent(args.scope as Scope, flags);
+      return;
+    }
 
     const scope = args.scope as Scope;
     const defaultDir = scope === 'back' ? 'backend' : 'frontend';
@@ -208,6 +213,51 @@ export default class Generate extends Command {
       );
     }
 
+    await this.reviewOriginFiles(originFiles, flags);
+  }
+
+  private async generateAgent(
+    scope: Scope,
+    flags: {
+      force: boolean;
+      name: string;
+      'no-review': boolean;
+      review: boolean;
+      target?: string;
+      verbose: boolean;
+    },
+  ): Promise<void> {
+    if (scope !== 'back') {
+      this.error('An agent has no front-end code. Run "catalyst generate back agent".');
+    }
+
+    const parts = flags.name.split('/');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      this.error('The --name flag must follow the format "bounded-context/agent".');
+    }
+
+    let originFiles: string[] = [];
+    try {
+      assertBlueprintFolderExists();
+      ({ originFiles } = await generateBackAgent(this, {
+        agentName: parts[1],
+        baseDir: flags.target ?? 'backend',
+        boundedContextName: parts[0],
+        force: flags.force,
+        verbose: flags.verbose,
+      }));
+    } catch (error) {
+      this.error((error as Error).message);
+    }
+
+    this.log(`Agent "${flags.name}" generated.`);
+    await this.reviewOriginFiles(originFiles, flags);
+  }
+
+  private async reviewOriginFiles(
+    originFiles: string[],
+    flags: { 'no-review': boolean; review: boolean },
+  ): Promise<void> {
     // Nothing produced → no review, no hint, regardless of mode or TTY.
     if (originFiles.length === 0) return;
 

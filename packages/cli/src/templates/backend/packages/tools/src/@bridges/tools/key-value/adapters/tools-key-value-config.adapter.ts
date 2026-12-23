@@ -13,7 +13,7 @@ import { IToolsKeyValueConfig } from '../ports/index.js';
  * Pure pass-through: all business logic (cache-first, type parse, SECRET encrypt/decrypt)
  * lives in the service, not here.
  *
- * HR-ACL-001: no double cast; types come from canonical `@api/graphql`.
+ * HR-ACL-002: no double cast; types come from canonical `@api/graphql`.
  */
 @Injectable()
 export class ToolsKeyValueConfigAdapter implements IToolsKeyValueConfig {

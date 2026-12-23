@@ -1,7 +1,7 @@
 /**
  * Unit tests for toExecuteReportInput — maps the GraphQL/REST wire input
  * (ReportingExecuteReportInput, enum operator) onto the engine's ExecuteReportInput
- * (ReportFilterOperator literal). HR-ACL-001: one explicit mapper, no double cast.
+ * (ReportFilterOperator literal). HR-ACL-002: one explicit mapper, no double cast.
  */
 import { ReportingReportFilterOperatorEnum } from '@api/graphql.js';
 import { REPORT_FILTER_OPERATORS } from '@aurora/modules/index.js';

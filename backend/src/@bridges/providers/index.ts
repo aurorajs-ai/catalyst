@@ -13,6 +13,8 @@ export * from './tools-custom-field-value-store.bridge.js';
 export * from './tools-mailbox-inbound.bridge.js';
 export * from './tools-mailbox-sender.bridge.js';
 export * from './tools-file-storage-writer.bridge.js';
+export * from './tools-agent-registrar.bridge.js';
+export * from './tools-agent-runner.bridge.js';
 export * from './auditing-data-change-writer.bridge.js';
 export * from './auditing-http-monitor.bridge.js';
 export * from './account-loader.bridge.js';

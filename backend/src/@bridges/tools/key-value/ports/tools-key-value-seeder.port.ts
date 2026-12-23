@@ -7,7 +7,7 @@
  * Write port: consumers have no domain vocabulary for "key-value config", they
  * relay seed data that semantically belongs to `tools`. The DTO reuses the
  * supplier's GraphQL input type verbatim (`ToolsCreateKeyValueInput` from
- * `@api/graphql`) — no local near-duplicate interface (HR-ACL-001).
+ * `@api/graphql`) — no local near-duplicate interface (HR-ACL-002).
  *
  * Port lives under `@bridges/tools/key-value/ports/` (supplier territory) —
  * write ports live in the supplier's territory per the cross-BC ports skill.

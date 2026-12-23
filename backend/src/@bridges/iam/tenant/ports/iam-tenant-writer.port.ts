@@ -5,7 +5,7 @@
  * Write port: BPP has no domain vocabulary for "tenant" — it relays data that
  * semantically belongs to IAM. `create` reuses the canonical GraphQL input type
  * verbatim (`IamCreateTenantInput` from `@api/graphql`) — no local
- * near-duplicate interface (HR-ACL-001).
+ * near-duplicate interface (HR-ACL-002).
  *
  * `update` accepts the mutable subset of `IamUpdateTenantByIdInput` BPP's
  * nested `tenant` group can actually carry — `name`/`code`/`isActive` (design

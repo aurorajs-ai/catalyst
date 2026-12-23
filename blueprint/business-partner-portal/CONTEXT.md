@@ -4,7 +4,7 @@
 
 Portal de proveedores. Recibe las facturas de compra que los proveedores envian a cada sociedad
 (por buzon de correo, por alta manual en el back office o por subida del propio proveedor), las lee
-con extraccion automatica en dos pasos con modelos de Anthropic (el paso 1 lee y clasifica el documento;
+con extraccion automatica en dos pasos con agentes de IA (el paso 1 lee y clasifica el documento;
 el paso 2 revisa la duda de una factura dudosa y lee los campos del perfil), las identifica contra
 los maestros de proveedores y sociedades, las somete a controles y a una tabla de reglas de negocio, las
 deja a revision de una persona cuando hace falta y las envia al ERP de la instalacion y al archivo de la
@@ -196,17 +196,17 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   son nullable porque el OCR puede no leerlos: el proveedor se resuelve despues por `supplierTin`, y
   una fecha o moneda ausente se completa en revision. `fiscalPositionId`, `paymentMethodId` y los
   datos `supplier*` que el OCR no devuelve quedan a `NULL`; ningun impuesto se casa con el catalogo.
-- **Paso 1 y clasificacion**: un modelo de Anthropic lee el documento (PDF o imagen) y lo clasifica, sin
+- **Paso 1 y clasificacion**: el agente `invoice-step-one` lee el documento (PDF o imagen) y lo clasifica, sin
   confianza ni umbrales (BR-BPP-SUPPLIER-DOCUMENT-027): `NOT_INVOICE` solo si responde `isInvoice = false`;
   `DOUBTFUL` solo si salta la comprobacion de duda (el modelo pide revision, falta el numero, la fecha o el
   total, o la diferencia entre base mas cuota y total supera 0,01; la base suma solo las filas `TAX` del resumen
-  de impuestos, porque las de retencion y recargo de equivalencia repiten esa base); `INVOICE` en otro caso. El modelo es la
-  clave `businessPartnerPortal.extractionStepOne.model` (semilla `claude-haiku-5-5`), que el adaptador lee
-  en cada llamada: sin valor, con una negativa del modelo o con una respuesta cortada el job falla con
-  `CONFIG_INVALID` y sin reintentos (BR-BPP-SUPPLIER-DOCUMENT-026). `ANTHROPIC_API_KEY` es obligatoria en
-  el arranque. No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068): `extractedData` lleva
-  los motivos de duda y una entrada por lectura de un modelo con su modelo y la version de su prompt
-  (`step-one-v14`, `step-two-v8`; BR-BPP-PURCHASE-INVOICE-HEADER-069).
+  de impuestos, porque las de retencion y recargo de equivalencia repiten esa base); `INVOICE` en otro caso. El
+  proveedor y el modelo son los de la version activa del agente: sin version, sin credencial, con el limite
+  mensual agotado o con una negativa del modelo, el job falla con `CONFIG_INVALID` y sin reintentos
+  (BR-BPP-SUPPLIER-DOCUMENT-045). No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068):
+  `extractedData` lleva los motivos de duda y una entrada por lectura con su agente, la version del agente,
+  el id de la ejecucion y el modelo (BR-BPP-PURCHASE-INVOICE-HEADER-069). Las lecturas anteriores a los
+  agentes llevan solo el modelo y la version del prompt.
 - **Descuento de linea en el paso 2** (BR-BPP-PURCHASE-INVOICE-HEADER-083): la peticion del paso 2 lista cada
   posicion con cantidad, precio unitario, total e impuesto, y una posicion con descuento dice ademas que su
   precio unitario es el anterior al descuento de linea (`unit price 82.24 before a line discount of 15, total
@@ -250,6 +250,36 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   activa, la copia desde el maestro sustituye esta direccion entera por la suya (la principal; sin
   principal, la primera por `rowId`), con el pais como ISO alfa-2; sin direccion `BILLING` activa se
   conserva la leida (BR-BPP-PURCHASE-INVOICE-HEADER-063).
+
+### Invoice Agents
+
+Los tres agentes (`invoice-step-one`, `invoice-fields`, `invoice-review`) se declaran en
+`blueprint/business-partner-portal/agents/*.agent`, se generan en
+`backend/src/@app/business-partner-portal/agents/` y los registra
+`BusinessPartnerPortalInvoiceAgentsRegistration`. El contenido (proveedor, modelo, esfuerzo, instrucciones)
+lo manda la version activa en la base de datos, que se cambia desde el gestor de agentes de `tools`; el
+portal no tiene codigo de ningun proveedor de IA.
+
+- **Valores finales**: al entrar una factura en `APPROVED` (una persona, la tabla de reglas o la liberacion
+  de una retencion), y despues de confirmar la transaccion, el portal envia para cada ejecucion de
+  `extractedData.readings` los valores aceptados, y las diferencias quedan como correcciones. El envio no
+  bloquea ni retrasa el envio al ERP; un fallo solo se registra. Solo viaja lo que coincide con certeza
+  (una diferencia tiene que ser obra de una persona):
+  - Paso 1: un valor viaja solo si la instantanea sigue diciendo lo que dijo la respuesta
+    (`supplier-document.ocrData`), es decir, sin corte, normalizacion, conversion ni sustitucion del paso 2.
+    Los totales, el descuento y el importe de linea solo si ademas no han cambiado. Nunca proveedor, cliente,
+    condiciones de pago ni campos adicionales. Las lineas y el resumen de impuestos, solo si siguen siendo
+    los leidos.
+  - Paso 2: se nombra todo campo pedido y solo lleva valor el que la ejecucion escribio y despues cambio. No
+    viaja la revision de la duda, ni nada si la factura tiene mas de una lectura de paso 2.
+  - Un campo `ENCRYPTED` nunca viaja. Una segunda aprobacion sustituye las diferencias pendientes; si una
+    persona ya clasifico alguna, se quedan como estan.
+- **Borrado**: borrar un documento de proveedor, solo o con su factura, borra en la misma transaccion el
+  contenido de todas las ejecuciones que lo leyeron, tambien las fallidas, sus correcciones y los casos de
+  prueba hechos con ellas (BR-BPP-PURCHASE-INVOICE-HEADER-090).
+- **Migracion de los modelos**: la migracion `0008_move_portal_models_to_agent_versions` (se activa y se
+  ejecuta con `run-scripts` despues del primer arranque) lleva a versiones de los agentes el modelo que una
+  instalacion tuviera configurado en las antiguas claves de key-value, y borra esas claves.
 
 ### Purchase Invoice Identification
 
@@ -303,16 +333,14 @@ campo.
 
 ### Extraction Step 2
 
-Segunda lectura del documento por un modelo (Sonnet) que corre en `EXTENDING`, antes del procesamiento.
-Hace una sola llamada que cubre dos cosas: leer los campos del perfil efectivo de la factura y, si la
-factura es dudosa y nadie ha resuelto la duda, revisarla (BR-BPP-PURCHASE-INVOICE-HEADER-080). No hay
-disparador por confianza: no se guarda ninguna. Es un puerto propio del portal
-(`BusinessPartnerPortalExtractionStepTwoService`) con dos adaptadores: el de Anthropic (salida
-estructurada y modo lote opcional) y uno vacio que no responde nada y deja los valores del paso 1. El
-punto de composicion `@config/business-partner-portal` cablea el de Anthropic tanto para el paso 2 como
-para el paso 1 (`BusinessPartnerPortalInvoiceOcrService`); los dos leen `ANTHROPIC_API_KEY` del `.env`
-cifrado con SOPS y el arranque falla sin ella. Anthropic es el unico proveedor de lectura: no existe
-adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
+Segunda lectura del documento que corre en `EXTENDING`, antes del procesamiento. Hace una sola ejecucion
+de un agente que cubre dos cosas: leer los campos del perfil efectivo de la factura (`invoice-fields`) y, si
+la factura es dudosa y nadie ha resuelto la duda, ademas revisarla (`invoice-review`)
+(BR-BPP-PURCHASE-INVOICE-HEADER-080). No hay disparador por confianza: no se guarda ninguna. Es un puerto
+propio del portal (`BusinessPartnerPortalExtractionStepTwoService`) con dos adaptadores: el de los agentes
+(con modo lote opcional) y uno vacio que no responde nada y deja los valores del paso 1. El punto de
+composicion `@config/business-partner-portal` cablea el de los agentes, igual que el del paso 1
+(`BusinessPartnerPortalInvoiceOcrService`).
 
 - **Cuando hace falta**: se decide al terminar la extraccion, en `RECEIVED`, y de nuevo cada vez que una
   factura `IN_REVIEW` o `ERROR` vuelve al flujo por la liberacion de un proveedor o por reprocesar, siempre
@@ -323,8 +351,8 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   que coincide en ambito, origen, codigo, contexto del diccionario, contexto del perfil y valores
   admitidos, de modo que Reprocesar una factura cuyo perfil no cambio no llama al modelo
   (BR-BPP-PURCHASE-INVOICE-HEADER-080).
-  `PROCESSING` y la transicion manual generica a `EXTRACTED` nunca llaman al modelo. Las claves `.model`
-  y `.batchMode` se leen en cada intento.
+  `PROCESSING` y la transicion manual generica a `EXTRACTED` nunca llaman al modelo. La version activa del
+  agente y la clave `.batchMode` se leen en cada intento.
 - **El job** (cola `business-partner-portal-extraction-step-two`) se encola despues de confirmar el
   movimiento a `EXTENDING`, desde el servicio de entrada en estado, y lleva solo el id de la factura. En
   cada intento arma el contexto desde lo guardado (documento, instantanea, cabecera, posiciones, filas del
@@ -333,7 +361,7 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   registrar fallo, y lo pedido al enviar viaja con la referencia del lote: al recoger solo se concilia lo
   que el envio pidio, no el perfil de ese momento. Un fallo del modelo se reintenta con espera exponencial (`BPP_EXTRACTION_STEP_TWO_MAX_ATTEMPTS`,
   `BPP_EXTRACTION_STEP_TWO_BACKOFF_MS`, leidas en `@config/bullmq/business-partner-portal-queue.module.ts`);
-  agotar los intentos o un error irrecuperable (rechazo, respuesta cortada, modelo sin configurar) deja la
+  agotar los intentos o un error irrecuperable (rechazo, respuesta cortada, agente sin version) deja la
   factura en `IN_REVIEW` con `EXTENDING_FAILED` y la traza `EXTRACTION_HANDLER_ERROR`.
 - **Revision de la duda** (BR-BPP-PURCHASE-INVOICE-HEADER-086, -081 y -080): la peticion lleva los motivos de duda, la
   lectura del paso 1, el tipo de impuesto que lleva cada posicion, las filas del resumen de impuestos que
@@ -408,10 +436,10 @@ adaptador, SDK, variable de entorno ni respaldo por texto de Azure.
   motivos que esta anade (`OPERATION_INVALID`, `NOT_RECONCILED`, `REASON_UNANSWERED` por cada motivo sin
   responder y `LINE_TAX_CORRECTION_REJECTED` con su causa; los dos se ven como avisos `DOUBT_REASON`),
   con las respuestas por motivo y las correcciones propuestas; `extractedData.readings` guarda una
-  entrada por lectura de un modelo con su modelo, la version de su prompt y los campos que sustituyo, y
+  entrada por lectura con su agente, su version, el id de la ejecucion, el modelo y los campos que sustituyo, y
   `extractedData.stepTwo.requested` las peticiones de campos de perfil que hicieron los pasos 2 terminados
-  bien (BR-BPP-PURCHASE-INVOICE-HEADER-069). En modo lote la version del prompt del paso 2 viaja en el
-  `custom_id` de la peticion.
+  bien (BR-BPP-PURCHASE-INVOICE-HEADER-069). En modo lote la referencia guardada es
+  `<agente>:<referencia del gestor de agentes>`.
 - **Discrepancias**: la columna `stepTwoDiscrepancies` (jsonb, `readOnly`, no nula, `[]` por defecto)
   guarda `{ scope, origin, code, positionId }` por campo y posicion (`positionId` nulo en un campo de
   cabecera) y sin valores; los campos `DISCREPANCY_*` de la tabla de negocio la leen
@@ -733,10 +761,9 @@ solo encola al crear, BR-BPP-SUPPLIER-DOCUMENT-009; `recover` actualiza el estad
      canonica del tipo validado
    - fileHash (SHA-256) para detectar duplicados en la ingesta de buzon
 
-2. EXTRACCION (paso 1: un modelo de Anthropic desde el propio portal, cola `business-partner-portal-document-extraction`)
-   - lee el fichero, llama al puerto de OCR (adaptador de Anthropic, con el modelo de la clave
-     `businessPartnerPortal.extractionStepOne.model`), clasifica (INVOICE / DOUBTFUL / NOT_INVOICE) sin
-     confianza ni umbrales y guarda ocrData y classification
+2. EXTRACCION (paso 1: el agente `invoice-step-one`, cola `business-partner-portal-document-extraction`)
+   - lee el fichero, llama al puerto de OCR (adaptador de los agentes), clasifica (INVOICE / DOUBTFUL /
+     NOT_INVOICE) sin confianza ni umbrales y guarda ocrData y classification
    - ocrData es la extraccion ORIGINAL y de solo lectura en la API: solo la escribe el pipeline, una vez (BR-BPP-SUPPLIER-DOCUMENT-040)
 
 3. CREACION PURCHASE INVOICE

@@ -1,0 +1,14 @@
+{
+  "model": "claude-fictitious-model",
+  "input": {
+    "question": "¿Cómo creo un pedido?",
+    "lang": "es",
+    "channel": "voice",
+    "sections": [],
+    "actions": [],
+    "form": null,
+    "screen": null,
+    "openScreen": null,
+    "previousTurns": []
+  }
+}

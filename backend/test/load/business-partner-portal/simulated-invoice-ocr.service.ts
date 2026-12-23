@@ -4,6 +4,7 @@ import type {
   BusinessPartnerPortalInvoiceOcrResult,
 } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
 import { BusinessPartnerPortalInvoiceOcrService } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
+import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const TAX_RATE = 21;
@@ -12,7 +13,7 @@ const LINE_AMOUNTS_CENTS = [12_500, 4_990, 31_000];
 const toEuros = (cents: number): number => cents / 100;
 
 /**
- * Load-test stand-in for the Anthropic OCR adapter: answers a valid, plausible invoice after a fixed
+ * Load-test stand-in for the agent OCR adapter: answers a valid, plausible invoice after a fixed
  * latency, with no network. Every call carries its own supplier invoice number so the portal's
  * duplicate check never flags a load document.
  */
@@ -78,7 +79,12 @@ export class SimulatedInvoiceOcrService extends BusinessPartnerPortalInvoiceOcrS
         },
       ],
       extraFields: [],
-      reading: { model: 'simulated', promptVersion: 'simulated' },
+      reading: {
+        agent: 'invoice-step-one',
+        version: '1.0',
+        runId: randomUUID(),
+        model: 'simulated',
+      },
       rawResponse: { simulated: true, sequence },
     };
   }

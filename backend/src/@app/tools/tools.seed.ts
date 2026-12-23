@@ -523,6 +523,207 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.tableView */
+
+  /* #region tools.agent */
+  {
+    id: 'bd3c1827-1e09-570e-95ef-349cacb25dcf',
+    name: 'tools.agent.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '2e857c20-e2bf-5d63-8b53-7b1d84c0ccab',
+    name: 'tools.agent.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '51297373-bfb0-5583-bdcc-2f9567d8c5ef',
+    name: 'tools.agent.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.agent */
+
+  /* #region tools.agentMajor */
+  {
+    id: '9b9a8da0-a8e5-573e-b64e-7439c1836817',
+    name: 'tools.agentMajor.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'a5b7fcdd-ad1e-59f9-9e20-87f267380b15',
+    name: 'tools.agentMajor.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '62ff65e3-da45-52de-97c8-cbeb7cbc6fb5',
+    name: 'tools.agentMajor.checkState',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.agentMajor */
+
+  /* #region tools.agentVersion */
+  {
+    id: '143b35e2-c5e8-502c-90d4-64b3a9e04147',
+    name: 'tools.agentVersion.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '26b01f52-5131-5483-8c71-2b4cf5a3ed74',
+    name: 'tools.agentVersion.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '80cfc82b-57fc-5032-81e4-e7f0ebea83b1',
+    name: 'tools.agentVersion.editDraft',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '55daa360-ffd7-59d9-b685-f12da9311aa1',
+    name: 'tools.agentVersion.activate',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '75a75a79-f379-51f0-8343-7b83f34c313b',
+    name: 'tools.agentVersion.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'f83e4dac-8b8b-5d7f-aea8-2f1a825f1fdf',
+    name: 'tools.agentVersion.export',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '80b5e2fc-d968-59da-96a6-803c00329f2d',
+    name: 'tools.agentVersion.import',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.agentVersion */
+
+  /* #region tools.agentRun */
+  {
+    id: 'afcdee28-ae7c-5b60-8793-ebe6d7a3e6aa',
+    name: 'tools.agentRun.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '57c6a827-c5ab-5d67-89e8-a73c537bd0a2',
+    name: 'tools.agentRun.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.agentRun */
+
+  /* #region tools.agentCase */
+  {
+    id: '529f079e-1f36-5775-83ac-c8c9c741244f',
+    name: 'tools.agentCase.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '489eb9ef-a4ab-5bd1-a7d5-ab528756e57a',
+    name: 'tools.agentCase.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '108cf32f-03f3-5b7b-b602-9cc62969d127',
+    name: 'tools.agentCase.load',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '2d29167d-4791-51a8-85f6-dbe0a9fa40d8',
+    name: 'tools.agentCase.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.agentCase */
+
+  /* #region tools.agentBatteryRun */
+  {
+    id: '69a6fefd-aeaf-5606-bbf7-5c62ed13b788',
+    name: 'tools.agentBatteryRun.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'de5482b5-3298-5829-804c-7c34ea6ca368',
+    name: 'tools.agentBatteryRun.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '05c74d56-6d6c-5fc8-8792-b685adb7c234',
+    name: 'tools.agentBatteryRun.start',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.agentBatteryRun */
+
+  /* #region tools.agentActivation */
+  {
+    id: 'ac7c0802-1303-5c06-b73c-f07d19a989bc',
+    name: 'tools.agentActivation.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'c801e317-14b3-529b-b590-e3b9b1a655a7',
+    name: 'tools.agentActivation.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.agentActivation */
+
+  /* #region tools.agentCorrection */
+  {
+    id: '81ec57c2-f0f8-5afd-98a2-e1e442f0ee0f',
+    name: 'tools.agentCorrection.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '21b2ae16-b275-5373-bf08-d7db980b4ff5',
+    name: 'tools.agentCorrection.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'ca01b147-006a-54a7-b2ae-20de896e6cd9',
+    name: 'tools.agentCorrection.review',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.agentCorrection */
+
+  /* #region tools.agentBatteryResult */
+  {
+    id: '88b5e8b5-7bb2-5c16-b46b-592e6957ad14',
+    name: 'tools.agentBatteryResult.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '88b9ecf8-6b7f-5b27-8aa5-72d1bd38dab0',
+    name: 'tools.agentBatteryResult.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.agentBatteryResult */
 ];
 
 // #region AI customizations — tools.assistant key-values, seeded through TOOLS_KEY_VALUE_SEEDER
@@ -535,15 +736,6 @@ export const keyValues = [
     isCached: true,
     isActive: true,
     description: 'Assistant master switch. Null or false keeps the assistant off.',
-  },
-  {
-    id: 'c02c892b-849d-4339-947c-70de277fa5ed',
-    key: 'tools.assistant.monthlyTokenCap',
-    type: ToolsKeyValueTypeEnum.NUMBER,
-    value: null,
-    isCached: true,
-    isActive: true,
-    description: 'Global monthly token cap across all accounts. Null means no global cap.',
   },
   {
     id: '6cd416ca-fc32-47e8-bbc2-88a2d4c4c63f',
@@ -564,16 +756,6 @@ export const keyValues = [
     isActive: true,
     description:
       'Maximum characters of a question to the assistant; a longer one is refused before any cost. Null means no limit.',
-  },
-  {
-    id: 'e6e29281-8af4-4973-a5b0-41722468d4c2',
-    key: 'tools.assistant.model',
-    type: ToolsKeyValueTypeEnum.STRING,
-    value: 'claude-haiku-5-5',
-    isCached: true,
-    isActive: true,
-    description:
-      'Model id the assistant provider is asked to use. Null or empty makes every question fail until set.',
   },
   {
     id: 'f098e722-5066-425a-8f07-4e655ff23d72',

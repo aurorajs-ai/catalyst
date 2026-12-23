@@ -18,6 +18,7 @@ import { randomUUID } from 'node:crypto';
 import {
   TOOLS_ASSISTANT_MODEL,
   ToolsAssistantModelError,
+  ToolsAssistantModelLimitError,
   type ToolsAssistantChannel,
   type ToolsAssistantModel,
   type ToolsAssistantModelFieldValue,
@@ -27,15 +28,15 @@ import {
   type ToolsAssistantModelTurn,
   type ToolsAssistantModelUsage,
 } from '../../domain/tools-assistant-model.port.js';
-import { toolsAssistantReadOpenScreen } from '../../shared/index.js';
+import { toolsAssistantBuildModelContext } from '../../shared/index.js';
 import {
   ASSISTANT_QUOTA_VERDICT,
   ToolsAssistantQuotaService,
 } from '../quota/tools-assistant-quota.service.js';
 import {
   toolsAssistantAccountLimit,
+  toolsAssistantAgentLimit,
   toolsAssistantDisabled,
-  toolsAssistantGlobalCap,
   toolsAssistantInvalidInput,
   toolsAssistantProvider,
   toolsAssistantQuestionTooLong,
@@ -115,7 +116,7 @@ export interface ToolsAskAssistantResult {
  * One handler for both transports (HR-FLOWS-001). Neither this class nor the adapter logs the
  * question or the answer: a failure logs the turn id, which is enough to find the turn.
  *
- * @rule BR-TOOLS-ASSISTANT-USAGE-001 — a refused quota never reaches the provider, and every call
+ * @rule BR-TOOLS-ASSISTANT-USAGE-014 — a refused quota never reaches the provider, and every call
  *   that did reach it is recorded, also when the answer declines the question.
  * @rule BR-TOOLS-ASSISTANT-USAGE-004 — only actions the sections declare and the principal may open
  *   are offered; a choice outside them is dropped and the answer is still returned. An action
@@ -160,7 +161,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
    * screen, question length, quota, sections, offered actions, previous turns. Throws the errors
    * of the ask; the model, the ledger and the turn table are untouched.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-001 — a refused quota stops here, before the provider.
+   * @rule BR-TOOLS-ASSISTANT-USAGE-014 — a refused quota stops here, before the provider.
    * @rule BR-TOOLS-ASSISTANT-USAGE-003 — the window of previous turns is read with the account of
    *   the token.
    * @rule BR-TOOLS-ASSISTANT-USAGE-005 — the form snapshot is validated here and never stored.
@@ -199,24 +200,9 @@ export class ToolsAskAssistantAssistantUsageHandler {
         question: payload.question,
         lang: payload.lang,
         channel,
-        sections: sections.map(({ id, title, text, screen, route, navPath, linkedFrom }) => ({
-          id,
-          title,
-          text,
-          screen,
-          route,
-          navPath,
-          linkedFrom,
-        })),
-        actions: [...offeredActions.values()].map(({ id, label, kind, prefill }) => ({
-          id,
-          label,
-          kind,
-          prefill,
-        })),
+        ...toolsAssistantBuildModelContext(sections, route),
         form,
         screen,
-        openScreen: toolsAssistantReadOpenScreen(route, sections),
         previousTurns,
       },
       sections,
@@ -230,7 +216,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
    * What follows a complete model answer: record its usage, drop whatever the sections and the form
    * do not back, store the turn and build the result.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-001 — the usage of the call is recorded also when the answer
+   * @rule BR-TOOLS-ASSISTANT-USAGE-014 — the usage of the call is recorded also when the answer
    *   declines the question.
    * @rule BR-TOOLS-ASSISTANT-USAGE-004 — only offered actions survive, with the prefill fields
    *   their declaration lists; a choice outside them is dropped and the answer is still returned.
@@ -280,6 +266,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
       inputTokens: output.usage.inputTokens,
       outputTokens: output.usage.outputTokens,
       model: output.model,
+      agentVersion: output.agentVersion,
       modelHosting: hosting ? ToolsAssistantConversationModelHostingEnum[hosting] : null,
       estimatedCost,
       offeredActionIds: [...offeredActions.keys()],
@@ -310,10 +297,11 @@ export class ToolsAskAssistantAssistantUsageHandler {
   }
 
   /**
-   * A model call that failed: bills the usage the error carries and throws the provider error. Only
-   * an error that says the provider already spent tokens is billed; anything else spent none.
+   * A model call that failed: bills the usage the error carries and throws the provider error, or
+   * the agent-limit refusal when the agent reached its limit. Only an error that says the provider
+   * already spent tokens is billed; anything else spent none.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-001 — usage the provider reported is recorded on failure too.
+   * @rule BR-TOOLS-ASSISTANT-USAGE-014 — usage the provider reported is recorded on failure too.
    */
   async recordFailure(
     prepared: ToolsAskAssistantPrepared,
@@ -336,6 +324,10 @@ export class ToolsAskAssistantAssistantUsageHandler {
         : error instanceof Error
           ? error.name
           : 'unknown';
+    if (error instanceof ToolsAssistantModelLimitError) {
+      this.logger.warn(`Assistant turn ${prepared.turnId} was refused (${detail})`);
+      throw toolsAssistantAgentLimit();
+    }
     this.logger.error(`Assistant turn ${prepared.turnId} failed at the provider (${detail})`);
     throw toolsAssistantProvider();
   }
@@ -372,7 +364,6 @@ export class ToolsAskAssistantAssistantUsageHandler {
     });
 
     if (verdict === ASSISTANT_QUOTA_VERDICT.DISABLED) throw toolsAssistantDisabled();
-    if (verdict === ASSISTANT_QUOTA_VERDICT.GLOBAL_CAP) throw toolsAssistantGlobalCap();
     if (verdict === ASSISTANT_QUOTA_VERDICT.ACCOUNT_LIMIT) throw toolsAssistantAccountLimit();
   }
 

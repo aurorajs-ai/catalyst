@@ -83,7 +83,7 @@ Solo se registra una llamada HTTP saliente si su cliente nace de una declaració
 - `backend/src/@bridges/auditing/http-communication/adapters/auditing-http-monitor.adapter.ts:45` — `toCapturedBody`: no lee flujos, `FormData` ni `Blob`.
 - `backend/src/@bridges/auditing/http-communication/adapters/http-communication-record.function.ts:81` — `buildHttpCommunicationRecord`: a nivel `METADATA` no lee cabeceras ni cuerpos (líneas 88-89 y 110-112).
 - `backend/src/@app/sap-integration/infrastructure/sap-http-monitor.declaration.ts:4`, `backend/src/@config/mailbox/mailbox-http-monitor.declarations.ts:6` y `:17` — declaraciones de `sap`, `google` y `microsoft-graph`.
-- `backend/src/@app/tools/anthropic/infrastructure/tools-anthropic-assistant-model.service.ts:34` y `backend/src/@app/tools/openai-compatible/infrastructure/tools-openai-compatible-assistant-model.service.ts:35` — declaraciones `METADATA` de `anthropic` y `openai-compatible`.
+- `backend/src/@app/tools/anthropic/infrastructure/tools-anthropic-agent-provider.service.ts:55` y `backend/src/@app/tools/openai-compatible/infrastructure/tools-openai-compatible-agent-provider.service.ts:41` — declaraciones `METADATA` de `anthropic` y `openai-compatible`.
 
 ### Tests
 

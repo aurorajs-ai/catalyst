@@ -1,0 +1,1 @@
+ALTER TABLE "tools_assistant_conversation" ADD COLUMN "agent_version" varchar(16);

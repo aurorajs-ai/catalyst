@@ -5,7 +5,7 @@
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - Payload type: ReportingExecuteReportInput (generated — execution by report
  *    instance, design D2). Mapped to the engine's ExecuteReportInput via the
- *    shared toExecuteReportInput() (HR-ACL-001: one explicit mapper).
+ *    shared toExecuteReportInput() (HR-ACL-002: one explicit mapper).
  *  - No `constraint` body field — execution never accepted a client-supplied
  *    QueryStatement here; the field is dropped entirely (D9 dead surface).
  *  - @Auth('reporting.catalog.access') — execute is an end-user catalog action, gated by the

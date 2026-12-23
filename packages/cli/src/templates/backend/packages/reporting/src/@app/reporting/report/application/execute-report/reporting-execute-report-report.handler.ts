@@ -21,7 +21,7 @@
  *      overwrite another's, a cross-tenant IDOR).
  *   6. Return the result immediately.
  *
- * HR-ACL-001 COMPLY: account from currentAccount, never from payload.
+ * HR-ACL-002 COMPLY: account from currentAccount, never from payload.
  * HR-FLOWS-001 COMPLY: single composite handler, no duplicated dispatch across transports.
  */
 import { ReportingReport } from '@api/graphql.js';
@@ -99,7 +99,7 @@ export class ReportingExecuteReportReportHandler {
       throw new NotFoundException(REPORT_NOT_FOUND_MESSAGE);
     }
 
-    // HR-ACL-001 case 2: `report` is the canonical ReportingReport (@api/graphql) —
+    // HR-ACL-002 case 2: `report` is the canonical ReportingReport (@api/graphql) —
     // consumed directly, no double-cast. `selection` is the one JSON field, narrowed
     // LOCALLY here (not via a duplicated local interface).
     const result = await this.executeReportService.executeReport(

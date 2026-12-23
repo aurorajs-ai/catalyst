@@ -1,0 +1,153 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: agent-run
+moduleNames: agent-runs
+aggregateName: ToolsAgentRun
+hasOAuth: true
+hasTenant: false
+front:
+  displayField: "{id}"
+  gender: feminine
+  outlineIcon: lucidePlay
+  solidIcon: lucidePlay
+description: |
+  Module holding one row per execution of an agent asked by a consumer: the version used, the values sent and answered, tokens, duration and error. Use figures and the monthly limit are computed from these rows. Battery executions are not stored here. It holds customer data, so it has a read permission of its own and is not audited. Erasing a run removes its content and keeps its figures and status. Written only by the agent runner.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the run. UUID v4 format, generated on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing number used for stable sorting and internal ordering.
+  - name: versionId
+    type: id
+    index: index
+    nullable: false
+    indexFields:
+      - versionId
+      - createdAt
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentVersion
+      modulePath: tools/agent-version
+      key: id
+      field: version
+      avoidConstraint: false
+      onDelete: restrict
+    description: |
+      Version that was run. A version referenced by a run cannot be deleted.
+  - name: model
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Model id the provider reported in its answer, which can differ from the one asked for. Null while pending and when no answer arrived.
+  - name: status
+    type: enum
+    nullable: false
+    enumOptions:
+      - PENDING
+      - COMPLETED
+      - FAILED
+    description: |
+      PENDING: a deferred run not collected yet. COMPLETED: a valid answer was received. FAILED: the call or the validation of the answer failed.
+  - name: isPinned
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: |
+      Whether the consumer asked for this exact version instead of the active one. A pinned run does not change the state of the agent.
+  - name: isDeferred
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: |
+      Whether the answer was asked to the batch mode of the provider and collected later.
+  - name: input
+    type: json
+    nullable: true
+    description: |
+      Input values of the run, without the fields marked as not stored; a document is a reference, never its content. Snapshot without identity. Null once the run is erased.
+  - name: output
+    type: json
+    nullable: true
+    description: |
+      Validated answer, without the fields marked as not stored. Null when there is no valid answer and once the run is erased.
+  - name: finalValues
+    type: json
+    nullable: true
+    description: |
+      Values a person accepted, in the output shape, as the consumer sent them; an absent field is not compared. Null until sent and once the run is erased.
+  - name: inputTokens
+    type: int
+    unsigned: true
+    nullable: false
+    defaultValue: 0
+    description: |
+      Tokens sent to the provider. 0 when the provider reported none.
+  - name: outputTokens
+    type: int
+    unsigned: true
+    nullable: false
+    defaultValue: 0
+    description: |
+      Tokens received from the provider. 0 when the provider reported none.
+  - name: durationMs
+    type: int
+    unsigned: true
+    nullable: true
+    description: |
+      Duration of the provider call in milliseconds. Null for a deferred run, whose waiting time is not a measure of the version, and while pending.
+  - name: error
+    type: text
+    nullable: true
+    description: |
+      Why the run failed, naming field paths and never values. Null when it did not fail and once the run is erased.
+  - name: deferredReference
+    type: varchar
+    maxLength: 255
+    nullable: true
+    index: index
+    description: |
+      Reference of the provider with which a deferred answer is collected. Null for other runs and once the run is erased.
+  - name: erasedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the consumer erased the content of the run. Null while the content is kept.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the run was created. Set automatically.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant of the last change of the run. Set automatically.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Column required by the module contract. Not used: a delete removes the row.
+excludedOperations:
+  - count
+  - create
+  - createBatch
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - updateById
+  - upsert

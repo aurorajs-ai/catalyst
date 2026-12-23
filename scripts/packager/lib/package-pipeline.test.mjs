@@ -98,6 +98,7 @@ describe('publishPackage of a framework-solution', () => {
     write(root, 'blueprint/alpha/CONTEXT.md', '# alpha context\n');
     write(root, 'blueprint/alpha/business-rules/BR-ALPHA-001.md', '# rule\n');
     write(root, 'blueprint/alpha/alpha.module.yaml', 'module: alpha\n# ñ\n');
+    write(root, 'blueprint/alpha/agents/triage.agent', 'major: 1\n');
     return root;
   }
 
@@ -111,7 +112,7 @@ describe('publishPackage of a framework-solution', () => {
     assert.equal(fs.existsSync(path.join(root, 'packages')), false);
   });
 
-  it('writes the package tree, the three sidecars and the navigation fragment into solutionRoot', async () => {
+  it('writes the package tree, the sidecars and the navigation fragment into solutionRoot', async () => {
     const root = makeSolutionRepo();
     const solutionRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'solution-tree-'));
 
@@ -126,6 +127,7 @@ describe('publishPackage of a framework-solution', () => {
       'backend/business-rules/alpha/BR-ALPHA-001.md',
       'backend/manual/alpha/CONTEXT.md',
       'backend/module-definitions/alpha/alpha.module.yaml',
+      'backend/agents/alpha/triage.agent',
       'frontend/navigation-i18n/alpha/en.json',
       'frontend/navigation-i18n/alpha/es.json',
     ]) {

@@ -6,7 +6,11 @@ import type { BusinessPartnerPortalExtractionStepTwoRequest } from './business-p
 const request = (
   overrides: Partial<BusinessPartnerPortalExtractionStepTwoRequest> = {},
 ): BusinessPartnerPortalExtractionStepTwoRequest => ({
-  document: { content: Buffer.from('%PDF-1.7'), mediaType: 'application/pdf' },
+  document: {
+    content: Buffer.from('%PDF-1.7'),
+    mediaType: 'application/pdf',
+    reference: 'document-1',
+  },
   requestedFields: [
     {
       scope: BusinessPartnerPortalExtractionFieldScopeEnum.HEADER,

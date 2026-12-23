@@ -1,0 +1,165 @@
+# @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+# @rule BR-BPP-PURCHASE-INVOICE-HEADER-081
+# @rule BR-BPP-PURCHASE-INVOICE-HEADER-083
+# @rule BR-BPP-SUPPLIER-DOCUMENT-031
+# Step 2 without a doubt review: the fields of the extraction profile.
+code: invoice-fields
+major: 1
+input:
+  document:
+    type: document
+  requestedFields:
+    type: list
+    items:
+      type: object
+      fields:
+        scope:
+          type: text
+          enum:
+            - HEADER
+            - LINE
+        code:
+          type: text
+        valueType:
+          type: text
+          enum:
+            - TEXT
+            - NUMBER
+            - DATE
+            - BOOLEAN
+            - SELECT
+            - MULTISELECT
+            - ENCRYPTED
+            - UNSUPPORTED
+        dictionaryContext:
+          type: text
+          nullable: true
+        profileContext:
+          type: text
+          nullable: true
+        admittedValues:
+          type: list
+          items:
+            type: text
+        choices:
+          type: object
+          nullable: true
+          fields:
+            isMultiple:
+              type: boolean
+            codes:
+              type: list
+              items:
+                type: text
+  positions:
+    type: list
+    items:
+      type: object
+      fields:
+        positionNumber:
+          type: number
+        description:
+          type: text
+        quantity:
+          type: number
+        unitPrice:
+          type: number
+        positionTotal:
+          type: number
+        discountAmount:
+          type: number
+        discountPercent:
+          type: number
+        taxRate:
+          type: number
+          nullable: true
+  legalEntityTin:
+    type: text
+    nullable: true
+output:
+  header:
+    type: list
+    description: One entry per requested HEADER field
+    key:
+      - code
+    items:
+      type: object
+      fields:
+        code:
+          type: text
+          description: Exactly one of the requested field codes
+          compare: exact
+        value:
+          anyOf:
+            - type: text
+            - type: list
+              items:
+                type: text
+            - type: "null"
+          description: A text as printed in the document; a number, a date or a boolean in the answer format of its field; a list of option codes for a field that asks for a list; null when the document does not show it
+          compare: exact
+  lines:
+    type: list
+    description: One entry per listed position, with one field entry per requested LINE field of that position
+    key:
+      - positionNumber
+    items:
+      type: object
+      fields:
+        positionNumber:
+          type: integer
+          description: The positionNumber of a listed line
+          compare: exact
+        fields:
+          type: list
+          key:
+            - code
+          items:
+            type: object
+            fields:
+              code:
+                type: text
+                description: Exactly one of the requested field codes
+                compare: exact
+              value:
+                anyOf:
+                  - type: text
+                  - type: list
+                    items:
+                      type: text
+                  - type: "null"
+                description: A text as printed in the document; a number, a date or a boolean in the answer format of its field; a list of option codes for a field that asks for a list; null when the document does not show it
+                compare: exact
+content:
+  provider: anthropic
+  model: claude-sonnet-5-5
+  effort: low
+  maxTokens: 16000
+  systemPrompt: |-
+    You read supplier invoices for an accounts-payable team and answer only with the requested JSON.
+    Look for exactly the fields you are asked for, using the context given for each one.
+    Copy a text exactly as printed. Answer a number, a date or a boolean in the format given for each field, whatever format the document prints.
+    Never invent a value: use null for a field the document does not show.
+    A field marked HEADER is answered once. A field marked LINE is answered for every listed position, matched by its positionNumber.
+    For a listed position, unit price x quantity - line discount = total, so a discounted line is not an error to correct.
+    When admitted values are listed, prefer one of them, but answer what is printed if none matches.
+    When option codes are listed for a field, answer only with those codes, exactly as written: one code, or a list of codes when a list is asked for. Use null when none applies.
+  messageTemplate: |-
+    Read the attached invoice and answer the fields below.
+
+    Requested fields:{{#each requestedFields}}
+    - {{scope}} {{code}} ({{#if (eq valueType "NUMBER")}}number{{else if (eq valueType "DATE")}}date{{else if (eq valueType "BOOLEAN")}}boolean{{else if (eq valueType "SELECT")}}option code{{else if (eq valueType "MULTISELECT")}}option code{{else}}text{{/if}}){{#if (eq valueType "NUMBER")}}
+      Answer format: a number with a dot as decimal separator and no thousands separator, such as 1234.56{{else if (eq valueType "DATE")}}
+      Answer format: a date as YYYY-MM-DD{{else if (eq valueType "BOOLEAN")}}
+      Answer format: true or false{{/if}}{{#if dictionaryContext}}
+      Dictionary context: {{dictionaryContext}}{{/if}}{{#if profileContext}}
+      Profile context: {{profileContext}}{{/if}}{{#if admittedValues}}
+      Admitted values: {{join admittedValues ", "}}{{/if}}{{#if choices}}
+      {{#if choices.isMultiple}}Answer with a list of the option codes that apply, using only these codes{{else}}Answer with exactly one of these option codes{{/if}}: {{join choices.codes ", "}}{{/if}}{{else}}
+    - none{{/each}}{{#if legalEntityTin}}
+
+    The tax id of our company is {{legalEntityTin}}: it is the customer, never the supplier.{{/if}}
+
+    Positions already stored for this invoice (use positionNumber to answer the LINE fields):{{#each positions}}
+    - positionNumber {{positionNumber}}: {{description}} (quantity {{quantity}}, unit price {{unitPrice}}{{#unless (eq discountAmount 0)}} before a line discount of {{discountAmount}}{{#unless (eq discountPercent 0)}} ({{discountPercent}} %){{/unless}}{{/unless}}, total {{positionTotal}}, {{#if (eq taxRate null)}}no tax{{else}}tax rate {{taxRate}}{{/if}}){{else}}
+    - none{{/each}}

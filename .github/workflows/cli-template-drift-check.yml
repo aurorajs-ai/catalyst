@@ -42,6 +42,7 @@ on:
       - 'blueprint/*/processes.yaml'
       - 'blueprint/*/CONTEXT.md'
       - 'blueprint/*/actions.yaml'
+      - 'blueprint/*/agents/*.agent'
       - 'blueprint/packages/**'
       - 'blueprint/harness-rules-index.json'
       - 'blueprint/harness-rules/**'

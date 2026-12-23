@@ -17,22 +17,22 @@ export const toolsAssistantDisabled = (): ServiceUnavailableException =>
     translation: 'tools.error.assistantDisabled',
   });
 
-export const toolsAssistantGlobalCap = (): HttpException =>
-  new HttpException(
-    {
-      statusCode: 429,
-      message: 'The monthly token cap of the assistant has been reached',
-      translation: 'tools.error.assistantGlobalCap',
-    },
-    HttpStatus.TOO_MANY_REQUESTS,
-  );
-
 export const toolsAssistantAccountLimit = (): HttpException =>
   new HttpException(
     {
       statusCode: 429,
       message: 'The monthly token limit of the account has been reached',
       translation: 'tools.error.assistantAccountLimit',
+    },
+    HttpStatus.TOO_MANY_REQUESTS,
+  );
+
+export const toolsAssistantAgentLimit = (): HttpException =>
+  new HttpException(
+    {
+      statusCode: 429,
+      message: 'The monthly token limit of the assistant agent has been reached',
+      translation: 'tools.error.assistantAgentLimit',
     },
     HttpStatus.TOO_MANY_REQUESTS,
   );
@@ -77,8 +77,8 @@ export const toolsAssistantTurnNotStored = (): InternalServerErrorException =>
 /** One code per refusal of the ask, for the transports that cannot send an HTTP error (the socket). */
 export type ToolsAssistantErrorCode =
   | 'ASSISTANT_DISABLED'
-  | 'GLOBAL_CAP'
   | 'ACCOUNT_LIMIT'
+  | 'AGENT_LIMIT'
   | 'QUESTION_TOO_LONG'
   | 'INVALID_INPUT'
   | 'INVALID_SCREEN'
@@ -87,8 +87,8 @@ export type ToolsAssistantErrorCode =
 
 const CODE_BY_TRANSLATION = new Map<string, ToolsAssistantErrorCode>([
   ['tools.error.assistantDisabled', 'ASSISTANT_DISABLED'],
-  ['tools.error.assistantGlobalCap', 'GLOBAL_CAP'],
   ['tools.error.assistantAccountLimit', 'ACCOUNT_LIMIT'],
+  ['tools.error.assistantAgentLimit', 'AGENT_LIMIT'],
   ['tools.error.assistantQuestionTooLong', 'QUESTION_TOO_LONG'],
   ['tools.error.assistantInvalidInput', 'INVALID_INPUT'],
   ['tools.error.assistantInvalidScreen', 'INVALID_SCREEN'],

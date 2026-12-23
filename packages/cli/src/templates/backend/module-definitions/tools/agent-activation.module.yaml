@@ -1,0 +1,113 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: agent-activation
+moduleNames: agent-activations
+aggregateName: ToolsAgentActivation
+hasOAuth: true
+hasTenant: false
+front:
+  displayField: "{id}"
+  gender: feminine
+  outlineIcon: lucideHistory
+  solidIcon: lucideHistory
+description: |
+  Module holding the append-only record of every activation of a version, rollbacks included: what was activated, what it replaced, who did it, with which battery and why. No operation edits or deletes a record.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the activation record. UUID v4 format, generated on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing number used for stable sorting and internal ordering.
+  - name: versionId
+    type: id
+    index: index
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentVersion
+      modulePath: tools/agent-version
+      key: id
+      field: version
+      avoidConstraint: false
+      onDelete: restrict
+    description: |
+      Version that was activated. It cannot be deleted while the record names it.
+  - name: previousVersionId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentVersion
+      modulePath: tools/agent-version
+      key: id
+      field: previousVersion
+      avoidConstraint: false
+      onDelete: restrict
+    description: |
+      Version that was active before and was retired by this activation. Null for the first activation of a major version.
+  - name: accountId
+    type: id
+    nullable: true
+    description: |
+      Account that activated. A plain identifier with no relationship, so the record survives the account. Null when the system activated.
+  - name: accountUsername
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Copy of the username of that account at the time. Null when the system activated.
+  - name: batteryRunId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentBatteryRun
+      modulePath: tools/agent-battery-run
+      key: id
+      field: batteryRun
+      avoidConstraint: false
+      onDelete: restrict
+    description: |
+      Battery the person relied on. Null when none compared the version. Restricted, so that neither the record loses this reference nor the battery disappears under it: deleting the draft a referenced battery tested is refused.
+  - name: reason
+    type: text
+    nullable: true
+    description: |
+      Written reason, demanded when no battery compared the version with the active one or a field got worse. Null otherwise.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the activation record was created. Set automatically.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant of the last change of the activation record. Set automatically.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Column required by the module contract. Not used: a delete removes the row.
+excludedOperations:
+  - count
+  - create
+  - createBatch
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - updateById
+  - upsert

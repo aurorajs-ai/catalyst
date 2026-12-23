@@ -1,0 +1,9 @@
+{
+  "model": "claude-fictitious-model",
+  "document": {
+    "mediaType": "application/pdf",
+    "contentBase64": "JVBERi0xLjcgZmljdGl0aW91cyBpbnZvaWNlIGJ5dGVz"
+  },
+  "extraFieldNames": ["bookingLocator", "agencyCode"],
+  "legalEntityTin": null
+}

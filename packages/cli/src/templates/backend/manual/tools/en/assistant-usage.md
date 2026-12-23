@@ -22,7 +22,7 @@ The list shows one row per account and month, with its **Row ID**, the **Account
 Keep in mind:
 
 - Every question to the assistant consumes tokens and is recorded, including when the assistant turns it down as out of scope.
-- If an account has reached its monthly limit, or the platform's global cap has been reached, the assistant refuses the question without consuming anything.
+- If an account has reached its monthly limit, or the assistant has reached its own, which applies to all accounts together, the assistant refuses the question without consuming anything.
 - On this screen you do not create, edit or delete rows: the assistant records them itself.
 
 The limit of each account is set by the [usage policies](/manual/tools.assistant-usage-policy).

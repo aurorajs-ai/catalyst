@@ -12,7 +12,7 @@ export interface ManualSearchHit {
 
 /**
  * Lexical search over the manual sections. Owned by the manual module; the adapter is bound in
- * `@config/manual` so no engine type reaches the handlers (HR-PORTS-001, HR-ACL-001).
+ * `@config/manual` so no engine type reaches the handlers (HR-PORTS-001, HR-ACL-002).
  */
 export abstract class ManualSearchEngine {
   /** Replaces what was indexed for `lang`. Throws when the engine cannot handle that language. */

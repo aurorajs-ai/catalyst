@@ -2,12 +2,13 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/assistant-conversation.module.yaml
  */
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
+  CurrentAccountService,
   DataTable,
   DataTableViews,
   DEFAULT_PAGE_SIZE,
@@ -37,6 +38,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type ToolsAssistantConversation } from '@src/src/app/aurora.types';
 import { getAssistantConversationStandaloneColumns } from '../assistant-conversation.columns';
 import { ASSISTANT_CONVERSATION_LIST_CONFIG } from '../data-access/assistant-conversation.list-config';
+import { AssistantCaseActionsCell } from '../ui/assistant-case-actions-cell.component';
+import { AssistantCaseDialogComponent } from '../ui/assistant-case-dialog.component';
 
 @Component({
   imports: [
@@ -50,6 +53,7 @@ import { ASSISTANT_CONVERSATION_LIST_CONFIG } from '../data-access/assistant-con
     TablePagination,
     TableSearch,
     HlmButtonImports,
+    AssistantCaseDialogComponent,
   ],
   providers: [provideIcons({ lucideMessagesSquare }), provideTranslocoScope('tools')],
   host: { class: 'block' },
@@ -117,6 +121,8 @@ import { ASSISTANT_CONVERSATION_LIST_CONFIG } from '../data-access/assistant-con
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <au-assistant-case-dialog [(turn)]="toCase" />
     </div>
   `,
 })
@@ -126,6 +132,13 @@ export default class AssistantConversationListComponent {
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  protected readonly toCase = signal<ToolsAssistantConversation | null>(null);
+
+  // permissions: the case is made from a turn, and belongs to the cases of the agent
+  private readonly account = inject(CurrentAccountService);
+  private readonly canCreateCase =
+    this.account.hasPermission('tools.assistantConversation.get') &&
+    this.account.hasPermission('tools.agentCase.load');
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
@@ -158,6 +171,7 @@ export default class AssistantConversationListComponent {
       cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
+    ...(this.canCreateCase ? [this.caseActionsColumn()] : []),
   ];
 
   // composables
@@ -190,4 +204,20 @@ export default class AssistantConversationListComponent {
   }
 
   // ─── methods ────────────────────────────────────────────────
+  private caseActionsColumn(): DataTableColumnDef<ToolsAssistantConversation> {
+    return {
+      id: 'actions',
+      sticky: 'right',
+      size: 48,
+      enableHiding: false,
+      enableSorting: false,
+      header: () => '',
+      cell: () =>
+        auroraRenderComponent(AssistantCaseActionsCell, {
+          inputs: {
+            onRequestCase: (turn: ToolsAssistantConversation) => this.toCase.set(turn),
+          },
+        }),
+    };
+  }
 }

@@ -2,6 +2,17 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools
  */
+import {
+  ToolsAgentBatteryService,
+  ToolsAgentCaseService,
+  ToolsAgentFinalValuesService,
+  ToolsAgentMonthUsageService,
+  ToolsAgentRegistryService,
+  ToolsAgentRunnerService,
+  ToolsAgentStateService,
+  ToolsAgentVersionLockService,
+  ToolsLoadAgentsService,
+} from '@app/tools/agent/shared/services/index.js';
 import { ToolsAssistantConversationRetentionService } from '@app/tools/assistant-conversation/shared/services/index.js';
 import {
   ToolsCustomFieldDefinitionResolverService,
@@ -26,6 +37,10 @@ import {
 import { boundedContexts, permissions } from '@app/tools/tools.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
+import {
+  ToolsAgentRegistrarAdapter,
+  ToolsAgentRunnerAdapter,
+} from '@bridges/tools/agent/adapters/index.js';
 import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters/index.js';
 import {
   ToolsCustomFieldDefinitionReaderAdapter,
@@ -43,7 +58,9 @@ import {
 } from '@bridges/tools/mailbox/adapters/index.js';
 import { FileStorageCatalogProvidersModule } from '@config/file-storage/index.js';
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
+import { toolsAgentProviderBindings } from '@config/tools-agent/index.js';
 // #region AI customizations — assistant model provider and manual reader
+import { ToolsAssistantAgentRegistration } from '@app/tools/agents/infrastructure/index.js';
 import { ToolsAssistantVoiceService } from '@app/tools/assistant-voice/application/index.js';
 import { ManualModule } from '@aurora/modules/manual/index.js';
 import { toolsAssistantProviderBindings } from '@config/tools-assistant/index.js';
@@ -66,6 +83,30 @@ import {
 import { AuthenticationModule } from '@aurora/modules/authentication/index.js';
 import { ToolsAssistantVoiceGateways } from './assistant-voice/index.js';
 // #endregion
+import {
+  ToolsAgentActivationApiControllers,
+  ToolsAgentActivationApiResolvers,
+} from './agent-activation/index.js';
+import {
+  ToolsAgentBatteryResultApiControllers,
+  ToolsAgentBatteryResultApiResolvers,
+} from './agent-battery-result/index.js';
+import {
+  ToolsAgentBatteryRunApiControllers,
+  ToolsAgentBatteryRunApiResolvers,
+} from './agent-battery-run/index.js';
+import { ToolsAgentCaseApiControllers, ToolsAgentCaseApiResolvers } from './agent-case/index.js';
+import {
+  ToolsAgentCorrectionApiControllers,
+  ToolsAgentCorrectionApiResolvers,
+} from './agent-correction/index.js';
+import { ToolsAgentMajorApiControllers, ToolsAgentMajorApiResolvers } from './agent-major/index.js';
+import { ToolsAgentRunApiControllers, ToolsAgentRunApiResolvers } from './agent-run/index.js';
+import {
+  ToolsAgentVersionApiControllers,
+  ToolsAgentVersionApiResolvers,
+} from './agent-version/index.js';
+import { ToolsAgentApiControllers, ToolsAgentApiResolvers } from './agent/index.js';
 import {
   ToolsCustomFieldDefinitionApiControllers,
   ToolsCustomFieldDefinitionApiResolvers,
@@ -127,6 +168,15 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsAssistantConversationApiControllers,
     ...ToolsFileStorageApiControllers,
     ...ToolsTableViewApiControllers,
+    ...ToolsAgentApiControllers,
+    ...ToolsAgentMajorApiControllers,
+    ...ToolsAgentVersionApiControllers,
+    ...ToolsAgentRunApiControllers,
+    ...ToolsAgentCaseApiControllers,
+    ...ToolsAgentBatteryRunApiControllers,
+    ...ToolsAgentActivationApiControllers,
+    ...ToolsAgentCorrectionApiControllers,
+    ...ToolsAgentBatteryResultApiControllers,
   ],
   providers: [
     {
@@ -157,6 +207,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsAssistantConversationRetentionService,
     // #region AI customizations — assistant model provider (composition point, HR-PORTS-001)
     ...toolsAssistantProviderBindings,
+    ToolsAssistantAgentRegistration,
     ToolsAssistantVoiceService,
     ...ToolsAssistantVoiceGateways,
     // #endregion
@@ -193,6 +244,19 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsFileStorageConnectionTestService,
     ToolsFileStorageWriterService,
     ToolsFileStorageWriterAdapter,
+    // Agent manager (zero-leak): consumers declare their agents through the registrar adapter.
+    ToolsAgentMonthUsageService,
+    ToolsAgentRegistryService,
+    ToolsAgentRegistrarAdapter,
+    ToolsAgentCaseService,
+    ToolsAgentFinalValuesService,
+    ToolsAgentBatteryService,
+    ToolsAgentRunnerService,
+    ToolsAgentStateService,
+    ToolsAgentRunnerAdapter,
+    ToolsAgentVersionLockService,
+    ToolsLoadAgentsService,
+    ...toolsAgentProviderBindings,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
     ...ToolsCustomFieldGroupApiResolvers,
@@ -205,6 +269,15 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsAssistantConversationApiResolvers,
     ...ToolsFileStorageApiResolvers,
     ...ToolsTableViewApiResolvers,
+    ...ToolsAgentApiResolvers,
+    ...ToolsAgentMajorApiResolvers,
+    ...ToolsAgentVersionApiResolvers,
+    ...ToolsAgentRunApiResolvers,
+    ...ToolsAgentCaseApiResolvers,
+    ...ToolsAgentBatteryRunApiResolvers,
+    ...ToolsAgentActivationApiResolvers,
+    ...ToolsAgentCorrectionApiResolvers,
+    ...ToolsAgentBatteryResultApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,
@@ -216,6 +289,8 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsMailboxInboundAdapter,
     ToolsMailboxSenderAdapter,
     ToolsFileStorageWriterAdapter,
+    ToolsAgentRegistrarAdapter,
+    ToolsAgentRunnerAdapter,
   ],
 })
 export class ToolsModule {}

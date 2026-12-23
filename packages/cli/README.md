@@ -229,7 +229,7 @@ The render also writes the `*.module.yaml` of every installed package to `bluepr
 
 ## A framework solution
 
-A framework solution is a package that catalyst owns and that the public CLI does not ship. Its repository has the CLI template layout (`backend/packages/<name>/package.yaml`, the code under `backend/` and `frontend/`, and the business-rules, manual, module-definitions and navigation i18n sidecars), is tagged with the CLI version literally (`3.2.0`) at every CLI release, and holds exactly one package (`scripts/packager/README.md`, "Releasing framework solutions").
+A framework solution is a package that catalyst owns and that the public CLI does not ship. Its repository has the CLI template layout (`backend/packages/<name>/package.yaml`, the code under `backend/` and `frontend/`, and the business-rules, manual, module-definitions, agents and navigation i18n sidecars), is tagged with the CLI version literally (`3.2.0`) at every CLI release, and holds exactly one package (`scripts/packager/README.md`, "Releasing framework solutions").
 
 Install it from the root of the project, on the branch that should receive it:
 

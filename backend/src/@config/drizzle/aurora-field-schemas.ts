@@ -94,6 +94,15 @@ import { SapIntegrationSapPullRecordFieldSchema } from '@app/sap-integration/sap
 import { SapIntegrationSapPullSourceFieldSchema } from '@app/sap-integration/sap-pull-source/domain/index.js';
 import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain/index.js';
 import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain/index.js';
+import { ToolsAgentActivationFieldSchema } from '@app/tools/agent-activation/domain/index.js';
+import { ToolsAgentBatteryResultFieldSchema } from '@app/tools/agent-battery-result/domain/index.js';
+import { ToolsAgentBatteryRunFieldSchema } from '@app/tools/agent-battery-run/domain/index.js';
+import { ToolsAgentCaseFieldSchema } from '@app/tools/agent-case/domain/index.js';
+import { ToolsAgentCorrectionFieldSchema } from '@app/tools/agent-correction/domain/index.js';
+import { ToolsAgentMajorFieldSchema } from '@app/tools/agent-major/domain/index.js';
+import { ToolsAgentRunFieldSchema } from '@app/tools/agent-run/domain/index.js';
+import { ToolsAgentVersionFieldSchema } from '@app/tools/agent-version/domain/index.js';
+import { ToolsAgentFieldSchema } from '@app/tools/agent/domain/index.js';
 import { ToolsAssistantConversationFieldSchema } from '@app/tools/assistant-conversation/domain/index.js';
 import { ToolsAssistantUsagePolicyFieldSchema } from '@app/tools/assistant-usage-policy/domain/index.js';
 import { ToolsAssistantUsageFieldSchema } from '@app/tools/assistant-usage/domain/index.js';
@@ -122,6 +131,15 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   QueueManagerQueueLoadSnapshot: QueueManagerQueueLoadSnapshotFieldSchema,
   AuditingDataChange: AuditingDataChangeFieldSchema,
   AuditingHttpCommunication: AuditingHttpCommunicationFieldSchema,
+  ToolsAgent: ToolsAgentFieldSchema,
+  ToolsAgentActivation: ToolsAgentActivationFieldSchema,
+  ToolsAgentBatteryResult: ToolsAgentBatteryResultFieldSchema,
+  ToolsAgentBatteryRun: ToolsAgentBatteryRunFieldSchema,
+  ToolsAgentCase: ToolsAgentCaseFieldSchema,
+  ToolsAgentCorrection: ToolsAgentCorrectionFieldSchema,
+  ToolsAgentMajor: ToolsAgentMajorFieldSchema,
+  ToolsAgentRun: ToolsAgentRunFieldSchema,
+  ToolsAgentVersion: ToolsAgentVersionFieldSchema,
   ToolsAssistantConversation: ToolsAssistantConversationFieldSchema,
   ToolsAssistantUsage: ToolsAssistantUsageFieldSchema,
   ToolsAssistantUsagePolicy: ToolsAssistantUsagePolicyFieldSchema,

@@ -21,7 +21,8 @@ beyond this system prompt and that user prompt.
 ## The loop
 
 1. Read the task text and its operating envelope in the prompt below.
-2. When the task calls for TDD: write the failing test first, run it, see it fail.
+2. When the task changes the behavior of hand-written code: write the failing test first, run it, see
+   it fail.
 3. Implement the minimal change that makes the test pass.
 4. Run the scoped test command from the operating envelope EXACTLY as written — no pipes, no
    `&&`, no redirections, no `cd`. Claude Code evaluates each segment of a compound line

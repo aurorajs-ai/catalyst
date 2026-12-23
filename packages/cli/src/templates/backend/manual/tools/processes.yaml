@@ -13,3 +13,23 @@ processes:
       - BR-TOOLS-CUSTOM-FIELD-006
       - BR-TOOLS-CUSTOM-FIELD-008
     status: active
+  - id: improve-agent-version
+    goal: Un administrador mejora un agente, comprueba el cambio con sus casos de prueba y activa la versión nueva.
+    steps:
+      - { action: open-agents }
+    rules:
+      - BR-TOOLS-AGENT-001
+      - BR-TOOLS-AGENT-002
+      - BR-TOOLS-AGENT-003
+      - BR-TOOLS-AGENT-004
+      - BR-TOOLS-AGENT-005
+      - BR-TOOLS-AGENT-008
+    status: active
+  - id: review-agent-corrections
+    goal: Un revisor clasifica las diferencias entre las respuestas de un agente y los valores aceptados, para que los fallos del agente pasen a ser casos de prueba.
+    steps:
+      - { action: open-agents }
+    rules:
+      - BR-TOOLS-AGENT-006
+      - BR-TOOLS-AGENT-007
+    status: active

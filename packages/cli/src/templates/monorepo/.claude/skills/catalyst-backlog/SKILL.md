@@ -121,7 +121,7 @@ Entries are **repo-relative paths**, and the scope check reads three shapes:
 | `backend/src/@app/o-auth/session/` | everything under that directory (note the trailing `/`) |
 | a declared source file | its sibling `.spec.ts` / `.test.ts` too, without declaring it |
 
-The sibling-test rule exists because TDD is mandatory for a dispatched task: declaring
+The sibling-test rule exists because TDD is mandatory when a task changes behavior: declaring
 `refresh.handler.ts` and then blocking the attempt for writing `refresh.handler.spec.ts` would
 punish the executor for obeying the harness. Declare a directory only when the task really owns the
 whole module — the allowlist is the only thing standing between a weak executor and scope creep.

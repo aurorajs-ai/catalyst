@@ -45,6 +45,7 @@ const modelAnswer = (
   focusFields: [],
   usage,
   model: 'contract-fake-model',
+  agentVersion: '1.0',
   ...overrides,
 });
 
