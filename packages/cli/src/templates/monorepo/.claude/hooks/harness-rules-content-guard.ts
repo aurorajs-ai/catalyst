@@ -17,7 +17,7 @@
  * a `detect` block. Adding a new mechanical rule is therefore a CATALOG edit
  * (declare `detect` in the rule's `.md`, run `pnpm hr:generate`), never a hook
  * edit. Which rules declare one is read from the index at runtime, never from a
- * list written here — today HR-ACL-001 (the double-cast pattern) and HR-DOCS-001
+ * list written here — today HR-ACL-002 (the double-cast pattern) and HR-DOCS-001
  * (the rule template in the docs orientation READMEs).
  *
  * Hook contract:
@@ -75,7 +75,7 @@ const CONTENT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit']);
 const HR_INDEX_FILE = 'blueprint/harness-rules-index.json';
 
 // Test files are excluded from content enforcement: the double-cast pattern
-// (`as ... as`) is idiomatic in test mocks, and HR-ACL-001 targets PRODUCTION
+// (`as ... as`) is idiomatic in test mocks, and HR-ACL-002 targets PRODUCTION
 // fake-ACLs — yet its `paths` (`backend/src/@app/**`, `@bridges/**`) include
 // co-located specs. Skipping any `*.spec.ts(x)` / `*.test.ts(x)` is the
 // pragmatic universal default.

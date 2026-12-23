@@ -38,7 +38,7 @@ paths: # ≥1; cada uno empieza por backend/ frontend/ blueprint/ scripts/ docs/
   - backend/src/@app/**/*.module.ts
 detect: # OPCIONAL — solo para reglas mecánicamente detectables por contenido
   pattern: 'as unknown as'
-  message: 'HR-ACL-001 (blocking): double cast prohibido. …'
+  message: 'HR-ACL-002 (blocking): double cast prohibido. …'
 ---
 ```
 
@@ -63,7 +63,7 @@ Solo declarado en reglas cuyo patrón es mecánicamente detectable sin ambigüed
 ```yaml
 detect:
   pattern: 'as unknown as' # substring literal por defecto (sin sorpresas de regex)
-  message: 'HR-ACL-001 (blocking): …mensaje completo que el content-guard escribe a stderr al bloquear…'
+  message: 'HR-ACL-002 (blocking): …mensaje completo que el content-guard escribe a stderr al bloquear…'
 ```
 
 - `pattern` se trata como **substring literal** por defecto: seguro, sin
@@ -73,7 +73,7 @@ detect:
 - Se propaga al índice como `byId[id].detect` vía `pnpm hr:generate`.
 - **Qué reglas son content-blocked se lee del índice** (`byId[<id>].detect` en
   `blueprint/harness-rules-index.json`), nunca de una lista escrita en prosa: hoy lo
-  declaran `HR-ACL-001` (`as unknown as`) y `HR-DOCS-001` (plantilla de regla en
+  declaran `HR-ACL-002` (`as unknown as`) y `HR-DOCS-001` (plantilla de regla en
   los README de orientación de `docs/`). Toda regla sin `detect` es advisory.
 - Añadir una regla mecánica nueva = añadir `detect` a su `.md` (catalog-driven);
   el content-guard NO hardcodea reglas.

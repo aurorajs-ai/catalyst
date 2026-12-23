@@ -65,7 +65,7 @@ const cubeWithJoin: ReportCube = {
 // Simulates a hand-written cube that omits `systemReports` despite the type
 // requiring it (e.g. a literal assembled dynamically, or a bypass of strict
 // typing) — the runtime guard in `validateSystemReports` must still catch it.
-// `Partial<ReportCube>` (not `as unknown as`, HR-ACL-001) models "field absent at runtime".
+// `Partial<ReportCube>` (not `as unknown as`, HR-ACL-002) models "field absent at runtime".
 const cubeWithOmittedSystemReports: Partial<ReportCube> = {
   key: 'test.omitted-system-reports',
   resultMode: 'client',

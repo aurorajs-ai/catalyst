@@ -1,0 +1,138 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: agent-major
+moduleNames: agent-majors
+aggregateName: ToolsAgentMajor
+hasOAuth: true
+hasTenant: false
+front:
+  displayField: "{number}"
+  gender: feminine
+  outlineIcon: lucideGitBranch
+  solidIcon: lucideGitBranch
+description: |
+  Module holding the major versions of an agent: one input and output shape each, with the state of the active version of that shape. The shape is written by the application at boot and is never edited by a person.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the major version. UUID v4 format, generated on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing number used for stable sorting and internal ordering.
+  - name: agentId
+    type: id
+    index: unique
+    nullable: false
+    indexFields:
+      - agentId
+      - number
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgent
+      modulePath: tools/agent
+      key: id
+      field: agent
+      avoidConstraint: false
+      onDelete: restrict
+    description: |
+      Agent this major version belongs to. An agent with major versions cannot be deleted.
+  - name: number
+    type: int
+    unsigned: true
+    nullable: false
+    description: |
+      Major version number that the consuming code expects, starting at 1. A new number means a new input or output shape. Unique per agent.
+  - name: inputDefinition
+    type: json
+    nullable: false
+    description: |
+      Declared input fields of the agent with their types, as the `.agent` file states them. Templates and test cases are checked against it. Value object without identity.
+  - name: outputSchema
+    type: text
+    nullable: false
+    description: |
+      JSON Schema of the answer, without descriptions, as text. Stored as text and not as JSON because the order of its keys is the order in which the model writes the answer.
+  - name: comparators
+    type: json
+    nullable: false
+    description: |
+      How each output field is compared (by field path: exact, number, date, text, containsAll or none, with an optional tolerance) and, for each list, the fields that match its items. Not part of the shape: it changes how results are judged.
+  - name: notStored
+    type: json
+    nullable: false
+    description: |
+      Input and output field paths whose values are never written to a run or a log.
+  - name: shapeHash
+    type: varchar
+    maxLength: 64
+    nullable: false
+    description: |
+      Hash of the names, types, required fields and enum values of the shape. The application refuses to start when the declared hash differs from this one for the same major version.
+  - name: state
+    type: enum
+    nullable: true
+    enumOptions:
+      - READY
+      - ERROR
+    description: |
+      Result of the last check of the active version. READY: the provider accepts the credential and the model supports what the version asks for. ERROR: the reason is in stateMessage. Null while never checked. Informative only: it never stops a run.
+  - name: stateMessage
+    type: text
+    nullable: true
+    description: |
+      What failed and how to fix it when state is ERROR. Never holds a credential. Null otherwise.
+  - name: checkedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant of the last state check. Null while never checked.
+  - name: modelRetiresAt
+    type: date
+    nullable: true
+    description: |
+      Calendar day on which the provider reports it will retire the model of the active version. Null when the provider reports none.
+  - name: modelWarning
+    type: text
+    nullable: true
+    description: |
+      Lifecycle warning the provider reports for the model of the active version, such as a deprecation. It does not change the state. Null when there is none.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the major version was created. Set automatically.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant of the last change of the major version. Set automatically.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Column required by the module contract. Not used: a delete removes the row.
+additionalApis:
+  - path: tools/agent-major/check-state
+    resolverType: mutation
+    httpMethod: post
+excludedOperations:
+  - count
+  - create
+  - createBatch
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - updateById
+  - upsert

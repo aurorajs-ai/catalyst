@@ -14,7 +14,7 @@ front:
   outlineIcon: lucideGauge
   solidIcon: lucideGauge
 description: |
-  Module holding the monthly token limit that the in-app assistant may spend for the accounts of a role. At most one policy exists per role. The effective limit of an account is the highest limit among the policies of its roles; a role without a policy contributes no limit, and an account none of whose roles has a policy is bounded only by the global cap. Part of the `tools` BC's assistant capability, under its «Assistant» navigation section.
+  Module holding the monthly token limit that the in-app assistant may spend for the accounts of a role. At most one policy exists per role. The effective limit of an account is the highest limit among the policies of its roles; a role without a policy contributes no limit, and an account none of whose roles has a policy is bounded only by the monthly token limit of the assistant agent. Part of the `tools` BC's assistant capability, under its «Assistant» navigation section.
 aggregateProperties:
   - name: id
     type: id

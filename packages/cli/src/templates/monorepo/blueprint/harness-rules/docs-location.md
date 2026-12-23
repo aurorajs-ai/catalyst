@@ -63,5 +63,5 @@ pegar ahí, reproduciendo un contenido que ya tiene un hogar único.
 
 ### Reglas relacionadas
 
-- **HR-ACL-001** — mismo mecanismo de content-guard (detección de un patrón literal en escritura),
+- **HR-ACL-002** — mismo mecanismo de content-guard (detección de un patrón literal en escritura),
   aplicado aquí a duplicación de documentación en vez de a un double cast.

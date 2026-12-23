@@ -3,7 +3,7 @@
  * types) onto the engine's `ExecuteReportInput` in ONE explicit function, shared
  * by both the GraphQL resolver and the REST controller (HR-FLOWS-001).
  *
- * The operator enum -> engine literal conversion is a typed lookup (HR-ACL-001
+ * The operator enum -> engine literal conversion is a typed lookup (HR-ACL-002
  * COMPLY: no double-cast escape hatch) — the enum VALUES already equal the
  * engine literals ('eq' | 'gte' | 'within'), but the lookup keeps the mapping
  * explicit and centralizes the one place that would need a new case if the

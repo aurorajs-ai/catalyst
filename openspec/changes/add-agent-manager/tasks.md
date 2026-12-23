@@ -70,7 +70,7 @@
       without batteries and without the wait of deferred runs; verify the tests pass
 - [x] 5.10 Write failing tests and implement the monthly limit: no limit, reached, raised, new
       month, deferred answer, erased runs and batteries left out; verify the tests pass
-- [ ] 5.11 Declare the new bridges in `blueprint/packages/tools.yaml` and ship `.agent` files in the
+- [x] 5.11 Declare the new bridges in `blueprint/packages/tools.yaml` and ship `.agent` files in the
       packager; verify `pnpm test:packager` passes
 
 ## 6. Corrections and battery
@@ -159,7 +159,7 @@
 
 - [ ] 11.1 Read a real invoice of each type and ask the assistant in the worktree application;
       verify the readings, the runs and the versions
-- [ ] 11.2 Regenerate the packager mirror as the last write; verify a second run changes nothing and
+- [x] 11.2 Regenerate the packager mirror as the last write; verify a second run changes nothing and
       `pnpm test:packager` and `pnpm cli:test` pass
 - [x] 11.3 SPEC CONFORMITY in fresh context with a read-only verifier: classify every requirement
       and scenario with evidence; verify none is partial or missing

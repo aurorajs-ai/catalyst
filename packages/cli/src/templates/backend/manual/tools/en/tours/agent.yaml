@@ -1,0 +1,13 @@
+steps:
+  - {
+      target: tools.agent.header,
+      title: Agents,
+      text: Here are the artificial intelligence agents of the platform.,
+    }
+  - {
+      target: tools.agent.table,
+      title: List of agents,
+      text:
+        'Each row is an agent. Open one from the menu of its row to see its versions, its use and
+        its tests.',
+    }

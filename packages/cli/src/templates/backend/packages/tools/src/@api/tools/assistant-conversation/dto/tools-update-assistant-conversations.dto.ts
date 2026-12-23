@@ -96,9 +96,16 @@ export class ToolsUpdateAssistantConversationsDto {
   @ApiProperty({
     type: String,
     description:
-      'Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the configured model changes without a deploy. Null for turns stored before this property existed.',
+      'Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the model of the active agent version changes without a deploy. Null for turns stored before this property existed.',
   })
   model?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Version of the `tools/assistant` agent that answered, as `<major>.<minor>` (for example `1.2`). Lets reviewers compare feedback before and after a version is activated. Null for turns stored before this property existed.',
+  })
+  agentVersion?: string;
 
   @ApiProperty({
     enum: ToolsAssistantConversationModelHostingEnum,
