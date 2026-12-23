@@ -146,7 +146,7 @@
       verify `pnpm processes:validate` and `pnpm manual:compile` pass
 - [x] 9.7 Write failing component tests and implement the use panel in the agent detail, with the
       monthly limit and its consumption; verify the tests pass
-- [ ] 9.8 Check the screens in the running application in light and dark themes; verify with
+- [x] 9.8 Check the screens in the running application in light and dark themes; verify with
       screenshots
 
 ## 10. Skill

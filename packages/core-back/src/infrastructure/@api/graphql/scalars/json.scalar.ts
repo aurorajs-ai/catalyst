@@ -5,8 +5,8 @@ import { ValueNode } from 'graphql';
 export class JsonScalar implements CustomScalar<any, any> {
   description = 'Any custom scalar type';
 
-  serialize(value: any): object {
-    if (typeof value === 'string') return JSON.parse(value);
+  // A string is a JSON value like any other, never a document to parse.
+  serialize(value: any): any {
     return value;
   }
 
