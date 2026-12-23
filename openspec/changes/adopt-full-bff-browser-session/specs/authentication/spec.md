@@ -55,10 +55,10 @@ The `AuthenticationService` abstract class SHALL expose ONLY auth-related action
 - **THEN** exactly one request reaches the sign-in endpoint with cookies enabled
 - **AND** the session store is unchanged, because the browser session starts only when the callback completes
 
-#### Scenario: signOut clears the state when the call fails
+#### Scenario: signOut reports a failed call
 
 - **WHEN** `signOut()` runs and `POST /auth/logout` fails
-- **THEN** the session state is cleared and the returned observable emits `true` and completes
+- **THEN** the returned observable errors and the session state is unchanged, because the backend did not confirm the end of the session
 
 ### Requirement: check reports whether the session is live
 

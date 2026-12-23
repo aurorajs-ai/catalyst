@@ -176,24 +176,14 @@ describe('AuthenticationAuroraAdapterService — signOut()', () => {
     expect(store.authenticated()).toBe(false);
   });
 
-  it('clears the state and completes with true when the request fails', async () => {
+  it('errors and keeps the state when the backend does not confirm the end', async () => {
     const { service, store, http } = setup(OPERATOR);
-    const seen: boolean[] = [];
-    let authenticatedAtEmission: boolean | undefined;
-    let completed = false;
 
-    service.signOut().subscribe({
-      next: (value) => {
-        seen.push(value);
-        authenticatedAtEmission = store.authenticated();
-      },
-      complete: () => (completed = true),
-    });
+    const done = firstValueFrom(service.signOut());
     http.expectOne(`${API}/auth/logout`).error(new ProgressEvent('error'));
 
-    expect(seen).toEqual([true]);
-    expect(authenticatedAtEmission).toBe(false);
-    expect(completed).toBe(true);
+    await expect(done).rejects.toBeInstanceOf(HttpErrorResponse);
+    expect(store.authenticated()).toBe(true);
   });
 });
 

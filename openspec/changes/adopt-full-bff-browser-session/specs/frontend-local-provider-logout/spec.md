@@ -12,19 +12,25 @@
 - **THEN** `signOut()` sends one request to `/api/auth/logout` with the session cookie and no token
 - **AND** the backend revokes the refresh token of that session
 
-### Requirement: Local credentials are always cleared
+### Requirement: Session state is cleared when the backend confirms the logout
 
-Logout SHALL clear the session state of the client regardless of the outcome of the call (best-effort): a network or server error MUST NOT leave the user in a logged-in client state.
+Logout SHALL clear the session state of the client when the backend confirms the end of the session. The session cookie is `HttpOnly`, so only the backend can end the session: when the call fails, the client MUST NOT report a completed logout. It SHALL keep the session state, tell the user that the session can still be open, and offer to try again.
 
 #### Scenario: Revoke call fails
 
 - **WHEN** the logout request errors (network or server failure)
-- **THEN** `signOut()` still clears the session state
-- **AND** completes the logout as successful from the client's perspective
+- **THEN** `signOut()` emits the error and leaves the session state unchanged
+- **AND** `/sign-out` shows that the logout did not complete, with a retry action
+- **AND** the browser does not navigate to `/api/auth/logout`
+
+#### Scenario: The user tries again
+
+- **WHEN** the user activates the retry action and the backend confirms the end of the session
+- **THEN** the session state is cleared and the logout continues with the redirect
 
 ### Requirement: Logout trigger and redirect
 
-The application SHALL provide a logout trigger at the `/sign-out` route that invokes `signOut()`. In both strategies it SHALL then navigate the browser to `{environment.api.rest}/auth/logout`, which redirects to the logout endpoint of the issuer (capability `oauth-rp-initiated-logout`), so a later authorization request cannot sign the user back in silently with a surviving `hub_session` cookie.
+The application SHALL provide a logout trigger at the `/sign-out` route that invokes `signOut()`. In both strategies, after the backend confirms the end of the session, it SHALL navigate the browser to `{environment.api.rest}/auth/logout`, which redirects to the logout endpoint of the issuer (capability `oauth-rp-initiated-logout`), so a later authorization request cannot sign the user back in silently with a surviving `hub_session` cookie.
 
 #### Scenario: Navigating to sign-out logs the user out
 
@@ -37,3 +43,8 @@ The application SHALL provide a logout trigger at the `/sign-out` route that inv
 
 - **WHEN** a logged-out user (no browser session, hub session revoked) attempts to navigate to a guarded route
 - **THEN** the authorization request ends on `/auth/sign-in?continue=…` and the login form is shown
+
+## RENAMED Requirements
+
+- FROM: `### Requirement: Local credentials are always cleared`
+- TO: `### Requirement: Session state is cleared when the backend confirms the logout`

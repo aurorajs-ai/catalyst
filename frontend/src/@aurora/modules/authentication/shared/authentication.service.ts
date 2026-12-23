@@ -14,6 +14,10 @@ export abstract class AuthenticationService {
   abstract startTwoFactorEnrollment(challenge: string): Observable<TwoFactorEnrollment>;
   /** Forced enrollment, step 2: confirms the first code, completes the session, returns the recovery codes. */
   abstract confirmTwoFactorEnrollment(challenge: string, code: string): Observable<string[]>;
+  /**
+   * Ends the session at the backend. It errors, and keeps the state, when the backend does not
+   * confirm: the cookie is `HttpOnly`, so the session can still be alive.
+   */
   abstract signOut(): Observable<boolean>;
   abstract signUp(user: { name: string; email: string; password: string }): Observable<boolean>;
 

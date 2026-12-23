@@ -6,7 +6,7 @@ const SIGN_IN_BUTTON_CLASS =
   'bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center rounded-md px-4 py-2 text-sm font-medium';
 
 /**
- * Terminal "signed out" page shown after a sign-out in authorization-code mode.
+ * Terminal "signed out" page shown after a sign-out, in both strategies.
  *
  * Reachable at /signed-out — this route carries NO authentication guard so it is
  * always a safe landing place and can NEVER trigger a re-authentication loop (unlike

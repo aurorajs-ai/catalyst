@@ -213,6 +213,10 @@ limit also applies to attempts to guess a secret.
 single owner of the user-facing outcome, without a grant, a retry or an unwind. The Apollo factory sends credentials and the
 header. Both callback guards become one. `authorization-request.ts` keeps only `redirectURL`; `pkce.ts` is deleted.
 
+`/sign-out` leaves for the issuer only after `POST /auth/logout` succeeds. A failed call shows that the session can still be open
+and offers a retry. Before this change the client held the tokens, so it could end its own session; now it cannot delete the
+`HttpOnly` cookie. To end the session in `GET /auth/logout` was rejected: a navigation has no CSRF header.
+
 ### 14. Voice socket
 
 The handshake accepts the cookie, requires `Origin`, and takes the identity key from the handshake auth, because a browser cannot

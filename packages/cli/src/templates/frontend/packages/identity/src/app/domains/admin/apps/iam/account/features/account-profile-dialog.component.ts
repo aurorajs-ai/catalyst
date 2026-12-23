@@ -257,7 +257,7 @@ export class AccountProfileDialog {
       (changed) => {
         if (!changed) return;
         // The server has already revoked every session, this one included: leave through the
-        // sign-out flow, which clears the local credentials and ends at the login.
+        // sign-out flow, which clears the session state and ends on `/signed-out`.
         toast.success(this.transloco.translate('iam.profile.PasswordChanged'));
         this.dialogRef.close();
         void this.router.navigateByUrl('/sign-out');

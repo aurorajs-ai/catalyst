@@ -1,5 +1,5 @@
 /**
- * `/sign-out`: ends the browser session once and then leaves for the logout of the OWN backend, in
+ * `/sign-out`: ends the browser session and only then leaves for the logout of the OWN backend, in
  * both strategies. The real adapter runs, so the requests are the ones the backend would get.
  */
 import { provideHttpClient } from '@angular/common/http';
@@ -14,7 +14,7 @@ import {
   SessionRecoveryCoordinatorService,
   SessionStore,
 } from '@aurora';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { vi } from 'vitest';
 
 vi.mock('environments/environment', () => ({
@@ -26,6 +26,7 @@ vi.mock('environments/environment', () => ({
 }));
 
 import { environment } from 'environments/environment';
+import navigation from '../../../../../public/i18n/navigation/en.json';
 import SignOutComponent from './sign-out.component';
 
 const LOGOUT_URL = 'http://localhost:8080/api/auth/logout';
@@ -56,8 +57,14 @@ describe.each(['local', 'authorization-code'] as const)('SignOutComponent — %s
 
   function signOutPage() {
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {}, 'navigation/en': navigation },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+          preloadLangs: true,
+        }),
+      ],
       providers: [
-        SignOutComponent,
         provideHttpClient(),
         provideHttpClientTesting(),
         SessionStore,
@@ -65,13 +72,20 @@ describe.each(['local', 'authorization-code'] as const)('SignOutComponent — %s
         { provide: AuthenticationService, useClass: AuthenticationAuroraAdapterService },
         { provide: LandingResolverService, useValue: {} },
         { provide: SessionRecoveryCoordinatorService, useValue: {} },
-        { provide: TranslocoService, useValue: {} },
       ],
     });
     const store = TestBed.inject(SessionStore);
     store.set(SESSION);
-    TestBed.inject(SignOutComponent).ngOnInit();
-    return { store, http: TestBed.inject(HttpTestingController) };
+    const fixture = TestBed.createComponent(SignOutComponent);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    return {
+      store,
+      http: TestBed.inject(HttpTestingController),
+      alert: () => page.querySelector('[role="alert"]')?.textContent ?? null,
+      retry: () => page.querySelector('button'),
+      render: () => fixture.detectChanges(),
+    };
   }
 
   it('ends the session with one request without a token, then leaves for the logout of its backend', () => {
@@ -91,10 +105,35 @@ describe.each(['local', 'authorization-code'] as const)('SignOutComponent — %s
     http.verify();
   });
 
-  it('clears the state and leaves too when the request fails', () => {
-    const { store, http } = signOutPage();
+  it.each([
+    ['the server fails', { status: 500, statusText: 'Server Error' }],
+    ['the origin is refused', { status: 403, statusText: 'Forbidden' }],
+  ])('stays and offers a retry when %s', (_case, failure) => {
+    const { store, http, alert, retry, render } = signOutPage();
+    expect(alert()).toBeNull();
+    expect(retry()).toBeNull();
 
-    http.expectOne(LOGOUT_URL).flush(null, { status: 500, statusText: 'Server Error' });
+    http.expectOne(LOGOUT_URL).flush(null, failure);
+    render();
+
+    expect(visited).toEqual([]);
+    expect(store.authenticated()).toBe(true);
+    expect(alert()).toContain(navigation.Session.SignOutFailedMessage);
+    expect(retry()?.textContent).toContain(navigation.Session.Retry);
+  });
+
+  it('ends the session with the retry and then leaves', () => {
+    const { store, http, alert, retry, render } = signOutPage();
+    http.expectOne(LOGOUT_URL).error(new ProgressEvent('error'));
+    render();
+
+    retry()!.click();
+    render();
+    // One attempt at a time: the action is gone while the second request is in flight.
+    expect(retry()).toBeNull();
+    expect(alert()).toBeNull();
+
+    http.expectOne(LOGOUT_URL).flush({ ok: true });
 
     expect(store.authenticated()).toBe(false);
     expect(visited).toEqual([LOGOUT_URL]);

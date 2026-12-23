@@ -35,14 +35,14 @@ export const routes: Routes = [
     path: 'callback-error',
     loadComponent: () => import('./domains/auth/callback-error/callback-error.component'),
   },
-  // Top-level, unguarded logout: revokes the session server-side, clears local credentials, and
-  // redirects to the sign-in page. Reachable regardless of token state (the guard reserves this
+  // Top-level, unguarded logout: ends the session at the backend, then at the issuer, and lands on
+  // `/signed-out`. Reachable regardless of session state (the guard reserves this
   // exact `/sign-out` URL so it is never appended as a post-login redirect target).
   {
     path: 'sign-out',
     loadComponent: () => import('./domains/auth/sign-out/sign-out.component'),
   },
-  // Top-level terminal "signed out" page shown after local sign-out in authorization-code mode.
+  // Top-level terminal "signed out" page shown after a sign-out, in both strategies.
   // Intentionally carries NO authentication guard so it is always reachable as a safe terminal
   // state — preventing the silent re-authentication loop that would occur if the user were sent
   // to /auth/sign-in (gated by noLocalAuthGuard) while the hub cookie is still valid.

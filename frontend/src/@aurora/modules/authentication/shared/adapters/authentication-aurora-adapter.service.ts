@@ -86,10 +86,8 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
       .pipe(map(({ recoveryCodes }) => recoveryCodes));
   }
 
-  /** The state is cleared also after a failure: the user never stays signed in on the client. */
   signOut(): Observable<boolean> {
     return this.api.logout().pipe(
-      catchError(() => of(null)),
       tap(() => this.sessionStore.clear()),
       map(() => true),
     );

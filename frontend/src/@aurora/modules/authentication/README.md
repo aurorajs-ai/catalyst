@@ -38,7 +38,8 @@ show. No request carries `Authorization`. The voice socket sends the key in its 
 3. The callback route posts `code` and `state` to `POST /auth/token`, which sets the cookie. A
    failure ends on `/callback-error` and does not start again.
 4. `/sign-out` calls `signOut()` (`POST /auth/logout`) and then navigates to `GET /auth/logout`,
-   which ends the session of the issuer.
+   which ends the session of the issuer. If the first call fails, the session can still be alive:
+   the state stays, and the page says so and offers a retry.
 
 `signIn` only creates the cookie of the issuer (`POST /o-auth/sign-in`); it changes no state.
 
