@@ -46,10 +46,23 @@ describe('OAuthBrowserSessionResolverAdapter', () => {
     });
 
     expect(resolution).toEqual({ kind: 'unavailable' });
-    expect(sessionService.resolve).toHaveBeenCalledWith('the-token', {
-      ipAddress: '10.0.0.1',
-      userAgent: 'vitest',
-    });
+    expect(sessionService.resolve).toHaveBeenCalledWith(
+      'the-token',
+      { ipAddress: '10.0.0.1', userAgent: 'vitest' },
+      undefined,
+    );
+  });
+
+  it('passes on the token that was refused', async () => {
+    sessionService.resolve.mockResolvedValue({ kind: 'unavailable' });
+
+    await adapter.resolve({ headers: { cookie: `${COOKIE}=the-token` } }, 'the-refused-token');
+
+    expect(sessionService.resolve).toHaveBeenCalledWith(
+      'the-token',
+      expect.anything(),
+      'the-refused-token',
+    );
   });
 
   it('sees the session cookie without a read of the session', () => {

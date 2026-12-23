@@ -13,7 +13,12 @@ import { Auth } from '@aurora/decorators/index.js';
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 import { CurrentAccount } from '@aurorajs.dev/core-back';
-import { Injectable, ParseUUIDPipe, type ArgumentMetadata } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  ParseUUIDPipe,
+  type ArgumentMetadata,
+} from '@nestjs/common';
 import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
 import type { Request } from 'express';
 
@@ -37,12 +42,21 @@ import type { Request } from 'express';
 export class OAuthCreateImpersonateTokenResolver {
   constructor(private readonly handler: OAuthCreateImpersonateTokenHandler) {}
 
+  /**
+   * @rule BR-OAUTH-CREDENTIAL-005 — the answer is a token, so only an `Authorization` header gets
+   * it: the session cookie, which authenticates a request with no such header, would give it to any
+   * script in the page. A browser session uses `POST /auth/impersonation`.
+   */
   @Mutation('oAuthCreateImpersonateToken')
   async oAuthCreateImpersonateToken(
     @CurrentAccount() currentAccount: AuthenticatedAccount,
     @Args('payload') payload: OAuthCreateImpersonateTokenGraphQLInput,
     @Context() context: { req: Request },
   ): Promise<OAuthImpersonateTokens> {
+    if (context.req.headers.authorization === undefined) {
+      throw new ForbiddenException('This mutation accepts only a Bearer token.');
+    }
+
     // S1 fix (judgment day, round 1): validate targetAccountId with the SAME pipe the REST
     // controller uses (`@Body('targetAccountId', ParseUUIDPipe)`, the F9 fix) — GraphQL has no
     // per-nested-field pipe wiring (`@Args('payload')` binds the whole input object, not

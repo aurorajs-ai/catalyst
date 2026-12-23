@@ -1,9 +1,7 @@
-import { parseAllowedOrigins } from '@aurora/services/index.js';
 import { Api, REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
 import {
   ConflictException,
   ExecutionContext,
-  ForbiddenException,
   Inject,
   Injectable,
   Logger,
@@ -27,6 +25,7 @@ import {
 import { BROWSER_SESSION_RESOLVER } from '../../domain/ports/browser-session-resolver.token.js';
 import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode.js';
 import { keepSessionAccessToken } from '../strategies/access-token-extractor.js';
+import { assertBrowserSessionRequestNotForged } from './assert-browser-session-request-not-forged.js';
 import { authenticatedAccountToRequestIdentity } from './authenticated-account-to-request-identity.js';
 import { BearerOnly } from './bearer-only.decorator.js';
 
@@ -139,27 +138,43 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
 
   /**
    * A parallel request can rotate the token pair between the read of the session and its check, and
-   * a rotation revokes the previous token at once. So a refused token is resolved one more time.
+   * a rotation revokes the previous token at once. So a refused token is resolved one more time,
+   * and the resolver learns which one: a refused impersonation token ends the impersonation.
    */
   private async activateCookieSession(
     context: ExecutionContext,
     request: Request,
   ): Promise<boolean> {
-    this.assertNotForged(request);
+    assertBrowserSessionRequestNotForged(
+      request,
+      this.configService.get<string>('APP_CORS_ORIGIN'),
+      this.logger,
+    );
     const token = await this.shareForRequest(sessionTokens, context, request);
     try {
       return await (super.canActivate(context) as Promise<boolean>);
     } catch (error) {
       if (!(error instanceof UnauthorizedException)) throw error;
 
-      const renewed = await this.shareForRequest(renewedSessionTokens, context, request);
+      let renewed: string | null;
+      try {
+        // A refused token is never null: a request with a session cookie resolves to one or throws.
+        renewed = await this.shareForRequest(renewedSessionTokens, context, request, token!);
+      } catch (resolutionError) {
+        if (resolutionError instanceof ConflictException) this.dropChallenge(context);
+        throw resolutionError;
+      }
       if (renewed === token) throw error;
 
-      // The challenge of the first refusal would otherwise travel with a successful answer.
-      if (context.getType() === 'http') {
-        context.switchToHttp().getResponse().removeHeader('WWW-Authenticate');
-      }
+      this.dropChallenge(context);
       return super.canActivate(context) as Promise<boolean>;
+    }
+  }
+
+  /** The challenge of a first refusal would otherwise travel with a different answer. */
+  private dropChallenge(context: ExecutionContext): void {
+    if (context.getType() === 'http') {
+      context.switchToHttp().getResponse().removeHeader('WWW-Authenticate');
     }
   }
 
@@ -167,10 +182,11 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
     resolutions: WeakMap<Request, Promise<string | null>>,
     context: ExecutionContext,
     request: Request,
+    refusedAccessToken?: string,
   ): Promise<string | null> {
     let resolution = resolutions.get(request);
     if (!resolution) {
-      resolution = this.resolveSession(context, request);
+      resolution = this.resolveSession(context, request, refusedAccessToken);
       resolutions.set(request, resolution);
     }
     return resolution;
@@ -180,8 +196,9 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
   private async resolveSession(
     context: ExecutionContext,
     request: Request,
+    refusedAccessToken?: string,
   ): Promise<string | null> {
-    const resolution = await this.sessionResolver.resolve(request);
+    const resolution = await this.sessionResolver.resolve(request, refusedAccessToken);
 
     switch (resolution.kind) {
       case BROWSER_SESSION_RESOLUTION_KIND.NONE:
@@ -213,32 +230,6 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
     }
     keepSessionAccessToken(request, accessToken);
     return accessToken;
-  }
-
-  /**
-   * A page of another site can make the browser send the cookie, but it cannot set the custom header
-   * without a preflight. A request without `Origin` is a same-origin read, which the header covers.
-   */
-  private assertNotForged(request: Request): void {
-    const { origin } = request.headers;
-    let cause: string | null = null;
-
-    if (request.headers[BROWSER_SESSION_KEY_HEADER] === undefined) {
-      cause = 'the header X-Aurora-Session is missing';
-    } else if (
-      origin !== undefined &&
-      !parseAllowedOrigins(this.configService.get<string>('APP_CORS_ORIGIN')).includes(origin)
-    ) {
-      cause = `the Origin "${origin}" is not listed in APP_CORS_ORIGIN`;
-    }
-    if (!cause) return;
-
-    this.logger.warn(`Cookie session request refused: ${cause}.`);
-    throw new ForbiddenException({
-      statusCode: 403,
-      error: 'Forbidden',
-      message: 'The request did not prove its origin.',
-    });
   }
 }
 

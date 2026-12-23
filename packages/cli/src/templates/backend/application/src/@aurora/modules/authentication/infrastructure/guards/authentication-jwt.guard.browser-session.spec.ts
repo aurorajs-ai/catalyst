@@ -420,6 +420,21 @@ describe('AuthenticationJwtGuard — browser session', () => {
       expect(liveness.assertLive).toHaveBeenCalledTimes(1);
     });
 
+    it('tells the second resolution which token was refused', async () => {
+      const refused = await sign(false);
+      resolver.resolve
+        .mockResolvedValueOnce(resolved(refused))
+        .mockResolvedValue(resolved(await sign()));
+      const req = cookieRequest();
+
+      await activate(httpContext(req));
+
+      expect(resolver.resolve.mock.calls).toEqual([
+        [req, undefined],
+        [req, refused],
+      ]);
+    });
+
     it('is resolved only one more time', async () => {
       resolver.resolve
         .mockResolvedValueOnce(resolved(await sign(false)))
@@ -434,10 +449,12 @@ describe('AuthenticationJwtGuard — browser session', () => {
       resolver.resolve
         .mockResolvedValueOnce(resolved(await sign(false)))
         .mockResolvedValue(resolved(await sign(), 'key-after-the-impersonation'));
+      const res = { setHeader: vi.fn(), removeHeader: vi.fn() };
 
-      const rejection = await rejectionOf(activate(httpContext(cookieRequest())));
+      const rejection = await rejectionOf(activate(httpContext(cookieRequest(), res)));
 
       expect(rejection).toBeInstanceOf(ConflictException);
+      expect(res.removeHeader).toHaveBeenCalledWith('WWW-Authenticate');
     });
   });
 

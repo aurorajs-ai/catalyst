@@ -118,6 +118,25 @@ describe('OAuthBrowserSessionIssuerService', () => {
     });
   });
 
+  it.each(['local-provider', 'aurora-hub'])(
+    'revokes an impersonation token as an access token in %s mode',
+    async (strategy) => {
+      httpService.post.mockReturnValue(of({ data: {} }));
+
+      await issuerIn(strategy).revoke('an-access-token', 'access_token');
+
+      const sent =
+        strategy === 'aurora-hub'
+          ? httpService.post.mock.calls[0][1]
+          : revokeTokenHandler.main.mock.calls[0][0];
+      expect(sent).toEqual(
+        strategy === 'aurora-hub'
+          ? 'token=an-access-token&token_type_hint=access_token'
+          : expect.objectContaining({ token: 'an-access-token', tokenTypeHint: 'access_token' }),
+      );
+    },
+  );
+
   describe('aurora-hub', () => {
     const requestOptions = {
       headers: { Authorization: BASIC, 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -178,6 +197,46 @@ describe('OAuthBrowserSessionIssuerService', () => {
       httpService.post.mockReturnValue(throwError(() => axiosError(503)));
 
       await expect(issuerIn('aurora-hub').revoke('old-refresh')).resolves.toBeUndefined();
+    });
+  });
+
+  describe('exchange', () => {
+    const ACCOUNT = '0b6e7a1e-52a4-4a57-9d52-6b8f7f0c9a11';
+    const accessToken = `header.${Buffer.from(JSON.stringify({ sub: ACCOUNT })).toString('base64url')}.signature`;
+    const grant = { code: 'the-code', codeVerifier: 'the-verifier' };
+    const answer = { ...PAIR, access_token: accessToken };
+    const granted = { ...GRANTED, accessToken, accountId: ACCOUNT };
+
+    it.each(['local-provider', 'aurora-hub'])(
+      'gives the pair and the account of the access token (%s)',
+      async (strategy) => {
+        createTokenHandler.main.mockResolvedValue(answer);
+        httpService.post.mockReturnValue(of({ data: answer }));
+
+        await expect(issuerIn(strategy).exchange(grant, CLIENT)).resolves.toEqual(granted);
+      },
+    );
+
+    it.each([
+      ['refused', () => axiosError(400, 'invalid_grant')],
+      ['rejected', () => axiosError(401, 'invalid_client')],
+      ['unavailable', () => axiosError(500)],
+      ['unavailable', () => axiosError(429)],
+      ['unavailable', () => axiosError()],
+    ])('types a failure of the hub as %s', async (kind, failure) => {
+      httpService.post.mockReturnValue(throwError(failure));
+
+      await expect(issuerIn('aurora-hub').exchange(grant, CLIENT)).resolves.toEqual({ kind });
+    });
+
+    it.each([
+      ['refused', new InvalidGrantError()],
+      ['rejected', new InvalidClientError()],
+      ['unavailable', new Error('database gone')],
+    ])('types a failure of the local flow as %s', async (kind, failure) => {
+      createTokenHandler.main.mockRejectedValue(failure);
+
+      await expect(issuerIn('local-provider').exchange(grant, CLIENT)).resolves.toEqual({ kind });
     });
   });
 });

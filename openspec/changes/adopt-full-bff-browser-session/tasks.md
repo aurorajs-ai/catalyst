@@ -45,14 +45,14 @@ failing test and shows that it fails for the expected reason. The next task make
 
 ## 6. Endpoints of the BFF
 
-- [ ] 6.1 RED: specs of `GET /auth/login` and `POST /auth/token` in both modes — login cookie bound to the state, two tabs, code from another browser refused, session cookie attributes, new identifier at each sign-in, previous session ended, no token in the response
-- [ ] 6.2 Implement both endpoints (design decision 6) with `@rule BR-OAUTH-AUTHCODE-001`; verify 6.1 passes
-- [ ] 6.3 RED: specs of `GET /auth/session` and `POST /auth/logout` — `no-store`, no session answers 200, header value ignored, token in the body ignored, best-effort revocation, cookie deleted
-- [ ] 6.4 Implement both; keep `POST /auth/refresh` until group 9; verify 6.3 passes
-- [ ] 6.5 RED: specs of the impersonation — start, refusal with its translation key, chained start refused, stop, stop with no impersonation, five concurrent requests after the expiry give one restoration and five 409 answers, the mutation refuses a cookie session
-- [ ] 6.6 Implement `POST` and `DELETE /auth/impersonation` and the refusal in the mutation, with `@rule BR-OAUTH-CREDENTIAL-001` and `@rule BR-OAUTH-CREDENTIAL-005`; verify 6.5 passes
-- [ ] 6.7 RED then GREEN: include the browser sessions in `OAuthRevokeAccountSessionsService` (`@rule BR-IAM-ACCOUNT-016`) and in the daily purge, with revocation before the deletion; verify the specs of both services
-- [ ] 6.8 Write the acceptance tests of design decision 15 in `backend/test/acceptance/o-auth/`, for local mode and with an HTTP server that acts as the hub; verify they pass
+- [x] 6.1 RED: specs of `GET /auth/login` and `POST /auth/token` in both modes — login cookie bound to the state, two tabs, code from another browser refused, session cookie attributes, new identifier at each sign-in, previous session ended, no token in the response
+- [x] 6.2 Implement both endpoints (design decision 6) with `@rule BR-OAUTH-AUTHCODE-001`; verify 6.1 passes
+- [x] 6.3 RED: specs of `GET /auth/session` and `POST /auth/logout` — `no-store`, no session answers 200, header value ignored, token in the body ignored, best-effort revocation, cookie deleted
+- [x] 6.4 Implement both; keep `POST /auth/refresh` until group 9; verify 6.3 passes
+- [x] 6.5 RED: specs of the impersonation — start, refusal with its translation key, chained start refused, stop, stop with no impersonation, five concurrent requests after the expiry give one restoration and five 409 answers, the mutation refuses a cookie session
+- [x] 6.6 Implement `POST` and `DELETE /auth/impersonation` and the refusal in the mutation, with `@rule BR-OAUTH-CREDENTIAL-001` and `@rule BR-OAUTH-CREDENTIAL-005`; verify 6.5 passes
+- [x] 6.7 RED then GREEN: include the browser sessions in `OAuthRevokeAccountSessionsService` (`@rule BR-IAM-ACCOUNT-016`) and in the daily purge, with revocation before the deletion; verify the specs of both services
+- [x] 6.8 Write the acceptance tests of design decision 15 in `backend/test/acceptance/o-auth/`, for local mode and with an HTTP server that acts as the hub; verify they pass
 
 ## 7. Voice socket
 

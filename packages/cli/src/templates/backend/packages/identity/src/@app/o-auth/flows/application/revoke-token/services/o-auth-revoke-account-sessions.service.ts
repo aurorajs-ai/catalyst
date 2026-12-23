@@ -5,10 +5,15 @@ import { sql } from 'drizzle-orm';
 
 /**
  * Ends every session of a set of accounts: their access tokens, the refresh tokens paired with
- * those access tokens, their hub sessions, and the authorization codes not exchanged yet, which would
- * otherwise open a new session. One transaction, so a failure leaves no half-revoked account: the
- * caller's when it hands one over, its own otherwise.
+ * those access tokens, their hub sessions, their browser sessions, and the authorization codes not
+ * exchanged yet, which would otherwise open a new session. A browser session of an operator who
+ * impersonates one of the accounts is not ended: it returns to the operator under a new identity
+ * key. One transaction, so a failure leaves no half-revoked account: the caller's when it hands one
+ * over, its own otherwise.
  * Idempotent: rows already revoked stay revoked.
+ *
+ * In a satellite of a hub this does not run for the accounts of the hub: the hub revokes its own
+ * tokens, and the browser sessions of the satellite end when their next renewal is refused.
  *
  * Raw SQL because the updates are filtered by account (refresh rows carry no account id and
  * are reached through their access rows) and must share one transaction, which the per-table
@@ -18,6 +23,10 @@ import { sql } from 'drizzle-orm';
 export class OAuthRevokeAccountSessionsService {
   constructor(@Inject(DRIZZLE_CONNECTION) private readonly db: OAuthRawSqlConnection) {}
 
+  /**
+   * @rule BR-IAM-ACCOUNT-016 — a deactivation or a password change ends every session of the
+   * account, the browser sessions included.
+   */
   async main(accountIds: string[], options?: RepositoryOptions): Promise<void> {
     if (accountIds.length === 0) return;
 
@@ -40,6 +49,14 @@ export class OAuthRevokeAccountSessionsService {
       );
       await tx.execute(
         sql`UPDATE o_auth_session SET is_revoked = true WHERE account_id IN (${ids})`,
+      );
+      await tx.execute(
+        sql`UPDATE o_auth_browser_session SET is_revoked = true WHERE account_id IN (${ids})`,
+      );
+      // The impersonation token is revoked above, with the access tokens of the account. Two
+      // random UUIDs give each row its own identity key.
+      await tx.execute(
+        sql`UPDATE o_auth_browser_session SET impersonated_account_id = NULL, impersonation_access_token = NULL, impersonation_expires_at = NULL, identity_key = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') WHERE impersonated_account_id IN (${ids})`,
       );
     };
 

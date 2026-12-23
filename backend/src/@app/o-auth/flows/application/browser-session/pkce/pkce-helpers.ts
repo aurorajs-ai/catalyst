@@ -10,7 +10,7 @@ import { createHash, randomBytes } from 'node:crypto';
  *   code_challenge = BASE64URL(SHA256(code_verifier))
  *
  * Both functions are intentionally minimal: the complexity lives in the math, not
- * in the wiring. Keep them as pure utilities; the controller owns the orchestration.
+ * in the wiring.
  */
 
 /**

@@ -46,5 +46,12 @@ export interface IBrowserSessionResolver {
    * request can be refused before it causes a renewal.
    */
   hasSessionCookie(request: BrowserSessionRequest): boolean;
-  resolve(request: BrowserSessionRequest): Promise<BrowserSessionResolution>;
+  /**
+   * `refusedAccessToken` is the token of an earlier resolution of the same request that the
+   * authentication refused, so the session can give up an impersonation that was revoked.
+   */
+  resolve(
+    request: BrowserSessionRequest,
+    refusedAccessToken?: string,
+  ): Promise<BrowserSessionResolution>;
 }

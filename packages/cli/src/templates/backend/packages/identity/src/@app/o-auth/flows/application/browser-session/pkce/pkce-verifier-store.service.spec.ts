@@ -24,18 +24,18 @@ describe('PkceVerifierStoreService', () => {
 
   describe('put + take (happy path)', () => {
     it('returns the stored verifier on the first take', () => {
-      store.put('state-abc', 'verifier-xyz');
+      store.put('state-abc', 'verifier-xyz', 'browser-a');
 
-      const result = store.take('state-abc');
+      const result = store.take('state-abc', 'browser-a');
 
       expect(result).toBe('verifier-xyz');
     });
 
     it('returns null on the SECOND take of the same state (single-use)', () => {
-      store.put('state-abc', 'verifier-xyz');
-      store.take('state-abc'); // first consume
+      store.put('state-abc', 'verifier-xyz', 'browser-a');
+      store.take('state-abc', 'browser-a'); // first consume
 
-      const result = store.take('state-abc');
+      const result = store.take('state-abc', 'browser-a');
 
       expect(result).toBeNull();
     });
@@ -43,7 +43,7 @@ describe('PkceVerifierStoreService', () => {
 
   describe('unknown state', () => {
     it('returns null for a state that was never stored', () => {
-      const result = store.take('state-never-stored');
+      const result = store.take('state-never-stored', 'browser-a');
 
       expect(result).toBeNull();
     });
@@ -51,10 +51,10 @@ describe('PkceVerifierStoreService', () => {
 
   describe('already-consumed state', () => {
     it('returns null after the entry has been consumed', () => {
-      store.put('state-one-time', 'verifier-one-time');
-      store.take('state-one-time'); // consume
+      store.put('state-one-time', 'verifier-one-time', 'browser-a');
+      store.take('state-one-time', 'browser-a'); // consume
 
-      expect(store.take('state-one-time')).toBeNull();
+      expect(store.take('state-one-time', 'browser-a')).toBeNull();
     });
   });
 
@@ -63,12 +63,12 @@ describe('PkceVerifierStoreService', () => {
       // 1 ms TTL to exercise expiry without long sleeps.
       const shortTtlStore = new PkceVerifierStoreService(1);
 
-      shortTtlStore.put('state-expiring', 'verifier-expiring');
+      shortTtlStore.put('state-expiring', 'verifier-expiring', 'browser-a');
 
       // Wait long enough for the TTL to pass.
       await new Promise((resolve) => setTimeout(resolve, 10));
 
-      const result = shortTtlStore.take('state-expiring');
+      const result = shortTtlStore.take('state-expiring', 'browser-a');
 
       expect(result).toBeNull();
     });
@@ -76,12 +76,24 @@ describe('PkceVerifierStoreService', () => {
 
   describe('multiple independent states', () => {
     it('each state is independent — taking one does not affect others', () => {
-      store.put('state-A', 'verifier-A');
-      store.put('state-B', 'verifier-B');
+      store.put('state-A', 'verifier-A', 'browser-a');
+      store.put('state-B', 'verifier-B', 'browser-a');
 
-      store.take('state-A'); // consume A
+      store.take('state-A', 'browser-a'); // consume A
 
-      expect(store.take('state-B')).toBe('verifier-B');
+      expect(store.take('state-B', 'browser-a')).toBe('verifier-B');
     });
+  });
+
+  describe('browser binding', () => {
+    it.each([['another-browser'], [null]])(
+      'gives nothing to %s and keeps the entry for its own browser',
+      (loginToken) => {
+        store.put('state-abc', 'verifier-xyz', 'browser-a');
+
+        expect(store.take('state-abc', loginToken)).toBeNull();
+        expect(store.take('state-abc', 'browser-a')).toBe('verifier-xyz');
+      },
+    );
   });
 });

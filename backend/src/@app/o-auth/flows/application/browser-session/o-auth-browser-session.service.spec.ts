@@ -50,6 +50,14 @@ class InMemoryBrowserSessionRepository {
     Object.assign(row, payload);
   }
 
+  async replaceIdentity(id: string, identityKey: string, values: Row): Promise<Row | null> {
+    const row = this.rows.get(id)!;
+    if (row.isRevoked || row.identityKey !== identityKey) return null;
+    this.writes.push({ id, ...values });
+    Object.assign(row, values);
+    return { ...row };
+  }
+
   async claimRenewalLease(id: string, leaseMs: number): Promise<Row | null> {
     const row = this.rows.get(id)!;
     const lease = row.renewalLeaseExpiresAt;
@@ -189,7 +197,13 @@ describe('OAuthBrowserSessionService', () => {
 
       await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({
         kind: 'resolved',
-        session: { accessToken: TOKENS.accessToken, accountId: ACCOUNT_ID, identityKey },
+        session: {
+          accessToken: TOKENS.accessToken,
+          accountId: ACCOUNT_ID,
+          actorAccountId: null,
+          identityKey,
+          expiresAt: new Date('2026-12-23T22:00:00.000Z'),
+        },
       });
       expect(issuer.refresh).not.toHaveBeenCalled();
     });
@@ -251,7 +265,13 @@ describe('OAuthBrowserSessionService', () => {
 
       await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({
         kind: 'resolved',
-        session: { accessToken: 'header.access.two', accountId: ACCOUNT_ID, identityKey },
+        session: {
+          accessToken: 'header.access.two',
+          accountId: ACCOUNT_ID,
+          actorAccountId: null,
+          identityKey,
+          expiresAt: new Date('2026-12-23T22:00:00.000Z'),
+        },
       });
       expect(onlyRow().expiresAt).toBe('2026-12-23T22:00:00.000Z');
       expect(onlyRow().identityKey).toBe(identityKey);
@@ -480,6 +500,205 @@ describe('OAuthBrowserSessionService', () => {
       });
       expect(onlyRow().isRevoked).toBe(true);
       expect(issuer.refresh).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('impersonation', () => {
+    const TARGET_ID = '9f2b6c1e-1d34-4a6b-8b7e-2f9a5c0d7e11';
+    const IMPERSONATION = {
+      accountId: TARGET_ID,
+      accessToken: 'header.impersonation.one',
+      expiresIn: 900,
+    };
+
+    const openImpersonating = async () => {
+      const opened = await service.open(TOKENS);
+      const started = await service.startImpersonation(
+        opened.sessionToken,
+        opened.identityKey,
+        IMPERSONATION,
+      );
+      return { ...opened, operatorKey: opened.identityKey, identityKey: started!.identityKey };
+    };
+
+    const expireImpersonation = () => vi.setSystemTime(new Date(NOW.getTime() + 900_000));
+
+    const operatorSession = (identityKey: string) => ({
+      kind: 'resolved',
+      session: {
+        accessToken: TOKENS.accessToken,
+        accountId: ACCOUNT_ID,
+        actorAccountId: null,
+        identityKey,
+        expiresAt: new Date('2026-12-23T22:00:00.000Z'),
+      },
+    });
+
+    beforeEach(() => {
+      // The operator token of these tests outlives the impersonation, so no renewal interferes.
+      issuer.refresh.mockResolvedValue({ kind: 'unavailable' });
+    });
+
+    const openLong = () => service.open({ ...TOKENS, expiresIn: 3600 });
+
+    it('acts as the target under a new identity key and keeps the operator tokens', async () => {
+      const opened = await openLong();
+
+      const started = await service.startImpersonation(
+        opened.sessionToken,
+        opened.identityKey,
+        IMPERSONATION,
+      );
+
+      expect(started).toEqual({
+        accountId: TARGET_ID,
+        actorAccountId: ACCOUNT_ID,
+        identityKey: expect.any(String),
+        expiresAt: opened.expiresAt,
+      });
+      expect(started!.identityKey).not.toBe(opened.identityKey);
+      expect(onlyRow().impersonationExpiresAt).toBe('2026-12-23T10:15:00.000Z');
+      expect(JSON.stringify(repository.writes)).not.toContain(IMPERSONATION.accessToken);
+      expect(Crypt.decryptWithAuroraPrivateKey(onlyRow().accessToken)).toBe(TOKENS.accessToken);
+      await expect(service.resolve(opened.sessionToken, CLIENT)).resolves.toEqual({
+        kind: 'resolved',
+        session: {
+          accessToken: IMPERSONATION.accessToken,
+          accountId: TARGET_ID,
+          actorAccountId: ACCOUNT_ID,
+          identityKey: started!.identityKey,
+          expiresAt: opened.expiresAt,
+        },
+      });
+    });
+
+    it('starts nothing for a session that is no longer under the identity of the request', async () => {
+      const opened = await openLong();
+
+      await expect(
+        service.startImpersonation(opened.sessionToken, 'another-key', IMPERSONATION),
+      ).resolves.toBeNull();
+
+      expect(onlyRow().impersonationAccessToken ?? null).toBeNull();
+      expect(onlyRow().identityKey).toBe(opened.identityKey);
+    });
+
+    it('does not renew the operator token while the impersonation is live', async () => {
+      const { sessionToken } = await openImpersonating();
+      vi.setSystemTime(new Date(NOW.getTime() + 600_000));
+
+      await service.resolve(sessionToken, CLIENT);
+
+      expect(issuer.refresh).not.toHaveBeenCalled();
+    });
+
+    it('returns to the operator under a third key when the impersonation expires', async () => {
+      env.OAUTH_BROWSER_SESSION_TTL_SECONDS = '43200';
+      const opened = await openLong();
+      const started = await service.startImpersonation(
+        opened.sessionToken,
+        opened.identityKey,
+        IMPERSONATION,
+      );
+      expireImpersonation();
+
+      const resolution = await service.resolve(opened.sessionToken, CLIENT);
+
+      const key = onlyRow().identityKey;
+      expect([opened.identityKey, started!.identityKey]).not.toContain(key);
+      expect(resolution).toEqual(operatorSession(key));
+      expect(onlyRow().impersonatedAccountId).toBeNull();
+      expect(onlyRow().impersonationAccessToken).toBeNull();
+      expect(onlyRow().impersonationExpiresAt).toBeNull();
+    });
+
+    it('restores once for five concurrent requests after the expiry', async () => {
+      const opened = await openLong();
+      await service.startImpersonation(opened.sessionToken, opened.identityKey, IMPERSONATION);
+      expireImpersonation();
+      repository.writes.length = 0;
+
+      const resolutions = await Promise.all(
+        Array.from({ length: 5 }, () => service.resolve(opened.sessionToken, CLIENT)),
+      );
+
+      expect(repository.writes.filter((write) => write.identityKey)).toHaveLength(1);
+      expect(resolutions).toEqual(Array(5).fill(operatorSession(onlyRow().identityKey)));
+    });
+
+    it('returns to the operator when the impersonation token was refused', async () => {
+      const opened = await openLong();
+      await service.startImpersonation(opened.sessionToken, opened.identityKey, IMPERSONATION);
+
+      const resolution = await service.resolve(
+        opened.sessionToken,
+        CLIENT,
+        IMPERSONATION.accessToken,
+      );
+
+      expect(resolution).toEqual(operatorSession(onlyRow().identityKey));
+      expect(onlyRow().impersonationAccessToken).toBeNull();
+    });
+
+    it('keeps the impersonation when the refused token is not the current one', async () => {
+      const { sessionToken, identityKey } = await openImpersonating();
+
+      const resolution = await service.resolve(sessionToken, CLIENT, 'header.older.token');
+
+      expect(resolution).toMatchObject({ session: { accountId: TARGET_ID, identityKey } });
+    });
+
+    it('ends an impersonation: operator identity, a new key and one revocation', async () => {
+      const { sessionToken, operatorKey, identityKey, expiresAt } = await openImpersonating();
+
+      const stopped = await service.endImpersonation(sessionToken, identityKey);
+
+      expect(stopped).toEqual({
+        accountId: ACCOUNT_ID,
+        actorAccountId: null,
+        identityKey: onlyRow().identityKey,
+        expiresAt,
+      });
+      expect([operatorKey, identityKey]).not.toContain(stopped!.identityKey);
+      expect(onlyRow().impersonationAccessToken).toBeNull();
+      expect(issuer.revoke.mock.calls).toEqual([[IMPERSONATION.accessToken, 'access_token']]);
+    });
+
+    it('changes nothing and revokes nothing when there is no impersonation to end', async () => {
+      const opened = await openLong();
+      repository.writes.length = 0;
+
+      await expect(
+        service.endImpersonation(opened.sessionToken, opened.identityKey),
+      ).resolves.toEqual({
+        accountId: ACCOUNT_ID,
+        actorAccountId: null,
+        identityKey: opened.identityKey,
+        expiresAt: opened.expiresAt,
+      });
+
+      expect(repository.writes).toEqual([]);
+      expect(issuer.revoke).not.toHaveBeenCalled();
+    });
+
+    it('ends nothing for a session under another identity', async () => {
+      const { sessionToken, operatorKey } = await openImpersonating();
+
+      await expect(service.endImpersonation(sessionToken, operatorKey)).resolves.toBeNull();
+
+      expect(onlyRow().impersonationAccessToken).not.toBeNull();
+      expect(issuer.revoke).not.toHaveBeenCalled();
+    });
+
+    it('revokes both credentials when the session ends during an impersonation', async () => {
+      const { sessionToken } = await openImpersonating();
+
+      await service.end(sessionToken);
+
+      expect(issuer.revoke.mock.calls).toEqual([
+        [IMPERSONATION.accessToken, 'access_token'],
+        [TOKENS.refreshToken],
+      ]);
     });
   });
 });

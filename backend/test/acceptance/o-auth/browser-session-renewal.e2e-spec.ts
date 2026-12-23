@@ -177,7 +177,13 @@ describe('o-auth — browser session renewal across instances (e2e)', () => {
     expect(resolutions).toEqual(
       Array(10).fill({
         kind: 'resolved',
-        session: { accessToken: 'header.access.1', accountId: ACCOUNT_ID, identityKey },
+        session: {
+          accessToken: 'header.access.1',
+          accountId: ACCOUNT_ID,
+          actorAccountId: null,
+          identityKey,
+          expiresAt: expect.any(Date),
+        },
       }),
     );
     const after = await rowOf(identityKey);
@@ -193,6 +199,50 @@ describe('o-auth — browser session renewal across instances (e2e)', () => {
     await services[0].resolve(sessionToken, CLIENT);
 
     expect(issuer.openTransactions).toBe(0);
+  });
+
+  it('restores the operator once for five concurrent requests of two instances', async () => {
+    const { sessionToken, identityKey } = await services[0].open({
+      accountId: ACCOUNT_ID,
+      accessToken: 'header.access.0',
+      refreshToken: 'refresh-0',
+      expiresIn: 300,
+    });
+    const started = await services[0].startImpersonation(sessionToken, identityKey, {
+      accountId: randomUUID(),
+      accessToken: 'impersonated',
+      expiresIn: 0,
+    });
+    const replacements = modules.map((module) =>
+      vi.spyOn(module.get(OAuthDrizzleBrowserSessionRepository), 'replaceIdentity'),
+    );
+
+    const resolutions = await Promise.all(
+      Array.from({ length: 5 }, (_, index) =>
+        services[index % services.length].resolve(sessionToken, CLIENT),
+      ),
+    );
+
+    const attempts = await Promise.all(
+      replacements.flatMap((spy) => spy.mock.results.map((result) => result.value)),
+    );
+    expect(attempts.length).toBeGreaterThan(1);
+    expect(attempts.filter(Boolean)).toHaveLength(1);
+    const key = (await rowOf(attempts.find(Boolean)!.identityKey)).identity_key;
+    expect([identityKey, started!.identityKey]).not.toContain(key);
+    expect(resolutions).toEqual(
+      Array(5).fill({
+        kind: 'resolved',
+        session: {
+          accessToken: 'header.access.0',
+          accountId: ACCOUNT_ID,
+          actorAccountId: null,
+          identityKey: key,
+          expiresAt: expect.any(Date),
+        },
+      }),
+    );
+    expect(issuer.presented).toEqual([]);
   });
 
   it('takes a lost lease after it expires, and not before', async () => {

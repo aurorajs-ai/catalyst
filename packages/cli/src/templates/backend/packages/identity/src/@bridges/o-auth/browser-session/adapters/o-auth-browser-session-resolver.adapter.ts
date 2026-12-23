@@ -25,14 +25,18 @@ export class OAuthBrowserSessionResolverAdapter implements IBrowserSessionResolv
     return this.readSessionToken(request) !== undefined;
   }
 
-  async resolve(request: BrowserSessionRequest): Promise<BrowserSessionResolution> {
+  async resolve(
+    request: BrowserSessionRequest,
+    refusedAccessToken?: string,
+  ): Promise<BrowserSessionResolution> {
     const sessionToken = this.readSessionToken(request);
     if (!sessionToken) return { kind: BROWSER_SESSION_RESOLUTION_KIND.NONE };
 
-    const resolution = await this.sessionService.resolve(sessionToken, {
-      ipAddress: request.ip ?? null,
-      userAgent: request.headers['user-agent'] ?? null,
-    });
+    const resolution = await this.sessionService.resolve(
+      sessionToken,
+      { ipAddress: request.ip ?? null, userAgent: request.headers['user-agent'] ?? null },
+      refusedAccessToken,
+    );
     if (resolution.kind !== BROWSER_SESSION_RESOLUTION_KIND.ENDED) return resolution;
 
     return {
