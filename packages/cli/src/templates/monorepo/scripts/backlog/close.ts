@@ -101,8 +101,8 @@ const SIBLING_TEST_SUFFIX = /\.(spec|test)\.[cm]?[jt]sx?$/;
  *
  *   - an exact path — the literal case;
  *   - an entry ending in `/` — the whole subtree under it ("this module is mine");
- *   - the sibling `.spec.ts`/`.test.ts` of a declared source file — TDD is mandatory for a
- *     dispatched task, so declaring `x.service.ts` and then failing the scope check for writing
+ *   - the sibling `.spec.ts`/`.test.ts` of a declared source file — TDD is mandatory when a
+ *     task changes behavior, so declaring `x.service.ts` and then failing the scope check for writing
  *     `x.service.spec.ts` would punish the executor for obeying the harness.
  */
 function isDeclared(file: string, declaredFiles: readonly string[]): boolean {

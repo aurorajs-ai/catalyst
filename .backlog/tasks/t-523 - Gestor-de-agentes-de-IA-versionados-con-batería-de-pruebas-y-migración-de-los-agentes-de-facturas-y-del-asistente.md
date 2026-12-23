@@ -3,9 +3,11 @@ id: T-523
 title: >-
   Gestor de agentes de IA versionados con batería de pruebas, y migración de los
   agentes de facturas y del asistente
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-22T19:13:55Z'
+updated_date: '2026-12-22T22:43:33Z'
 labels:
   - tier:complex
   - lane:frontier

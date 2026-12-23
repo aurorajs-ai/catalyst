@@ -3,11 +3,11 @@ id: T-472
 title: >-
   Propuesta formal del gestor de agentes versionados con batería de pruebas
   común
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-03T18:08:37Z'
-updated_date: '2026-12-22T19:10:19Z'
+updated_date: '2026-12-22T22:40:09Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -97,3 +97,15 @@ Hecho cuando: existe una propuesta formal de OpenSpec, explorada y aprobada por 
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #11
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-22T22:40:09Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
