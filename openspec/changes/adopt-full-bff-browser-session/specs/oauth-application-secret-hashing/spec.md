@@ -12,15 +12,19 @@ When `o_auth_application` is empty, the bootstrap seeder SHALL create the centra
 - **THEN** it creates `aurora` with `CLIENT_SECRET_BASIC` and a bcrypt hash of that secret
 - **AND** it creates one `AUTHORIZATION_CODE` client with redirect `{OAUTH_SIGN_IN_FRONTEND_URL}/auth/callback` linked to `aurora`
 
-#### Scenario: Missing secret in local mode
-
-- **WHEN** the application boots with `OAUTH_STRATEGY=local-provider` and no `OAUTH_APPLICATION_SECRET`
-- **THEN** the boot fails with a message that names the variable, also when the bootstrap seeder is off
-
 #### Scenario: Boot against a populated table
 
 - **WHEN** the seeder runs and `aurora` already has a secret
 - **THEN** it writes nothing, also when the stored secret differs from the environment
+
+### Requirement: The local mode demands the identification of the backend
+
+In `local-provider` mode the boot SHALL demand `OAUTH_APPLICATION_CODE` and `OAUTH_APPLICATION_SECRET`: the backend identifies itself with them at its own issuer.
+
+#### Scenario: Missing client identification in local mode
+
+- **WHEN** the application boots with `OAUTH_STRATEGY=local-provider` and no `OAUTH_APPLICATION_CODE` or no `OAUTH_APPLICATION_SECRET`
+- **THEN** the boot fails with a message that names the variable, also when the bootstrap seeder is off
 
 ### Requirement: The upgrade makes an existing central application confidential
 

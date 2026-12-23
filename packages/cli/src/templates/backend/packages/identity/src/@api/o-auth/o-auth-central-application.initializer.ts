@@ -2,7 +2,8 @@
  * OAuthCentralApplicationInitializer — the part of the confidential central application that the
  * bootstrap seeder cannot own: it is off in production and its failures do not stop the boot.
  *
- * In `local-provider` mode every boot demands `OAUTH_APPLICATION_SECRET` and stores its hash in a
+ * In `local-provider` mode every boot demands `OAUTH_APPLICATION_CODE` and `OAUTH_APPLICATION_SECRET`,
+ * the identification of this backend at its own issuer, and stores the hash of the secret in a
  * confidential `aurora` that has no secret (the state the upgrade migration leaves). Such an
  * application cannot authenticate, so the write replaces no value of an operator.
  *
@@ -48,10 +49,8 @@ export class OAuthCentralApplicationInitializer implements OnApplicationBootstra
     const mode = resolveAuthenticationMode(this.configService.get<string>('OAUTH_STRATEGY'));
     if (mode !== 'local-provider') return;
 
-    const secret = this.configService.get<string>('OAUTH_APPLICATION_SECRET');
-    if (!secret) {
-      throw new Error('OAUTH_APPLICATION_SECRET is required when OAUTH_STRATEGY=local-provider');
-    }
+    this.demand('OAUTH_APPLICATION_CODE');
+    const secret = this.demand('OAUTH_APPLICATION_SECRET');
 
     await this.db.transaction(async (tx) => {
       // Several instances can boot at once: the lock makes "no secret yet" stay true until commit.
@@ -85,5 +84,11 @@ export class OAuthCentralApplicationInitializer implements OnApplicationBootstra
       );
       this.logger.log(`Secret stored for the application "${CENTRAL_APPLICATION_CODE}"`);
     });
+  }
+
+  private demand(variable: string): string {
+    const value = this.configService.get<string>(variable);
+    if (!value) throw new Error(`${variable} is required when OAUTH_STRATEGY=local-provider`);
+    return value;
   }
 }

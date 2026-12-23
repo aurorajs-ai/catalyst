@@ -109,8 +109,9 @@ To run this backend as the identity authority:
 
    # Browser session of the web application (`/auth/*`, both strategies). The web application is
    # the confidential client `aurora`: the backend holds its secret and the tokens, and the browser
-   # holds one HttpOnly cookie. Required in local-provider mode; generate your own value, for example
-   # with `openssl rand -hex 32`.
+   # holds one HttpOnly cookie. Both are required in local-provider mode; generate your own secret,
+   # for example with `openssl rand -hex 32`.
+   OAUTH_APPLICATION_CODE=aurora
    OAUTH_APPLICATION_SECRET=
    OAUTH_BROWSER_SESSION_TTL_SECONDS=43200   # absolute maximum of a session, 12 hours
    # OAUTH_BROWSER_SESSION_COOKIE_SECURE=false  # only for plain HTTP (local development)
@@ -181,9 +182,9 @@ To run this backend as the identity authority:
    - `OAuthClient { grantType: 'AUTHORIZATION_CODE', redirect: '<frontend>/auth/callback', ... }` +
      `OAuthApplicationClient { applicationId, clientId }`
 
-   In `local-provider` mode the boot fails without `OAUTH_APPLICATION_SECRET`. On a database that
-   already holds a confidential `aurora` with no stored secret, the boot stores the hash of that
-   value; a stored secret is never replaced.
+   In `local-provider` mode the boot fails without `OAUTH_APPLICATION_CODE` and
+   `OAUTH_APPLICATION_SECRET`. On a database that already holds a confidential `aurora` with no
+   stored secret, the boot stores the hash of that secret; a stored secret is never replaced.
 
    The token-issuance flow authenticates the application, then resolves the single client matching
    the requested grant type. `OAuthClient.secret` is NOT read for authentication. A refresh token is

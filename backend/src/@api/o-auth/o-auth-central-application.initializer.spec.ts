@@ -1,6 +1,6 @@
 /**
  * Unit tests for OAuthCentralApplicationInitializer: in `local-provider` mode every boot demands
- * `OAUTH_APPLICATION_SECRET` and completes a confidential `aurora` that has no secret, whether or
+ * `OAUTH_APPLICATION_CODE` and `OAUTH_APPLICATION_SECRET`, and completes a confidential `aurora` that has no secret, whether or
  * not the bootstrap seeder runs.
  */
 import { OAuthApplicationTokenEndpointAuthMethodEnum } from '@api/graphql.js';
@@ -59,28 +59,34 @@ describe('OAuthCentralApplicationInitializer', () => {
   };
 
   beforeEach(() => {
-    env = { OAUTH_STRATEGY: 'local-provider', OAUTH_APPLICATION_SECRET: SECRET };
+    env = {
+      OAUTH_STRATEGY: 'local-provider',
+      OAUTH_APPLICATION_CODE: 'aurora',
+      OAUTH_APPLICATION_SECRET: SECRET,
+    };
     findApplication = { main: vi.fn().mockResolvedValue(confidential(null)) };
     updateService = { main: vi.fn().mockResolvedValue(undefined) };
     tx = { execute: vi.fn().mockResolvedValue(undefined) };
     db = { transaction: vi.fn(async (callback: (t: unknown) => Promise<void>) => callback(tx)) };
   });
 
-  it.each([undefined, ''])(
-    'stops the boot and names the variable when the secret is %j',
-    async (secret) => {
-      env.OAUTH_APPLICATION_SECRET = secret;
-      // The check does not depend on the bootstrap seeder.
-      vi.stubEnv('NODE_ENV', 'production');
+  it.each([
+    ['OAUTH_APPLICATION_CODE', undefined],
+    ['OAUTH_APPLICATION_CODE', ''],
+    ['OAUTH_APPLICATION_SECRET', undefined],
+    ['OAUTH_APPLICATION_SECRET', ''],
+  ])('stops the boot and names the variable when %s is %j', async (variable, value) => {
+    env[variable] = value;
+    // The check does not depend on the bootstrap seeder.
+    vi.stubEnv('NODE_ENV', 'production');
 
-      await expect(boot()).rejects.toThrow('OAUTH_APPLICATION_SECRET');
-      expect(updateService.main).not.toHaveBeenCalled();
-      vi.unstubAllEnvs();
-    },
-  );
+    await expect(boot()).rejects.toThrow(`${variable} is required`);
+    expect(updateService.main).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
+  });
 
   it.each([undefined, 'none', 'aurora-hub'])(
-    'does nothing and demands no secret when OAUTH_STRATEGY is %j',
+    'does nothing and demands no variable when OAUTH_STRATEGY is %j',
     async (strategy) => {
       env = { OAUTH_STRATEGY: strategy };
 

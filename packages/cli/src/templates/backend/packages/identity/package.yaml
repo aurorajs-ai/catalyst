@@ -5,6 +5,7 @@ requires:
   - tools
 env:
   OAUTH_STRATEGY: local-provider
+  OAUTH_APPLICATION_CODE: aurora
   # Secret of the confidential application `aurora`, and the origins that may sign in: the boot
   # and the sign-in need them, and no default is right for every project.
   OAUTH_APPLICATION_SECRET: null

@@ -283,7 +283,7 @@ Nothing is restored or taken over. The merge moves the controller and the PKCE f
 
 The web application holds no token any more: its own backend keeps them and the browser holds one `HttpOnly` cookie. The mobile application, MCP and integrations keep sending Bearer. `POST /auth/refresh` no longer exists. For an installed project with `identity`, in this order:
 
-1. Set the variables of the backend. In `local-provider` mode `OAUTH_APPLICATION_SECRET` is now required (a value of your own, for example `openssl rand -hex 32`) and the boot stops without it. A satellite keeps the secret that the hub gave it. `APP_CORS_ORIGIN` must list the origin of the frontend: a request with the session cookie from another origin is refused with 403. Check that the frontend and its own backend are same-site; the hub may be on any site.
+1. Set the variables of the backend. In `local-provider` mode the boot now stops without `OAUTH_APPLICATION_CODE` (`aurora`) or `OAUTH_APPLICATION_SECRET` (a value of your own, for example `openssl rand -hex 32`). A satellite keeps the code and the secret that the hub gave it. `APP_CORS_ORIGIN` must list the origin of the frontend: a request with the session cookie from another origin is refused with 403. If the project is served over plain HTTP (case 3 of "Domains and DNS"), set `OAUTH_BROWSER_SESSION_COOKIE_SECURE=false`: a browser drops the `Secure` cookie and nobody can sign in. Set the variables in every environment, the encrypted files of the deployments included. Check that the frontend and its own backend are same-site; the hub may be on any site.
 2. With a mobile application: register the public application `aurora-mobile` and publish that version of the application first.
 3. Run `catalyst upgrade` (for a lockfile with `authorization-code`, see "Retirement of the authorization-code package" above).
 4. Generate the migration of the new table: `pnpm db:generate --name identity`.
@@ -574,6 +574,7 @@ catalyst env encrypt --env prod --config ../aurora.yaml   # writes .env.prod.enc
 | Variable | Value |
 | --- | --- |
 | `APP_CORS_ORIGIN` | The frontend's public URL, e.g. `https://app.my-domain.com`. In case 3 it is `http://`, see "Domains and DNS". Required: the session cookie of the web application is accepted only from these origins |
+| `OAUTH_APPLICATION_CODE` | Required: the code with which the backend identifies itself. `aurora` with `local-provider` (the boot stops without it). With `aurora-hub`, the code that the hub gave the application |
 | `OAUTH_APPLICATION_SECRET` | Required with `local-provider` (the boot stops without it): a secret of this environment, for example from `openssl rand -hex 32`. With `aurora-hub`, the secret that the hub gave the application |
 | `OAUTH_SIGN_IN_FRONTEND_URL` | With `local-provider`, the frontend's public URL: the sign-in form and the callback of the web application live there. It defaults to `http://localhost:4200` |
 | `OAUTH_BROWSER_SESSION_COOKIE_SECURE` | Leave it unset in cases 1 and 2: the session cookie of the web application is `Secure` by default. Case 3 serves HTTP only: set `false` there, or nobody can sign in |

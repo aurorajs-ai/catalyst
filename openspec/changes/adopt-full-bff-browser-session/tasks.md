@@ -80,6 +80,7 @@ failing test and shows that it fails for the expected reason. The next task make
 - [x] 9.5 Update `blueprint/o-auth/CONTEXT.md` and `blueprint/hub/CONTEXT.md` to the new state, with the same-site requirement and the migration plan; verify that no sentence says that a token reaches the frontend
 - [x] 9.6 Regenerate the template mirror with `node scripts/packager/publish.mjs`; verify that a new scaffold with `identity` builds, boots and signs in
 - [x] 9.7 Give the confidential budget only to a registered confidential application; invented names spend the budget of the IP
+- [x] 9.8 Demand `OAUTH_APPLICATION_CODE` at the boot in `local-provider` mode; name it and the plain HTTP cookie in the upgrade guide
 
 ## 10. Integration checks
 
