@@ -11,7 +11,7 @@ import {
   stubResizeObserver,
   textOf,
   type Handler,
-} from '../data-access/agent-manager.fixtures';
+} from '../testing';
 import { AgentUsageComponent } from './agent-usage.component';
 
 async function setup(overrides: Record<string, Handler> = {}) {

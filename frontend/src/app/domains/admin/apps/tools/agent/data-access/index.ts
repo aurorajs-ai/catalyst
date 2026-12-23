@@ -4,6 +4,7 @@
  */
 export * from './agent-manager.derive';
 export * from './agent-manager.fetcher';
+export * from './agent-manager.format';
 export * from './agent-manager.graphql';
 export * from './agent.detail-config';
 export * from './agent.graphql';

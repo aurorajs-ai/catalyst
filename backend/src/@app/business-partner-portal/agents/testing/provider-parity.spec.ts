@@ -7,7 +7,7 @@ import {
   businessPartnerPortalToStepOneAgentInput,
   businessPartnerPortalToStepTwoAgentInput,
 } from '@app/business-partner-portal/agents/shared/index.js';
-import { toolsBuildAgentProviderRequest } from '@app/tools/agent/shared/functions/tools-build-agent-provider-request.function.js';
+import { toolsBuildAgentProviderRequest } from '@app/tools/agent/shared/index.js';
 import { ToolsAnthropicAgentProviderService } from '@app/tools/anthropic/index.js';
 import type { ToolsAgentDefinition } from '@bridges/tools/agent/index.js';
 import { readFileSync } from 'node:fs';

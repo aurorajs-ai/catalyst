@@ -1,5 +1,7 @@
-import { AuditingHttpMonitorDisabledAdapter } from '@bridges/auditing/http-communication/adapters/auditing-http-monitor-disabled.adapter.js';
-import type { AuditingHttpMonitorAdapter } from '@bridges/auditing/http-communication/adapters/auditing-http-monitor.adapter.js';
+import {
+  AuditingHttpMonitorDisabledAdapter,
+  type AuditingHttpMonitorAdapter,
+} from '@bridges/auditing/http-communication/adapters/index.js';
 import { Logger } from '@nestjs/common';
 import { createAuditingHttpMonitor } from './auditing-http-monitor.bridge.js';
 

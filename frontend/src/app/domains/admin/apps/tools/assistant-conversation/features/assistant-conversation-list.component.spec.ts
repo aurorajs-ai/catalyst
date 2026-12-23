@@ -18,7 +18,7 @@ import {
   settle,
   stubResizeObserver,
   textOf,
-} from '../../agent/data-access/agent-manager.fixtures';
+} from '../../agent/testing';
 import { assistantConversationListResolver } from '../data-access/assistant-conversation.resolvers';
 import AssistantConversationListComponent from './assistant-conversation-list.component';
 

@@ -16,7 +16,7 @@ import {
   textOf,
   version,
   type Handler,
-} from '../data-access/agent-manager.fixtures';
+} from '../testing';
 import { AgentVersionsComponent } from './agent-versions.component';
 
 vi.mock('@spartan-ng/brain/sonner', () => ({

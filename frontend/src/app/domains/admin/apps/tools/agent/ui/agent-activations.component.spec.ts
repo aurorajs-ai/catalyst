@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { configure, root, settle, textOf } from '../data-access/agent-manager.fixtures';
+import { configure, root, settle, textOf } from '../testing';
 import { AgentActivationsComponent } from './agent-activations.component';
 
 async function setup() {

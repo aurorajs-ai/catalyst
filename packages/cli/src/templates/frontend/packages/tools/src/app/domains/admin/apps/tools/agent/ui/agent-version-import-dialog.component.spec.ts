@@ -12,7 +12,7 @@ import {
   textOf,
   version,
   type Handler,
-} from '../data-access/agent-manager.fixtures';
+} from '../testing';
 import { AgentVersionImportDialogComponent } from './agent-version-import-dialog.component';
 
 vi.mock('@spartan-ng/brain/sonner', () => ({
