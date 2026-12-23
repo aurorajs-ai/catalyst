@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-23T15:14:51Z'
-updated_date: '2026-12-23T17:49:32Z'
+updated_date: '2026-12-23T17:56:30Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -42,17 +42,32 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una prueba escrita antes del arreglo falla con el código actual y pasa con el nuevo
-- [ ] #2 Una prueba e2e sube un fichero con el tipo real, sin el doble
-- [ ] #3 Procesos y reglas de negocio de framework revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #4 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #5 Un valor que no es un fichero recibe un error de validación de GraphQL
+- [x] #1 Una prueba escrita antes del arreglo falla con el código actual y pasa con el nuevo
+- [x] #2 Una prueba e2e sube un fichero con el tipo real, sin el doble
+- [x] #3 Procesos y reglas de negocio de framework revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #4 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #5 Un valor que no es un fichero recibe un error de validación de GraphQL
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (commit f1602e1334):
+- AC1: upload.scalar.spec.ts, 7 pruebas en rojo con el código anterior y en verde con el nuevo.
+- AC2: storage-account-file-manager-graphql.e2e-spec.ts sube un fichero multipart con el UploadScalar real, sin el doble.
+- AC3: sin cambios. br:check --branch: 0 reglas afectadas; processes:validate correcto; framework no tiene processes.yaml.
+- AC4: sin cambios. El arreglo restaura el comportamiento esperado y la documentación no menciona este tipo.
+- AC5: el e2e recibe «Upload value invalid.» con código BAD_USER_INPUT, con y sin token.
+- Revisiones: un juez sin hallazgos, /security-review sin hallazgos en el diff, /code-review medium.
+- Tras el merge: publicar core-back, subir el suelo ^7.1.0 en scripts/packager/backend/application.mjs y después publicar el CLI.
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/25
+<!-- SECTION:NOTES:END -->
