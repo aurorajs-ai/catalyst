@@ -363,8 +363,9 @@ export class OAuthBrowserSessionService {
     if (refreshToken !== null) await this.issuer.revoke(refreshToken);
   }
 
-  /** Best-effort: it never rejects. Does nothing for a row with no impersonation. */
-  async revokeImpersonation(row: Pick<SessionRow, 'impersonationAccessToken'>): Promise<void> {
+  private async revokeImpersonation(
+    row: Pick<SessionRow, 'impersonationAccessToken'>,
+  ): Promise<void> {
     if (!row.impersonationAccessToken) return;
 
     const token = this.decrypt(row.impersonationAccessToken);

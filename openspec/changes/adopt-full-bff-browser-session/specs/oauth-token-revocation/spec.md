@@ -4,7 +4,7 @@
 
 ### Requirement: Account-wide revocation on deactivation and password change
 
-When an account stops being active, or the password of its user changes, the system SHALL revoke every access token, every refresh token, every hub session and every browser session of that account in the same request that performs the write. IAM triggers the revocation through a cross-BC port declared in `@bridges/iam/` and implemented by an `o-auth` adapter in `@bridges/o-auth/` (HR-BRIDGES-002); IAM code never reaches `o-auth` internals. The trigger covers every IAM write path that can set `isActive` to `false` or change `password`, single-record and bulk, including the account owner's self-service password change (`iamChangePasswordMeAccount`), where the token used to make the call is revoked too. Revocation is idempotent: already-revoked rows stay revoked and no error is raised.
+When an account stops being active, or the password of its user changes, the system SHALL revoke every access token, every refresh token, every hub session and every browser session of that account in the same request that performs the write. The access tokens that the account obtained as the operator of an impersonation SHALL be revoked too, whichever transport issued them. IAM triggers the revocation through a cross-BC port declared in `@bridges/iam/` and implemented by an `o-auth` adapter in `@bridges/o-auth/` (HR-BRIDGES-002); IAM code never reaches `o-auth` internals. The trigger covers every IAM write path that can set `isActive` to `false` or change `password`, single-record and bulk, including the account owner's self-service password change (`iamChangePasswordMeAccount`), where the token used to make the call is revoked too. Revocation is idempotent: already-revoked rows stay revoked and no error is raised.
 
 #### Scenario: Deactivation revokes tokens and sessions
 
@@ -44,3 +44,9 @@ When an account stops being active, or the password of its user changes, the sys
 - **WHEN** the account is deactivated or its password changes
 - **THEN** the next request of the two sessions is rejected with HTTP 401 `invalid_token`
 - **AND** the session of the operator returns to the identity of the operator
+
+#### Scenario: The operator of an impersonation is revoked
+
+- **GIVEN** an operator who impersonates an account from a browser session and holds another impersonation token of the GraphQL mutation
+- **WHEN** the account of the operator is deactivated or its password changes
+- **THEN** the browser session ends and both impersonation tokens are `isRevoked = true`

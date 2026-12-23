@@ -17,6 +17,7 @@ vi.hoisted(() => {
 
 import {
   OAuthBrowserSessionPurgeService,
+  OAuthCreateImpersonateTokenHandler,
   OAuthRevokeAccountSessionsService,
 } from '@app/o-auth/flows/index.js';
 import { applyCors } from '@aurora/services/index.js';
@@ -356,15 +357,23 @@ describe('o-auth — impersonation and end of browser sessions (e2e)', () => {
     );
   });
 
-  it('revokes the impersonation token when the account of the operator is revoked', async () => {
+  it('revokes the impersonation tokens of a revoked operator, with or without a browser session', async () => {
     const { browser } = await impersonating();
-    expect(await impersonationTokens()).toEqual([false]);
+    // The token that the GraphQL mutation returns: no browser session holds it.
+    await app.get(OAuthCreateImpersonateTokenHandler, { strict: false }).main({
+      targetAccountId: TARGET_ID,
+      requesterAccountId: OPERATOR_ID,
+      requesterImpersonatedBy: null,
+      requesterAudience: 'aurora',
+      ipAddress: null,
+      userAgent: null,
+    });
+    expect(await impersonationTokens()).toEqual([false, false]);
 
     await app.get(OAuthRevokeAccountSessionsService, { strict: false }).main([OPERATOR_ID]);
 
+    expect(await impersonationTokens()).toEqual([true, true]);
     await asBrowser(http().get('/api/iam/account/me'), browser).expect(401);
-    // The revocation is not awaited by the account revocation.
-    await vi.waitFor(async () => expect(await impersonationTokens()).toEqual([true]));
   });
 
   it('purges ended and expired sessions, and revokes the tokens of the expired ones first', async () => {

@@ -18,7 +18,7 @@ The mutation `oAuthCreateImpersonateToken` returns a token, so it SHALL accept o
 
 ### Requirement: The end of an impersonation revokes its token
 
-When an impersonation of a browser session ends (stop, sign-out or end of the session), the backend SHALL revoke the impersonation access token through the revoke flow with `tokenTypeHint` `access_token`. The revocation is best-effort: the return to the operator never waits for or depends on it.
+When an impersonation of a browser session ends (stop, sign-out or end of the session), the backend SHALL revoke the impersonation access token through the revoke flow with `tokenTypeHint` `access_token`. The revocation is best-effort: the return to the operator never waits for or depends on it. When the session ends because the account of the operator is revoked, that revocation includes the token (`oauth-token-revocation`).
 
 #### Scenario: Stopping an impersonation revokes the impersonation token
 

@@ -3,7 +3,6 @@ import { Test } from '@nestjs/testing';
 import type { SQL } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { Mock } from 'vitest';
-import { OAuthBrowserSessionService } from '../../browser-session/o-auth-browser-session.service.js';
 import { OAuthRevokeAccountSessionsService } from './o-auth-revoke-account-sessions.service.js';
 
 const dialect = new PgDialect();
@@ -15,20 +14,13 @@ describe('OAuthRevokeAccountSessionsService', () => {
   let service: OAuthRevokeAccountSessionsService;
   let tx: { execute: Mock };
   let db: { transaction: Mock };
-  let sessionService: { revokeImpersonation: Mock };
 
   beforeEach(async () => {
     tx = { execute: vi.fn().mockResolvedValue({ rows: [], rowCount: 0 }) };
     db = { transaction: vi.fn().mockImplementation(async (callback) => callback(tx)) };
 
-    sessionService = { revokeImpersonation: vi.fn().mockResolvedValue(undefined) };
-
     const moduleRef = await Test.createTestingModule({
-      providers: [
-        OAuthRevokeAccountSessionsService,
-        { provide: DRIZZLE_CONNECTION, useValue: db },
-        { provide: OAuthBrowserSessionService, useValue: sessionService },
-      ],
+      providers: [OAuthRevokeAccountSessionsService, { provide: DRIZZLE_CONNECTION, useValue: db }],
     }).compile();
 
     service = moduleRef.get(OAuthRevokeAccountSessionsService);
@@ -38,7 +30,7 @@ describe('OAuthRevokeAccountSessionsService', () => {
     await service.main(['account-1', 'account-2']);
 
     expect(db.transaction).toHaveBeenCalledTimes(1);
-    expect(tx.execute).toHaveBeenCalledTimes(6);
+    expect(tx.execute).toHaveBeenCalledTimes(7);
 
     const statements = tx.execute.mock.calls.map(([query]) => compiled(query as SQL));
     const touching = (table: string) =>
@@ -87,6 +79,18 @@ describe('OAuthRevokeAccountSessionsService', () => {
     expect(restored?.params).toEqual(['account-1', 'account-2']);
   });
 
+  it('revokes the tokens that the accounts hold as impersonators of another account', async () => {
+    await service.main(['account-1', 'account-2']);
+
+    const impersonation = tx.execute.mock.calls
+      .map(([query]) => compiled(query as SQL))
+      .find((statement) => statement.sql.includes('impersonator_account_id'));
+
+    expect(impersonation?.sql).toMatch(/^UPDATE o_auth_access_token SET is_revoked = true/);
+    expect(impersonation?.sql).toContain('impersonator_account_id IN ($1, $2)');
+    expect(impersonation?.params).toEqual(['account-1', 'account-2']);
+  });
+
   it('spends the unused authorization codes of the accounts, so none can open a new session', async () => {
     await service.main(['account-1', 'account-2']);
 
@@ -109,7 +113,7 @@ describe('OAuthRevokeAccountSessionsService', () => {
   it('runs every statement on the transaction handle, never on the bare connection', async () => {
     await service.main(['account-1']);
 
-    expect(tx.execute).toHaveBeenCalledTimes(6);
+    expect(tx.execute).toHaveBeenCalledTimes(7);
     expect(db).not.toHaveProperty('execute');
   });
 
@@ -118,51 +122,8 @@ describe('OAuthRevokeAccountSessionsService', () => {
 
     await service.main(['account-1'], { transaction: callerTx });
 
-    expect(callerTx.execute).toHaveBeenCalledTimes(6);
+    expect(callerTx.execute).toHaveBeenCalledTimes(7);
     expect(db.transaction).not.toHaveBeenCalled();
-  });
-
-  /** The rows that the browser session revocation returns. */
-  const endingSessions = (rows: Array<{ impersonationAccessToken: string | null }>) =>
-    vi.fn(async (query: SQL) => ({
-      rows: /^UPDATE o_auth_browser_session SET is_revoked/.test(compiled(query).sql) ? rows : [],
-    }));
-
-  it('revokes the impersonation token of every browser session that it ends', async () => {
-    tx.execute = endingSessions([
-      { impersonationAccessToken: 'encrypted-one' },
-      { impersonationAccessToken: null },
-      { impersonationAccessToken: 'encrypted-two' },
-    ]);
-
-    await service.main(['account-1']);
-
-    expect(sessionService.revokeImpersonation.mock.calls.map(([row]) => row)).toEqual([
-      { impersonationAccessToken: 'encrypted-one' },
-      { impersonationAccessToken: null },
-      { impersonationAccessToken: 'encrypted-two' },
-    ]);
-  });
-
-  it('never waits for that revocation, which needs its own connection', async () => {
-    const callerTx = { execute: endingSessions([{ impersonationAccessToken: 'encrypted-one' }]) };
-    sessionService.revokeImpersonation.mockReturnValue(new Promise(() => {}));
-
-    await service.main(['account-1'], { transaction: callerTx });
-
-    expect(sessionService.revokeImpersonation).toHaveBeenCalledTimes(1);
-  });
-
-  it('revokes no impersonation token when the account revocation fails', async () => {
-    const rows = endingSessions([{ impersonationAccessToken: 'encrypted-one' }]);
-    tx.execute = vi.fn(async (query: SQL) => {
-      if (compiled(query).sql.includes('impersonated_account_id IN')) throw new Error('db down');
-      return rows(query);
-    });
-
-    await expect(service.main(['account-1'])).rejects.toThrow('db down');
-
-    expect(sessionService.revokeImpersonation).not.toHaveBeenCalled();
   });
 
   it('does nothing for an empty account list', async () => {
