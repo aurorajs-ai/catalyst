@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-22T23:01:36Z'
+updated_date: '2026-12-23T06:28:52Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -31,7 +31,7 @@ LISTAS — sin dependencias abiertas
   T-231 [To Do] - Login por magic link activable por configuración
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
-  T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
+  T-351 [In Progress] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
   T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
