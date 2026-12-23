@@ -250,8 +250,9 @@ export class ToolsAgentRunnerService implements Omit<
   ): Promise<void> {
     const tx = transaction as NodePgDatabase;
     const takesDocument = (input: AnyPgColumn) =>
-      sql`jsonb_path_exists(${input}::jsonb, '$.*.reference ? (@ == $reference)',
-        jsonb_build_object('reference', ${documentReference}::text))`;
+      // Without regard to case: PostgreSQL finds the document by its uuid in any case.
+      sql`EXISTS (SELECT 1 FROM jsonb_path_query(${input}::jsonb, '$.*.reference') AS taken
+        WHERE lower(taken #>> '{}') = lower(${documentReference}::text))`;
 
     // The runs first: their row locks make a collection in flight wait and then see the erasure.
     // By document and not by run: a consumer never learns the id of a run that failed.

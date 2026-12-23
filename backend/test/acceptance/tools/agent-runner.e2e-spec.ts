@@ -711,6 +711,18 @@ describe('tools agent runner (e2e)', () => {
       expect(left).toEqual([{ id: keptCase }]);
     });
 
+    // PostgreSQL finds a row by its uuid in any case, so the consumer may pass or store either.
+    it('finds the document whatever the case of its reference', async () => {
+      const { definition, reference, runId } = await fill('erase-case');
+
+      await db.transaction((transaction) =>
+        runner.eraseRuns(reference.toUpperCase(), { transaction }),
+      );
+
+      expect((await runsOf(definition.code))[0]).toMatchObject({ input: null, output: null });
+      expect(await derivedOf(runId)).toEqual([0, 0]);
+    });
+
     it('leaves everything as it was when the transaction of the consumer fails', async () => {
       const { definition, reference, runId } = await fill('erase-rollback');
 
