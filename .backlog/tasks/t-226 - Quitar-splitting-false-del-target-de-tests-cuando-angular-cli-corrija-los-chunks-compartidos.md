@@ -5,17 +5,18 @@ title: >-
   chunks compartidos
 status: To Do
 assignee: []
-created_date: '2026-10-01 07:59'
+created_date: '2026-10-01T07:59:00Z'
+updated_date: '2026-12-23T18:12:55Z'
 labels:
-  - 'tier:minor'
-  - 'lane:frontier'
-  - 'path:direct'
-  - 'mode:supervised'
-  - 'bc:frontend'
+  - tier:minor
+  - lane:frontier
+  - path:direct
+  - mode:supervised
+  - bc:frontend
 dependencies: []
 references:
-  - 'https://github.com/angular/angular-cli/issues/33728'
-  - 'https://github.com/avvale/aurora-catalyst/pull/369'
+  - https://github.com/angular/angular-cli/issues/33728
+  - https://github.com/avvale/aurora-catalyst/pull/369
 priority: low
 type: chore
 ordinal: 98001
@@ -24,13 +25,15 @@ ordinal: 98001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: frontend/angular.json desactiva el code splitting del builder de tests (`"splitting": false`) para evitar fallos intermitentes. Esa opción ya es deprecated en @angular/build 22.2 y desaparecerá en una versión futura.
+Problema: frontend/angular.json desactiva el code splitting del builder de tests (`"splitting": false`) porque con él la suite falla. Esa opción ya es deprecated desde @angular/build 22.2 y desaparecerá en una versión futura.
 
-Evidencia: medido en T-222 (PR #369). Con @angular/build 22.2.0 y Vitest 5.0.2, `--splitting=true` falla 4 de 8 ejecuciones (enum-cell con NG0201, series-report-widget); con `splitting: false` pasa 8 de 8. Origen: angular/angular-cli#33728.
+Evidencia (T-222, PR #369): con @angular/build 22.2.0 y Vitest 5.0.2, `--splitting=true` falla 4 de 8 ejecuciones (enum-cell con NG0201, series-report-widget); con `splitting: false` pasa 8 de 8. Origen: angular/angular-cli#33728.
 
-Hecho cuando: una versión de @angular/build corrige el fallo y la suite pasa de forma estable sin la opción.
+Evidencia (2026-12-23): con @angular/build 22.3.2 y Vitest 5.1.2, `--splitting=true` falla 5 de 5 ejecuciones (de 14 a 33 tests de 5008; siempre enum-cell y use-url-working-state, con `toast.warning is not a function`); con `splitting: false` pasa 4 de 4.
 
-Condición para empezar: no trabajar ni encolar hasta que el changelog de @angular/build anuncie el arreglo, o hasta que la opción desaparezca. Una ejecución en verde no prueba nada: el fallo es intermitente.
+Hecho cuando: una versión de @angular/build o de Vitest corrige el fallo y la suite pasa de forma estable sin la opción.
+
+Condición para empezar: no esperar al changelog, porque el de 22.2.0 ya da el fallo por resuelto con Vitest 5 y #33728 está cerrado. En cada actualización de @angular/build o de Vitest, ejecutar `pnpm --filter aurora-front test --watch=false --splitting=true`. Empezar solo si pasan 8 ejecuciones seguidas (un fallo basta para descartar), o si la opción desaparece. Una sola ejecución en verde no prueba nada.
 
 Test command: pnpm --filter aurora-front test --watch=false
 
