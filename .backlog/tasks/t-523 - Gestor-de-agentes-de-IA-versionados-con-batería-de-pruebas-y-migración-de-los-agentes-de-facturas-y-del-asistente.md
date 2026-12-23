@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:13:55Z'
-updated_date: '2026-12-23T16:13:48Z'
+updated_date: '2026-12-23T16:50:08Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -112,6 +112,8 @@ PR #18 abierta. El criterio #8 (documentación técnica) queda pendiente hasta d
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #18
+
+Archivado y promoción de reglas en la PR #21. Reglas nuevas: BR-TOOLS-AGENT-001 a -008, BR-TOOLS-ASSISTANT-USAGE-014, BR-TOOLS-ASSISTANT-USAGE-POLICY-002 y BR-BPP-SUPPLIER-DOCUMENT-045. Ampliadas: BR-BPP-PURCHASE-INVOICE-HEADER-068, -069, -080 y -090.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
