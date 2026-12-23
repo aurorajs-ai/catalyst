@@ -129,6 +129,10 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
+  // 7.1.3 — T-527. `UploadScalar` validates synchronously; below it, an unauthenticated GraphQL
+  // request with an invalid `Upload` value ends the Node process, and the storage-account e2e fails.
+  // A PATCH in the floor on purpose: a project locked on 7.1.2 would otherwise keep it.
+  //
   // 7.0.0 — add-transactional-data-auditing (T-459). The generated repositories inject
   // `AuditingWriter` and call `recordPivotLinks` / `deletingAggregateHook`; `AuditingRunner`,
   // `@Auditing()` and `AuditingMeta` no longer exist. Breaking, hence a MAJOR.
@@ -207,7 +211,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^7.1.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^7.1.3';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];
