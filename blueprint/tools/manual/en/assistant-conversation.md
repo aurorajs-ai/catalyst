@@ -25,7 +25,7 @@ The list shows one row per question (a turn of the conversation). When there is 
 | **Input tokens** and **Output tokens** | What the turn cost (see [Usage](/manual/tools.assistant-usage)). |
 | **Model** | The artificial intelligence model that wrote the answer. Turns stored before this column existed show it empty. |
 | **Hosting** | Where that model runs: **Hosted** (a provider on the internet) or **Self-hosted** (a server of your organization). It is empty if the model is not in the model table. |
-| **Estimated cost** | An estimate of what the turn cost, computed from its tokens and the per-million-token prices of the model table, in the currency of those prices. A self-hosted model costs 0. It is empty if the model is not in the table. |
+| **Estimated cost** | An estimate of what the turn cost, computed from its tokens and the per-million-token prices of the model table, in the currency of those prices. A model priced at 0 in the table costs 0. It is empty if the model is not in the table. |
 | **Offered actions** | The guided actions the answer proposed to the user. |
 | **Opened action** | The action the user opened, if any. |
 | **Tour completed** | Whether the user finished the guided tour of that action. |

@@ -316,7 +316,6 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
   describe('quota refusal', () => {
     it.each([
       [ASSISTANT_QUOTA_VERDICT.DISABLED, 'tools.error.assistantDisabled'],
-      [ASSISTANT_QUOTA_VERDICT.GLOBAL_CAP, 'tools.error.assistantGlobalCap'],
       [ASSISTANT_QUOTA_VERDICT.ACCOUNT_LIMIT, 'tools.error.assistantAccountLimit'],
     ])(
       'refuses %s with its translated message and never reaches the model',
@@ -840,14 +839,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
     });
 
     describe('model, hosting and estimated cost', () => {
-      it('stores the model the provider returned, not the configured one', async () => {
-        keyValueConfig.getKeyValue.mockImplementation(async (key: string) =>
-          key === 'tools.assistant.models'
-            ? MODELS_TABLE
-            : key === 'tools.assistant.model'
-              ? 'claude-haiku-5-5'
-              : 2000,
-        );
+      it('stores the model the provider returned', async () => {
         model.ask.mockResolvedValue(modelOutput({ model: 'google/gemma-4-e4b' }));
 
         await ask();

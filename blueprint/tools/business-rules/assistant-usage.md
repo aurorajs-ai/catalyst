@@ -75,8 +75,8 @@ Toda llamada al proveedor consume los tokens que reporta y los registra en el li
 
 ### Implementa
 
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.ts:49-67` — `check`: orden interruptor, tope global, límite de la cuenta (casos 1-6).
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.ts:75-80` — `record`: incremento atómico del mes en curso (casos 7, 8, 12, 13).
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.ts:46-57` — `check`: orden interruptor, tope global, límite de la cuenta (casos 1-6).
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.ts:65-75` — `record`: incremento atómico del mes en curso (casos 7, 8, 12, 13).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:185-194` — `assertAllowed`: traduce el veredicto en rechazo antes de leer el manual y de llamar al proveedor (casos 1, 2, 4).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:125` — registra los tokens de toda respuesta del proveedor, sea cual sea su cobertura, antes de guardar el turno (casos 7, 8, 11, 14).
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts:211-234` — `askModel`: solo un error que lleva uso registra tokens (casos 9, 10).
@@ -84,13 +84,9 @@ Toda llamada al proveedor consume los tokens que reporta y los registra en el li
 ### Tests
 
 - `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'is DISABLED when the switch is %s, without reading consumption'`
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'is GLOBAL_CAP when input plus output of the month reaches the cap'`
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'does not check the global total when the cap is null'`
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'a cap of 0 blocks from the first token'`
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'wins over the account limit when both are reached'`
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'sums the current UTC month only'`
 - `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'is ACCOUNT_LIMIT when the account reaches the effective limit'`
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'adds the tokens to the account and the current UTC month'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'reads the row of the account and the current UTC month'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'adds the tokens and the username to the account and the current UTC month'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'refuses %s with its translated message and never reaches the model'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records the tokens of the call for the account'`
 - `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records the tokens also when the answer declines the question'`

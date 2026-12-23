@@ -22,7 +22,7 @@ La lista muestra una fila por cada cuenta y mes, con su **ID de fila**, la **Cue
 Ten en cuenta:
 
 - Toda pregunta al asistente consume tokens y queda anotada, también cuando el asistente la rechaza por estar fuera de su alcance.
-- Si una cuenta ha alcanzado su límite mensual, o se ha alcanzado el tope global de la plataforma, el asistente rechaza la pregunta sin consumir nada.
+- Si una cuenta ha alcanzado su límite mensual, o el asistente ha alcanzado el suyo, que vale para todas las cuentas juntas, el asistente rechaza la pregunta sin consumir nada.
 - En esta pantalla no se crean, editan ni eliminan filas: las anota el propio asistente.
 
 El límite de cada cuenta lo fijan las [políticas de uso](/manual/tools.assistant-usage-policy).

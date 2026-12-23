@@ -647,7 +647,6 @@ describe('ToolsAssistantVoiceGateway', () => {
 
     it.each([
       ['tools.error.assistantDisabled', 'ASSISTANT_DISABLED'],
-      ['tools.error.assistantGlobalCap', 'GLOBAL_CAP'],
       ['tools.error.assistantAccountLimit', 'ACCOUNT_LIMIT'],
       ['tools.error.assistantQuestionTooLong', 'QUESTION_TOO_LONG'],
       ['tools.error.assistantInvalidInput', 'INVALID_INPUT'],

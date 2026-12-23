@@ -76,7 +76,7 @@ type ToolsAssistantConversation {
   """
   outputTokens: GraphQLInt!
   """
-  Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the configured model changes without a deploy. Null for turns stored before this property existed.
+  Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the model of the active agent version changes without a deploy. Null for turns stored before this property existed.
   """
   model: GraphQLString
   """
@@ -186,6 +186,19 @@ input ToolsReportAssistantActionInput {
   isTourCompleted: Boolean
 }
 
+# AI customization: dedicated payload of the test case operation
+input ToolsCreateAssistantCaseInput {
+  turnId: ID!
+  name: GraphQLString!
+  """
+  The question the case asks, edited by the person. The one of the turn when absent.
+  """
+  question: GraphQLString
+  route: GraphQLString!
+  coverage: ToolsAssistantConversationCoverageEnum!
+  citedSectionIds: [GraphQLString!]!
+}
+
 input ToolsUpdateAssistantConversationsInput {
   id: ID
   accountId: ID
@@ -260,4 +273,6 @@ type Mutation {
   toolsReportAssistantActionAssistantConversation(
     payload: ToolsReportAssistantActionInput!
   ): Boolean!
+
+  toolsCreateAssistantCaseAssistantConversation(payload: ToolsCreateAssistantCaseInput!): ID!
 }

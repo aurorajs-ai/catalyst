@@ -37,7 +37,6 @@ import {
   toolsAssistantAccountLimit,
   toolsAssistantAgentLimit,
   toolsAssistantDisabled,
-  toolsAssistantGlobalCap,
   toolsAssistantInvalidInput,
   toolsAssistantProvider,
   toolsAssistantQuestionTooLong,
@@ -365,7 +364,6 @@ export class ToolsAskAssistantAssistantUsageHandler {
     });
 
     if (verdict === ASSISTANT_QUOTA_VERDICT.DISABLED) throw toolsAssistantDisabled();
-    if (verdict === ASSISTANT_QUOTA_VERDICT.GLOBAL_CAP) throw toolsAssistantGlobalCap();
     if (verdict === ASSISTANT_QUOTA_VERDICT.ACCOUNT_LIMIT) throw toolsAssistantAccountLimit();
   }
 

@@ -94,6 +94,7 @@ backend:
     - test/acceptance/auditing
     - test/acceptance/tools
     - src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql
+    - src/database/migrations/0009_move_assistant_model_and_cap_to_agent.sql
 frontend:
   routes: [tools, auditing]
   navigation: { navMain: [tools, auditing] }

@@ -738,15 +738,6 @@ export const keyValues = [
     description: 'Assistant master switch. Null or false keeps the assistant off.',
   },
   {
-    id: 'c02c892b-849d-4339-947c-70de277fa5ed',
-    key: 'tools.assistant.monthlyTokenCap',
-    type: ToolsKeyValueTypeEnum.NUMBER,
-    value: null,
-    isCached: true,
-    isActive: true,
-    description: 'Global monthly token cap across all accounts. Null means no global cap.',
-  },
-  {
     id: '6cd416ca-fc32-47e8-bbc2-88a2d4c4c63f',
     key: 'tools.assistant.conversationRetentionDays',
     type: ToolsKeyValueTypeEnum.NUMBER,
@@ -765,16 +756,6 @@ export const keyValues = [
     isActive: true,
     description:
       'Maximum characters of a question to the assistant; a longer one is refused before any cost. Null means no limit.',
-  },
-  {
-    id: 'e6e29281-8af4-4973-a5b0-41722468d4c2',
-    key: 'tools.assistant.model',
-    type: ToolsKeyValueTypeEnum.STRING,
-    value: 'claude-haiku-5-5',
-    isCached: true,
-    isActive: true,
-    description:
-      'Model id the assistant provider is asked to use. Null or empty makes every question fail until set.',
   },
   {
     id: 'f098e722-5066-425a-8f07-4e655ff23d72',

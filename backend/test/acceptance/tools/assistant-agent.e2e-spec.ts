@@ -155,11 +155,9 @@ describe('tools assistant as an agent (e2e, fake provider)', () => {
     ));
     keyValue = app.get(ToolsKeyValueConfigService, { strict: false });
     switches = (await rows(sql`
-      SELECT key, value FROM tools_key_value
-      WHERE key IN ('tools.assistant.isEnabled', 'tools.assistant.monthlyTokenCap')
+      SELECT key, value FROM tools_key_value WHERE key = 'tools.assistant.isEnabled'
     `)) as typeof switches;
     await setKey('tools.assistant.isEnabled', 'true');
-    await setKey('tools.assistant.monthlyTokenCap', null);
   }, 60_000);
 
   beforeEach(async () => {

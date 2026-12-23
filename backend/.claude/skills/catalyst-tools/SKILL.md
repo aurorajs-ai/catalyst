@@ -60,7 +60,7 @@ provides eight capabilities. Ask yourself, while shaping any feature:
 - "Does an entity need operator-defined fields with no YAML change per field?" → **custom-fields**
 - "Does a BC need to read or send e-mail through an address an administrator configures?" → **mailbox**
 - "Does a BC need to write a file to an external storage (SFTP) an administrator configures?" → **file-storage**
-- "Does a feature call an LLM on behalf of an account and need a per-role monthly token limit and a global cap?" → **assistant**
+- "Does a feature call an LLM on behalf of an account and need a per-role monthly token limit?" → **assistant**
 - "Does a list need views the user saves and may share with the tenant (filter, sort, columns)?" → **table-view**
 - "Does an integration call an external system and someone must be able to see what was sent and received?" → **http-monitor**
 
@@ -873,10 +873,12 @@ operation, status query and chat; reserved for the operation arriving in group 2
 **Key-value keys** (declared in `tools.seed.ts`, seeded at boot by `ToolsSeeder` through
 `TOOLS_KEY_VALUE_SEEDER` with `value` outside `conflictUpdateFields`, so operator values survive):
 
-| Key                               | Type    | Seeded value | Meaning                                              |
-| --------------------------------- | ------- | ------------ | ---------------------------------------------------- |
-| `tools.assistant.isEnabled`       | BOOLEAN | `null`       | Master switch; anything but `true` is off            |
-| `tools.assistant.monthlyTokenCap` | NUMBER  | `null`       | Global monthly token cap; `null` means no cap        |
+| Key                         | Type    | Seeded value | Meaning                                   |
+| --------------------------- | ------- | ------------ | ----------------------------------------- |
+| `tools.assistant.isEnabled` | BOOLEAN | `null`       | Master switch; anything but `true` is off |
+
+The model of the assistant and its monthly limit over all accounts are not key-values: they are the
+active version and `monthlyTokenLimit` of the agent `tools/assistant`, set in the agent manager.
 
 **The provider credential is not a key-value.** Each provider adapter reads its own environment
 variable on every question; the Anthropic adapter reads `ANTHROPIC_API_KEY` from `backend/.env`. It is
@@ -892,10 +894,11 @@ rename. It is the only writer; never update the row by read-modify-write.
 
 **Check the quota: `ToolsAssistantQuotaService`** (in `assistant-usage`, exported from
 `@app/tools/assistant-usage/index.js` with the module's services). `check({ accountId, roleIds })`
-returns `ALLOWED | DISABLED | GLOBAL_CAP | ACCOUNT_LIMIT` (`ASSISTANT_QUOTA_VERDICT`), in that order of
+returns `ALLOWED | DISABLED | ACCOUNT_LIMIT` (`ASSISTANT_QUOTA_VERDICT`), in that order of
 evaluation. The effective account limit is the highest among the policies of the account's roles; no
-policy means no account limit and only the cap applies (the framework does not invent a limit). It
-reads its keys through the `tools` BC's own `ToolsKeyValueConfigService`, not the bridge port. The
+policy means no account limit (the framework does not invent one). The limit of the agent is checked by
+the agent runner, not by this service, and answers `tools.error.assistantAgentLimit`. It
+reads its key through the `tools` BC's own `ToolsKeyValueConfigService`, not the bridge port. The
 check is not a reservation: the overshoot is at most one call per concurrent request. A consumer in
 ANOTHER BC must not inject the service; a port for it belongs with the operation that needs it.
 
@@ -954,7 +957,7 @@ Present state: the voice channel of the assistant (`backend/src/@app/tools/assis
     `voice:turn` (the stored turn plus the question, and `isSpeechFailed: true` when the voice failed; always last of a completed turn), `voice:error`
     (`{ code }`) and `voice:session-ended` (above).
   - Error codes: `INVALID_PAYLOAD`, `PHRASE_INVALID`, `PHRASE_TOO_LONG`, `BUSY`, `VOICE_FAILED`, plus the ask
-    refusals `ASSISTANT_DISABLED`, `GLOBAL_CAP`, `ACCOUNT_LIMIT`, `AGENT_LIMIT`, `QUESTION_TOO_LONG`, `INVALID_INPUT`,
+    refusals `ASSISTANT_DISABLED`, `ACCOUNT_LIMIT`, `AGENT_LIMIT`, `QUESTION_TOO_LONG`, `INVALID_INPUT`,
     `INVALID_SCREEN`, `PROVIDER_FAILED`, `TURN_NOT_STORED`. A failed step ends that turn, never the session. If the
     voice fails mid-turn, the audio end is still sent and the turn is still stored and delivered with
     `isSpeechFailed: true`; no `voice:error` follows and the chat shows `VOICE_FAILED` next to the answer.
@@ -977,9 +980,14 @@ Present state: the voice channel of the assistant (`backend/src/@app/tools/assis
 
 ### Gotchas
 
-- Raise a limit or cap by editing the policy row or the key value; both are read on every check.
+- Raise a limit by editing the policy row (per account) or the agent (all accounts together); both are
+  read on every question.
+- A test case of the assistant is made from a stored turn with
+  `toolsCreateAssistantCaseAssistantConversation` (REST `POST
+  tools/assistant-conversation/create-assistant-case`): it needs `tools.assistantConversation.get` AND
+  `tools.agentCase.load`. `@Auth` grants on ANY of its permissions, so the handler checks the second.
 - The `period` is UTC: a request at 00:30 local on the 1st may still belong to the previous month.
-- `monthlyTokenCap` and a policy limit of `0` block from the first token; `null` is "off", not zero.
+- A policy limit or an agent limit of `0` blocks from the first token; an agent with no limit (`null`) has none.
 
 ---
 
@@ -1076,7 +1084,7 @@ takes `activeViewId` from it, calls the owner operations and `set-active`.
 | Send e-mail from an administrator-configured mailbox     | **mailbox**    | same `mailboxId` FK                          | Inject `TOOLS_MAILBOX_SENDER`, `send` |
 | Write a file to an administrator-configured external storage | **file-storage** | `<bc>/<module>.module.yaml` (`fileStorageId` FK) | Inject `TOOLS_FILE_STORAGE_WRITER`, `write` |
 | Let each account keep named views of a list (filter, sort, columns) and return to the active one | **table-view** | `blueprint/packages/tools.yaml` (`frontend.bindings`) | Installing `tools` binds `TableViewToolsStore` to `DataTableViewsStore`; the column layout itself stays session-scoped |
-| Bound per-account / global monthly tokens of the assistant | **assistant** | `blueprint/tools/assistant-usage-policy.module.yaml` (policy rows) + key-value caps | Call `ToolsAssistantQuotaService.check` before the provider; record with `increment` |
+| Bound the monthly tokens of the assistant, per account or over all | **assistant** | `blueprint/tools/assistant-usage-policy.module.yaml` (policy rows) + the limit of the agent | Call `ToolsAssistantQuotaService.check` before the provider; record with `increment` |
 | A lifecycle or client-edited rules for your aggregate | `automation` BC | See `catalyst-automation` | See `catalyst-automation` |
 
 ## Commands

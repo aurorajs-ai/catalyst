@@ -18,7 +18,7 @@ Un token es la unidad en la que el asistente mide el texto que procesa; las preg
 
 - La política de un rol marca los tokens que puede gastar cada cuenta que tiene ese rol, cada mes natural.
 - Si una cuenta tiene varios roles con política, se le aplica el límite más alto.
-- Un rol sin política no aporta límite. Si ningún rol de la cuenta tiene política, la cuenta no tiene un límite propio y solo la frena el tope global de la plataforma, que se configura en [Claves-valor](/manual/tools.key-value).
+- Un rol sin política no aporta límite. Si ningún rol de la cuenta tiene política, la cuenta no tiene un límite propio y solo la frena el límite mensual del propio asistente, que vale para todas las cuentas juntas.
 - Cuando una cuenta llega a su límite, el asistente rechaza sus preguntas hasta el mes siguiente. Puedes ver lo que ha gastado en [Consumo](/manual/tools.assistant-usage).
 
 ## Crear una política

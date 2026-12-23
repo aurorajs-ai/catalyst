@@ -1,4 +1,4 @@
-import { permissions } from './tools.seed.js';
+import { keyValues, permissions } from './tools.seed.js';
 
 describe('tools seed permissions', () => {
   it('declares tools.tableView.share as the only table-view permission', () => {
@@ -54,5 +54,24 @@ describe('tools seed permissions of the agent manager', () => {
 
     expect(new Set(names).size).toBe(names.length);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('tools seed keys of the assistant', () => {
+  // The model and the limit of the assistant belong to its agent, not to a key.
+  it('declares the keys the assistant reads', () => {
+    const names = keyValues
+      .map(({ key }) => key)
+      .filter((key) => key.startsWith('tools.assistant.'));
+
+    expect(names.sort()).toEqual([
+      'tools.assistant.conversationRetentionDays',
+      'tools.assistant.isEnabled',
+      'tools.assistant.isHandsFreeEnabled',
+      'tools.assistant.isPushToTalkEnabled',
+      'tools.assistant.maxQuestionLength',
+      'tools.assistant.models',
+      'tools.assistant.voiceId',
+    ]);
   });
 });

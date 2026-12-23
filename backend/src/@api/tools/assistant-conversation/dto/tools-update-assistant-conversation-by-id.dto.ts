@@ -96,7 +96,7 @@ export class ToolsUpdateAssistantConversationByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the configured model changes without a deploy. Null for turns stored before this property existed.',
+      'Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the model of the active agent version changes without a deploy. Null for turns stored before this property existed.',
   })
   model?: string;
 

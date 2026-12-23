@@ -273,6 +273,8 @@ before its removal.
   one action.
 - [The tables of runs hold customer data and grow] → Own permissions, fields not stored, their
   content is erased with the invoice.
+- [A document is deleted while the model reads it] → The erasure covers the runs that exist at that
+  moment; the run of that reading is written afterwards and keeps its content. Known limit.
 - [Provider credentials are no longer checked at boot] → The agent shows `ERROR` with the cause
   after the boot, and an activation is refused.
 - [Model answers vary between runs] → Repetitions and the threshold absorb single misses.
@@ -287,8 +289,11 @@ before its removal.
    deletes the key. The same step copies the global cap of the assistant to the limit of its agent
    and deletes its key. The first month counts from the deploy, because earlier calls have no run.
 3. Grant the new permissions to roles by hand.
-4. An installation that bound the assistant to a local model creates, tests and activates a version
-   with the `openai-compatible` provider. A migration cannot see a binding made in code.
+4. A migration cannot see a binding of the assistant made in code. It reads the hosting that
+   `tools.assistant.models` declares: a configured model listed as `SELF_HOSTED` gets a version with
+   the `openai-compatible` provider and effort `none`, so no question of that installation goes to a
+   hosted service. An installation whose local model the table does not list, or whose key holds the
+   model of `1.0`, creates, tests and activates that version by hand.
 5. A batch that was pending during the deploy fails its attempt once and is submitted again.
 
 Between steps 1 and 2 the agents use the model of the file. Rollback: deploy the previous release

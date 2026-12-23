@@ -78,7 +78,6 @@ const USAGE = { inputTokens: 120, outputTokens: 30 };
 
 const KEYS = [
   'tools.assistant.isEnabled',
-  'tools.assistant.monthlyTokenCap',
   'tools.assistant.conversationRetentionDays',
   'tools.assistant.maxQuestionLength',
 ] as const;
@@ -421,7 +420,6 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
     expect(snapshot).toHaveLength(KEYS.length);
 
     await setKey('tools.assistant.isEnabled', 'true');
-    await setKey('tools.assistant.monthlyTokenCap', null);
     await setKey('tools.assistant.maxQuestionLength', '2000');
     originalApiKey = process.env[API_KEY_ENV];
     process.env[API_KEY_ENV] = PROVIDER_KEY_CANARY;
@@ -603,7 +601,6 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
     describe('refusal without a provider call', () => {
       afterEach(async () => {
         await setKey('tools.assistant.isEnabled', 'true');
-        await setKey('tools.assistant.monthlyTokenCap', null);
       });
 
       it('refuses with the switch off: nothing is called, recorded or stored', async () => {
@@ -613,17 +610,6 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
 
         expect((await ask(transport, tokens.other)).status).toBe(503);
         expect((await status(transport, tokens.other)).body).toMatchObject({ isAvailable: false });
-
-        expect(fake.calls).toHaveLength(calls);
-        expect(await usageRow(OTHER_ASKER_ID)).toEqual(usageBefore);
-      });
-
-      it('refuses over the global cap: nothing is called, recorded or stored', async () => {
-        await setKey('tools.assistant.monthlyTokenCap', '0');
-        const calls = fake.calls.length;
-        const usageBefore = await usageRow(OTHER_ASKER_ID);
-
-        expect((await ask(transport, tokens.other)).status).toBe(429);
 
         expect(fake.calls).toHaveLength(calls);
         expect(await usageRow(OTHER_ASKER_ID)).toEqual(usageBefore);

@@ -4208,6 +4208,15 @@ export interface ToolsReportAssistantActionInput {
   isTourCompleted?: Nullable<boolean>;
 }
 
+export interface ToolsCreateAssistantCaseInput {
+  turnId: string;
+  name: GraphQLString;
+  question?: Nullable<GraphQLString>;
+  route: GraphQLString;
+  coverage: ToolsAssistantConversationCoverageEnum;
+  citedSectionIds: GraphQLString[];
+}
+
 export interface ToolsUpdateAssistantConversationsInput {
   id?: Nullable<string>;
   accountId?: Nullable<string>;
@@ -7850,6 +7859,9 @@ export interface IMutation {
   toolsReportAssistantActionAssistantConversation(
     payload: ToolsReportAssistantActionInput,
   ): boolean | Promise<boolean>;
+  toolsCreateAssistantCaseAssistantConversation(
+    payload: ToolsCreateAssistantCaseInput,
+  ): string | Promise<string>;
   toolsCreateAssistantUsagePolicy(
     payload: ToolsCreateAssistantUsagePolicyInput,
   ): Nullable<ToolsAssistantUsagePolicy> | Promise<Nullable<ToolsAssistantUsagePolicy>>;

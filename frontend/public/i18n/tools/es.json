@@ -338,7 +338,6 @@
     "Voice.Error.BUSY": "El asistente sigue respondiendo. Espera un momento e inténtalo de nuevo.",
     "Voice.Error.VOICE_FAILED": "El servicio de voz ha fallado. Inténtalo de nuevo.",
     "Voice.Error.ASSISTANT_DISABLED": "El asistente no está disponible en este momento.",
-    "Voice.Error.GLOBAL_CAP": "El asistente ha alcanzado su límite mensual de uso. Inténtalo de nuevo el próximo mes.",
     "Voice.Error.ACCOUNT_LIMIT": "Has alcanzado tu límite mensual de uso del asistente. Inténtalo de nuevo el próximo mes.",
     "Voice.Error.AGENT_LIMIT": "El asistente ha alcanzado su límite mensual de uso. Inténtalo de nuevo el próximo mes.",
     "Voice.Error.QUESTION_TOO_LONG": "La pregunta es demasiado larga. Dila en una frase más corta.",

@@ -119,16 +119,16 @@
       verify the battery runs them with a fake provider
 - [x] 8.5 Adapt `test/assistant-contract` to the runner and update its README; verify the suite runs
       with the local adapter or its key
-- [ ] 8.6 Write failing tests and implement the action of the conversations module that creates a
+- [x] 8.6 Write failing tests and implement the action of the conversations module that creates a
       case from a turn, with both permissions and no account or answer in the case, citing
       BR-TOOLS-ASSISTANT-CONVERSATION-001; verify the tests pass
-- [ ] 8.7 Write failing tests and remove the global cap from the quota, its error code, the voice
+- [x] 8.7 Write failing tests and remove the global cap from the quota, its error code, the voice
       code and the translations, with the agent limit in its place and the `@rule` citations of the
       replacements of BR-TOOLS-ASSISTANT-USAGE-001 and BR-TOOLS-ASSISTANT-USAGE-POLICY-001; verify a
       search for `monthlyTokenCap` and `GLOBAL_CAP` finds only the migration
-- [ ] 8.8 Write the migration of `tools.assistant.model` and `tools.assistant.monthlyTokenCap` and
+- [x] 8.8 Write the migration of `tools.assistant.model` and `tools.assistant.monthlyTokenCap` and
       remove both keys from the seed; verify the three cases of 7.6 and a null cap
-- [ ] 8.9 Update the module descriptions, the `catalyst-tools` skill and the manual chapters that
+- [x] 8.9 Update the module descriptions, the `catalyst-tools` skill and the manual chapters that
       name the global cap; verify none of them names it
 
 ## 9. Screens and manual

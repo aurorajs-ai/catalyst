@@ -10,7 +10,7 @@ front:
   outlineIcon: lucideMessagesSquare
   solidIcon: lucideMessagesSquare
 description: |
-  Module storing one row per question the in-app assistant sent to the provider, with the quality signals that let the owners judge it: declared coverage, the manual sections sent and cited, tokens, the guided actions offered and what the user did with them, and the user's feedback. Rows are created only by the assistant's ask flow and updated only through the two turn operations (rate the answer, report the opened action), both restricted to the turn's own account; every generated write is excluded and the screen is read-only. Reading is guarded by its own permission, apart from the assistant configuration, because the question and answer text can carry personal or business data. A daily job deletes the rows older than the configured retention. Scoped by accountId, not by tenant: the YAML declares no tenant scope and none is inferred. Part of the `tools` BC's assistant capability, under its «Assistant» navigation section.
+  Module storing one row per question the in-app assistant sent to the provider, with the quality signals that let the owners judge it: declared coverage, the manual sections sent and cited, tokens, the guided actions offered and what the user did with them, and the user's feedback. Rows are created only by the assistant's ask flow and updated only through the two turn operations (rate the answer, report the opened action), both restricted to the turn's own account; every generated write is excluded and the screen is read-only. Reading is guarded by its own permission, apart from the assistant configuration, because the question and answer text can carry personal or business data. A person who may read the turns and load test cases can create a test case of the assistant agent from a turn: the case takes the question and its language, never the answer, the account or a link to the turn. A daily job deletes the rows older than the configured retention. Scoped by accountId, not by tenant: the YAML declares no tenant scope and none is inferred. Part of the `tools` BC's assistant capability, under its «Assistant» navigation section.
 aggregateProperties:
   - name: id
     type: id
@@ -101,7 +101,7 @@ aggregateProperties:
     maxLength: 255
     nullable: true
     description: |
-      Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the configured model changes without a deploy. Null for turns stored before this property existed.
+      Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the model of the active agent version changes without a deploy. Null for turns stored before this property existed.
   - name: agentVersion
     type: varchar
     maxLength: 16
@@ -183,6 +183,9 @@ additionalApis:
   - path: tools/assistant-conversation/report-assistant-action
     resolverType: mutation
     httpMethod: put
+  - path: tools/assistant-conversation/create-assistant-case
+    resolverType: mutation
+    httpMethod: post
 excludedOperations:
   - create
   - createBatch

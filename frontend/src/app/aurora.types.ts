@@ -12043,7 +12043,7 @@ export type ToolsAssistantConversation = {
   isTourCompleted: Scalars['GraphQLBoolean']['output'];
   /** Language code of the manual the question was answered against (for example `es`). Lets reviewers separate coverage gaps by language. */
   lang: Scalars['GraphQLString']['output'];
-  /** Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the configured model changes without a deploy. Null for turns stored before this property existed. */
+  /** Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the model of the active agent version changes without a deploy. Null for turns stored before this property existed. */
   model?: Maybe<Scalars['GraphQLString']['output']>;
   /** Where the model that answered runs: `HOSTED`: a third-party service billed per token; `SELF_HOSTED`: a server the owners run. Read only from the `tools.assistant.models` key-value table by model id, never inferred from the adapter. Null when the model is not in the table, and for turns stored before this property existed. */
   modelHosting?: Maybe<ToolsAssistantConversationModelHostingEnum>;
@@ -12159,7 +12159,7 @@ export type ToolsAssistantStatus = {
 
 export type ToolsAssistantUsage = {
   __typename?: 'ToolsAssistantUsage';
-  /** Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the month's global total, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. The human-readable label lives in accountUsername. */
+  /** Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the total of the month, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. The human-readable label lives in accountUsername. */
   accountId: Scalars['ID']['output'];
   /** Snapshot of the account's username, taken from the authenticated token and refreshed on every increment of the row, so the label follows a rename on the account's next question. Username is the one human-readable value of an account that is never null (a SERVICE account has no email and no user). It is a copy, not a relationship, so `tools` reads nothing from `iam` and the label survives the deletion of the account. Rows recorded before this property existed stay empty until the account asks again. Length matches `iam/account.username`. */
   accountUsername?: Maybe<Scalars['GraphQLString']['output']>;
