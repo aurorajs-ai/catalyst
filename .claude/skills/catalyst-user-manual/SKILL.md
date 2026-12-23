@@ -405,8 +405,8 @@ sources, and the same trust order applies (the code wins):
    disagrees with the task, the diff wins.
 3. **The current chapter** of each touched module — the target. Edit it; never rewrite it from zero.
 
-A change with no task (a Minor) has only the diff. A Minor does not change behavior, so its outcome is
-normally `sin cambios`.
+A change with no task (a Minor) has only the diff. A Minor can fix a behavior, so judge its diff with
+the table below like any other.
 
 ### Judging whether a diff changes a chapter
 

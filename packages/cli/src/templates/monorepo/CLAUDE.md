@@ -160,7 +160,7 @@ Classify every request BEFORE delegating or touching code; re-run the triage if 
 
 **Every Medium and Complex request gets a Backlog task**, created by the orchestrator with `.claude/skills/catalyst-backlog/SKILL.md` — at `/openspec-propose` on the SDD path, before the first code change on the direct path. Minor is executed on the spot with no task; create one only if the user defers it.
 
-**Exception — dispatched Minor:** a Minor executed headlessly on the local lane carries TDD and a reviewer pass anyway. The tier exempts a human writing two lines, not a weak model writing them unattended.
+**Exception — dispatched Minor:** a Minor executed headlessly on the local lane carries a reviewer pass anyway. The tier exempts a human writing two lines, not a weak model writing them unattended.
 
 ### Worktree Gate (THIRD gate — after triage, before touching code)
 
@@ -234,19 +234,19 @@ A task dispatched by `scripts/backlog/dispatch.ts` runs with no human present. F
 
 ### Quality Gates by Task Weight
 
-Gates live in the ORCHESTRATOR, not in hooks — judging a change needs judgment; a script cannot tell a typo from a new function. They apply to any non-trivial **hand-written** code, inside the OpenSpec apply step (`/openspec-apply-change`) AND on the direct path — gated by the change, not by whether a formal OpenSpec flow ran.
+Gates live in the ORCHESTRATOR, not in hooks — judging a change needs judgment; a script cannot tell a typo from a new function. They apply to **hand-written** code, inside the OpenSpec apply step (`/openspec-apply-change`) AND on the direct path — gated by the change, not by whether a formal OpenSpec flow ran.
 
-| Tier    | TDD | Verification gate (fresh context) |
-| ------- | --- | --------------------------------- |
-| Minor   | No  | None (trivial diff)               |
-| Medium  | Yes | ONE blind judge (`judgment-day`, single-judge mode) with the request's acceptance criteria as checklist; on the DIRECT path add `/code-review medium` for quality. Two judges if the diff touches an authorization or data boundary |
-| Complex | Yes | `judgment-day` (two blind judges, orchestrator-verified findings, single scoped re-judge). Add `/code-review high` when the diff touches `packages/` |
+| Tier    | TDD                   | Verification gate (fresh context) |
+| ------- | --------------------- | --------------------------------- |
+| Minor   | When behavior changes | None (trivial diff)               |
+| Medium  | When behavior changes | ONE blind judge (`judgment-day`, single-judge mode) with the request's acceptance criteria as checklist; on the DIRECT path add `/code-review medium` for quality. Two judges if the diff touches an authorization or data boundary |
+| Complex | When behavior changes | `judgment-day` (two blind judges, orchestrator-verified findings, single scoped re-judge). Add `/code-review high` when the diff touches `packages/` |
 
-**TDD forwarding (Medium/Complex — MANDATORY, no opt-out).** When delegating implementation (via `/openspec-apply-change` or a direct writer), inject into the writer's prompt:
+**TDD forwarding (any tier — MANDATORY when behavior changes, no opt-out).** Behavior decides, not size: a change that alters the behavior of hand-written code carries TDD, whether you write it inline or delegate it. When it fixes a bug, the test that reproduces the bug is written and seen to fail BEFORE the fix. When delegating implementation (via `/openspec-apply-change` or a direct writer), inject into the writer's prompt:
 
 > "TDD IS ACTIVE for this change. Follow `superpowers:test-driven-development` (red → green → refactor): write the FAILING test first, see it fail, THEN the implementation. Test runner: `<test_command>` — scope it (`--filter <pkg>` / the file under test, not the whole suite). Do NOT write implementation before a failing test."
 
-Resolve `<test_command>` from the touched workspace's `test` script (`pnpm --filter <pkg> test`). Objective exemptions: Minor changes (no logic to test) and CLI-generated files (`@aurora-catalyst-generated` header) — never TDD an artifact the next `catalyst generate` overwrites; if the logic belongs to the generator, test the `.eta` template instead.
+Resolve `<test_command>` from the touched workspace's `test` script (`pnpm --filter <pkg> test`). Objective exemptions: changes that alter no behavior (copy, translations, documentation, comments, formatting, purely visual adjustments) and CLI-generated files (`@aurora-catalyst-generated` header) — never TDD an artifact the next `catalyst generate` overwrites; if the logic belongs to the generator, test the `.eta` template instead. A Minor fix that cannot reasonably be tested says so in the PR, with the reason; never write an empty test to comply.
 
 **Verification gate (after implementation, before commit/PR).** Run the tier's review in FRESH context (independent judgment) and fix verified findings. The review MUST judge TEST QUALITY, not just presence: for each new test, ask "would this test FAIL if I broke the logic it covers?". A tautological test (passes regardless, asserts the mock) is a finding to fix — TDD theater grants false confidence. `/code-review` levels are quality gates: `low` is a single unverified pass (never a gate), `medium` finds quality and data-semantics issues, `high` also finds correctness and spec-conformity issues at roughly five times the judges' cost. Adversarial correctness comes from the judges; use `/code-review` for what the path leaves uncovered.
 
