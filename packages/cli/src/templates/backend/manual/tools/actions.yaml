@@ -42,3 +42,9 @@
   route: /tools/custom-field-option
   kind: open
   label: { es: Abrir las opciones de campos personalizados, en: Open the custom field options }
+
+- id: open-agents
+  route: /tools/agent
+  kind: open
+  tourId: tools.agent
+  label: { es: Abrir los agentes, en: Open the agents }

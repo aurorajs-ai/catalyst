@@ -20,6 +20,9 @@ describe('BusinessPartnerPortalDeleteSupplierDocumentByIdService', () => {
   const calls: string[] = [];
   const repository = { findById: vi.fn(), deleteById: vi.fn() };
   const fileManager = { deleteFile: vi.fn() };
+  const opened = { marker: 'OPENED' };
+  const db = { transaction: vi.fn() };
+  const runner = { eraseRuns: vi.fn() };
   let service: BusinessPartnerPortalDeleteSupplierDocumentByIdService;
 
   beforeEach(() => {
@@ -32,16 +35,22 @@ describe('BusinessPartnerPortalDeleteSupplierDocumentByIdService', () => {
     fileManager.deleteFile.mockReset().mockImplementation(async () => {
       calls.push('file');
     });
+    db.transaction.mockReset().mockImplementation(async (work) => work(opened));
+    runner.eraseRuns.mockReset().mockImplementation(async () => {
+      calls.push('runs');
+    });
     service = new BusinessPartnerPortalDeleteSupplierDocumentByIdService(
       repository as never,
       fileManager as never,
+      db as never,
+      runner as never,
     );
   });
 
   it('deletes the row first and then the stored file', async () => {
     await service.main(id, undefined, handlerMeta);
 
-    expect(calls).toEqual(['row', 'file']);
+    expect(calls).toEqual(['runs', 'row', 'file']);
   });
 
   it('passes the stored descriptor to deleteFile, targeting the private side', async () => {
@@ -81,6 +90,42 @@ describe('BusinessPartnerPortalDeleteSupplierDocumentByIdService', () => {
 
     expect(repository.deleteById).toHaveBeenCalledTimes(1);
     expect(fileManager.deleteFile).not.toHaveBeenCalled();
+  });
+
+  describe('agent runs of the document', () => {
+    it('are erased with the row, in one transaction of its own', async () => {
+      await service.main(id, undefined, handlerMeta);
+
+      expect(runner.eraseRuns).toHaveBeenCalledWith(id, { transaction: opened });
+      expect(repository.deleteById).toHaveBeenCalledWith(
+        id,
+        expect.objectContaining({ deleteOptions: { transaction: opened } }),
+      );
+    });
+
+    it('are erased in the transaction of the caller when there is one', async () => {
+      const transaction = { marker: 'TX' };
+
+      await service.deleteRow(id, undefined, { repositoryOptions: { transaction } } as never);
+
+      expect(runner.eraseRuns).toHaveBeenCalledWith(id, { transaction });
+      expect(db.transaction).not.toHaveBeenCalled();
+    });
+
+    it('stay when the caller cannot see the document', async () => {
+      repository.findById.mockResolvedValue(null);
+
+      await expect(service.main(id, { where: {} }, handlerMeta)).rejects.toThrow('not found');
+      expect(runner.eraseRuns).not.toHaveBeenCalled();
+    });
+
+    it('keep the document when they cannot be erased', async () => {
+      runner.eraseRuns.mockRejectedValue(new Error('erase refused'));
+
+      await expect(service.main(id, undefined, handlerMeta)).rejects.toThrow('erase refused');
+      expect(repository.deleteById).not.toHaveBeenCalled();
+      expect(fileManager.deleteFile).not.toHaveBeenCalled();
+    });
   });
 
   describe('split row / file delete', () => {

@@ -52,7 +52,7 @@ const review = (
   ...overrides,
 });
 
-const READING = { model: 'sonnet-dated', promptVersion: 'step-two-v1' };
+const READING = { agent: 'invoice-fields', version: '1.0', runId: 'run-2', model: 'sonnet-dated' };
 
 describe('businessPartnerPortalRecordExtractionStepTwo', () => {
   it('stores the review without its values: actions, reconciled and humanReviewReason', () => {
@@ -390,12 +390,15 @@ describe('businessPartnerPortalRecordExtractionStepTwo', () => {
       ],
     });
 
-    expect(result?.readings).toEqual([
-      expect.objectContaining({ step: 'STEP_ONE' }),
+    expect(result?.readings).toStrictEqual([
+      // An entry stored before the agent manager stays as it was.
+      snapshot().readings![0],
       {
         step: 'STEP_TWO',
+        agent: 'invoice-fields',
+        version: '1.0',
+        runId: 'run-2',
         model: 'sonnet-dated',
-        promptVersion: 'step-two-v1',
         replacedFields: ['subtotal', 'positions[2].positionTotal'],
       },
     ]);

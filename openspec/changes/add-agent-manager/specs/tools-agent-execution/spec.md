@@ -216,12 +216,47 @@ an agent with such an input field SHALL NOT become a test case.
 - **WHEN** an agent marks `screen` as not stored and runs with a screen
 - **THEN** no table and no log holds the screen
 
+### Requirement: A consumer says which values of an answer are never stored
+
+The registration of an agent SHALL accept one optional function, `removeSecrets`, that returns a
+copy of an answer without the values that must never be stored. `tools` SHALL apply it to every
+answer, accepted value and expected value before it writes or compares it: run records, battery
+results, differences and test cases. The caller of a run SHALL still receive the whole answer. When
+the function fails, nothing unfiltered SHALL be written and no message of its error SHALL be stored
+or logged.
+
+#### Scenario: A run
+
+- **WHEN** an agent with `removeSecrets` answers
+- **THEN** the caller receives the whole answer and the record does not hold the removed values
+
+#### Scenario: The function fails on a run
+
+- **WHEN** `removeSecrets` throws for the answer of a run
+- **THEN** the call fails with `RECORD_FAILED` and no answer is written
+
+#### Scenario: The function fails in a battery
+
+- **WHEN** `removeSecrets` throws for an answer of a battery
+- **THEN** that execution is recorded as an error without its answer
+
 ### Requirement: A consumer can erase the content of its runs
 
-The port SHALL let a consumer erase its runs by id, inside the transaction of the consumer. Erasing
-SHALL remove the input, the output, the error detail and the document references of each run, and
-SHALL delete the corrections and the test cases made from them. The version, the date, the tokens,
-the duration and whether the run failed SHALL stay.
+The port SHALL let a consumer erase every run that read a document, failed and pending ones
+included, by the reference of the document and inside the transaction of the consumer. Erasing SHALL
+remove the input, the output, the error detail and the references of each run, and SHALL delete its
+corrections and every test case made from it or that takes the document. The version, the date, the
+tokens, the duration and whether the run failed SHALL stay.
+
+#### Scenario: A run that failed
+
+- **WHEN** a document was read by a run that failed and by another that completed, and it is erased
+- **THEN** neither run keeps its content
+
+#### Scenario: A loaded case takes the document
+
+- **WHEN** a case loaded from a file takes a document and that document is erased
+- **THEN** the case and its battery results no longer exist, although no run read the document
 
 #### Scenario: The transaction of the consumer fails
 

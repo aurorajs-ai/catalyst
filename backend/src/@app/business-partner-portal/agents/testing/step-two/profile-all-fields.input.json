@@ -1,0 +1,131 @@
+{
+  "model": "claude-fictitious-model",
+  "document": {
+    "mediaType": "application/pdf",
+    "contentBase64": "JVBERi0xLjcgZmljdGl0aW91cyBpbnZvaWNlIGJ5dGVz"
+  },
+  "requestedFields": [
+    {
+      "scope": "HEADER",
+      "code": "agencyCode",
+      "dictionaryContext": "Code of the issuing agency",
+      "profileContext": "Printed top right",
+      "admittedValues": ["AG-01", "AG-02"],
+      "choices": null,
+      "valueType": "TEXT"
+    },
+    {
+      "scope": "HEADER",
+      "code": "accessPin",
+      "dictionaryContext": "Access code printed on the voucher",
+      "profileContext": null,
+      "admittedValues": [],
+      "choices": null,
+      "valueType": "ENCRYPTED"
+    },
+    {
+      "scope": "HEADER",
+      "code": "legacyNote",
+      "dictionaryContext": null,
+      "profileContext": "Free note at the bottom",
+      "admittedValues": [],
+      "choices": null,
+      "valueType": "UNSUPPORTED"
+    },
+    {
+      "scope": "HEADER",
+      "code": "exchangeRate",
+      "dictionaryContext": null,
+      "profileContext": null,
+      "admittedValues": [],
+      "choices": null,
+      "valueType": "NUMBER"
+    },
+    {
+      "scope": "LINE",
+      "code": "serviceDate",
+      "dictionaryContext": null,
+      "profileContext": null,
+      "admittedValues": [],
+      "choices": null,
+      "valueType": "DATE"
+    },
+    {
+      "scope": "LINE",
+      "code": "isRefundable",
+      "dictionaryContext": null,
+      "profileContext": null,
+      "admittedValues": [],
+      "choices": null,
+      "valueType": "BOOLEAN"
+    },
+    {
+      "scope": "HEADER",
+      "code": "cabinClass",
+      "dictionaryContext": null,
+      "profileContext": null,
+      "admittedValues": [],
+      "choices": {
+        "isMultiple": false,
+        "codes": ["ECONOMY", "BUSINESS"]
+      },
+      "valueType": "SELECT"
+    },
+    {
+      "scope": "LINE",
+      "code": "extras",
+      "dictionaryContext": null,
+      "profileContext": null,
+      "admittedValues": [],
+      "choices": {
+        "isMultiple": true,
+        "codes": ["BAGGAGE", "MEAL"]
+      },
+      "valueType": "MULTISELECT"
+    }
+  ],
+  "positions": [
+    {
+      "positionNumber": 1,
+      "description": "Sample flight",
+      "quantity": 2,
+      "unitPrice": 40,
+      "positionTotal": 80,
+      "discountAmount": 0,
+      "discountPercent": 0,
+      "taxRate": null
+    },
+    {
+      "positionNumber": 2,
+      "description": "Sample hotel night",
+      "quantity": 1,
+      "unitPrice": 120,
+      "positionTotal": 120,
+      "discountAmount": 0,
+      "discountPercent": 0,
+      "taxRate": 10
+    },
+    {
+      "positionNumber": 3,
+      "description": "Sample transfer",
+      "quantity": 1,
+      "unitPrice": 50,
+      "positionTotal": 45,
+      "discountAmount": 5,
+      "discountPercent": 0,
+      "taxRate": 21
+    },
+    {
+      "positionNumber": 4,
+      "description": "Sample insurance",
+      "quantity": 1,
+      "unitPrice": 100,
+      "positionTotal": 90,
+      "discountAmount": 10,
+      "discountPercent": 10,
+      "taxRate": 0
+    }
+  ],
+  "doubtReview": null,
+  "legalEntityTin": "B00000000"
+}

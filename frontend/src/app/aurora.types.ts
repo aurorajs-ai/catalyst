@@ -2128,7 +2128,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   erpStatusId?: Maybe<Scalars['ID']['output']>;
   /** Acknowledgement identifier that SAP returns when the portal sends this invoice through the BTP API (PRD F12). It identifies the invoice in SAP and is used for cross-reference queries and audit trails. Distinct from supplierInvoiceNumber, which is the supplier's own reference. NULL until the invoice has been sent to SAP. Indexed for efficient lookup. */
   externalId?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[], doubt, readings[], stepTwo } in Aurora field names (each position carries its taxes). It carries no confidence of any kind. `extraFields` lists the extra fields the model returned, each as { name (the custom field key), value as read }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. `doubt` is { reasons[], review }: `reasons` are the doubts the extraction found (MODEL_NEEDS_REVIEW, KEY_FIELD_MISSING, TOTALS_MISMATCH and, after step 2, OPERATION_INVALID and NOT_RECONCILED) and `review` is null until step 2 reviews a doubtful invoice, then holds its actions, whether it reconciled and why a person still has to look. `readings` has one entry per model reading { step, model, promptVersion, replacedFields }: the first one is step 1. `stepTwo` is { requested[] }: the profile field requests the successful step 2 runs made, each as { scope, origin, code, dictionaryContext, profileContext, admittedValues }, so a later run asks the model only for a request that is not in the list; it is absent until a run asks a profile field. A value the second extraction step replaces is updated here, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice and by the later pipeline steps, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw model response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's and to show the doubt. NULL for invoices extracted before this column existed or not created by the pipeline. */
+  /** Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[], doubt, readings[], stepTwo } in Aurora field names (each position carries its taxes). It carries no confidence of any kind. `extraFields` lists the extra fields the model returned, each as { name (the custom field key), value as read }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. `doubt` is { reasons[], review }: `reasons` are the doubts the extraction found (MODEL_NEEDS_REVIEW, KEY_FIELD_MISSING, TOTALS_MISMATCH and, after step 2, OPERATION_INVALID and NOT_RECONCILED) and `review` is null until step 2 reviews a doubtful invoice, then holds its actions, whether it reconciled and why a person still has to look. `readings` has one entry per model reading { step, agent, version, runId, model, replacedFields }, or { step, model, promptVersion, replacedFields } for one made before the agents: the first one is step 1. `stepTwo` is { requested[] }: the profile field requests the successful step 2 runs made, each as { scope, origin, code, dictionaryContext, profileContext, admittedValues }, so a later run asks the model only for a request that is not in the list; it is absent until a run asks a profile field. A value the second extraction step replaces is updated here, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice and by the later pipeline steps, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw model response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's and to show the doubt. NULL for invoices extracted before this column existed or not created by the pipeline. */
   extractedData?: Maybe<Scalars['JSON']['output']>;
   fiscalPosition?: Maybe<FiscalPosition>;
   /** Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. When a supplier is assigned and the invoice has none, it takes the purchases fiscal position of the supplier master (when the master has one); a fiscal position already on the invoice is never replaced by the copy. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts. */
@@ -5943,8 +5943,11 @@ export type Mutation = {
   storageAccountCopyFileManager?: Maybe<StorageAccountFileManagerFile>;
   storageAccountUploadFileFileManager?: Maybe<StorageAccountFileManagerFile>;
   storageAccountUploadFilesFileManager: Array<Maybe<StorageAccountFileManagerFile>>;
+  toolsActivateAgentVersion: Scalars['Boolean']['output'];
   toolsAskAssistantAssistantUsage: ToolsAssistantAnswer;
   toolsCheckScriptProcedure: Scalars['Boolean']['output'];
+  toolsCheckStateAgentMajor: ToolsAgentMajor;
+  toolsCreateAssistantCaseAssistantConversation: Scalars['ID']['output'];
   toolsCreateAssistantUsagePolicies: Scalars['Boolean']['output'];
   toolsCreateAssistantUsagePolicy?: Maybe<ToolsAssistantUsagePolicy>;
   toolsCreateCustomFieldDefinition?: Maybe<ToolsCustomFieldDefinition>;
@@ -5955,11 +5958,13 @@ export type Mutation = {
   toolsCreateCustomFieldGroups: Scalars['Boolean']['output'];
   toolsCreateCustomFieldOption?: Maybe<ToolsCustomFieldOption>;
   toolsCreateCustomFieldOptions: Scalars['Boolean']['output'];
+  toolsCreateDraftAgentVersion: ToolsAgentVersion;
   toolsCreateFileStorage?: Maybe<ToolsFileStorage>;
   toolsCreateKeyValue?: Maybe<ToolsKeyValue>;
   toolsCreateKeyValues: Scalars['Boolean']['output'];
   toolsCreateMailbox?: Maybe<ToolsMailbox>;
   toolsCreateOwnTableView: ToolsTableView;
+  toolsDeleteAgentCaseById?: Maybe<ToolsAgentCase>;
   toolsDeleteAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
   toolsDeleteAssistantUsagePolicyById?: Maybe<ToolsAssistantUsagePolicy>;
   toolsDeleteCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
@@ -5970,6 +5975,7 @@ export type Mutation = {
   toolsDeleteCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
   toolsDeleteCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
   toolsDeleteCustomFieldOptions: Array<Maybe<ToolsCustomFieldOption>>;
+  toolsDeleteDraftAgentVersion: Scalars['Boolean']['output'];
   toolsDeleteFileStorageById?: Maybe<ToolsFileStorage>;
   toolsDeleteFileStorages: Array<Maybe<ToolsFileStorage>>;
   toolsDeleteKeyValueById?: Maybe<ToolsKeyValue>;
@@ -5983,11 +5989,15 @@ export type Mutation = {
   toolsDeleteProcedures: Array<Maybe<ToolsProcedure>>;
   toolsDownScriptMigration: Scalars['Boolean']['output'];
   toolsDownScriptProcedure: Scalars['Boolean']['output'];
+  toolsImportAgentVersion: ToolsAgentVersion;
+  toolsLoadAgentCase: Scalars['Boolean']['output'];
   toolsRateAssistantAnswerAssistantConversation: Scalars['Boolean']['output'];
   toolsReportAssistantActionAssistantConversation: Scalars['Boolean']['output'];
+  toolsReviewAgentCorrection: Scalars['Boolean']['output'];
   toolsRunScriptsMigration: Scalars['Boolean']['output'];
   toolsRunScriptsProcedure: Scalars['Boolean']['output'];
   toolsSetActiveTableView: ToolsTableView;
+  toolsStartAgentBatteryRun: Scalars['Boolean']['output'];
   toolsTestConnectionFileStorage: ToolsFileStorageConnectionTestResult;
   toolsTestInboundConnectionMailbox: ToolsMailboxConnectionTestResult;
   toolsTestOutboundConnectionMailbox: ToolsMailboxConnectionTestResult;
@@ -5996,12 +6006,14 @@ export type Mutation = {
   toolsTestUnsavedOutboundConnectionMailbox: ToolsMailboxConnectionTestResult;
   toolsUpScriptMigration: Scalars['Boolean']['output'];
   toolsUpScriptProcedure: Scalars['Boolean']['output'];
+  toolsUpdateAgentById?: Maybe<ToolsAgent>;
   toolsUpdateAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
   toolsUpdateAssistantUsagePolicyById?: Maybe<ToolsAssistantUsagePolicy>;
   toolsUpdateCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
   toolsUpdateCustomFieldEntityById?: Maybe<ToolsCustomFieldEntity>;
   toolsUpdateCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
   toolsUpdateCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
+  toolsUpdateDraftAgentVersion: Scalars['Boolean']['output'];
   toolsUpdateFileStorageById?: Maybe<ToolsFileStorage>;
   toolsUpdateKeyValueById?: Maybe<ToolsKeyValue>;
   toolsUpdateMailboxById?: Maybe<ToolsMailbox>;
@@ -7333,6 +7345,11 @@ export type MutationStorageAccountUploadFilesFileManagerArgs = {
   files: Array<StorageAccountFileManagerFileUploadedInput>;
 };
 
+export type MutationToolsActivateAgentVersionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsActivateAgentVersionInput;
+};
+
 export type MutationToolsAskAssistantAssistantUsageArgs = {
   payload: ToolsAskAssistantInput;
 };
@@ -7340,6 +7357,15 @@ export type MutationToolsAskAssistantAssistantUsageArgs = {
 export type MutationToolsCheckScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
+};
+
+export type MutationToolsCheckStateAgentMajorArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationToolsCreateAssistantCaseAssistantConversationArgs = {
+  payload: ToolsCreateAssistantCaseInput;
 };
 
 export type MutationToolsCreateAssistantUsagePoliciesArgs = {
@@ -7382,6 +7408,11 @@ export type MutationToolsCreateCustomFieldOptionsArgs = {
   payload: Array<InputMaybe<ToolsCreateCustomFieldOptionInput>>;
 };
 
+export type MutationToolsCreateDraftAgentVersionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsCreateDraftAgentVersionInput;
+};
+
 export type MutationToolsCreateFileStorageArgs = {
   payload: ToolsCreateFileStorageInput;
 };
@@ -7400,6 +7431,11 @@ export type MutationToolsCreateMailboxArgs = {
 
 export type MutationToolsCreateOwnTableViewArgs = {
   payload: ToolsCreateOwnTableViewInput;
+};
+
+export type MutationToolsDeleteAgentCaseByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
 };
 
 export type MutationToolsDeleteAssistantUsagePoliciesArgs = {
@@ -7450,6 +7486,11 @@ export type MutationToolsDeleteCustomFieldOptionByIdArgs = {
 export type MutationToolsDeleteCustomFieldOptionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationToolsDeleteDraftAgentVersionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
 };
 
 export type MutationToolsDeleteFileStorageByIdArgs = {
@@ -7516,12 +7557,25 @@ export type MutationToolsDownScriptProcedureArgs = {
   payload: ToolsUpdateProcedureByIdInput;
 };
 
+export type MutationToolsImportAgentVersionArgs = {
+  payload: ToolsImportAgentVersionInput;
+};
+
+export type MutationToolsLoadAgentCaseArgs = {
+  payload: ToolsLoadAgentCaseInput;
+};
+
 export type MutationToolsRateAssistantAnswerAssistantConversationArgs = {
   payload: ToolsRateAssistantAnswerInput;
 };
 
 export type MutationToolsReportAssistantActionAssistantConversationArgs = {
   payload: ToolsReportAssistantActionInput;
+};
+
+export type MutationToolsReviewAgentCorrectionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsReviewAgentCorrectionInput;
 };
 
 export type MutationToolsRunScriptsMigrationArgs = {
@@ -7536,6 +7590,11 @@ export type MutationToolsRunScriptsProcedureArgs = {
 
 export type MutationToolsSetActiveTableViewArgs = {
   payload: ToolsSetActiveTableViewInput;
+};
+
+export type MutationToolsStartAgentBatteryRunArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsStartAgentBatteryRunInput;
 };
 
 export type MutationToolsTestConnectionFileStorageArgs = {
@@ -7578,6 +7637,11 @@ export type MutationToolsUpScriptProcedureArgs = {
   payload: ToolsUpdateProcedureByIdInput;
 };
 
+export type MutationToolsUpdateAgentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsUpdateAgentByIdInput;
+};
+
 export type MutationToolsUpdateAssistantUsagePoliciesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateAssistantUsagePoliciesInput;
@@ -7607,6 +7671,11 @@ export type MutationToolsUpdateCustomFieldGroupByIdArgs = {
 export type MutationToolsUpdateCustomFieldOptionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateCustomFieldOptionByIdInput;
+};
+
+export type MutationToolsUpdateDraftAgentVersionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsUpdateDraftAgentVersionInput;
 };
 
 export type MutationToolsUpdateFileStorageByIdArgs = {
@@ -8562,6 +8631,25 @@ export type Query = {
   storageAccountGetBase64FilesFileManager?: Maybe<Array<Maybe<StorageAccountFileManagerBase64>>>;
   toolsCountAssistantConversation?: Maybe<Scalars['Int']['output']>;
   toolsCountAssistantUsage?: Maybe<Scalars['Int']['output']>;
+  toolsExportAgentVersion: ToolsAgentVersionFile;
+  toolsFindAgent?: Maybe<ToolsAgent>;
+  toolsFindAgentActivation?: Maybe<ToolsAgentActivation>;
+  toolsFindAgentActivationById?: Maybe<ToolsAgentActivation>;
+  toolsFindAgentBatteryResult?: Maybe<ToolsAgentBatteryResult>;
+  toolsFindAgentBatteryResultById?: Maybe<ToolsAgentBatteryResult>;
+  toolsFindAgentBatteryRun?: Maybe<ToolsAgentBatteryRun>;
+  toolsFindAgentBatteryRunById?: Maybe<ToolsAgentBatteryRun>;
+  toolsFindAgentById?: Maybe<ToolsAgent>;
+  toolsFindAgentCase?: Maybe<ToolsAgentCase>;
+  toolsFindAgentCaseById?: Maybe<ToolsAgentCase>;
+  toolsFindAgentCorrection?: Maybe<ToolsAgentCorrection>;
+  toolsFindAgentCorrectionById?: Maybe<ToolsAgentCorrection>;
+  toolsFindAgentMajor?: Maybe<ToolsAgentMajor>;
+  toolsFindAgentMajorById?: Maybe<ToolsAgentMajor>;
+  toolsFindAgentRun?: Maybe<ToolsAgentRun>;
+  toolsFindAgentRunById?: Maybe<ToolsAgentRun>;
+  toolsFindAgentVersion?: Maybe<ToolsAgentVersion>;
+  toolsFindAgentVersionById?: Maybe<ToolsAgentVersion>;
   toolsFindAssistantConversation?: Maybe<ToolsAssistantConversation>;
   toolsFindAssistantConversationById?: Maybe<ToolsAssistantConversation>;
   toolsFindAssistantUsage?: Maybe<ToolsAssistantUsage>;
@@ -8586,10 +8674,20 @@ export type Query = {
   toolsFindMigrationById?: Maybe<ToolsMigration>;
   toolsFindProcedure?: Maybe<ToolsProcedure>;
   toolsFindProcedureById?: Maybe<ToolsProcedure>;
+  toolsGetAgentActivations: Array<Maybe<ToolsAgentActivation>>;
+  toolsGetAgentBatteryResults: Array<Maybe<ToolsAgentBatteryResult>>;
+  toolsGetAgentBatteryRuns: Array<Maybe<ToolsAgentBatteryRun>>;
+  toolsGetAgentCases: Array<Maybe<ToolsAgentCase>>;
+  toolsGetAgentCorrections: Array<Maybe<ToolsAgentCorrection>>;
+  toolsGetAgentMajors: Array<Maybe<ToolsAgentMajor>>;
+  toolsGetAgentRuns: Array<Maybe<ToolsAgentRun>>;
+  toolsGetAgentVersions: Array<Maybe<ToolsAgentVersion>>;
+  toolsGetAgents: Array<Maybe<ToolsAgent>>;
   toolsGetAssistantConversations: Array<Maybe<ToolsAssistantConversation>>;
   toolsGetAssistantStatusAssistantUsage: ToolsAssistantStatus;
   toolsGetAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
   toolsGetAssistantUsages: Array<Maybe<ToolsAssistantUsage>>;
+  toolsGetComparisonAgentBatteryResult: ToolsAgentBatteryComparison;
   toolsGetCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
   toolsGetCustomFieldEntities: Array<Maybe<ToolsCustomFieldEntity>>;
   toolsGetCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
@@ -8601,11 +8699,21 @@ export type Query = {
   toolsGetProcedures: Array<Maybe<ToolsProcedure>>;
   toolsGetSecretTemplateFileStorage: ToolsFileStorageSecretTemplate;
   toolsGetSecretTemplateMailbox: ToolsMailboxSecretTemplate;
+  toolsGetUsageAgent: ToolsAgentUsageFigures;
   toolsGetVisibleTableView: Array<Maybe<ToolsTableView>>;
   toolsMaxAssistantConversation?: Maybe<Scalars['Float']['output']>;
   toolsMaxAssistantUsage?: Maybe<Scalars['Float']['output']>;
   toolsMinAssistantConversation?: Maybe<Scalars['Float']['output']>;
   toolsMinAssistantUsage?: Maybe<Scalars['Float']['output']>;
+  toolsPaginateAgentActivations: Pagination;
+  toolsPaginateAgentBatteryResults: Pagination;
+  toolsPaginateAgentBatteryRuns: Pagination;
+  toolsPaginateAgentCases: Pagination;
+  toolsPaginateAgentCorrections: Pagination;
+  toolsPaginateAgentMajors: Pagination;
+  toolsPaginateAgentRuns: Pagination;
+  toolsPaginateAgentVersions: Pagination;
+  toolsPaginateAgents: Pagination;
   toolsPaginateAssistantConversations: Pagination;
   toolsPaginateAssistantUsagePolicies: Pagination;
   toolsPaginateAssistantUsages: Pagination;
@@ -10282,6 +10390,101 @@ export type QueryToolsCountAssistantUsageArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryToolsExportAgentVersionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type QueryToolsFindAgentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAgentActivationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAgentActivationByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindAgentBatteryResultArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAgentBatteryResultByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindAgentBatteryRunArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAgentBatteryRunByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindAgentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindAgentCaseArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAgentCaseByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindAgentCorrectionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAgentCorrectionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindAgentMajorArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAgentMajorByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindAgentRunArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAgentRunByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindAgentVersionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAgentVersionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type QueryToolsFindAssistantConversationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10402,6 +10605,51 @@ export type QueryToolsFindProcedureByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryToolsGetAgentActivationsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAgentBatteryResultsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAgentBatteryRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAgentCasesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAgentCorrectionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAgentMajorsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAgentRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAgentVersionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAgentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryToolsGetAssistantConversationsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10415,6 +10663,11 @@ export type QueryToolsGetAssistantUsagePoliciesArgs = {
 export type QueryToolsGetAssistantUsagesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetComparisonAgentBatteryResultArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
 };
 
 export type QueryToolsGetCustomFieldDefinitionsArgs = {
@@ -10471,6 +10724,13 @@ export type QueryToolsGetSecretTemplateMailboxArgs = {
   provider: Scalars['GraphQLString']['input'];
 };
 
+export type QueryToolsGetUsageAgentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  from: Scalars['GraphQLISODateTime']['input'];
+  id: Scalars['ID']['input'];
+  to: Scalars['GraphQLISODateTime']['input'];
+};
+
 export type QueryToolsGetVisibleTableViewArgs = {
   tableId: Scalars['GraphQLString']['input'];
 };
@@ -10496,6 +10756,51 @@ export type QueryToolsMinAssistantConversationArgs = {
 export type QueryToolsMinAssistantUsageArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAgentActivationsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAgentBatteryResultsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAgentBatteryRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAgentCasesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAgentCorrectionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAgentMajorsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAgentRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAgentVersionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAgentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
@@ -11972,6 +12277,412 @@ export type StorageAccountFileManagerFileUploadedInput = {
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
 };
 
+export type ToolsActivateAgentVersionInput = {
+  id: Scalars['ID']['input'];
+  reason?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsAgent = {
+  __typename?: 'ToolsAgent';
+  /** Bounded context that declares the agent, in kebab-case. Written by the application when it registers the agent. */
+  boundedContext: Scalars['GraphQLString']['output'];
+  /** Stable name of the agent inside its bounded context, as its `.agent` file declares it. Code asks for the agent by this value, so it never changes. Unique together with boundedContext. */
+  code: Scalars['GraphQLString']['output'];
+  /** Instant the agent was created. Set automatically. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Column required by the module contract. Not used: a delete removes the row. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the agent. UUID v4 format, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Maximum tokens (input plus output) the runs of this agent, all versions together, may use in a calendar month (UTC). Non-negative; 0 refuses every run; null means no limit. */
+  monthlyTokenLimit?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Auto-incrementing number used for stable sorting and internal ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Number of test cases a field may lose against the active version in a battery without counting as a regression. A non-negative count of cases, not a percentage; 0 means no case may be lost. */
+  threshold: Scalars['GraphQLInt']['output'];
+  /** Instant of the last change of the agent. Set automatically. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsAgentActivation = {
+  __typename?: 'ToolsAgentActivation';
+  /** Account that activated. A plain identifier with no relationship, so the record survives the account. Null when the system activated. */
+  accountId?: Maybe<Scalars['ID']['output']>;
+  /** Copy of the username of that account at the time. Null when the system activated. */
+  accountUsername?: Maybe<Scalars['GraphQLString']['output']>;
+  batteryRun?: Maybe<ToolsAgentBatteryRun>;
+  /** Battery the person relied on. Null when none compared the version. Restricted, so that neither the record loses this reference nor the battery disappears under it: deleting the draft a referenced battery tested is refused. */
+  batteryRunId?: Maybe<Scalars['ID']['output']>;
+  /** Instant the activation record was created. Set automatically. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Column required by the module contract. Not used: a delete removes the row. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the activation record. UUID v4 format, generated on creation. */
+  id: Scalars['ID']['output'];
+  previousVersion?: Maybe<ToolsAgentVersion>;
+  /** Version that was active before and was retired by this activation. Null for the first activation of a major version. */
+  previousVersionId?: Maybe<Scalars['ID']['output']>;
+  /** Written reason, demanded when no battery compared the version with the active one or a field got worse. Null otherwise. */
+  reason?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing number used for stable sorting and internal ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Instant of the last change of the activation record. Set automatically. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  version?: Maybe<ToolsAgentVersion>;
+  /** Version that was activated. It cannot be deleted while the record names it. */
+  versionId: Scalars['ID']['output'];
+};
+
+/** Figures of a battery: field names and identifiers, never a value of a case. */
+export type ToolsAgentBatteryComparison = {
+  __typename?: 'ToolsAgentBatteryComparison';
+  activeVersionId?: Maybe<Scalars['ID']['output']>;
+  candidateVersionId: Scalars['ID']['output'];
+  /** Cases that ran without errors on the versions compared. */
+  comparedCases: Scalars['GraphQLInt']['output'];
+  differingCases: Array<ToolsAgentBatteryDifferingCase>;
+  /** Cases with an error in some execution; they count neither as hits nor as misses. */
+  errorCaseIds: Array<Scalars['ID']['output']>;
+  fields: Array<ToolsAgentBatteryFieldFigures>;
+  hasPassed?: Maybe<Scalars['GraphQLBoolean']['output']>;
+  status: ToolsAgentBatteryRunStatusEnum;
+  /** Tokens each version used. */
+  versions: Array<ToolsAgentBatteryVersionFigures>;
+};
+
+export type ToolsAgentBatteryDifferingCase = {
+  __typename?: 'ToolsAgentBatteryDifferingCase';
+  agentCaseId: Scalars['ID']['output'];
+  /** Fields whose verdict differs between the versions. */
+  fields: Array<Scalars['GraphQLString']['output']>;
+};
+
+export type ToolsAgentBatteryFieldFigures = {
+  __typename?: 'ToolsAgentBatteryFieldFigures';
+  /** Null without an active version, as the difference. */
+  activeHits?: Maybe<Scalars['GraphQLInt']['output']>;
+  candidateHits: Scalars['GraphQLInt']['output'];
+  /** Cases that check the field and ran without errors. */
+  cases: Scalars['GraphQLInt']['output'];
+  difference?: Maybe<Scalars['GraphQLInt']['output']>;
+  field: Scalars['GraphQLString']['output'];
+  /** The repetitions of a version differ in some case. */
+  isUnstable: Scalars['GraphQLBoolean']['output'];
+  /** Lost more cases than the threshold of the battery. */
+  isWorse: Scalars['GraphQLBoolean']['output'];
+};
+
+export type ToolsAgentBatteryResult = {
+  __typename?: 'ToolsAgentBatteryResult';
+  agentCase?: Maybe<ToolsAgentCase>;
+  /** Test case that was run. Deleting the case deletes its results, which hold its data. */
+  agentCaseId: Scalars['ID']['output'];
+  batteryRun?: Maybe<ToolsAgentBatteryRun>;
+  /** Battery that produced the result. */
+  batteryRunId: Scalars['ID']['output'];
+  /** Instant the battery result was created. Set automatically. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Column required by the module contract. Not used: a delete removes the row. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Duration of the provider call in milliseconds. Null when no call ended. */
+  durationMs?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Why the input could not be prepared or the call failed. Null when it ended well. */
+  error?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Hit (true) or miss (false) per checked field path. Null when it ended in error, which counts as neither. */
+  hits?: Maybe<Scalars['JSON']['output']>;
+  /** Unique identifier of the battery result. UUID v4 format, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Tokens sent to the provider by this execution. */
+  inputTokens: Scalars['GraphQLInt']['output'];
+  /** Validated answer of this execution. Null when it ended in error. */
+  output?: Maybe<Scalars['JSON']['output']>;
+  /** Tokens received from the provider by this execution. */
+  outputTokens: Scalars['GraphQLInt']['output'];
+  /** Ordinal of the repetition, from 1 to the repetitions of the battery. */
+  repetition: Scalars['GraphQLInt']['output'];
+  /** Auto-incrementing number used for stable sorting and internal ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Instant of the last change of the battery result. Set automatically. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  version?: Maybe<ToolsAgentVersion>;
+  /** Version that answered: the candidate or the active one. */
+  versionId: Scalars['ID']['output'];
+};
+
+export type ToolsAgentBatteryRun = {
+  __typename?: 'ToolsAgentBatteryRun';
+  /** Account that started the battery. A plain identifier with no relationship, so the record survives the account. Null when the system started it. */
+  accountId?: Maybe<Scalars['ID']['output']>;
+  /** Copy of the username of that account at the start. Null when the system started it. */
+  accountUsername?: Maybe<Scalars['GraphQLString']['output']>;
+  activeVersion?: Maybe<ToolsAgentVersion>;
+  /** Version that was active when the battery started, used as the baseline. Null when there was none, and then nothing is compared. */
+  activeVersionId?: Maybe<Scalars['ID']['output']>;
+  candidateVersion?: Maybe<ToolsAgentVersion>;
+  /** Version under test. Deleting a draft deletes its batteries. */
+  candidateVersionId: Scalars['ID']['output'];
+  /** Instant the battery was created. Set automatically. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Column required by the module contract. Not used: a delete removes the row. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Instant the battery ended. Null while pending or running. */
+  finishedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Verdict: false when a field got worse than the threshold or a case had an error. Null until finished and when there was no active version to compare. */
+  hasPassed?: Maybe<Scalars['GraphQLBoolean']['output']>;
+  /** Unique identifier of the battery. UUID v4 format, generated on creation. */
+  id: Scalars['ID']['output'];
+  major?: Maybe<ToolsAgentMajor>;
+  /** Major version whose test cases the battery ran. */
+  majorId: Scalars['ID']['output'];
+  /** Times each case is run with each version: 1, 3 or 5. A field is a hit when most repetitions are, and odd values leave no tie. */
+  repetitions: Scalars['GraphQLInt']['output'];
+  /** Auto-incrementing number used for stable sorting and internal ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** PENDING: waiting for its turn. RUNNING: calls in progress. COMPLETED: every case was processed. FAILED: the battery could not finish. */
+  status: ToolsAgentBatteryRunStatusEnum;
+  /** Cases a field could lose without counting as a regression, copied from the agent when the battery started so that a later change does not rewrite the verdict. */
+  threshold: Scalars['GraphQLInt']['output'];
+  /** Instant of the last change of the battery. Set automatically. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum ToolsAgentBatteryRunStatusEnum {
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+  PENDING = 'PENDING',
+  RUNNING = 'RUNNING',
+}
+
+export type ToolsAgentBatteryVersionFigures = {
+  __typename?: 'ToolsAgentBatteryVersionFigures';
+  inputTokens: Scalars['GraphQLFloat']['output'];
+  outputTokens: Scalars['GraphQLFloat']['output'];
+  versionId: Scalars['ID']['output'];
+};
+
+export type ToolsAgentCase = {
+  __typename?: 'ToolsAgentCase';
+  /** Instant the test case was created. Set automatically. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Column required by the module contract. Not used: a delete removes the row. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Expected values in the output shape. A field that is absent is not checked. */
+  expectedValues: Scalars['JSON']['output'];
+  /** Unique identifier of the test case. UUID v4 format, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Complete input of the agent, when the case stores it fixed. Null when the case stores startingData. */
+  input?: Maybe<Scalars['JSON']['output']>;
+  major?: Maybe<ToolsAgentMajor>;
+  /** Major version whose shape the input and the expected values follow. */
+  majorId: Scalars['ID']['output'];
+  /** Label a person reads to recognise the case in a battery result. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing number used for stable sorting and internal ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  run?: Maybe<ToolsAgentRun>;
+  /** Run whose reviewed corrections produced the case. Null for a case written by hand or created by a consumer. Deleting the run deletes the case, because it copies the data of that run. */
+  runId?: Maybe<Scalars['ID']['output']>;
+  /** Data from which the code of the consumer prepares the input each time a battery runs, so that the case follows its current sources. Null when the case stores a fixed input. */
+  startingData?: Maybe<Scalars['JSON']['output']>;
+  /** Instant of the last change of the test case. Set automatically. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsAgentCorrection = {
+  __typename?: 'ToolsAgentCorrection';
+  /** Value the model answered. Null when the model answered none. */
+  answeredValue?: Maybe<Scalars['JSON']['output']>;
+  /** Instant the correction was created. Set automatically. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Column required by the module contract. Not used: a delete removes the row. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Output field that differs, such as `header.total` or an item of a keyed list. */
+  fieldPath: Scalars['GraphQLString']['output'];
+  /** Value the person accepted. Null when the person left the field empty. */
+  finalValue?: Maybe<Scalars['JSON']['output']>;
+  /** Unique identifier of the correction. UUID v4 format, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Auto-incrementing number used for stable sorting and internal ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  run?: Maybe<ToolsAgentRun>;
+  /** Run that answered. Deleting or erasing the run removes its corrections. */
+  runId: Scalars['ID']['output'];
+  /** PENDING: not classified. AGENT_ERROR: the model was wrong, so the final value becomes an expectation. DISCARDED: the difference is not an error of the agent. */
+  status: ToolsAgentCorrectionStatusEnum;
+  /** Instant of the last change of the correction. Set automatically. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum ToolsAgentCorrectionStatusEnum {
+  AGENT_ERROR = 'AGENT_ERROR',
+  DISCARDED = 'DISCARDED',
+  PENDING = 'PENDING',
+}
+
+export type ToolsAgentMajor = {
+  __typename?: 'ToolsAgentMajor';
+  agent?: Maybe<ToolsAgent>;
+  /** Agent this major version belongs to. An agent with major versions cannot be deleted. */
+  agentId: Scalars['ID']['output'];
+  /** Instant of the last state check. Null while never checked. */
+  checkedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** How each output field is compared (by field path: exact, number, date, text, containsAll or none, with an optional tolerance) and, for each list, the fields that match its items. Not part of the shape: it changes how results are judged. */
+  comparators: Scalars['JSON']['output'];
+  /** Instant the major version was created. Set automatically. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Column required by the module contract. Not used: a delete removes the row. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the major version. UUID v4 format, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Declared input fields of the agent with their types, as the `.agent` file states them. Templates and test cases are checked against it. Value object without identity. */
+  inputDefinition: Scalars['JSON']['output'];
+  /** Calendar day on which the provider reports it will retire the model of the active version. Null when the provider reports none. */
+  modelRetiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Lifecycle warning the provider reports for the model of the active version, such as a deprecation. It does not change the state. Null when there is none. */
+  modelWarning?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Input and output field paths whose values are never written to a run or a log. */
+  notStored: Scalars['JSON']['output'];
+  /** Major version number that the consuming code expects, starting at 1. A new number means a new input or output shape. Unique per agent. */
+  number: Scalars['GraphQLInt']['output'];
+  /** JSON Schema of the answer, without descriptions, as text. Stored as text and not as JSON because the order of its keys is the order in which the model writes the answer. */
+  outputSchema: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing number used for stable sorting and internal ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Hash of the names, types, required fields and enum values of the shape. The application refuses to start when the declared hash differs from this one for the same major version. */
+  shapeHash: Scalars['GraphQLString']['output'];
+  /** Result of the last check of the active version. READY: the provider accepts the credential and the model supports what the version asks for. ERROR: the reason is in stateMessage. Null while never checked. Informative only: it never stops a run. */
+  state?: Maybe<ToolsAgentMajorStateEnum>;
+  /** What failed and how to fix it when state is ERROR. Never holds a credential. Null otherwise. */
+  stateMessage?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Instant of the last change of the major version. Set automatically. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum ToolsAgentMajorStateEnum {
+  ERROR = 'ERROR',
+  READY = 'READY',
+}
+
+export type ToolsAgentRun = {
+  __typename?: 'ToolsAgentRun';
+  /** Instant the run was created. Set automatically. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Reference of the provider with which a deferred answer is collected. Null for other runs and once the run is erased. */
+  deferredReference?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Column required by the module contract. Not used: a delete removes the row. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Duration of the provider call in milliseconds. Null for a deferred run, whose waiting time is not a measure of the version, and while pending. */
+  durationMs?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Instant the consumer erased the content of the run. Null while the content is kept. */
+  erasedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Why the run failed, naming field paths and never values. Null when it did not fail and once the run is erased. */
+  error?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Values a person accepted, in the output shape, as the consumer sent them; an absent field is not compared. Null until sent and once the run is erased. */
+  finalValues?: Maybe<Scalars['JSON']['output']>;
+  /** Unique identifier of the run. UUID v4 format, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Input values of the run, without the fields marked as not stored; a document is a reference, never its content. Snapshot without identity. Null once the run is erased. */
+  input?: Maybe<Scalars['JSON']['output']>;
+  /** Tokens sent to the provider. 0 when the provider reported none. */
+  inputTokens: Scalars['GraphQLInt']['output'];
+  /** Whether the answer was asked to the batch mode of the provider and collected later. */
+  isDeferred: Scalars['GraphQLBoolean']['output'];
+  /** Whether the consumer asked for this exact version instead of the active one. A pinned run does not change the state of the agent. */
+  isPinned: Scalars['GraphQLBoolean']['output'];
+  /** Model id the provider reported in its answer, which can differ from the one asked for. Null while pending and when no answer arrived. */
+  model?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Validated answer, without the fields marked as not stored. Null when there is no valid answer and once the run is erased. */
+  output?: Maybe<Scalars['JSON']['output']>;
+  /** Tokens received from the provider. 0 when the provider reported none. */
+  outputTokens: Scalars['GraphQLInt']['output'];
+  /** Auto-incrementing number used for stable sorting and internal ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** PENDING: a deferred run not collected yet. COMPLETED: a valid answer was received. FAILED: the call or the validation of the answer failed. */
+  status: ToolsAgentRunStatusEnum;
+  /** Instant of the last change of the run. Set automatically. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  version?: Maybe<ToolsAgentVersion>;
+  /** Version that was run. A version referenced by a run cannot be deleted. */
+  versionId: Scalars['ID']['output'];
+};
+
+export enum ToolsAgentRunStatusEnum {
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+  PENDING = 'PENDING',
+}
+
+/** Figures of the runs of an agent: never their content. */
+export type ToolsAgentUsageFigures = {
+  __typename?: 'ToolsAgentUsageFigures';
+  isLimitReached: Scalars['Boolean']['output'];
+  /** Input and output tokens of the current calendar month (UTC). */
+  monthTokens: Scalars['GraphQLFloat']['output'];
+  monthlyTokenLimit?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** One row per version with runs in the period. */
+  versions: Array<ToolsAgentVersionFigures>;
+};
+
+export type ToolsAgentVersion = {
+  __typename?: 'ToolsAgentVersion';
+  /** Instant the version was created. Set automatically. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Column required by the module contract. Not used: a delete removes the row. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Descriptions of the output fields by field path, added to the schema of the major version before it is sent to the provider. */
+  descriptions: Scalars['JSON']['output'];
+  /** Reasoning effort level asked from the model, in the vocabulary of the provider adapter. */
+  effort: Scalars['GraphQLString']['output'];
+  /** Unique identifier of the version. UUID v4 format, generated on creation. */
+  id: Scalars['ID']['output'];
+  major?: Maybe<ToolsAgentMajor>;
+  /** Major version, and therefore shape, this content belongs to. */
+  majorId: Scalars['ID']['output'];
+  /** Maximum number of tokens the model may generate in one answer. A positive integer. */
+  maxTokens: Scalars['GraphQLInt']['output'];
+  /** Handlebars template of the user message, limited to the input fields of the major version and a closed set of helpers. Values are inserted as data and never evaluated. */
+  messageTemplate: Scalars['GraphQLString']['output'];
+  /** Minor version number inside the major version, starting at 0 (the content declared in the `.agent` file). Unique per major version. */
+  minor: Scalars['GraphQLInt']['output'];
+  /** Model id asked from the provider. */
+  model: Scalars['GraphQLString']['output'];
+  /** Name of the provider adapter that answers, such as `anthropic` or `openai-compatible`. */
+  provider: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing number used for stable sorting and internal ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Lifecycle. DRAFT: editable, not used by runs unless a battery runs it. ACTIVE: the one runs use; one per major version. RETIRED: was active; immutable, can be pinned or activated again. */
+  status: ToolsAgentVersionStatusEnum;
+  /** System instructions sent with every run of this version. */
+  systemPrompt: Scalars['GraphQLString']['output'];
+  /** Instant of the last change of the version. Set automatically. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsAgentVersionFigures = {
+  __typename?: 'ToolsAgentVersionFigures';
+  failures: Scalars['GraphQLInt']['output'];
+  inputTokens: Scalars['GraphQLFloat']['output'];
+  medianDurationMs?: Maybe<Scalars['GraphQLFloat']['output']>;
+  outputTokens: Scalars['GraphQLFloat']['output'];
+  p95DurationMs?: Maybe<Scalars['GraphQLFloat']['output']>;
+  runs: Scalars['GraphQLInt']['output'];
+  /** Major and minor number of the version. */
+  version: Scalars['GraphQLString']['output'];
+  versionId: Scalars['ID']['output'];
+};
+
+export type ToolsAgentVersionFile = {
+  __typename?: 'ToolsAgentVersionFile';
+  content: Scalars['GraphQLString']['output'];
+  fileName: Scalars['GraphQLString']['output'];
+};
+
+export enum ToolsAgentVersionStatusEnum {
+  ACTIVE = 'ACTIVE',
+  DRAFT = 'DRAFT',
+  RETIRED = 'RETIRED',
+}
+
 export type ToolsAskAssistantInput = {
   conversationId: Scalars['ID']['input'];
   form?: InputMaybe<ToolsAssistantFormSnapshotInput>;
@@ -12017,6 +12728,8 @@ export type ToolsAssistantConversation = {
   accountId: Scalars['ID']['output'];
   /** Snapshot of the username of the token's account, frozen when the turn is stored: a later rename does not change old turns, so a turn records who asked as they were called then. Username is the one human-readable value of an account that is never null (a SERVICE account has no email and no user). It is a copy, not a relationship, so `tools` reads nothing from `iam` and the label survives the deletion of the account. Turns stored before this property existed stay empty. Length matches `iam/account.username`. */
   accountUsername?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Version of the `tools/assistant` agent that answered, as `<major>.<minor>` (for example `1.2`). Lets reviewers compare feedback before and after a version is activated. Null for turns stored before this property existed. */
+  agentVersion?: Maybe<Scalars['GraphQLString']['output']>;
   /** Text the assistant answered. Same handling as the question: never logged, deleted with the turn. */
   answer: Scalars['GraphQLString']['output'];
   /** Ids of the sent sections the answer cites, always a subset of sentSectionIds. Value array without identity; a frozen record, not auto-synced with the manual. */
@@ -12043,7 +12756,7 @@ export type ToolsAssistantConversation = {
   isTourCompleted: Scalars['GraphQLBoolean']['output'];
   /** Language code of the manual the question was answered against (for example `es`). Lets reviewers separate coverage gaps by language. */
   lang: Scalars['GraphQLString']['output'];
-  /** Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the configured model changes without a deploy. Null for turns stored before this property existed. */
+  /** Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the model of the active agent version changes without a deploy. Null for turns stored before this property existed. */
   model?: Maybe<Scalars['GraphQLString']['output']>;
   /** Where the model that answered runs: `HOSTED`: a third-party service billed per token; `SELF_HOSTED`: a server the owners run. Read only from the `tools.assistant.models` key-value table by model id, never inferred from the adapter. Null when the model is not in the table, and for turns stored before this property existed. */
   modelHosting?: Maybe<ToolsAssistantConversationModelHostingEnum>;
@@ -12159,7 +12872,7 @@ export type ToolsAssistantStatus = {
 
 export type ToolsAssistantUsage = {
   __typename?: 'ToolsAssistantUsage';
-  /** Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the month's global total, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. The human-readable label lives in accountUsername. */
+  /** Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the total of the month, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. The human-readable label lives in accountUsername. */
   accountId: Scalars['ID']['output'];
   /** Snapshot of the account's username, taken from the authenticated token and refreshed on every increment of the row, so the label follows a rename on the account's next question. Username is the one human-readable value of an account that is never null (a SERVICE account has no email and no user). It is a copy, not a relationship, so `tools` reads nothing from `iam` and the label survives the deletion of the account. Rows recorded before this property existed stay empty until the account asks again. Length matches `iam/account.username`. */
   accountUsername?: Maybe<Scalars['GraphQLString']['output']>;
@@ -12200,9 +12913,131 @@ export type ToolsAssistantUsagePolicy = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+export type ToolsCreateAgentActivationInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  batteryRunId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  previousVersionId?: InputMaybe<Scalars['ID']['input']>;
+  reason?: InputMaybe<Scalars['GraphQLString']['input']>;
+  versionId: Scalars['ID']['input'];
+};
+
+export type ToolsCreateAgentBatteryResultInput = {
+  agentCaseId: Scalars['ID']['input'];
+  batteryRunId: Scalars['ID']['input'];
+  durationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  hits?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  inputTokens: Scalars['GraphQLInt']['input'];
+  output?: InputMaybe<Scalars['JSON']['input']>;
+  outputTokens: Scalars['GraphQLInt']['input'];
+  repetition: Scalars['GraphQLInt']['input'];
+  versionId: Scalars['ID']['input'];
+};
+
+export type ToolsCreateAgentBatteryRunInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  activeVersionId?: InputMaybe<Scalars['ID']['input']>;
+  candidateVersionId: Scalars['ID']['input'];
+  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  hasPassed?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  id: Scalars['ID']['input'];
+  majorId: Scalars['ID']['input'];
+  repetitions: Scalars['GraphQLInt']['input'];
+  status: ToolsAgentBatteryRunStatusEnum;
+  threshold: Scalars['GraphQLInt']['input'];
+};
+
+export type ToolsCreateAgentCaseInput = {
+  expectedValues: Scalars['JSON']['input'];
+  id: Scalars['ID']['input'];
+  input?: InputMaybe<Scalars['JSON']['input']>;
+  majorId: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  runId?: InputMaybe<Scalars['ID']['input']>;
+  startingData?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type ToolsCreateAgentCorrectionInput = {
+  answeredValue?: InputMaybe<Scalars['JSON']['input']>;
+  fieldPath: Scalars['GraphQLString']['input'];
+  finalValue?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  runId: Scalars['ID']['input'];
+  status: ToolsAgentCorrectionStatusEnum;
+};
+
+export type ToolsCreateAgentInput = {
+  id: Scalars['ID']['input'];
+  monthlyTokenLimit?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  threshold: Scalars['GraphQLInt']['input'];
+};
+
+export type ToolsCreateAgentMajorInput = {
+  agentId: Scalars['ID']['input'];
+  checkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  comparators: Scalars['JSON']['input'];
+  id: Scalars['ID']['input'];
+  inputDefinition: Scalars['JSON']['input'];
+  modelRetiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  modelWarning?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notStored: Scalars['JSON']['input'];
+  number: Scalars['GraphQLInt']['input'];
+  outputSchema: Scalars['GraphQLString']['input'];
+  shapeHash: Scalars['GraphQLString']['input'];
+  state?: InputMaybe<ToolsAgentMajorStateEnum>;
+  stateMessage?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsCreateAgentRunInput = {
+  deferredReference?: InputMaybe<Scalars['GraphQLString']['input']>;
+  durationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  erasedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  finalValues?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  input?: InputMaybe<Scalars['JSON']['input']>;
+  inputTokens: Scalars['GraphQLInt']['input'];
+  isDeferred: Scalars['GraphQLBoolean']['input'];
+  isPinned: Scalars['GraphQLBoolean']['input'];
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  output?: InputMaybe<Scalars['JSON']['input']>;
+  outputTokens: Scalars['GraphQLInt']['input'];
+  status: ToolsAgentRunStatusEnum;
+  versionId: Scalars['ID']['input'];
+};
+
+export type ToolsCreateAgentVersionInput = {
+  descriptions: Scalars['JSON']['input'];
+  effort: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  majorId: Scalars['ID']['input'];
+  maxTokens: Scalars['GraphQLInt']['input'];
+  messageTemplate: Scalars['GraphQLString']['input'];
+  minor: Scalars['GraphQLInt']['input'];
+  model: Scalars['GraphQLString']['input'];
+  provider: Scalars['GraphQLString']['input'];
+  status: ToolsAgentVersionStatusEnum;
+  systemPrompt: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsCreateAssistantCaseInput = {
+  citedSectionIds: Array<Scalars['GraphQLString']['input']>;
+  coverage: ToolsAssistantConversationCoverageEnum;
+  name: Scalars['GraphQLString']['input'];
+  /** The question the case asks, edited by the person. The one of the turn when absent. */
+  question?: InputMaybe<Scalars['GraphQLString']['input']>;
+  route: Scalars['GraphQLString']['input'];
+  turnId: Scalars['ID']['input'];
+};
+
 export type ToolsCreateAssistantConversationInput = {
   accountId: Scalars['ID']['input'];
   accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  agentVersion?: InputMaybe<Scalars['GraphQLString']['input']>;
   answer: Scalars['GraphQLString']['input'];
   citedSectionIds: Array<Scalars['GraphQLString']['input']>;
   conversationId: Scalars['ID']['input'];
@@ -12275,6 +13110,11 @@ export type ToolsCreateCustomFieldOptionInput = {
   definitionId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   labelI18n?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type ToolsCreateDraftAgentVersionInput = {
+  id: Scalars['ID']['input'];
+  sourceVersionId: Scalars['ID']['input'];
 };
 
 export type ToolsCreateFileStorageInput = {
@@ -12511,6 +13351,11 @@ export enum ToolsFileStorageStatusEnum {
   VERIFIED = 'VERIFIED',
 }
 
+export type ToolsImportAgentVersionInput = {
+  content: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+};
+
 export type ToolsKeyValue = {
   __typename?: 'ToolsKeyValue';
   /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
@@ -12548,6 +13393,10 @@ export enum ToolsKeyValueTypeEnum {
   TIME = 'TIME',
   TIMESTAMP = 'TIMESTAMP',
 }
+
+export type ToolsLoadAgentCaseInput = {
+  content: Scalars['GraphQLString']['input'];
+};
 
 export type ToolsMailbox = {
   __typename?: 'ToolsMailbox';
@@ -12708,9 +13557,20 @@ export type ToolsReportAssistantActionInput = {
   openedActionId: Scalars['GraphQLString']['input'];
 };
 
+export type ToolsReviewAgentCorrectionInput = {
+  id: Scalars['ID']['input'];
+  status: ToolsAgentCorrectionStatusEnum;
+};
+
 export type ToolsSetActiveTableViewInput = {
   tableId: Scalars['GraphQLString']['input'];
   viewId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsStartAgentBatteryRunInput = {
+  candidateVersionId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  repetitions?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type ToolsTableView = {
@@ -12787,9 +13647,232 @@ export type ToolsTestUnsavedOutboundConnectionMailboxInput = {
   secret: Scalars['GraphQLString']['input'];
 };
 
+export type ToolsUpdateAgentActivationByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  batteryRunId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  previousVersionId?: InputMaybe<Scalars['ID']['input']>;
+  reason?: InputMaybe<Scalars['GraphQLString']['input']>;
+  versionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsUpdateAgentActivationsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  batteryRunId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  previousVersionId?: InputMaybe<Scalars['ID']['input']>;
+  reason?: InputMaybe<Scalars['GraphQLString']['input']>;
+  versionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsUpdateAgentBatteryResultByIdInput = {
+  agentCaseId?: InputMaybe<Scalars['ID']['input']>;
+  batteryRunId?: InputMaybe<Scalars['ID']['input']>;
+  durationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  hits?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  output?: InputMaybe<Scalars['JSON']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  repetition?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  versionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsUpdateAgentBatteryResultsInput = {
+  agentCaseId?: InputMaybe<Scalars['ID']['input']>;
+  batteryRunId?: InputMaybe<Scalars['ID']['input']>;
+  durationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  hits?: InputMaybe<Scalars['JSON']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  output?: InputMaybe<Scalars['JSON']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  repetition?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  versionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsUpdateAgentBatteryRunByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  activeVersionId?: InputMaybe<Scalars['ID']['input']>;
+  candidateVersionId?: InputMaybe<Scalars['ID']['input']>;
+  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  hasPassed?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  id: Scalars['ID']['input'];
+  majorId?: InputMaybe<Scalars['ID']['input']>;
+  repetitions?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  status?: InputMaybe<ToolsAgentBatteryRunStatusEnum>;
+  threshold?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type ToolsUpdateAgentBatteryRunsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  activeVersionId?: InputMaybe<Scalars['ID']['input']>;
+  candidateVersionId?: InputMaybe<Scalars['ID']['input']>;
+  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  hasPassed?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  majorId?: InputMaybe<Scalars['ID']['input']>;
+  repetitions?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  status?: InputMaybe<ToolsAgentBatteryRunStatusEnum>;
+  threshold?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type ToolsUpdateAgentByIdInput = {
+  id: Scalars['ID']['input'];
+  monthlyTokenLimit?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  threshold?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type ToolsUpdateAgentCaseByIdInput = {
+  expectedValues?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  input?: InputMaybe<Scalars['JSON']['input']>;
+  majorId?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  runId?: InputMaybe<Scalars['ID']['input']>;
+  startingData?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type ToolsUpdateAgentCasesInput = {
+  expectedValues?: InputMaybe<Scalars['JSON']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  input?: InputMaybe<Scalars['JSON']['input']>;
+  majorId?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  runId?: InputMaybe<Scalars['ID']['input']>;
+  startingData?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type ToolsUpdateAgentCorrectionByIdInput = {
+  answeredValue?: InputMaybe<Scalars['JSON']['input']>;
+  fieldPath?: InputMaybe<Scalars['GraphQLString']['input']>;
+  finalValue?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  runId?: InputMaybe<Scalars['ID']['input']>;
+  status?: InputMaybe<ToolsAgentCorrectionStatusEnum>;
+};
+
+export type ToolsUpdateAgentCorrectionsInput = {
+  answeredValue?: InputMaybe<Scalars['JSON']['input']>;
+  fieldPath?: InputMaybe<Scalars['GraphQLString']['input']>;
+  finalValue?: InputMaybe<Scalars['JSON']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  runId?: InputMaybe<Scalars['ID']['input']>;
+  status?: InputMaybe<ToolsAgentCorrectionStatusEnum>;
+};
+
+export type ToolsUpdateAgentMajorByIdInput = {
+  agentId?: InputMaybe<Scalars['ID']['input']>;
+  checkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  comparators?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  inputDefinition?: InputMaybe<Scalars['JSON']['input']>;
+  modelRetiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  modelWarning?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notStored?: InputMaybe<Scalars['JSON']['input']>;
+  number?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  outputSchema?: InputMaybe<Scalars['GraphQLString']['input']>;
+  shapeHash?: InputMaybe<Scalars['GraphQLString']['input']>;
+  state?: InputMaybe<ToolsAgentMajorStateEnum>;
+  stateMessage?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateAgentMajorsInput = {
+  agentId?: InputMaybe<Scalars['ID']['input']>;
+  checkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  comparators?: InputMaybe<Scalars['JSON']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  inputDefinition?: InputMaybe<Scalars['JSON']['input']>;
+  modelRetiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  modelWarning?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notStored?: InputMaybe<Scalars['JSON']['input']>;
+  number?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  outputSchema?: InputMaybe<Scalars['GraphQLString']['input']>;
+  shapeHash?: InputMaybe<Scalars['GraphQLString']['input']>;
+  state?: InputMaybe<ToolsAgentMajorStateEnum>;
+  stateMessage?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateAgentRunByIdInput = {
+  deferredReference?: InputMaybe<Scalars['GraphQLString']['input']>;
+  durationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  erasedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  finalValues?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  input?: InputMaybe<Scalars['JSON']['input']>;
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  isDeferred?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isPinned?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  output?: InputMaybe<Scalars['JSON']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  status?: InputMaybe<ToolsAgentRunStatusEnum>;
+  versionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsUpdateAgentRunsInput = {
+  deferredReference?: InputMaybe<Scalars['GraphQLString']['input']>;
+  durationMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  erasedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  finalValues?: InputMaybe<Scalars['JSON']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  input?: InputMaybe<Scalars['JSON']['input']>;
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  isDeferred?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isPinned?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  output?: InputMaybe<Scalars['JSON']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  status?: InputMaybe<ToolsAgentRunStatusEnum>;
+  versionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsUpdateAgentVersionByIdInput = {
+  descriptions?: InputMaybe<Scalars['JSON']['input']>;
+  effort?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  majorId?: InputMaybe<Scalars['ID']['input']>;
+  maxTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  messageTemplate?: InputMaybe<Scalars['GraphQLString']['input']>;
+  minor?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  provider?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<ToolsAgentVersionStatusEnum>;
+  systemPrompt?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateAgentVersionsInput = {
+  descriptions?: InputMaybe<Scalars['JSON']['input']>;
+  effort?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  majorId?: InputMaybe<Scalars['ID']['input']>;
+  maxTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  messageTemplate?: InputMaybe<Scalars['GraphQLString']['input']>;
+  minor?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  provider?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<ToolsAgentVersionStatusEnum>;
+  systemPrompt?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateAgentsInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  monthlyTokenLimit?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  threshold?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
 export type ToolsUpdateAssistantConversationByIdInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  agentVersion?: InputMaybe<Scalars['GraphQLString']['input']>;
   answer?: InputMaybe<Scalars['GraphQLString']['input']>;
   citedSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   conversationId?: InputMaybe<Scalars['ID']['input']>;
@@ -12813,6 +13896,7 @@ export type ToolsUpdateAssistantConversationByIdInput = {
 export type ToolsUpdateAssistantConversationsInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  agentVersion?: InputMaybe<Scalars['GraphQLString']['input']>;
   answer?: InputMaybe<Scalars['GraphQLString']['input']>;
   citedSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   conversationId?: InputMaybe<Scalars['ID']['input']>;
@@ -12937,6 +14021,17 @@ export type ToolsUpdateCustomFieldOptionsInput = {
   definitionId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   labelI18n?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type ToolsUpdateDraftAgentVersionInput = {
+  descriptions?: InputMaybe<Scalars['JSON']['input']>;
+  effort?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  maxTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  messageTemplate?: InputMaybe<Scalars['GraphQLString']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  provider?: InputMaybe<Scalars['GraphQLString']['input']>;
+  systemPrompt?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsUpdateFileStorageByIdInput = {

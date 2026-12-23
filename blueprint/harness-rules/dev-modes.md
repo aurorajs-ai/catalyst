@@ -80,7 +80,7 @@ Un futuro guard (o reviewer) debe vigilar:
 
 ### Reglas relacionadas
 
-- **HR-ACL-001** — corolario en tipos: consumir el tipo canónico y estrechar en el punto de uso; las
+- **HR-ACL-002** — corolario en tipos: consumir el tipo canónico y estrechar en el punto de uso; las
   abstracciones defensivas (interfaces locales, double casts) son el mismo anti-patrón de
   generalización prematura.
 

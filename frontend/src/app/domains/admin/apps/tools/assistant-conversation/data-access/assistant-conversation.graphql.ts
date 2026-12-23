@@ -38,6 +38,7 @@ export const toolsAssistantConversationFields: TypedDocumentNode<
     inputTokens
     outputTokens
     model
+    agentVersion
     modelHosting
     estimatedCost
     offeredActionIds

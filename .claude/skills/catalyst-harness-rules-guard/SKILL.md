@@ -22,7 +22,7 @@ metadata:
 Invoke this skill when:
 
 - The user references a **harness rule** by its identifier (`HR-MODULES-001`,
-  `HR-BRIDGES-001`, `HR-ACL-001`, etc.).
+  `HR-BRIDGES-001`, `HR-ACL-002`, etc.).
 - You are about to modify code under paths governed by an active HR rule (look
   up `blueprint/harness-rules-index.json` by `byPath`, `byKeyword`, or `byId`).
 - During `/openspec-propose`, you need to declare the `## Harness rules applicable`
@@ -91,7 +91,7 @@ Then open the rule file at `byId[id].filePath` for the full `### Enunciado`,
 ## Identifier convention
 
 ```
-Core:        HR-<TOPIC>-<NNN>            → HR-MODULES-001, HR-ACL-001
+Core:        HR-<TOPIC>-<NNN>            → HR-MODULES-001, HR-ACL-002
 Bc-bound:    HR-<BC>-<TOPIC>-<NNN>       → HR-TOOLS-MIGRATIONS-001 (when one exists)
 Multi-BC:    primary BC in the id; the rest declared in `bounded_contexts`
 ```
@@ -130,7 +130,7 @@ HR are NOT enforced uniformly. Know which level a rule sits at — full detail i
   content-guard that BLOCKS (exit 2) any `Write`/`Edit`/`MultiEdit` whose content
   matches the pattern under the rule's paths. **Which rules these are is read
   from `byId[<id>].detect` in the index, never from a list in prose** — today
-  `HR-ACL-001` (`as unknown as`) and `HR-DOCS-001` (rule-format content in the
+  `HR-ACL-002` (`as unknown as`) and `HR-DOCS-001` (rule-format content in the
   `docs/` orientation maps) declare one. An approach that needs a blocked pattern
   is a hard VIOLATE.
 - **Advisory** — every rule WITHOUT a `detect` field (`HR-MODULES-001`,
@@ -213,7 +213,7 @@ It carries no format content and no procedure content — those live in
    prose.
 9. **Expecting the content-guard to block semantic rules.** Only rules with a
    `detect` field block — check `byId[<id>].detect` in the index rather than
-   trusting a list in prose (today `HR-ACL-001` and `HR-DOCS-001`). Every rule
+   trusting a list in prose (today `HR-ACL-002` and `HR-DOCS-001`). Every rule
    without `detect` is advisory — the agent's judgment is the enforcement.
 10. **Skipping the `## Harness rules applicable` section in a proposal that
     touches governed paths.** Write `None` only when no active rule governs any

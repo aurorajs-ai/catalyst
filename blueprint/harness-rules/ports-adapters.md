@@ -78,5 +78,5 @@ Un futuro guard debe vigilar:
   `@bridges/`).
 - **HR-CODEGEN-001** — cuando la dep cross-layer aparece al editar un archivo generado, el port/adapter
   es la respuesta; no se evita editando en paralelo.
-- **HR-ACL-001** — el adapter consume el tipo canónico del aggregate (`@api/graphql`), no una interface
+- **HR-ACL-002** — el adapter consume el tipo canónico del aggregate (`@api/graphql`), no una interface
   local vía double cast.

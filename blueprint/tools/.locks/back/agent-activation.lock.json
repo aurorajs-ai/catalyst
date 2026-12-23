@@ -1,0 +1,125 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:ef10e8cc711ad74e3c7569a668ad717c9f27349d",
+      "path": "backend/src/@app/tools/tools.seed.ts"
+    },
+    {
+      "integrity": "sha1:40a27f3c3ec7951a393fc84c026fdef8281f951c",
+      "path": "backend/src/@app/tools/agent-activation/application/find/tools-find-agent-activation-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:9c8585aadfc29e1282dd0d4d119518deb46895df",
+      "path": "backend/src/@app/tools/agent-activation/application/find/tools-find-agent-activation-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:5befdcd0208a40e536dcd058bae3686ab8aa6595",
+      "path": "backend/src/@app/tools/agent-activation/application/find/tools-find-agent-activation.handler.ts"
+    },
+    {
+      "integrity": "sha1:ae5dfbb5c5bc506da7e5a57b1d03cf09d9e655d1",
+      "path": "backend/src/@app/tools/agent-activation/application/find/tools-find-agent-activation.service.ts"
+    },
+    {
+      "integrity": "sha1:605e5f86e0a04b6fe41335d0308592a28c321f71",
+      "path": "backend/src/@app/tools/agent-activation/application/get/tools-get-agent-activations.handler.ts"
+    },
+    {
+      "integrity": "sha1:6b9436e5ed561b07b65b27640633088ae2f4bd52",
+      "path": "backend/src/@app/tools/agent-activation/application/get/tools-get-agent-activations.service.ts"
+    },
+    {
+      "integrity": "sha1:d4d6c0af9370871969d19a6e0754a7a3b4b1f73c",
+      "path": "backend/src/@app/tools/agent-activation/application/paginate/tools-paginate-agent-activations.handler.ts"
+    },
+    {
+      "integrity": "sha1:d927f1f7472d64b16eb0e79a189ed92d0a1ec6da",
+      "path": "backend/src/@app/tools/agent-activation/application/paginate/tools-paginate-agent-activations.service.ts"
+    },
+    {
+      "integrity": "sha1:2a259086728139142af25b54230b8c90819c5dd7",
+      "path": "backend/src/@app/tools/agent-activation/domain/tools-agent-activation.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:78936b49baa94aad4d9aa31654fe1c162277fd77",
+      "path": "backend/src/@app/tools/agent-activation/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:d7e2da0590606afeec919dc257f713a9a1b644e9",
+      "path": "backend/src/@app/tools/agent-activation/index.ts"
+    },
+    {
+      "integrity": "sha1:902e7d13d41c851e2085599f65406d89938409f8",
+      "path": "backend/src/@app/tools/agent-activation/infrastructure/drizzle/tools-drizzle-agent-activation.repository.ts"
+    },
+    {
+      "integrity": "sha1:c23d8f5072967cff073bdefb2150fbcd36004c50",
+      "path": "backend/src/@app/tools/agent-activation/infrastructure/drizzle/tools-drizzle-agent-activation.schema.ts"
+    },
+    {
+      "integrity": "sha1:28cad887ebf4febd8339ca93eb211490147a5832",
+      "path": "backend/src/@app/tools/index.ts"
+    },
+    {
+      "integrity": "sha1:c31d1b48419b4b54cbf0496c229403473f45d723",
+      "path": "backend/src/@api/tools/tools.module.ts"
+    },
+    {
+      "integrity": "sha1:994624a3c338fae5690cc5a4a7676c4e937a4032",
+      "path": "backend/src/@api/tools/agent-activation/controllers/tools-find-agent-activation-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:23ea91273c56c986586c08553aee96cb92cad8de",
+      "path": "backend/src/@api/tools/agent-activation/controllers/tools-find-agent-activation.controller.ts"
+    },
+    {
+      "integrity": "sha1:5a2a93863cfee7c27b5a4fe5a75fd82d56c2b66c",
+      "path": "backend/src/@api/tools/agent-activation/controllers/tools-get-agent-activations.controller.ts"
+    },
+    {
+      "integrity": "sha1:845cf53965d75637ec6f095c3dea88b329edc002",
+      "path": "backend/src/@api/tools/agent-activation/controllers/tools-paginate-agent-activations.controller.ts"
+    },
+    {
+      "integrity": "sha1:33128bdb730f8e0d8a868cd978d0319a761afa2b",
+      "path": "backend/src/@api/tools/agent-activation/dto/tools-agent-activation.dto.ts"
+    },
+    {
+      "integrity": "sha1:bd3c293ed4d3e6076b0c22dffd1c0ad64d3a6990",
+      "path": "backend/src/@api/tools/agent-activation/dto/tools-update-agent-activation-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:b232eb73ff85500e9ee5141442a0fa4ac293c6a3",
+      "path": "backend/src/@api/tools/agent-activation/dto/tools-update-agent-activations.dto.ts"
+    },
+    {
+      "integrity": "sha1:bfaca609b944d2e08d075807edb09edf245fdf28",
+      "path": "backend/src/@api/tools/agent-activation/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:d4227b3e9f22e2ae7659b807ebe28ea87bad7109",
+      "path": "backend/src/@api/tools/agent-activation/graphql/tools-agent-activation.graphql"
+    },
+    {
+      "integrity": "sha1:b1e4a11571df11d6a17b08681976de93f966418d",
+      "path": "backend/src/@api/tools/agent-activation/index.ts"
+    },
+    {
+      "integrity": "sha1:2287f3a18243b36d678789a47b5dbd823bedc892",
+      "path": "backend/src/@api/tools/agent-activation/resolvers/tools-find-agent-activation-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:46c1bbfdd81d9e323ee37f652bc6ea3be633b3b1",
+      "path": "backend/src/@api/tools/agent-activation/resolvers/tools-find-agent-activation.resolver.ts"
+    },
+    {
+      "integrity": "sha1:607ab38ae64bcfe79fcffaa51cc54d96c4510b96",
+      "path": "backend/src/@api/tools/agent-activation/resolvers/tools-get-agent-activations.resolver.ts"
+    },
+    {
+      "integrity": "sha1:589c1b583ac6a7b71dbfa20d5c56b7819e9b09d9",
+      "path": "backend/src/@api/tools/agent-activation/resolvers/tools-paginate-agent-activations.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

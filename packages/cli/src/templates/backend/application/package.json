@@ -55,6 +55,7 @@
     "@nestjs/websockets": "^12.7.3",
     "@orama/orama": "3.1.18",
     "@orama/stemmers": "3.1.18",
+    "ajv": "^8.20.0",
     "axios": "^1.22.0",
     "bcrypt": "^6.0.0",
     "cache-manager": "^7.2.12",
@@ -84,6 +85,7 @@
     "ssh2-sftp-client": "^13.0.1",
     "ts-morph": "^28.0.0",
     "winston": "^3.19.0",
+    "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

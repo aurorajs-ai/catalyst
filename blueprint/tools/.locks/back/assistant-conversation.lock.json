@@ -69,7 +69,7 @@
       "path": "backend/src/@app/tools/assistant-conversation/application/sum/tools-sum-assistant-conversation.service.ts"
     },
     {
-      "integrity": "sha1:50532e4e1fad9aa4c10099f086038ca894c898e9",
+      "integrity": "sha1:9ccfba87232de5268403888c88026c8c82d3cc06",
       "path": "backend/src/@app/tools/assistant-conversation/domain/tools-assistant-conversation.field-schema.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/tools/assistant-conversation/domain/index.ts"
     },
     {
-      "integrity": "sha1:bfd85b6d7face9e9967717b140a867d0ed1e5d16",
+      "integrity": "sha1:b1ec08859cb6cfee1ef0b4b13d447f7f94fb258b",
       "path": "backend/src/@app/tools/assistant-conversation/index.ts"
     },
     {
@@ -85,7 +85,7 @@
       "path": "backend/src/@app/tools/assistant-conversation/infrastructure/drizzle/tools-drizzle-assistant-conversation.repository.ts"
     },
     {
-      "integrity": "sha1:72ec19281e1ecfa820bc5bfb7576943dfa1f3a5b",
+      "integrity": "sha1:f43c7e62e685765051836507b36f6010e1f35cf9",
       "path": "backend/src/@app/tools/assistant-conversation/infrastructure/drizzle/tools-drizzle-assistant-conversation.schema.ts"
     },
     {
@@ -129,15 +129,15 @@
       "path": "backend/src/@api/tools/assistant-conversation/controllers/tools-sum-assistant-conversation.controller.ts"
     },
     {
-      "integrity": "sha1:a1f4cc421278a9c1b0a8400b2bbc6900ec191b80",
+      "integrity": "sha1:a20c24e7faf6a6cead7af3854e4f143843e4063d",
       "path": "backend/src/@api/tools/assistant-conversation/dto/tools-assistant-conversation.dto.ts"
     },
     {
-      "integrity": "sha1:fb0250339f4ef70d907d3a2509b506b0b4068730",
+      "integrity": "sha1:c8a9343b723afb11bce452d5751f04512bb8b2d2",
       "path": "backend/src/@api/tools/assistant-conversation/dto/tools-update-assistant-conversation-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:31dfcf1516efbbe1e4c85b9a98e101eef16879b3",
+      "integrity": "sha1:5fc9c713a23511c2e59f3b68e7e410f5e40b95e1",
       "path": "backend/src/@api/tools/assistant-conversation/dto/tools-update-assistant-conversations.dto.ts"
     },
     {
@@ -145,11 +145,11 @@
       "path": "backend/src/@api/tools/assistant-conversation/dto/index.ts"
     },
     {
-      "integrity": "sha1:f6021cbefa8c1d602505481a829a162677e26602",
+      "integrity": "sha1:2a3d667a922467313f039381325e2b03bdcb8fe3",
       "path": "backend/src/@api/tools/assistant-conversation/graphql/tools-assistant-conversation.graphql"
     },
     {
-      "integrity": "sha1:51f80b12accf76cbd86845a10c686bffeec9b2d7",
+      "integrity": "sha1:10c26be89053ed96d4a2477de1e410a57f85f956",
       "path": "backend/src/@api/tools/assistant-conversation/index.ts"
     },
     {
@@ -207,6 +207,18 @@
     {
       "integrity": "sha1:3796aad2f3d4b41f58546ef337a69403ecbfcc6b",
       "path": "backend/src/@app/tools/assistant-conversation/application/report-assistant-action/tools-report-assistant-action-assistant-conversation.handler.ts"
+    },
+    {
+      "integrity": "sha1:664e63c3c929bfe35e88fc3b7698ceb368e81503",
+      "path": "backend/src/@api/tools/assistant-conversation/controllers/tools-create-assistant-case-assistant-conversation.controller.ts"
+    },
+    {
+      "integrity": "sha1:7d33f26d223b28b7c5504ebde8fe59d60ec2650d",
+      "path": "backend/src/@api/tools/assistant-conversation/resolvers/tools-create-assistant-case-assistant-conversation.resolver.ts"
+    },
+    {
+      "integrity": "sha1:325ed90794e84e21729d3ec016e5511ae30f5952",
+      "path": "backend/src/@app/tools/assistant-conversation/application/create-assistant-case/tools-create-assistant-case-assistant-conversation.handler.ts"
     }
   ],
   "version": "0.2.0"

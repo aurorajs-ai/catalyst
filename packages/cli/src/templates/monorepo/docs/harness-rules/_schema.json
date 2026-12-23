@@ -48,7 +48,7 @@
     "detect": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Optional. Mechanical content-detection contract for the write-time content-guard hook. When present and the rule is `state: active`, a Write/Edit/MultiEdit whose target path matches this file's `paths` AND whose content contains `pattern` (literal substring) is BLOCKED with `message`. Declare ONLY for rules whose violation is detectable as an unambiguous literal substring (e.g. HR-ACL-001 `as unknown as`); semantic rules must stay advisory.",
+      "description": "Optional. Mechanical content-detection contract for the write-time content-guard hook. When present and the rule is `state: active`, a Write/Edit/MultiEdit whose target path matches this file's `paths` AND whose content contains `pattern` (literal substring) is BLOCKED with `message`. Declare ONLY for rules whose violation is detectable as an unambiguous literal substring (e.g. HR-ACL-002 `as unknown as`); semantic rules must stay advisory.",
       "required": ["pattern", "message"],
       "properties": {
         "pattern": {

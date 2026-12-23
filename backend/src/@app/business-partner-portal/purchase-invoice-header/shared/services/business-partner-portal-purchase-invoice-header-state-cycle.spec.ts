@@ -18,6 +18,7 @@ import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE,
 } from '@config/bullmq/index.js';
 import { getQueueToken } from '@nestjs/bullmq';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from './business-partner-portal-purchase-invoice-header-state-entered.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from './business-partner-portal-purchase-invoice-header-state-mover.service.js';
@@ -56,6 +57,7 @@ describe('mover, state-entered and the step 2, processing and send producers (DI
         BusinessPartnerPortalPurchaseInvoiceProcessingProducerService,
         BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
         BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
+        { provide: EventEmitter2, useValue: { emit: vi.fn() } },
         {
           provide: getQueueToken(BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE),
           useValue: queue,

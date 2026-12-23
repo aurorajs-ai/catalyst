@@ -6,6 +6,11 @@ import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-pa
 import type { WrapperType } from '@aurorajs.dev/core-back';
 import type { AutomationStateMachineStateSnapshot } from '@bridges/automation/state-machine/index.js';
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_APPROVED_EVENT,
+  type BusinessPartnerPortalPurchaseInvoiceApprovedEvent,
+} from './business-partner-portal-purchase-invoice-approved.event.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from './business-partner-portal-purchase-invoice-header-issue.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_CATEGORY,
@@ -49,6 +54,7 @@ const REVIEW_NOTICE_OF_ISSUE: Readonly<Record<string, NoticeType>> = {
  * the business table actions) reuses it. Entering `EXTENDING` enqueues the step 2 job; entering
  * `EXTRACTED` enqueues the processing job; entering a state of category `READY_TO_SEND` (the
  * category, not a state code: a client may configure more than one) enqueues the send job; entering
+ * `APPROVED` also announces it, without waiting for what listens; entering
  * a review state sends one notice per issue that has its own, or `INVOICE_IN_REVIEW` when none has;
  * entering `ERROR` with `SEND_ERP_ERROR` sends the send-error notice (`TIMEOUT` sends none). Call it
  * AFTER the transaction that wrote the state commits: a notice must not announce a move that rolled
@@ -68,6 +74,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService {
     @Inject(forwardRef(() => BusinessPartnerPortalPurchaseInvoiceSendProducerService))
     private readonly sendProducer: WrapperType<BusinessPartnerPortalPurchaseInvoiceSendProducerService>,
     private readonly processingProducer: BusinessPartnerPortalPurchaseInvoiceProcessingProducerService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async main(
@@ -82,6 +89,12 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService {
     if (state.code === STATE.EXTRACTED) {
       await this.processingProducer.enqueue(invoice.id);
       return;
+    }
+
+    if (state.code === STATE.APPROVED) {
+      this.eventEmitter.emit(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_APPROVED_EVENT, {
+        invoiceId: invoice.id,
+      } satisfies BusinessPartnerPortalPurchaseInvoiceApprovedEvent);
     }
 
     if (state.categoryCode === CATEGORY.READY_TO_SEND) {

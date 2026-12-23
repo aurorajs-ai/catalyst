@@ -10,8 +10,6 @@ requires:
   - automation
   - fiscal
   - sap-integration
-env:
-  ANTHROPIC_API_KEY: null
 backend:
   modules: [business-partner-portal]
   aggregates:
@@ -118,6 +116,7 @@ backend:
     - src/i18n/es/businessPartnerPortal.json
     - src/assets/email/templates/business-partner-portal-notice.mjml
     - src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql
+    - src/database/migrations/0008_move_portal_models_to_agent_versions.sql
     - src/database/procedures/business_partner_portal_set_purchase_invoice_header_invoice_number
     - src/database/procedures/business_partner_portal_trg_set_purchase_invoice_header_invoice_number
     - test/acceptance/business-partner-portal

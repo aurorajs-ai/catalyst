@@ -3,12 +3,18 @@
  * @source blueprint/business-partner-portal/supplier-document.module.yaml
  */
 import { BusinessPartnerPortalDrizzleSupplierDocumentRepository } from '@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.repository.js';
-import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  HandlerMeta,
+  QueryStatement,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
   STORAGE_ACCOUNT_FILE_MANAGER,
   type StorageAccountFileManagerFileInput,
 } from '@bridges/storage-account/file-manager/index.js';
+import { TOOLS_AGENT_RUNNER, type IToolsAgentRunner } from '@bridges/tools/agent/index.js';
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 // #region AI customizations
@@ -30,6 +36,8 @@ export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
     // #region AI customizations
     @Inject(STORAGE_ACCOUNT_FILE_MANAGER)
     private readonly fileManager: IStorageAccountFileManager,
+    @Inject(DRIZZLE_CONNECTION) private readonly db: DrizzleDatabaseLike,
+    @Inject(TOOLS_AGENT_RUNNER) private readonly agentRunner: IToolsAgentRunner,
     // #endregion
   ) {}
 
@@ -44,7 +52,12 @@ export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
     // #region AI customizations
     // The row goes first: a file delete that fails must never resurrect or block the delete.
-    const deleted = await this.deleteRow(id, constraint, handlerMeta);
+    const deleted = (await this.db.transaction(async (transaction) =>
+      this.deleteRow(id, constraint, {
+        ...handlerMeta,
+        repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction },
+      }),
+    )) as BusinessPartnerPortalDeletedSupplierDocumentFile | undefined;
 
     if (deleted) await this.deleteStoredFile(deleted);
     // #endregion
@@ -52,9 +65,11 @@ export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
 
   // #region AI customizations
   /**
-   * Deletes ONLY the row, through the repository options of `handlerMeta` (so it joins a caller's
-   * transaction), and returns the stored file descriptor for the caller to remove after commit.
+   * Deletes the row and erases the content of the agent runs that read the document, both in the
+   * transaction `handlerMeta` carries, and returns the stored file descriptor for the caller to
+   * remove after commit.
    *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-090
    * @rule BR-BPP-SUPPLIER-DOCUMENT-019
    * @rule BR-BPP-SUPPLIER-DOCUMENT-020
    */
@@ -73,6 +88,9 @@ export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
     if (!supplierDocument)
       throw new NotFoundException('BusinessPartnerPortalSupplierDocument not found');
 
+    await this.agentRunner.eraseRuns(id, {
+      transaction: handlerMeta?.repositoryOptions?.transaction,
+    });
     await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,

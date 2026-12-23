@@ -4,6 +4,7 @@ import { SimulatedInvoiceOcrService } from './simulated-invoice-ocr.service.js';
 const input = {
   content: Buffer.from('fake'),
   mediaType: 'application/pdf',
+  documentReference: 'document-1',
   extraFieldNames: [] as string[],
   legalEntityTin: null,
 };

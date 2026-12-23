@@ -46,6 +46,7 @@ Load this skill when you are about to:
 
 - [`references/origin-conciliation.md`](references/origin-conciliation.md) — the full reconciliation algorithm for `.origin` files (three-way merge between codegen output, user customization, and AI session edits).
 - [`references/schema-versioning.md`](references/schema-versioning.md) — how to discover the latest `aurora.yaml` schema version from SchemaStore and pin it.
+- [`references/agent-file.md`](references/agent-file.md) — the `.agent` file of an AI agent and `catalyst generate back agent`.
 
 ---
 
@@ -154,6 +155,9 @@ catalyst generate back module --name=<bc>/<module>
 
 # Regenerate a front-end module
 catalyst generate front module --name=<bc>/<module>
+
+# Types and definition of an AI agent from blueprint/<bc>/agents/<agent>.agent
+catalyst generate back agent --name=<bc>/<agent>   # format: references/agent-file.md
 
 # Force overwrite of files even if user-modified (creates .origin pairs)
 # REQUIRED to propagate a YAML change to any module that has been edited: without

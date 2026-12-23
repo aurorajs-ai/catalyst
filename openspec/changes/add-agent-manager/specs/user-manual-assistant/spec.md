@@ -11,7 +11,7 @@ coverage outside those three values SHALL be treated as a provider error. The po
 assistant agent, and the active version of that agent SHALL choose the provider, the model and the
 system prompt. There SHALL be one adapter per provider, and the installation SHALL list the
 available ones at its composition point in `@config/`. No provider type SHALL appear in the handler,
-the transport or the frontend (HR-PORTS-001, HR-ACL-001). The answer schema and the answer
+the transport or the frontend (HR-PORTS-001, HR-ACL-002). The answer schema and the answer
 validation SHALL be neutral and shared by every adapter, so an adapter only maps them to its
 provider's request format.
 

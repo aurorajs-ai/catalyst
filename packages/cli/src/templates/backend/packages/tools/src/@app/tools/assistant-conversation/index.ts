@@ -24,6 +24,7 @@ import { ToolsUpdateOwnAssistantConversationService } from './application/update
 
 // 4 - import handlers
 import { ToolsCountAssistantConversationHandler } from './application/count/tools-count-assistant-conversation.handler.js';
+import { ToolsCreateAssistantCaseAssistantConversationHandler } from './application/create-assistant-case/tools-create-assistant-case-assistant-conversation.handler.js';
 import { ToolsFindAssistantConversationByIdHandler } from './application/find/tools-find-assistant-conversation-by-id.handler.js';
 import { ToolsFindAssistantConversationHandler } from './application/find/tools-find-assistant-conversation.handler.js';
 import { ToolsGetAssistantConversationsHandler } from './application/get/tools-get-assistant-conversations.handler.js';
@@ -52,6 +53,7 @@ export {
 // 6 - export handlers
 export {
   ToolsCountAssistantConversationHandler,
+  ToolsCreateAssistantCaseAssistantConversationHandler,
   ToolsFindAssistantConversationByIdHandler,
   ToolsFindAssistantConversationHandler,
   ToolsGetAssistantConversationsHandler,
@@ -74,6 +76,7 @@ export const ToolsAssistantConversationHandlers = [
   ToolsSumAssistantConversationHandler,
   ToolsRateAssistantAnswerAssistantConversationHandler,
   ToolsReportAssistantActionAssistantConversationHandler,
+  ToolsCreateAssistantCaseAssistantConversationHandler,
 ];
 
 export const ToolsAssistantConversationServices = [

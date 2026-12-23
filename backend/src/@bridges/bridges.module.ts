@@ -74,6 +74,8 @@ import {
   oAuthSecondFactorBridge,
   storageAccountFileManagerBridge,
   storageAccountSignedUrlBridge,
+  toolsAgentRegistrarBridge,
+  toolsAgentRunnerBridge,
   toolsCustomFieldDefinitionReaderBridge,
   toolsCustomFieldEntityRegistrarBridge,
   toolsCustomFieldSeederBridge,
@@ -86,6 +88,7 @@ import {
 } from '@bridges/providers/index.js';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager/index.js';
 import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/index.js';
+import { TOOLS_AGENT_REGISTRAR, TOOLS_AGENT_RUNNER } from '@bridges/tools/agent/index.js';
 import { TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR } from '@bridges/tools/custom-field-entity/index.js';
 import {
   TOOLS_CUSTOM_FIELD_DEFINITION_READER,
@@ -138,6 +141,8 @@ import { projectBridges } from '../project.composition.js';
     toolsMailboxInboundBridge,
     toolsMailboxSenderBridge,
     toolsFileStorageWriterBridge,
+    toolsAgentRegistrarBridge,
+    toolsAgentRunnerBridge,
     auditingDataChangeWriterBridge,
     auditingHttpMonitorBridge,
     accountLoaderBridge,
@@ -179,6 +184,8 @@ import { projectBridges } from '../project.composition.js';
     TOOLS_MAILBOX_INBOUND,
     TOOLS_MAILBOX_SENDER,
     TOOLS_FILE_STORAGE_WRITER,
+    TOOLS_AGENT_REGISTRAR,
+    TOOLS_AGENT_RUNNER,
     AuditingWriter,
     AUDITING_HTTP_MONITOR,
     ACCOUNT_LOADER,

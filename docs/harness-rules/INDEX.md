@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm hr:generate`.
 
-- Generado: `2026-12-18T23:30:28.815Z`
-- Reglas totales: **19**
+- Generado: `2026-12-22T22:50:53.138Z`
+- Reglas totales: **20**
   - Activas: 12
-  - Derogadas: 7
+  - Derogadas: 8
   - Propuestas: 0
 - Archivos: 12
 
@@ -13,7 +13,8 @@
 
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
-| `HR-ACL-001` | Sin ACLs fake via as unknown as double cast |  |  | `active` | `blocking` | 2026-05-28 | [link](../../blueprint/harness-rules/types-acl.md) |
+| `HR-ACL-001` | Sin ACLs fake via as unknown as double cast |  |  | `derogated` | `blocking` | 2026-12-22 | [link](../../blueprint/harness-rules/types-acl.md) |
+| `HR-ACL-002` | Sin ACLs fake via as unknown as double cast |  |  | `active` | `blocking` | 2026-12-22 | [link](../../blueprint/harness-rules/types-acl.md) |
 | `HR-ARTIFACTS-001` | Un artefacto generado no se versiona sin puerta de deriva |  |  | `active` | `informational` | 2026-09-16 | [link](../../blueprint/harness-rules/generated-artifacts.md) |
 | `HR-BARRELS-001` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-10-18 | [link](../../blueprint/harness-rules/barrels.md) |
 | `HR-BARRELS-002` | @bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel |  |  | `active` | `blocking` | 2026-10-18 | [link](../../blueprint/harness-rules/barrels.md) |

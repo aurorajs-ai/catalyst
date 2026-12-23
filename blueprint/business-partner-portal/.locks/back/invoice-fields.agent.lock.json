@@ -1,0 +1,9 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:9ec411907a3159016a0a7905c42356ab09e9239a",
+      "path": "backend/src/@app/business-partner-portal/agents/invoice-fields.agent.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -1,0 +1,9 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:fb8f3e6af0cd131f45579c29c0845b7ee3f4110d",
+      "path": "backend/src/@app/business-partner-portal/agents/invoice-review.agent.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

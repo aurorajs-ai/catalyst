@@ -10,7 +10,7 @@
  *   - No currentAccount → UnauthorizedException.
  *   - Cache update dispatched with { reportId, rowCount }, fire-and-forget (not awaited).
  *
- * HR-ACL-001 COMPLY: account from currentAccount, never from payload.
+ * HR-ACL-002 COMPLY: account from currentAccount, never from payload.
  */
 import { NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';

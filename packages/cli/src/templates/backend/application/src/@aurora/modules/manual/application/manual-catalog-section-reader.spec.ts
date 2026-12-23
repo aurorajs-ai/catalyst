@@ -68,6 +68,15 @@ describe('ManualCatalogSectionReader', () => {
     catalog.get.mockReset().mockReturnValue(language);
   });
 
+  it('names every permission the sections and the actions of a language declare, once each', () => {
+    expect(reader.permissions('es')).toEqual([
+      'iam.account.get',
+      'iam.role.get',
+      'sales.order.get',
+    ]);
+    expect(catalog.get).toHaveBeenCalledWith('es');
+  });
+
   it('reads the requested sections of the language, without the html and the route', async () => {
     const sections = await reader.read({
       lang: 'es',

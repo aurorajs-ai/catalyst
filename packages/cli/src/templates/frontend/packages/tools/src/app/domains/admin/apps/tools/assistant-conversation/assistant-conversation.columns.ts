@@ -158,6 +158,18 @@ export const getAssistantConversationStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorKey: 'agentVersion',
+      id: 'agentVersion',
+      size: 120,
+      label: () =>
+        translator?.translate('tools.assistant-conversation.AgentVersion') ?? 'AgentVersion',
+      sortable: true,
+      filterable: true,
+      filter: { type: 'text' },
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'modelHosting',
       id: 'modelHosting',
       size: 120,

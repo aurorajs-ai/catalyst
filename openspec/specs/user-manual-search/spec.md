@@ -37,7 +37,7 @@ The search SHALL NOT return a section whose screen permission the authenticated 
 ### Requirement: The search engine sits behind a port
 
 The search engine SHALL be reached through a port owned by the consumer, with one adapter, so that no
-engine type appears in the handler or in the transport (HR-PORTS-001, HR-ACL-001).
+engine type appears in the handler or in the transport (HR-PORTS-001, HR-ACL-002).
 
 #### Scenario: The handler depends on the port only
 

@@ -1,0 +1,92 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: agent
+moduleNames: agents
+aggregateName: ToolsAgent
+hasOAuth: true
+hasTenant: false
+auditing:
+  isActive: true
+front:
+  displayField: "{boundedContext}/{code}"
+  outlineIcon: lucideBot
+  solidIcon: lucideBot
+description: |
+  Module holding one row per AI agent managed by the platform, with the two settings a person changes about the agent as a whole: the regression threshold and the monthly token limit. Agents are registered by the application at boot from their declarations; through the API only those two settings can be changed. The content that runs lives in agent versions. Runs, corrections, test cases and battery results hold customer data and live in modules of their own, with their own read permissions, which no relation of this module reaches.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the agent. UUID v4 format, generated on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing number used for stable sorting and internal ordering.
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    readOnly: true
+    index: unique
+    indexFields:
+      - boundedContext
+      - code
+    description: |
+      Stable name of the agent inside its bounded context, as its `.agent` file declares it. Code asks for the agent by this value, so it never changes. Unique together with boundedContext.
+  - name: boundedContext
+    type: varchar
+    maxLength: 64
+    nullable: false
+    readOnly: true
+    description: |
+      Bounded context that declares the agent, in kebab-case. Written by the application when it registers the agent.
+  - name: threshold
+    type: int
+    unsigned: true
+    nullable: false
+    defaultValue: 0
+    description: |
+      Number of test cases a field may lose against the active version in a battery without counting as a regression. A non-negative count of cases, not a percentage; 0 means no case may be lost.
+  - name: monthlyTokenLimit
+    type: int
+    unsigned: true
+    nullable: true
+    description: |
+      Maximum tokens (input plus output) the runs of this agent, all versions together, may use in a calendar month (UTC). Non-negative; 0 refuses every run; null means no limit.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the agent was created. Set automatically.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant of the last change of the agent. Set automatically.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Column required by the module contract. Not used: a delete removes the row.
+additionalApis:
+  - path: tools/agent/get-usage
+    resolverType: query
+    httpMethod: get
+excludedOperations:
+  - count
+  - create
+  - createBatch
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

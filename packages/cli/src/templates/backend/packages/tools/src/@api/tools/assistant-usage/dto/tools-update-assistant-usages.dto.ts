@@ -15,7 +15,7 @@ export class ToolsUpdateAssistantUsagesDto {
   @ApiProperty({
     type: String,
     description:
-      "Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the month's global total, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. The human-readable label lives in accountUsername.",
+      'Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the total of the month, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. The human-readable label lives in accountUsername.',
   })
   accountId?: string;
 

@@ -1,7 +1,6 @@
 import {
   BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
-  ToolsCustomFieldDefinitionTypeEnum,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderService } from '@app/business-partner-portal/purchase-invoice-header/application/create/business-partner-portal-create-purchase-invoice-header.service.js';
@@ -40,8 +39,11 @@ import {
   businessPartnerPortalDeduceBreakdownTaxRate,
   businessPartnerPortalReadDeducibleBreakdown,
 } from './business-partner-portal-deduce-breakdown-tax-rate.function.js';
+import {
+  businessPartnerPortalKeepExtraFields,
+  businessPartnerPortalReadExtraFieldKeys,
+} from './business-partner-portal-extra-field-keys.function.js';
 import { businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice } from './business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-custom-field-entity-type.constant.js';
 
 /** Largest difference between two sums that counts as equal when the invoice has no legal entity. */
 const DEFAULT_TOTAL_AMOUNT_TOLERANCE = 0.01;
@@ -140,25 +142,18 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
             rowTolerance: Number(legalEntity.rowAmountTolerance),
           })
         : null;
-    // The snapshot keeps the extra fields in plaintext, so the ENCRYPTED ones stay out of it. The
-    // definitions are read only when there is an extra field to place.
-    const encryptedFieldKeys =
+    // The snapshot is plaintext. The definitions are read only when there is a field to place.
+    const storable =
       result.extraFields.length > 0
-        ? (
-            await this.customFieldDefinitions.listActiveDefinitions(
-              BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE.HEADER,
-            )
+        ? businessPartnerPortalKeepExtraFields(
+            result,
+            (await businessPartnerPortalReadExtraFieldKeys(this.customFieldDefinitions)).plain,
           )
-            .filter(
-              (definition) => definition.type === ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED,
-            )
-            .map((definition) => definition.key)
-        : [];
-    const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(result, {
+        : result;
+    const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(storable, {
       legalEntityId,
       totalAmountTolerance,
       taxRateDeduction,
-      encryptedFieldKeys,
       doubtReasons,
     });
 

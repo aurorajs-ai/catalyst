@@ -4,7 +4,7 @@
  * that semantically belongs to `tools`, and has no domain vocabulary of its own for it.
  *
  * The DTOs reuse the supplier's GraphQL input types verbatim (`@api/graphql`), with no local
- * near-duplicate interface (HR-ACL-001). The caller owns the ids: they are literals, so the group
+ * near-duplicate interface (HR-ACL-002). The caller owns the ids: they are literals, so the group
  * gate below recognises its own seed on every boot.
  *
  * See `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`.

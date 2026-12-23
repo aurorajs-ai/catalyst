@@ -1,3 +1,4 @@
+export { AGENTS_SOURCE_GLOB, writeAgentsSidecar } from './agents-sidecar.mjs';
 export { BUSINESS_RULES_SOURCE_GLOB, writeBusinessRulesSidecar } from './business-rules-sidecar.mjs';
 export { MANUAL_SOURCE_GLOB, SIDECAR_ROOT_FILE_GLOBS, SIDECAR_ROOT_FILES, writeManualSidecar } from './manual-sidecar.mjs';
 export { MODULE_DEFINITIONS_SOURCE_GLOB, writeModuleDefinitionsSidecar } from './module-definitions-sidecar.mjs';

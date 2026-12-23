@@ -1,0 +1,142 @@
+code: invoice-step-one
+major: 1
+input:
+  invoice: { type: document }
+  extraFields:
+    type: list
+    required: false
+    items: { type: text }
+output:
+  classification:
+    type: object
+    fields:
+      isInvoice:
+        type: boolean
+        compare: exact
+        description: false when the document is not an invoice
+      needsReview:
+        type: boolean
+        compare: exact
+        description: true when the printed figures do not reconcile or a value cannot be determined with confidence
+      reviewReason:
+        type: text
+        compare: none
+        description: Why a person should review it; "" when needsReview is false
+  header:
+    type: object
+    fields:
+      supplierTaxId:
+        type: text
+        compare: exact
+        description: Tax id of the legal issuer of the invoice, as printed
+      supplierName: { type: text, compare: text, description: Legal name of the issuer }
+      supplierAddress:
+        type: object
+        nullable: true
+        fields:
+          addressLine1: { type: text, compare: text }
+          addressLine2: { type: text, compare: text }
+          city: { type: text, compare: text }
+          postalCode: { type: text, compare: exact }
+          province: { type: text, compare: text }
+          country: { type: text, compare: text, description: The country as printed; no code conversion }
+      customerTaxId:
+        type: text
+        compare: exact
+        description: Tax id of the customer the invoice is addressed to
+      invoiceNumber: { type: text, compare: exact, description: The invoice number as printed }
+      invoiceDate: { type: text, compare: date, description: YYYY-MM-DD }
+      dueDate: { type: text, compare: date, description: YYYY-MM-DD }
+      paymentTerms: { type: text, compare: text }
+      currencyCode: { type: text, compare: exact, description: ISO 4217 code }
+      subtotal:
+        type: number
+        nullable: true
+        compare: number
+        tolerance: 0.01
+        description: Taxable base of the whole invoice, after any discount or commission and any advance or deposit that the last printed base deducts
+      totalTax:
+        type: number
+        nullable: true
+        compare: number
+        tolerance: 0.01
+        description: Total tax of the invoice
+      total:
+        type: number
+        nullable: true
+        compare: number
+        tolerance: 0.01
+        description: Total of the invoice, after any discount or commission
+  lines:
+    type: list
+    description: One entry per distinct printed line, with printedCount, plus one entry (negative amount, with its tax rate) per global discount or commission
+    items:
+      type: object
+      fields:
+        description: { type: text, compare: text, description: As printed }
+        quantity: { type: number, nullable: true, compare: number, tolerance: 0 }
+        unitPrice:
+          type: number
+          nullable: true
+          compare: number
+          tolerance: 0.01
+          description: Unit price before the discount of the line
+        discountAmount:
+          type: number
+          compare: number
+          tolerance: 0.01
+          description: 'Discount or commission of this line, as a positive number: the printed amount, or the amount a printed percentage takes off when only the percentage is printed; 0 when the line has none'
+        discountPercent:
+          type: number
+          compare: number
+          tolerance: 0.01
+          description: Discount percentage of this line, only when the invoice prints a percentage; otherwise 0
+        amount:
+          type: number
+          nullable: true
+          compare: number
+          tolerance: 0.01
+          description: Net amount of the line, after its own discount; negative for a global discount or commission and for an advance or deposit that the last printed base deducts
+        taxRate:
+          type: number
+          nullable: true
+          compare: number
+          tolerance: 0
+          description: Tax percentage of the line, such as 21
+        printedCount:
+          type: integer
+          compare: exact
+          description: How many times this identical line is printed in the whole document
+  taxes:
+    type: list
+    description: One entry per row of the printed tax summary, including 0% and exempt rows
+    key: [kind, rate]
+    items:
+      type: object
+      fields:
+        kind:
+          type: text
+          enum: [TAX, WITHHOLDING, EQUIVALENCE_SURCHARGE]
+          compare: exact
+          description: 'TAX: VAT, IGIC or IPSI, also 0%, exempt and non-taxable rows. WITHHOLDING: a withholding such as IRPF. EQUIVALENCE_SURCHARGE: the recargo de equivalencia'
+        rate: { type: number, nullable: true, compare: number, tolerance: 0 }
+        taxableAmount: { type: number, nullable: true, compare: number, tolerance: 0.01 }
+        taxAmount: { type: number, nullable: true, compare: number, tolerance: 0.01 }
+  extraFields:
+    type: list
+    description: One entry per requested extra field
+    key: [name]
+    items:
+      type: object
+      fields:
+        name: { type: text, compare: exact, description: Exactly one of the requested field names }
+        value: { type: text, compare: text, description: 'As printed; "" when the document does not show it' }
+content:
+  provider: anthropic
+  model: claude-fictitious-model
+  effort: high
+  maxTokens: 32000
+  systemPrompt: You read supplier invoices.
+  messageTemplate: |
+    Read the attached invoice.
+    {{#if extraFields}}Extra fields: {{join extraFields ", "}}{{/if}}

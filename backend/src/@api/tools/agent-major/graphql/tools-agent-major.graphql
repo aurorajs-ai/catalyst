@@ -1,0 +1,143 @@
+# @aurora-catalyst-generated
+# @source blueprint/tools/agent-major.module.yaml
+enum ToolsAgentMajorStateEnum {
+  READY
+  ERROR
+}
+
+type ToolsAgentMajor {
+  """
+  Unique identifier of the major version. UUID v4 format, generated on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing number used for stable sorting and internal ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Agent this major version belongs to. An agent with major versions cannot be deleted.
+  """
+  agentId: ID!
+  agent: ToolsAgent
+  """
+  Major version number that the consuming code expects, starting at 1. A new number means a new input or output shape. Unique per agent.
+  """
+  number: GraphQLInt!
+  """
+  Declared input fields of the agent with their types, as the `.agent` file states them. Templates and test cases are checked against it. Value object without identity.
+  """
+  inputDefinition: JSON!
+  """
+  JSON Schema of the answer, without descriptions, as text. Stored as text and not as JSON because the order of its keys is the order in which the model writes the answer.
+  """
+  outputSchema: GraphQLString!
+  """
+  How each output field is compared (by field path: exact, number, date, text, containsAll or none, with an optional tolerance) and, for each list, the fields that match its items. Not part of the shape: it changes how results are judged.
+  """
+  comparators: JSON!
+  """
+  Input and output field paths whose values are never written to a run or a log.
+  """
+  notStored: JSON!
+  """
+  Hash of the names, types, required fields and enum values of the shape. The application refuses to start when the declared hash differs from this one for the same major version.
+  """
+  shapeHash: GraphQLString!
+  """
+  Result of the last check of the active version. READY: the provider accepts the credential and the model supports what the version asks for. ERROR: the reason is in stateMessage. Null while never checked. Informative only: it never stops a run.
+  """
+  state: ToolsAgentMajorStateEnum
+  """
+  What failed and how to fix it when state is ERROR. Never holds a credential. Null otherwise.
+  """
+  stateMessage: GraphQLString
+  """
+  Instant of the last state check. Null while never checked.
+  """
+  checkedAt: GraphQLISODateTime
+  """
+  Calendar day on which the provider reports it will retire the model of the active version. Null when the provider reports none.
+  """
+  modelRetiresAt: GraphQLISODateTime
+  """
+  Lifecycle warning the provider reports for the model of the active version, such as a deprecation. It does not change the state. Null when there is none.
+  """
+  modelWarning: GraphQLString
+  """
+  Instant the major version was created. Set automatically.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Instant of the last change of the major version. Set automatically.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Column required by the module contract. Not used: a delete removes the row.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateAgentMajorInput {
+  id: ID!
+  agentId: ID!
+  number: GraphQLInt!
+  inputDefinition: JSON!
+  outputSchema: GraphQLString!
+  comparators: JSON!
+  notStored: JSON!
+  shapeHash: GraphQLString!
+  state: ToolsAgentMajorStateEnum
+  stateMessage: GraphQLString
+  checkedAt: GraphQLISODateTime
+  modelRetiresAt: GraphQLISODateTime
+  modelWarning: GraphQLString
+}
+
+input ToolsUpdateAgentMajorByIdInput {
+  id: ID!
+  agentId: ID
+  number: GraphQLInt
+  inputDefinition: JSON
+  outputSchema: GraphQLString
+  comparators: JSON
+  notStored: JSON
+  shapeHash: GraphQLString
+  state: ToolsAgentMajorStateEnum
+  stateMessage: GraphQLString
+  checkedAt: GraphQLISODateTime
+  modelRetiresAt: GraphQLISODateTime
+  modelWarning: GraphQLString
+}
+
+input ToolsUpdateAgentMajorsInput {
+  id: ID
+  agentId: ID
+  number: GraphQLInt
+  inputDefinition: JSON
+  outputSchema: GraphQLString
+  comparators: JSON
+  notStored: JSON
+  shapeHash: GraphQLString
+  state: ToolsAgentMajorStateEnum
+  stateMessage: GraphQLString
+  checkedAt: GraphQLISODateTime
+  modelRetiresAt: GraphQLISODateTime
+  modelWarning: GraphQLString
+}
+type Query {
+  toolsFindAgentMajor(query: QueryStatementInput, constraint: QueryStatementInput): ToolsAgentMajor
+
+  toolsFindAgentMajorById(id: ID, constraint: QueryStatementInput): ToolsAgentMajor
+
+  toolsGetAgentMajors(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsAgentMajor]!
+
+  toolsPaginateAgentMajors(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  # additionalApis
+  toolsCheckStateAgentMajor(id: ID!, constraint: QueryStatementInput): ToolsAgentMajor!
+}

@@ -4,7 +4,7 @@
  *
  * This is a WRITE port in the o-auth supplier's territory. The HUB has no domain
  * vocabulary for an OAuth application — it relays data the supplier owns. Field
- * types are sourced from the canonical `@api/graphql` inputs (HR-ACL-001: no
+ * types are sourced from the canonical `@api/graphql` inputs (HR-ACL-002: no
  * double cast, no near-duplicate local DTOs).
  *
  * Transaction threading (D3): the `options` argument carries the Sequelize

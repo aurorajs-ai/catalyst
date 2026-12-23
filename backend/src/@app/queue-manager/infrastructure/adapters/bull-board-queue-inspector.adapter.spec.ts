@@ -2,7 +2,7 @@
  * Task 3.2 / 3.4 — BullBoardQueueInspectorAdapter maps bull-board results to Aurora DTOs.
  * TDD RED: fails until the adapter is implemented.
  *
- * HR-ACL-001 COMPLY: the adapter maps bull-board typings to our DTOs.
+ * HR-ACL-002 COMPLY: the adapter maps bull-board typings to our DTOs.
  * No `as unknown as` double-cast from bull-board shapes to the public contract.
  *
  * Design D3: build Queue by name + global connection, map results to DTOs.
@@ -71,7 +71,10 @@ describe('BullBoardQueueInspectorAdapter', () => {
   };
 
   const fakeRetention = {
-    'orders-sync': { completed: { count: 1000, age: 604800 }, failed: { count: 5000, age: 2592000 } },
+    'orders-sync': {
+      completed: { count: 1000, age: 604800 },
+      failed: { count: 5000, age: 2592000 },
+    },
   };
 
   beforeEach(() => {

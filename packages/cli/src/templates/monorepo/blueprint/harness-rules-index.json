@@ -1,9 +1,9 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 12,
-  "totalRules": 19,
+  "totalRules": 20,
   "activeRules": 12,
-  "derogatedRules": 7,
+  "derogatedRules": 8,
   "proposedRules": 0,
   "byId": {
     "HR-BARRELS-001": {
@@ -618,14 +618,49 @@
         "narrowing local",
         "localized assertion",
         "zod class-validator",
-        "validación runtime"
+        "validación runtime",
+        "ajv",
+        "json schema"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-12-22",
+      "detect": {
+        "pattern": "as unknown as",
+        "message": "HR-ACL-002 (blocking): double cast prohibido. Importa el tipo canónico del aggregate desde `@api/graphql` o construye un ACL real con zod, class-validator o ajv contra un JSON Schema (validación runtime); nunca un `as ... as` que silencia a TypeScript sin validar nada. Para estrechar un `JSON: any` usa una assertion LOCALIZADA en el punto de uso, no una interface `Raw*` alcanzada por double cast."
+      }
+    },
+    "HR-ACL-002": {
+      "id": "HR-ACL-002",
+      "title": "Sin ACLs fake via as unknown as double cast",
+      "filePath": "blueprint/harness-rules/types-acl.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@app/**",
+        "backend/src/@bridges/**"
+      ],
+      "keywords": [
+        "acl",
+        "anti-corruption layer",
+        "double cast",
+        "as unknown as",
+        "tipo canónico",
+        "canonical type",
+        "api graphql",
+        "narrowing local",
+        "localized assertion",
+        "zod class-validator",
+        "validación runtime",
+        "ajv",
+        "json schema"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-05-28",
+      "last_updated": "2026-12-22",
       "detect": {
         "pattern": "as unknown as",
-        "message": "HR-ACL-001 (blocking): double cast prohibido. Importa el tipo canónico del aggregate desde `@api/graphql` o construye un ACL real con zod/class-validator (validación runtime); nunca un `as ... as` que silencia a TypeScript sin validar nada. Para estrechar un `JSON: any` usa una assertion LOCALIZADA en el punto de uso, no una interface `Raw*` alcanzada por double cast."
+        "message": "HR-ACL-002 (blocking): double cast prohibido. Importa el tipo canónico del aggregate desde `@api/graphql` o construye un ACL real con zod, class-validator o ajv contra un JSON Schema (validación runtime); nunca un `as ... as` que silencia a TypeScript sin validar nada. Para estrechar un `JSON: any` usa una assertion LOCALIZADA en el punto de uso, no una interface `Raw*` alcanzada por double cast."
       }
     }
   },
@@ -1141,37 +1176,56 @@
       "HR-FLOWS-001"
     ],
     "acl": [
-      "HR-ACL-001"
+      "HR-ACL-001",
+      "HR-ACL-002"
     ],
     "anti-corruption layer": [
-      "HR-ACL-001"
+      "HR-ACL-001",
+      "HR-ACL-002"
     ],
     "double cast": [
-      "HR-ACL-001"
+      "HR-ACL-001",
+      "HR-ACL-002"
     ],
     "as unknown as": [
-      "HR-ACL-001"
+      "HR-ACL-001",
+      "HR-ACL-002"
     ],
     "tipo canónico": [
-      "HR-ACL-001"
+      "HR-ACL-001",
+      "HR-ACL-002"
     ],
     "canonical type": [
-      "HR-ACL-001"
+      "HR-ACL-001",
+      "HR-ACL-002"
     ],
     "api graphql": [
-      "HR-ACL-001"
+      "HR-ACL-001",
+      "HR-ACL-002"
     ],
     "narrowing local": [
-      "HR-ACL-001"
+      "HR-ACL-001",
+      "HR-ACL-002"
     ],
     "localized assertion": [
-      "HR-ACL-001"
+      "HR-ACL-001",
+      "HR-ACL-002"
     ],
     "zod class-validator": [
-      "HR-ACL-001"
+      "HR-ACL-001",
+      "HR-ACL-002"
     ],
     "validación runtime": [
-      "HR-ACL-001"
+      "HR-ACL-001",
+      "HR-ACL-002"
+    ],
+    "ajv": [
+      "HR-ACL-001",
+      "HR-ACL-002"
+    ],
+    "json schema": [
+      "HR-ACL-001",
+      "HR-ACL-002"
     ]
   },
   "byPath": [
@@ -1199,7 +1253,8 @@
         "HR-CODEGEN-001",
         "HR-PERSISTENCE-001",
         "HR-FLOWS-001",
-        "HR-ACL-001"
+        "HR-ACL-001",
+        "HR-ACL-002"
       ]
     },
     {
@@ -1214,7 +1269,8 @@
         "HR-BRIDGES-002",
         "HR-BRIDGES-003",
         "HR-BRIDGES-004",
-        "HR-ACL-001"
+        "HR-ACL-001",
+        "HR-ACL-002"
       ]
     },
     {

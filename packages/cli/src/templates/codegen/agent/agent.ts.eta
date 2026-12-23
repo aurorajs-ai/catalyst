@@ -1,0 +1,20 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/<%= it.boundedContextName %>/agents/<%= it.agentName %>.agent
+ */
+import type {
+<% it.imports.forEach((name) => { -%>
+  <%= name %>,
+<% }) -%>
+} from '@bridges/tools/agent/index.js';
+
+export interface <%= it.inputName %> <%~ it.inputBody %>
+
+
+export interface <%= it.outputName %> <%~ it.outputBody %>
+
+
+export const <%= it.constantName %>: ToolsAgentDefinition<
+  <%= it.inputName %>,
+  <%= it.outputName %>
+> = <%~ it.definition %>;

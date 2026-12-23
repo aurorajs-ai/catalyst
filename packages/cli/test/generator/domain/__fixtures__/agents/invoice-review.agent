@@ -1,0 +1,155 @@
+code: invoice-review
+major: 1
+input:
+  invoice: { type: document }
+  requestedFields:
+    type: list
+    items:
+      type: object
+      fields:
+        code: { type: text }
+        scope: { type: text, enum: [HEADER, LINE] }
+output:
+  header:
+    type: list
+    description: One entry per requested HEADER field
+    key: [code]
+    items:
+      type: object
+      fields: &fieldEntry
+        code: { type: text, compare: exact, description: Exactly one of the requested field codes }
+        value: &fieldValue
+          anyOf:
+            - { type: text }
+            - { type: list, items: { type: text } }
+            - { type: 'null' }
+          compare: exact
+          description: A text as printed in the document; a number, a date or a boolean in the answer format of its field; a list of option codes for a field that asks for a list; null when the document does not show it
+  lines:
+    type: list
+    description: One entry per listed position, with one field entry per requested LINE field of that position
+    key: [positionNumber]
+    items:
+      type: object
+      fields:
+        positionNumber: { type: integer, compare: exact, description: The positionNumber of a listed line }
+        fields:
+          type: list
+          key: [code]
+          items:
+            type: object
+            fields: *fieldEntry
+  review:
+    type: object
+    description: The doubt review that was asked
+    fields:
+      fields:
+        type: object
+        description: The values after the review, only for fields that exist, never new ones
+        fields:
+          header:
+            type: list
+            description: One entry per header field the review sets
+            key: [code]
+            items:
+              type: object
+              fields:
+                code: { type: text, compare: exact }
+                value: { type: text, compare: text, description: 'The value after the review, as text' }
+          lines:
+            type: list
+            description: One entry per value of a listed position that changes
+            key: [positionNumber, code]
+            items:
+              type: object
+              fields:
+                positionNumber: { type: integer, compare: exact, description: The positionNumber of a listed line }
+                code: { type: text, compare: exact }
+                value: { type: text, compare: text, description: 'The value after the review, as text' }
+          taxBreakdowns:
+            type: list
+            description: 'One entry per value of a tax breakdown row of the first reading that changes: breakdownNumber counts from 1 in the order of taxBreakdowns of the first reading; code is percentage, base or amount'
+            key: [breakdownNumber, code]
+            items:
+              type: object
+              fields:
+                breakdownNumber: { type: integer, compare: exact, description: The number of an existing row }
+                code: { type: text, compare: exact }
+                value: { type: text, compare: text, description: 'The value after the review, as text' }
+      actions:
+        type: list
+        key: [field]
+        items:
+          type: object
+          fields:
+            field:
+              type: text
+              compare: exact
+              description: A header field by its code; a line field as lines[N].code (N is the positionNumber); a tax breakdown field as taxBreakdowns[N].code (N is the row number)
+            kind: { type: text, enum: [confirm, correct, discard, reclassify], compare: exact }
+            from: { type: text, compare: text, description: The value of the first reading; empty when none }
+            to: { type: text, compare: text, description: The value after the action; empty when discarded }
+            evidence:
+              type: list
+              description: Literal fragments of the document that justify the action, one per item
+              items: { type: text }
+              compare: none
+            explanation: { type: text, compare: none, description: One sentence explaining the action }
+            operation:
+              type: object
+              fields:
+                operands: { type: list, items: { type: number }, compare: exact }
+                operator:
+                  type: text
+                  enum: [add, subtract, none]
+                  compare: exact
+                  description: 'add: the operands sum to the result. subtract: the first operand minus the rest equals the result. none: exactly one operand, the figure copied as printed, equal to the result'
+                result:
+                  type: number
+                  compare: number
+                  tolerance: 0.01
+                  description: 'The result of the operation: the numeric value this action sets in review.fields, or the printed figure for none'
+      reconciled: { type: boolean, compare: exact }
+      humanReviewReason: { type: text, compare: none, description: 'What is missing when reconciled is false, otherwise empty' }
+      reasonAnswers:
+        type: list
+        description: 'One entry per reason of the doubt, by its position in the list given'
+        key: [reasonIndex]
+        items:
+          type: object
+          fields:
+            reasonIndex: { type: integer, compare: exact, description: 'The position of the reason in the list given, counted from 0' }
+            answered: { type: boolean, compare: exact, description: True only when the document settles the reason; false otherwise }
+            explanation: { type: text, compare: none, description: 'One sentence with the answer to the reason, quoting the literal fragments of the document that settle it' }
+      lineTaxCorrections:
+        type: list
+        description: The lines whose tax percentage must change; empty when none does or when no catalog percentages were given
+        key: [positionNumber]
+        items:
+          type: object
+          fields:
+            positionNumber: { type: integer, compare: exact, description: The positionNumber of a listed line }
+            to:
+              type: [number, 'null']
+              compare: number
+              tolerance: 0
+              description: The tax percentage the line must carry, one of the catalog percentages; null when the line carries no tax
+            evidence: { type: text, compare: none, description: Literal fragments of the document that justify the tax of the line }
+      removedTaxBreakdowns:
+        type: list
+        description: The rows of taxBreakdowns that are not a tax; empty when none is. Never a row that is a real tax
+        key: [breakdownNumber]
+        items:
+          type: object
+          fields:
+            breakdownNumber: { type: integer, compare: exact, description: The number of a row of taxBreakdowns }
+            evidence: { type: text, compare: none, description: Literal fragments of the document showing the row is not a tax }
+content:
+  provider: anthropic
+  model: claude-fictitious-model
+  effort: high
+  maxTokens: 32000
+  systemPrompt: You read supplier invoices.
+  messageTemplate: |
+    {{#each requestedFields}}- {{scope}} {{code}}
+    {{/each}}

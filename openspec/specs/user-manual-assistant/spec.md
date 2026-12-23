@@ -74,7 +74,7 @@ actions in; the answer, its declared coverage (`ANSWERED`, `PARTIAL` or `NOT_FOU
 section ids, the chosen actions and the token usage of the call (input and output tokens) out. A
 coverage outside those three values SHALL be treated as a provider error. There SHALL be one adapter per provider. The installation SHALL
 choose its adapter at its composition point in `@config/`. No provider type SHALL appear in the
-handler, the transport or the frontend (HR-PORTS-001, HR-ACL-001). The system prompt, the answer schema and the answer parsing SHALL be neutral and shared by every adapter, so an adapter only maps them to its provider's request format.
+handler, the transport or the frontend (HR-PORTS-001, HR-ACL-002). The system prompt, the answer schema and the answer parsing SHALL be neutral and shared by every adapter, so an adapter only maps them to its provider's request format.
 
 #### Scenario: Changing the provider changes no consumer
 

@@ -129,15 +129,15 @@
       "path": "backend/src/@api/tools/assistant-usage/controllers/tools-sum-assistant-usage.controller.ts"
     },
     {
-      "integrity": "sha1:f5f467aca597102326b360cc59310693ef6389d6",
+      "integrity": "sha1:befafbc40626c611c01dd2710f0ef1caee230810",
       "path": "backend/src/@api/tools/assistant-usage/dto/tools-assistant-usage.dto.ts"
     },
     {
-      "integrity": "sha1:c8e107de209a897f82bd9c852c10fa636b8b7c9d",
+      "integrity": "sha1:2d2febb10c44ed358802440d8da049edaecaa00b",
       "path": "backend/src/@api/tools/assistant-usage/dto/tools-update-assistant-usage-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:3d4db4a15722ed64cc4b68f2a882a06596a6ad9e",
+      "integrity": "sha1:2a61b1efb3e5476e56f19753586674de2e957ef4",
       "path": "backend/src/@api/tools/assistant-usage/dto/tools-update-assistant-usages.dto.ts"
     },
     {
@@ -145,7 +145,7 @@
       "path": "backend/src/@api/tools/assistant-usage/dto/index.ts"
     },
     {
-      "integrity": "sha1:c5f03609d23e5f63c216295a75d7e39279c2bfa9",
+      "integrity": "sha1:95d37426817a89643908994c137ba5147b3ae7b3",
       "path": "backend/src/@api/tools/assistant-usage/graphql/tools-assistant-usage.graphql"
     },
     {

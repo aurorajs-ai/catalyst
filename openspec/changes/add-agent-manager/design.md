@@ -95,9 +95,11 @@ shape, because they change how results are judged and not what the code receives
 
 - `TOOLS_AGENT_RUNNER` in `@bridges/tools/agent/`: `run`, `stream`, `submit`, `collect`,
   `recordFinal`, `createCase`, `eraseRuns`.
-- `TOOLS_AGENT_REGISTRAR`, same folder: registers a definition with two optional functions,
-  `prepareInput(startingData)` and `readDocument(reference)`. The battery needs them, because
-  `tools` cannot search a manual or read a stored invoice.
+- `TOOLS_AGENT_REGISTRAR`, same folder: registers a definition with three optional functions.
+  `prepareInput(startingData)` and `readDocument(reference)` serve the battery, because `tools`
+  cannot search a manual or read a stored invoice. `removeSecrets(output)` returns a copy of an
+  answer without the values that must never be stored: only the consumer knows them, and `tools`
+  applies it wherever it writes or compares an answer (D8).
 - `ToolsAgentProvider` inside `tools`: declares its name, its capabilities (documents, streaming,
   deferred, effort levels) and whether it is configured. `@config/tools-agent/` lists the adapters
   under one multi-provider token (HR-PORTS-001). The runner picks one by the name in the version.
@@ -160,9 +162,19 @@ identifiers are stable.
   names a path and never a value.
 - The assistant marks its texts as not stored on input and on output, so its retention rule stays
   true. Its run keeps the version, coverage, cited sections, tokens and duration.
-- ENCRYPTED custom fields are not requested from the invoice agents. Today the model reads them and
-  the code drops the answer; the outcome is the same and no plaintext can reach a run.
-- Deleting an invoice erases the content of its runs inside its transaction, through `eraseRuns`.
+- Step 1 reads the ENCRYPTED custom fields, as before: without them every invoice that needs one
+  would be blocked until a person typed it. Their values are stored only encrypted. A not-stored
+  mark is a fixed path and cannot name them, so the portal registers `removeSecrets` for
+  `invoice-step-one`. There, in the snapshot and in `ocrData` it keeps only the extra fields whose
+  name is exactly that of an active definition that is not ENCRYPTED: a misspelled name or an
+  inactive definition cannot let a value through. When
+  `removeSecrets` fails, a run fails with `RECORD_FAILED` and writes nothing, and a battery records
+  an error. Limit: a battery cannot measure how a version reads those fields.
+- Step 2 does not request them: it never writes or traces an ENCRYPTED answer. They are recorded as
+  asked without a model call, so a reprocess does not send the invoice through step 2 again.
+- Deleting a supplier document, alone or with its invoice, erases the content of its runs inside the
+  same transaction, through `eraseRuns`. It goes by document and not by run id: a failed step 2 run
+  holds the lines of the invoice, and its id never reaches the invoice.
   The row stays with its version, date, tokens and duration, because the monthly limit and the use
   panel add them.
 - Reading runs, corrections and cases needs permissions of their own, because they hold customer
@@ -185,7 +197,15 @@ over the same rows.
 
 ### D9. Battery
 
-A battery is a BullMQ job. For each case it prepares the input once, calls both versions and stores
+A battery runs inside the backend process. The start records it and answers at once; the process
+runs one battery at a time, in the order they were started, and the others wait as `PENDING`. A
+restart resumes nothing: at boot every `PENDING` or `RUNNING` battery is set to `FAILED`, and a
+person starts it again. With several instances on one database, a booting one can thus fail a battery
+alive in another, which goes on and writes `COMPLETED` over it. The reason is that Redis stays
+optional: `identity` requires `tools`, so a queue here would force `queue-manager` on every
+installation. A BullMQ job was discarded for that.
+
+For each case it prepares the input once, calls both versions and stores
 two results. Hits are computed per top-level output field; a keyed list is compared per key, so
 `header[invoiceDate]` has its own row. The comparison functions are pure and shared with the
 corrections.
@@ -206,6 +226,25 @@ one case is the whole difference.
 The portal sends the final values from a listener that runs after the transition to `APPROVED`
 commits. It maps the invoice to the output shape of each run. It leaves out what it cannot match
 with certainty, such as a line that a reviewer split. A field that is not sent is not compared.
+
+The rule of the certain set is that a difference must be the work of a person. The portal does not
+keep the output of a run, only what the code made of it, so:
+
+- The announcement is the event `businessPartnerPortal.purchaseInvoiceHeader.approved`, emitted by
+  the service that decides what entering a state implies. That service runs after the commit of every
+  path, and no committed-transition event existed. It is not awaited.
+- Step 1 compares the stored answer (`supplier-document.ocrData`) with the snapshot. A field is sent
+  only while both say the same: a cut, a normalisation, a conversion or a step 2 replacement drops
+  it. Totals, line discounts and line amounts are derived by a review save, so they are sent only
+  unchanged. Supplier, customer, payment terms and extra fields are never sent.
+- The lines are sent only while there are as many as were read, each with its read description or
+  net amount; positions of one `printedCount` that no longer agree drop that field. The tax summary
+  is sent only while untouched.
+- Step 2 lists are expected whole, so every asked field is named, with a value only when the run
+  wrote it (`replacedFields`) and the invoice now holds another one. The doubt review is not sent,
+  nor anything of an invoice with two step 2 readings, because `stepTwo.requested` adds them up.
+- Accepted loss: a field a run missed or left unwritten and a person then filled becomes no
+  correction in step 2.
 
 ### D11. Export and import
 
@@ -234,6 +273,8 @@ before its removal.
   one action.
 - [The tables of runs hold customer data and grow] → Own permissions, fields not stored, their
   content is erased with the invoice.
+- [A document is deleted while the model reads it] → The erasure covers the runs that exist at that
+  moment; the run of that reading is written afterwards and keeps its content. Known limit.
 - [Provider credentials are no longer checked at boot] → The agent shows `ERROR` with the cause
   after the boot, and an activation is refused.
 - [Model answers vary between runs] → Repetitions and the threshold absorb single misses.
@@ -248,9 +289,15 @@ before its removal.
    deletes the key. The same step copies the global cap of the assistant to the limit of its agent
    and deletes its key. The first month counts from the deploy, because earlier calls have no run.
 3. Grant the new permissions to roles by hand.
-4. An installation that bound the assistant to a local model creates, tests and activates a version
-   with the `openai-compatible` provider. A migration cannot see a binding made in code.
+4. A migration cannot see a binding of the assistant made in code. It reads the hosting that
+   `tools.assistant.models` declares: a configured model listed as `SELF_HOSTED` gets a version with
+   the `openai-compatible` provider and effort `none`, so no question of that installation goes to a
+   hosted service. An installation whose local model the table does not list, or whose key holds the
+   model of `1.0`, creates, tests and activates that version by hand.
 5. A batch that was pending during the deploy fails its attempt once and is submitted again.
 
-Between steps 1 and 2 the agents use the model of the file. Rollback: deploy the previous release
+Between steps 1 and 2 the agents use the model of the file. The assistant also has no
+monthly limit then, and an installation with a local model could call the hosted provider of `1.0`.
+An installation with a cap or a local model therefore turns `tools.assistant.isEnabled` off before
+the deploy, and on again after step 2. Rollback: deploy the previous release
 and restore the four key-values; the new tables can stay.

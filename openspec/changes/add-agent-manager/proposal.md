@@ -113,7 +113,9 @@ ports, the HR-ACL-001 replacement and the skill) have the explicit consent of th
   one call.
 - `BR-BPP-PURCHASE-INVOICE-HEADER-090` — extiende: deleting an invoice also erases the content of
   its agent runs and deletes the corrections and test cases made from them.
-- `BR-BPP-PURCHASE-INVOICE-HEADER-017`, `-068`, `-083`, `-086` — mantiene.
+- `BR-BPP-PURCHASE-INVOICE-HEADER-017`, `-083`, `-086` — mantiene.
+- `BR-BPP-PURCHASE-INVOICE-HEADER-068` — mantiene: the extra fields of an ENCRYPTED definition stay
+  out of the snapshot, now those of position definitions too.
 - `BR-BPP-SUPPLIER-DOCUMENT-028` — mantiene: a reached limit or a missing credential is an error
   without retries.
 - `BR-BPP-SUPPLIER-DOCUMENT-031`, `-032`, `-034`, `-035`, `-036`, `-038`, `-041`, `-044` — mantiene.

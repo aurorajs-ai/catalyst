@@ -20,9 +20,10 @@ describe('AppController (e2e)', () => {
     return nestApp;
   };
 
+  // The first boot applies every migration: up to 9.8 s measured in CI, against a default of 10 s.
   beforeEach(async () => {
     app = await createApp(false);
-  });
+  }, 60_000);
 
   afterEach(async () => {
     await app.close();

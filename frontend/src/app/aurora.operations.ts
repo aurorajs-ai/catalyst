@@ -20635,6 +20635,426 @@ export type SapIntegrationDeleteSapSyncStatesMutation = {
   } | null>;
 };
 
+export type ToolsAgentMajorForManagerFieldsFragment = {
+  id: string;
+  number: number;
+  inputDefinition: any;
+  comparators: any;
+  state: Types.ToolsAgentMajorStateEnum | null;
+  stateMessage: string | null;
+  checkedAt: string | null;
+  modelRetiresAt: string | null;
+  modelWarning: string | null;
+};
+
+export type ToolsAgentVersionForManagerFieldsFragment = {
+  id: string;
+  majorId: string;
+  minor: number;
+  status: Types.ToolsAgentVersionStatusEnum;
+  provider: string;
+  model: string;
+  effort: string;
+  maxTokens: number;
+  systemPrompt: string;
+  messageTemplate: string;
+  descriptions: any;
+  updatedAt: string | null;
+};
+
+export type ToolsGetAgentMajorsForManagerQueryVariables = Exact<{
+  query?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsGetAgentMajorsForManagerQuery = {
+  toolsGetAgentMajors: Array<{
+    id: string;
+    number: number;
+    inputDefinition: any;
+    comparators: any;
+    state: Types.ToolsAgentMajorStateEnum | null;
+    stateMessage: string | null;
+    checkedAt: string | null;
+    modelRetiresAt: string | null;
+    modelWarning: string | null;
+  } | null>;
+};
+
+export type ToolsCheckStateAgentMajorForManagerMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+export type ToolsCheckStateAgentMajorForManagerMutation = {
+  toolsCheckStateAgentMajor: {
+    id: string;
+    number: number;
+    inputDefinition: any;
+    comparators: any;
+    state: Types.ToolsAgentMajorStateEnum | null;
+    stateMessage: string | null;
+    checkedAt: string | null;
+    modelRetiresAt: string | null;
+    modelWarning: string | null;
+  };
+};
+
+export type ToolsGetAgentVersionsForManagerQueryVariables = Exact<{
+  query?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsGetAgentVersionsForManagerQuery = {
+  toolsGetAgentVersions: Array<{
+    id: string;
+    majorId: string;
+    minor: number;
+    status: Types.ToolsAgentVersionStatusEnum;
+    provider: string;
+    model: string;
+    effort: string;
+    maxTokens: number;
+    systemPrompt: string;
+    messageTemplate: string;
+    descriptions: any;
+    updatedAt: string | null;
+  } | null>;
+};
+
+export type ToolsCreateDraftAgentVersionForManagerMutationVariables = Exact<{
+  payload: Types.ToolsCreateDraftAgentVersionInput;
+}>;
+
+export type ToolsCreateDraftAgentVersionForManagerMutation = {
+  toolsCreateDraftAgentVersion: {
+    id: string;
+    majorId: string;
+    minor: number;
+    status: Types.ToolsAgentVersionStatusEnum;
+    provider: string;
+    model: string;
+    effort: string;
+    maxTokens: number;
+    systemPrompt: string;
+    messageTemplate: string;
+    descriptions: any;
+    updatedAt: string | null;
+  };
+};
+
+export type ToolsUpdateDraftAgentVersionForManagerMutationVariables = Exact<{
+  payload: Types.ToolsUpdateDraftAgentVersionInput;
+}>;
+
+export type ToolsUpdateDraftAgentVersionForManagerMutation = {
+  toolsUpdateDraftAgentVersion: boolean;
+};
+
+export type ToolsActivateAgentVersionForManagerMutationVariables = Exact<{
+  payload: Types.ToolsActivateAgentVersionInput;
+}>;
+
+export type ToolsActivateAgentVersionForManagerMutation = { toolsActivateAgentVersion: boolean };
+
+export type ToolsDeleteDraftAgentVersionForManagerMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+export type ToolsDeleteDraftAgentVersionForManagerMutation = {
+  toolsDeleteDraftAgentVersion: boolean;
+};
+
+export type ToolsExportAgentVersionForManagerQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+export type ToolsExportAgentVersionForManagerQuery = {
+  toolsExportAgentVersion: { fileName: string; content: string };
+};
+
+export type ToolsImportAgentVersionForManagerMutationVariables = Exact<{
+  payload: Types.ToolsImportAgentVersionInput;
+}>;
+
+export type ToolsImportAgentVersionForManagerMutation = {
+  toolsImportAgentVersion: {
+    id: string;
+    majorId: string;
+    minor: number;
+    status: Types.ToolsAgentVersionStatusEnum;
+    provider: string;
+    model: string;
+    effort: string;
+    maxTokens: number;
+    systemPrompt: string;
+    messageTemplate: string;
+    descriptions: any;
+    updatedAt: string | null;
+  };
+};
+
+export type ToolsGetAgentActivationsForManagerQueryVariables = Exact<{
+  query?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsGetAgentActivationsForManagerQuery = {
+  toolsGetAgentActivations: Array<{
+    id: string;
+    accountUsername: string | null;
+    reason: string | null;
+    createdAt: string | null;
+    version: { minor: number; major: { number: number } | null } | null;
+    previousVersion: { minor: number; major: { number: number } | null } | null;
+    batteryRun: { id: string; createdAt: string | null } | null;
+  } | null>;
+};
+
+export type ToolsGetAgentCasesForManagerQueryVariables = Exact<{
+  query?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsGetAgentCasesForManagerQuery = {
+  toolsGetAgentCases: Array<{
+    id: string;
+    name: string;
+    runId: string | null;
+    createdAt: string | null;
+  } | null>;
+};
+
+export type ToolsFindAgentCaseForManagerQueryVariables = Exact<{
+  id?: string | number | null | undefined;
+}>;
+
+export type ToolsFindAgentCaseForManagerQuery = {
+  toolsFindAgentCaseById: { id: string; input: any; startingData: any; expectedValues: any } | null;
+};
+
+export type ToolsDeleteAgentCaseForManagerMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+export type ToolsDeleteAgentCaseForManagerMutation = {
+  toolsDeleteAgentCaseById: { id: string } | null;
+};
+
+export type ToolsLoadAgentCasesForManagerMutationVariables = Exact<{
+  payload: Types.ToolsLoadAgentCaseInput;
+}>;
+
+export type ToolsLoadAgentCasesForManagerMutation = { toolsLoadAgentCase: boolean };
+
+export type ToolsGetAgentCaseExpectationsForManagerQueryVariables = Exact<{
+  query?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsGetAgentCaseExpectationsForManagerQuery = {
+  toolsGetAgentCases: Array<{ id: string; name: string; expectedValues: any } | null>;
+};
+
+export type ToolsGetAgentBatteryRunsForManagerQueryVariables = Exact<{
+  query?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsGetAgentBatteryRunsForManagerQuery = {
+  toolsGetAgentBatteryRuns: Array<{
+    id: string;
+    candidateVersionId: string;
+    activeVersionId: string | null;
+    repetitions: number;
+    status: Types.ToolsAgentBatteryRunStatusEnum;
+    hasPassed: boolean | null;
+    accountUsername: string | null;
+    createdAt: string | null;
+  } | null>;
+};
+
+export type ToolsStartAgentBatteryRunForManagerMutationVariables = Exact<{
+  payload: Types.ToolsStartAgentBatteryRunInput;
+}>;
+
+export type ToolsStartAgentBatteryRunForManagerMutation = { toolsStartAgentBatteryRun: boolean };
+
+export type ToolsGetAgentBatteryComparisonForManagerQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+export type ToolsGetAgentBatteryComparisonForManagerQuery = {
+  toolsGetComparisonAgentBatteryResult: {
+    comparedCases: number;
+    errorCaseIds: Array<string>;
+    differingCases: Array<{ agentCaseId: string; fields: Array<string> }>;
+    fields: Array<{
+      field: string;
+      cases: number;
+      candidateHits: number;
+      activeHits: number | null;
+      difference: number | null;
+      isWorse: boolean;
+      isUnstable: boolean;
+    }>;
+    versions: Array<{ versionId: string; inputTokens: number; outputTokens: number }>;
+  };
+};
+
+export type ToolsGetAgentBatteryResultsForManagerQueryVariables = Exact<{
+  query?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsGetAgentBatteryResultsForManagerQuery = {
+  toolsGetAgentBatteryResults: Array<{
+    id: string;
+    agentCaseId: string;
+    versionId: string;
+    repetition: number;
+    output: any;
+    durationMs: number | null;
+    error: string | null;
+  } | null>;
+};
+
+export type ToolsGetAgentCorrectionsForManagerQueryVariables = Exact<{
+  query?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsGetAgentCorrectionsForManagerQuery = {
+  toolsGetAgentCorrections: Array<{
+    id: string;
+    runId: string;
+    fieldPath: string;
+    answeredValue: any;
+    finalValue: any;
+    status: Types.ToolsAgentCorrectionStatusEnum;
+    createdAt: string | null;
+  } | null>;
+};
+
+export type ToolsReviewAgentCorrectionForManagerMutationVariables = Exact<{
+  payload: Types.ToolsReviewAgentCorrectionInput;
+}>;
+
+export type ToolsReviewAgentCorrectionForManagerMutation = { toolsReviewAgentCorrection: boolean };
+
+export type ToolsAgentFieldsFragment = {
+  rowId: number;
+  code: string;
+  boundedContext: string;
+  threshold: number;
+  monthlyTokenLimit: number | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
+
+export type ToolsPaginateAgentsQueryVariables = Exact<{
+  query?: Types.QueryStatementInput | null | undefined;
+  constraint?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsPaginateAgentsQuery = {
+  pagination: { total: number; rows: Array<any>; count: number };
+};
+
+export type ToolsGetAgentsQueryVariables = Exact<{
+  query?: Types.QueryStatementInput | null | undefined;
+  constraint?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsGetAgentsQuery = {
+  objects: Array<{
+    id: string;
+    rowId: number;
+    code: string;
+    boundedContext: string;
+    threshold: number;
+    monthlyTokenLimit: number | null;
+    createdAt: string | null;
+    updatedAt: string | null;
+  } | null>;
+};
+
+export type ToolsFindAgentByIdQueryVariables = Exact<{
+  id?: string | number | null | undefined;
+  constraint?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsFindAgentByIdQuery = {
+  object: {
+    id: string;
+    rowId: number;
+    code: string;
+    boundedContext: string;
+    threshold: number;
+    monthlyTokenLimit: number | null;
+    createdAt: string | null;
+    updatedAt: string | null;
+  } | null;
+};
+
+export type ToolsFindAgentQueryVariables = Exact<{
+  query?: Types.QueryStatementInput | null | undefined;
+  constraint?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsFindAgentQuery = {
+  object: {
+    id: string;
+    rowId: number;
+    code: string;
+    boundedContext: string;
+    threshold: number;
+    monthlyTokenLimit: number | null;
+    createdAt: string | null;
+    updatedAt: string | null;
+  } | null;
+};
+
+export type ToolsUpdateAgentByIdMutationVariables = Exact<{
+  payload: Types.ToolsUpdateAgentByIdInput;
+  constraint?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type ToolsUpdateAgentByIdMutation = {
+  toolsUpdateAgentById: {
+    rowId: number;
+    code: string;
+    boundedContext: string;
+    threshold: number;
+    monthlyTokenLimit: number | null;
+    createdAt: string | null;
+    updatedAt: string | null;
+  } | null;
+};
+
+export type ToolsGetUsageAgentQueryVariables = Exact<{
+  id: string | number;
+  from: string;
+  to: string;
+}>;
+
+export type ToolsGetUsageAgentQuery = {
+  toolsGetUsageAgent: {
+    monthTokens: number;
+    monthlyTokenLimit: number | null;
+    isLimitReached: boolean;
+    versions: Array<{
+      versionId: string;
+      version: string;
+      runs: number;
+      failures: number;
+      medianDurationMs: number | null;
+      p95DurationMs: number | null;
+      inputTokens: number;
+      outputTokens: number;
+    }>;
+  };
+};
+
+export type ToolsCreateAssistantCaseForConversationsMutationVariables = Exact<{
+  payload: Types.ToolsCreateAssistantCaseInput;
+}>;
+
+export type ToolsCreateAssistantCaseForConversationsMutation = {
+  toolsCreateAssistantCaseAssistantConversation: string;
+};
+
 export type ToolsAssistantConversationFieldsFragment = {
   rowId: number;
   accountId: string;
@@ -20649,6 +21069,7 @@ export type ToolsAssistantConversationFieldsFragment = {
   inputTokens: number;
   outputTokens: number;
   model: string | null;
+  agentVersion: string | null;
   modelHosting: Types.ToolsAssistantConversationModelHostingEnum | null;
   estimatedCost: number | null;
   offeredActionIds: Array<string>;
@@ -20690,6 +21111,7 @@ export type ToolsGetAssistantConversationsQuery = {
     inputTokens: number;
     outputTokens: number;
     model: string | null;
+    agentVersion: string | null;
     modelHosting: Types.ToolsAssistantConversationModelHostingEnum | null;
     estimatedCost: number | null;
     offeredActionIds: Array<string>;
@@ -20723,6 +21145,7 @@ export type ToolsFindAssistantConversationByIdQuery = {
     inputTokens: number;
     outputTokens: number;
     model: string | null;
+    agentVersion: string | null;
     modelHosting: Types.ToolsAssistantConversationModelHostingEnum | null;
     estimatedCost: number | null;
     offeredActionIds: Array<string>;
@@ -20756,6 +21179,7 @@ export type ToolsFindAssistantConversationQuery = {
     inputTokens: number;
     outputTokens: number;
     model: string | null;
+    agentVersion: string | null;
     modelHosting: Types.ToolsAssistantConversationModelHostingEnum | null;
     estimatedCost: number | null;
     offeredActionIds: Array<string>;

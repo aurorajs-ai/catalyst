@@ -1,0 +1,150 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: agent-version
+moduleNames: agent-versions
+aggregateName: ToolsAgentVersion
+hasOAuth: true
+hasTenant: false
+auditing:
+  isActive: true
+front:
+  displayField: "{minor}"
+  gender: feminine
+  outlineIcon: lucideFileText
+  solidIcon: lucideFileText
+description: |
+  Module holding the minor versions of an agent: the whole content that runs (provider, model, effort, token maximum, prompt, message template and output field descriptions) with its lifecycle. Only a draft can be edited. At most one version per major version is active, which the database enforces. Versions are written only through the version operations.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the version. UUID v4 format, generated on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing number used for stable sorting and internal ordering.
+  - name: majorId
+    type: id
+    index: unique
+    nullable: false
+    indexFields:
+      - majorId
+      - minor
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentMajor
+      modulePath: tools/agent-major
+      key: id
+      field: major
+      avoidConstraint: false
+      onDelete: restrict
+    description: |
+      Major version, and therefore shape, this content belongs to.
+  - name: minor
+    type: int
+    unsigned: true
+    nullable: false
+    description: |
+      Minor version number inside the major version, starting at 0 (the content declared in the `.agent` file). Unique per major version.
+  - name: status
+    type: enum
+    nullable: false
+    defaultValue: DRAFT
+    enumOptions:
+      - DRAFT
+      - ACTIVE
+      - RETIRED
+    description: |
+      Lifecycle. DRAFT: editable, not used by runs unless a battery runs it. ACTIVE: the one runs use; one per major version. RETIRED: was active; immutable, can be pinned or activated again.
+  - name: provider
+    type: varchar
+    maxLength: 64
+    nullable: false
+    description: |
+      Name of the provider adapter that answers, such as `anthropic` or `openai-compatible`.
+  - name: model
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Model id asked from the provider.
+  - name: effort
+    type: varchar
+    maxLength: 16
+    nullable: false
+    description: |
+      Reasoning effort level asked from the model, in the vocabulary of the provider adapter.
+  - name: maxTokens
+    type: int
+    unsigned: true
+    nullable: false
+    description: |
+      Maximum number of tokens the model may generate in one answer. A positive integer.
+  - name: systemPrompt
+    type: text
+    nullable: false
+    description: |
+      System instructions sent with every run of this version.
+  - name: messageTemplate
+    type: text
+    nullable: false
+    description: |
+      Handlebars template of the user message, limited to the input fields of the major version and a closed set of helpers. Values are inserted as data and never evaluated.
+  - name: descriptions
+    type: json
+    nullable: false
+    description: |
+      Descriptions of the output fields by field path, added to the schema of the major version before it is sent to the provider.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the version was created. Set automatically.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant of the last change of the version. Set automatically.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Column required by the module contract. Not used: a delete removes the row.
+additionalApis:
+  - path: tools/agent-version/create-draft
+    resolverType: mutation
+    httpMethod: post
+  - path: tools/agent-version/update-draft
+    resolverType: mutation
+    httpMethod: put
+  - path: tools/agent-version/activate
+    resolverType: mutation
+    httpMethod: post
+  - path: tools/agent-version/delete-draft
+    resolverType: mutation
+    httpMethod: delete
+  - path: tools/agent-version/export
+    resolverType: query
+    httpMethod: get
+  - path: tools/agent-version/import
+    resolverType: mutation
+    httpMethod: post
+excludedOperations:
+  - count
+  - create
+  - createBatch
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - updateById
+  - upsert

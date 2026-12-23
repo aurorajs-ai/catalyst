@@ -5,7 +5,7 @@
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - Payload type: ReportingExecuteReportInput (generated — execution by report
  *    instance, design D2). Mapped to the engine's ExecuteReportInput via the
- *    shared toExecuteReportInput() (HR-ACL-001: one explicit mapper).
+ *    shared toExecuteReportInput() (HR-ACL-002: one explicit mapper).
  *  - Return type: ReportResult (matches SDL ReportingReportResult — no Boolean!).
  *  - No `constraint` arg — SDL reportingExecuteReportReport takes only `payload`.
  *  - @Auth('reporting.catalog.access') — execute is an end-user catalog action, gated by the

@@ -74,7 +74,7 @@ paths:
   - backend/src/@app/business-partner-portal/supplier-document/**
   - backend/src/@config/bullmq/business-partner-portal-queue.module.ts
   - backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**
-  - backend/src/@app/business-partner-portal/anthropic/**
+  - backend/src/@app/business-partner-portal/agents/**
   - backend/src/@api/business-partner-portal/supplier-document/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**
 ---
@@ -748,13 +748,9 @@ El job de extracción no lee ninguna clave de key-value ni ningún umbral: la cl
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/anthropic/infrastructure/business-partner-portal-anthropic-invoice-ocr.service.ts` — `readModel()`: lee la clave en cada llamada y rechaza sin valor o sin texto; `analyze()`: negativa y respuesta cortada; el constructor falla sin la clave de API
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-resolve-anthropic-api-key.function.ts` — `businessPartnerPortalResolveAnthropicApiKey()`: lanza sin `ANTHROPIC_API_KEY`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — rechaza un tipo de documento no admitido
+- `backend/src/@app/business-partner-portal/agents/infrastructure/business-partner-portal-agent-invoice-ocr.service.ts`
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `extract()`: traduce el error agnóstico a `CONFIG_INVALID` irrecuperable; `readExtraFieldNames()`: las `key` de las definiciones activas de cabecera y línea, sin duplicados
 - `backend/src/@bridges/tools/custom-field/ports/tools-custom-field-definition-reader.port.ts` — `listActiveDefinitions()`: las definiciones activas de un `entityType`
-- `backend/src/@api/business-partner-portal/shared/types/business-partner-portal.types.ts` — `BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_ONE_MODEL`
-- `backend/src/@app/business-partner-portal/business-partner-portal.seed.ts` — siembra la clave del modelo del paso 1 con `claude-haiku-5-5`
 - `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr-invalid-request.error.ts` — error agnóstico del puerto de OCR que el adaptador lanza y el job traduce a `CONFIG_INVALID`
 
 ### Tests
@@ -764,9 +760,6 @@ El job de extracción no lee ninguna clave de key-value ni ningún umbral: la cl
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'configuration' > 'asks the OCR for the keys of the active header and position definitions, header first, without duplicates'`
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'configuration' > 'asks for no extra fields, without failing, when no definition exists (a fresh install)'`
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'configuration' > 'lets a failed definition read propagate as a retryable error, before any OCR call or write'`
-- `backend/src/@app/business-partner-portal/anthropic/infrastructure/business-partner-portal-anthropic-invoice-ocr.service.spec.ts:'analyze' > 'reads the model key on every call so a change applies to the next document'`
-- `backend/src/@app/business-partner-portal/anthropic/infrastructure/business-partner-portal-anthropic-invoice-ocr.service.spec.ts:'analyze' > 'lets a failure to read the key propagate untouched'`
-- `backend/src/@app/business-partner-portal/anthropic/infrastructure/business-partner-portal-anthropic-invoice-ocr.service.spec.ts:'construction' > 'fails closed without ANTHROPIC_API_KEY'`
 
 ### Reglas relacionadas
 
@@ -850,16 +843,16 @@ La clasificación la hace el modelo del paso 1 (BR-BPP-SUPPLIER-DOCUMENT-026) y 
 - `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts` — `supplierAddress` en la cabecera normalizada del puerto OCR (`NULL` en conjunto si no hay dirección) y `legalEntityTin` en su entrada
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `extract()`: clasifica con `isInvoice` del modelo y la comprobación de duda, entrega los motivos al creador de la factura y encadena el flujo tras confirmar; `classify()`: `NOT_INVOICE` solo con `isInvoice = false`; `readLegalEntityTin()`: lee el `tin` de la sociedad del documento antes de llamar al modelo
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-assess-extraction-doubt.function.ts` — `businessPartnerPortalAssessExtractionDoubt()`: la comprobación de duda y sus motivos
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.ts` — `classification { isInvoice, needsReview, reviewReason }` de la respuesta del modelo
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — la petición dice al modelo cuál es el `tin` de nuestra sociedad
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.ts` — `classification { isInvoice, needsReview, reviewReason }` de la respuesta del modelo
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — la petición dice al modelo cuál es el `tin` de nuestra sociedad
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-one-agent-input.function.ts`
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'values that would fail the header insert (HR-ACL-001: narrowed at the boundary)'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.spec.ts:'values that would fail the header insert (HR-ACL-002: narrowed at the boundary)'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-assess-extraction-doubt.function.spec.ts:'businessPartnerPortalAssessExtractionDoubt' > 'does not count the base repeated by an IRPF withholding row: base 1000, VAT 210, IRPF -150, total 1060'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-assess-extraction-doubt.function.spec.ts:'businessPartnerPortalAssessExtractionDoubt' > 'does not count the base repeated by an equivalence surcharge row'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-assess-extraction-doubt.function.spec.ts:'businessPartnerPortalAssessExtractionDoubt' > 'is still doubtful on a real mismatch next to a withholding row, with the tax base only'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'rejects a tax row of an unknown kind'`
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'stores a NOT_INVOICE outcome in ONE plain write and creates no invoice'`
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'lets a failed creation propagate as a retryable error: no completion, no further write'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.spec.ts:'writes the invoice entry, header, positions, taxes, breakdown and the document outcome in ONE committed transaction'`
@@ -1019,7 +1012,9 @@ El contexto del paso 2 lee el documento original de la factura y, con el `legalE
 
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.types.ts` — `legalEntityTin` en la petición del paso 2
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.ts` — lee el maestro de la sociedad del documento y rellena `legalEntityTin`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.ts` — la frase en el texto de usuario y la versión `step-two-v5`
+- `blueprint/business-partner-portal/agents/invoice-fields.agent` — la frase en el texto de usuario
+- `blueprint/business-partner-portal/agents/invoice-review.agent`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-two-agent-input.function.ts`
 
 ### Tests
 
@@ -1027,9 +1022,7 @@ El contexto del paso 2 lee el documento original de la factura y, con el `legalE
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-031)' > 'hands null when the document has no legal entity, without reading any master'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-031)' > 'hands null when the legal entity no longer exists'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-031)' > 'hands null when there is nothing to ask, without reading the document'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'gives the tax id of our own company in the user text so it is never read as the supplier'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'writes no sentence about our company without a tax id'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'doubt review' > 'bumps the prompt version when the request carries the tax id of our company'`
+- `backend/src/@app/business-partner-portal/agents/testing/provider-parity.spec.ts:'agent provider parity: business partner portal' > 'emits the frozen request of step-two/%s'`
 
 ### Reglas relacionadas
 
@@ -1065,14 +1058,12 @@ La comparación del id fiscal del cliente con los de nuestras sociedades la hace
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — la instrucción en el texto de usuario, dentro del bloque de `legalEntityTin` (desde `step-one-v7`)
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — la instrucción en el texto de usuario, dentro del bloque de `legalEntityTin`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-one-agent-input.function.ts`
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model a customer tax id different from ours is no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-032)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'does not send the needsReview instruction without the tax id of our company (BR-BPP-SUPPLIER-DOCUMENT-032)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'does not teach the model the country prefix rule (BR-BPP-SUPPLIER-DOCUMENT-032)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+- `backend/src/@app/business-partner-portal/agents/testing/provider-parity.spec.ts:'agent provider parity: business partner portal' > 'emits the frozen request of step-one/%s'`
 
 ### Reglas relacionadas
 
@@ -1111,14 +1102,12 @@ La aritmética de las cifras impresas la comprueba el código: la conversión de
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — las dos excepciones en el prompt de sistema y la versión `step-one-v8`
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — las dos excepciones en el prompt de sistema
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-one-agent-input.function.ts`
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'still asks for needsReview when the printed figures do not reconcile (BR-BPP-SUPPLIER-DOCUMENT-034)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model a rounding difference in a tax or a sum is no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-034)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model tax-inclusive lines that add up to the total are no reason for needsReview (BR-BPP-SUPPLIER-DOCUMENT-034)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+- `backend/src/@app/business-partner-portal/agents/testing/provider-parity.spec.ts:'agent provider parity: business partner portal' > 'emits the frozen request of step-one/%s'`
 
 ### Reglas relacionadas
 
@@ -1156,12 +1145,13 @@ Cuando las líneas del documento no imprimen ningún porcentaje de impuesto y el
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — la instrucción en el prompt de sistema y la versión `step-one-v9`
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — la instrucción en el prompt de sistema
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-one-agent-input.function.ts`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.ts` — la conversión de BR-BPP-SUPPLIER-DOCUMENT-033: con las cancelaciones sin porcentaje solo se convierte el alojamiento (vía 2a)
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'assigns the tax of a line that prints none by the nature of the charge (BR-BPP-SUPPLIER-DOCUMENT-035)'`
+- `backend/src/@app/business-partner-portal/agents/testing/provider-parity.spec.ts:'agent provider parity: business partner portal' > 'emits the frozen request of step-one/%s'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'charges the summary prints as exempt (Robleda Servizi 2026/000012, reduced)' > 'converts only the accommodation when the cancellations carry no percentage (path 2a)'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'charges the summary prints as exempt (Robleda Servizi 2026/000012, reduced)' > 'does not reach the exempt reading when the cancellations are read at 10 %'`
 
@@ -1204,23 +1194,21 @@ Cuando una factura imprime muchas líneas idénticas (misma descripción, cantid
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — la instrucción en el prompt de sistema y la versión `step-one-v10`
-- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-one-answer.types.ts` — `printedCount` (entero) obligatorio en cada línea del esquema
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.ts` — la expansión de cada entrada en `printedCount` líneas
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — la instrucción en el prompt de sistema
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-one-agent-input.function.ts`
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — `printedCount` (entero) obligatorio en cada línea del esquema
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.ts` — la expansión de cada entrada en `printedCount` líneas
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.ts` — la misma expansión al leer `ocrData` en el paso 2
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for one entry per distinct printed line with its printedCount (BR-BPP-SUPPLIER-DOCUMENT-036)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'requires printedCount as an integer on every line of the schema (BR-BPP-SUPPLIER-DOCUMENT-036)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'turns one entry with printedCount 3 into three equal lines, in order, without a printedCount field'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'keeps a negative entry (discount, advance or deposit) with printedCount 1 as one line'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'counts a printedCount that is %s as 1'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'rejects a printedCount that is %s'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'rejects one entry whose printedCount alone passes 2000 lines (a crafted document)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'rejects entries that together expand to 2001 lines'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'accepts exactly 2000 expanded lines'`
+- `backend/src/@app/business-partner-portal/agents/testing/provider-parity.spec.ts:'agent provider parity: business partner portal' > 'emits the frozen request of step-one/%s'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'turns one entry with printedCount 3 into three equal lines, in order, without a printedCount field'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'keeps a negative entry (discount, advance or deposit) with printedCount 1 as one line'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'counts a printedCount that is %s as 1'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'rejects one entry whose printedCount alone passes 2000 lines (a crafted document)'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'rejects entries that together expand to 2001 lines'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.spec.ts:'expands each distinct line into printedCount equal lines (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'accepts exactly 2000 expanded lines'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'turns an entry with printedCount 3 into three equal printed lines, in order'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'counts a printedCount that is %s as 1 (readings stored before v10)'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.spec.ts:'expands a grouped step 1 answer into one printed line per printed line (BR-BPP-SUPPLIER-DOCUMENT-036)' > 'returns null for a printedCount that is %s'`
@@ -1259,7 +1247,7 @@ El lector del paso 2 de las cifras impresas (`businessPartnerPortalReadPrintedIn
 ### Implementa
 
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-read-printed-invoice-figures.function.ts` — la suma antes de expandir y la constante `BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.ts` — usa la misma constante
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.ts` — usa la misma constante
 
 ### Tests
 
@@ -1302,21 +1290,13 @@ El proveedor usa la factura como una hoja en blanco y añade entradas informativ
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — la instrucción del criterio de la base imponible en el prompt de sistema y la versión `step-one-v11`
-- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-one-answer.types.ts` — las descripciones de `subtotal` y de `amount` del esquema, que también se envían al modelo
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — la instrucción del criterio de la base imponible en el prompt de sistema
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-one-agent-input.function.ts`
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — las descripciones de `subtotal` y de `amount` del esquema, que también se envían al modelo
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for an advance, deposit or payment that the printed tax base reflects as one more negative line (BR-BPP-SUPPLIER-DOCUMENT-030)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'makes the last printed base the criterion'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'leaves out an entry that only reduces the amount to pay'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'counts any base row of the tax summary, exempt rows included'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'keeps a global discount or commission as a line, whatever the tax base shows'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'says that a SUBTOTAL printed before the deduction is not the tax base'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'an advance, deposit or payment is a line only when the printed tax base reflects it (BR-BPP-SUPPLIER-DOCUMENT-038)' > 'defines the subtotal after the advance or deposit that the tax base deducts'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model in the schema that the subtotal and the amount follow the advance or deposit the tax base deducts (BR-BPP-SUPPLIER-DOCUMENT-038)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for one entry per distinct printed line with its printedCount (BR-BPP-SUPPLIER-DOCUMENT-036)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+- `backend/src/@app/business-partner-portal/agents/testing/provider-parity.spec.ts:'agent provider parity: business partner portal' > 'emits the frozen request of step-one/%s'`
 
 ### Reglas relacionadas
 
@@ -1407,9 +1387,10 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — el prompt del paso 1 (`step-one-v12`): cuadrar una línea con sus columnas, `discountAmount`, `discountPercent`, `amount` neto y la línea idéntica con los dos campos; la comisión y el anticipo deducido siguen siendo una línea negativa
-- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-one-answer.types.ts` — el esquema de la respuesta: `discountAmount` y `discountPercent` no anulables en cada línea
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.ts` — pasa los dos campos (ausente o nulo = 0) y los repite al expandir `printedCount`
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — el prompt del paso 1: cuadrar una línea con sus columnas, `discountAmount`, `discountPercent`, `amount` neto y la línea idéntica con los dos campos; la comisión y el anticipo deducido siguen siendo una línea negativa
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-one-agent-input.function.ts`
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — el esquema de la respuesta: `discountAmount` y `discountPercent` no anulables en cada línea
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.ts` — pasa los dos campos (ausente o nulo = 0) y los repite al expandir `printedCount`
 - `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts` — `BusinessPartnerPortalInvoiceOcrLine` con los dos campos
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.ts` — `unitPrice` y `subtotal` brutos, `discountAmount`, `discountPercent` y `positionTotal` neto; el precio unitario que falta en una línea no convertida es el bruto / cantidad; la línea convertida escala el bruto con el factor del neto
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts` — la posición guarda `discountAmount` y `discountPercent` de las columnas
@@ -1418,19 +1399,10 @@ La petición del paso 1 ordena al modelo leer un descuento o una comisión globa
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks every line for a non-nullable discountAmount and discountPercent (BR-BPP-SUPPLIER-DOCUMENT-039)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'teaches the model to reconcile one line with its columns to find price, discount and calculation base (BR-BPP-SUPPLIER-DOCUMENT-039)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'includes both discount fields in the identical-line definition (BR-BPP-SUPPLIER-DOCUMENT-039)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'names no vendor column and carries no figure of a real invoice (BR-BPP-SUPPLIER-DOCUMENT-039)'`
+- `backend/src/@app/business-partner-portal/agents/testing/provider-parity.spec.ts:'agent provider parity: business partner portal' > 'emits the frozen request of step-one/%s'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'a line with a printed discount (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'rounds the discount amount and percentage the model computed to the scale of their columns'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'tells the model to fill discountPercent and compute discountAmount from a printed percentage (BR-BPP-SUPPLIER-DOCUMENT-039)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'asks for a global commission or discount as a negative line with its own tax'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'keeps the union-typed parameters of the schema within the limit of the API'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'passes discountAmount and discountPercent to the OCR line'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'reads an absent or null discount as 0'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'expands a printed line with its discount into equal lines that all keep it'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.spec.ts:'carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'rejects a discount that is not a number'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.spec.ts:'carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'passes discountAmount and discountPercent to the OCR line'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.spec.ts:'carries the discount printed on a line (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'expands a printed line with its discount into equal lines that all keep it'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'a line with a printed discount (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'keeps the gross price and the printed commission on a line left as read'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'a line with a printed discount (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'keeps the printed percentage beside the discount amount'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-line-amount-columns.function.spec.ts:'a line with a printed discount (BR-BPP-SUPPLIER-DOCUMENT-039)' > 'adds the discount back to the printed amount when the line has no quantity or unit price'`
@@ -1675,17 +1647,13 @@ La regla BR-BPP-SUPPLIER-DOCUMENT-038 decide si un anticipo, un depósito o un p
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.ts` — la instrucción de la última base impresa, de la comprobación con el total anterior y del importe a pagar en el prompt de sistema, y la versión `step-one-v14`
-- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-one-answer.types.ts` — las descripciones de `subtotal` y de `amount` del esquema (la última base impresa), que también se envían al modelo
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — la instrucción de la última base impresa, de la comprobación con el total anterior y del importe a pagar en el prompt de sistema
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-one-agent-input.function.ts`
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — las descripciones de `subtotal` y de `amount` del esquema (la última base impresa), que también se envían al modelo
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'the last printed base and the amount to pay decide an advance or deposit (BR-BPP-SUPPLIER-DOCUMENT-044)' > 'gives the last printed base the most weight when the invoice prints several'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'the last printed base and the amount to pay decide an advance or deposit (BR-BPP-SUPPLIER-DOCUMENT-044)' > 'makes a deducted entry a line when an earlier printed total minus it gives the final total, tax-included with tax-included'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'the last printed base and the amount to pay decide an advance or deposit (BR-BPP-SUPPLIER-DOCUMENT-044)' > 'says the amount to pay or balance due is not the final total'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'the last printed base and the amount to pay decide an advance or deposit (BR-BPP-SUPPLIER-DOCUMENT-044)' > 'leaves out an entry that only the amount to pay subtracts, even when the total minus it equals the amount to pay'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'the last printed base and the amount to pay decide an advance or deposit (BR-BPP-SUPPLIER-DOCUMENT-044)' > 'no longer reads any printed base row as the criterion'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-one-request.function.spec.ts:'pins the prompt version recorded in every reading'`
+- `backend/src/@app/business-partner-portal/agents/testing/provider-parity.spec.ts:'agent provider parity: business partner portal' > 'emits the frozen request of step-one/%s'`
 
 ### Reglas relacionadas
 

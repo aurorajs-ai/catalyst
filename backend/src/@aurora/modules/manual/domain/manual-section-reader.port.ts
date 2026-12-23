@@ -47,4 +47,10 @@ export abstract class ManualSectionReader {
    * Unknown ids and ids the principal's permissions do not allow are dropped, never reported.
    */
   abstract read(input: ManualSectionReadInput): Promise<ManualReadSection[]>;
+
+  /**
+   * Every permission the manual of `lang` declares, once each: what a reading of the whole manual
+   * with no principal holds, such as the preparation of a test case of the assistant.
+   */
+  abstract permissions(lang: string): string[];
 }

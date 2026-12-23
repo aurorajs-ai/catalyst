@@ -1,4 +1,49 @@
 import {
+  ToolsAgentActivationHandlers,
+  ToolsAgentActivationServices,
+  ToolsDrizzleAgentActivationRepository,
+} from './agent-activation/index.js';
+import {
+  ToolsAgentBatteryResultHandlers,
+  ToolsAgentBatteryResultServices,
+  ToolsDrizzleAgentBatteryResultRepository,
+} from './agent-battery-result/index.js';
+import {
+  ToolsAgentBatteryRunHandlers,
+  ToolsAgentBatteryRunServices,
+  ToolsDrizzleAgentBatteryRunRepository,
+} from './agent-battery-run/index.js';
+import {
+  ToolsAgentCaseHandlers,
+  ToolsAgentCaseServices,
+  ToolsDrizzleAgentCaseRepository,
+} from './agent-case/index.js';
+import {
+  ToolsAgentCorrectionHandlers,
+  ToolsAgentCorrectionServices,
+  ToolsDrizzleAgentCorrectionRepository,
+} from './agent-correction/index.js';
+import {
+  ToolsAgentMajorHandlers,
+  ToolsAgentMajorServices,
+  ToolsDrizzleAgentMajorRepository,
+} from './agent-major/index.js';
+import {
+  ToolsAgentRunHandlers,
+  ToolsAgentRunServices,
+  ToolsDrizzleAgentRunRepository,
+} from './agent-run/index.js';
+import {
+  ToolsAgentVersionHandlers,
+  ToolsAgentVersionServices,
+  ToolsDrizzleAgentVersionRepository,
+} from './agent-version/index.js';
+import {
+  ToolsAgentHandlers,
+  ToolsAgentServices,
+  ToolsDrizzleAgentRepository,
+} from './agent/index.js';
+import {
   ToolsAssistantConversationHandlers,
   ToolsAssistantConversationServices,
   ToolsDrizzleAssistantConversationRepository,
@@ -82,6 +127,15 @@ export const ToolsHandlers = [
   ...ToolsAssistantConversationHandlers,
   ...ToolsFileStorageHandlers,
   ...ToolsTableViewHandlers,
+  ...ToolsAgentHandlers,
+  ...ToolsAgentMajorHandlers,
+  ...ToolsAgentVersionHandlers,
+  ...ToolsAgentRunHandlers,
+  ...ToolsAgentCaseHandlers,
+  ...ToolsAgentBatteryRunHandlers,
+  ...ToolsAgentActivationHandlers,
+  ...ToolsAgentCorrectionHandlers,
+  ...ToolsAgentBatteryResultHandlers,
 ];
 export const ToolsServices = [
   ...ToolsKeyValueServices,
@@ -97,6 +151,15 @@ export const ToolsServices = [
   ...ToolsAssistantConversationServices,
   ...ToolsFileStorageServices,
   ...ToolsTableViewServices,
+  ...ToolsAgentServices,
+  ...ToolsAgentMajorServices,
+  ...ToolsAgentVersionServices,
+  ...ToolsAgentRunServices,
+  ...ToolsAgentCaseServices,
+  ...ToolsAgentBatteryRunServices,
+  ...ToolsAgentActivationServices,
+  ...ToolsAgentCorrectionServices,
+  ...ToolsAgentBatteryResultServices,
 ];
 export const ToolsRepositories = [
   ToolsDrizzleKeyValueRepository,
@@ -112,4 +175,13 @@ export const ToolsRepositories = [
   ToolsDrizzleAssistantConversationRepository,
   ToolsDrizzleFileStorageRepository,
   ToolsDrizzleTableViewRepository,
+  ToolsDrizzleAgentRepository,
+  ToolsDrizzleAgentMajorRepository,
+  ToolsDrizzleAgentVersionRepository,
+  ToolsDrizzleAgentRunRepository,
+  ToolsDrizzleAgentCaseRepository,
+  ToolsDrizzleAgentBatteryRunRepository,
+  ToolsDrizzleAgentActivationRepository,
+  ToolsDrizzleAgentCorrectionRepository,
+  ToolsDrizzleAgentBatteryResultRepository,
 ];

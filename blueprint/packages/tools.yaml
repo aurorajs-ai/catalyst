@@ -15,6 +15,15 @@ backend:
       - data-change
       - http-communication
     tools:
+      - agent
+      - agent-activation
+      - agent-battery-result
+      - agent-battery-run
+      - agent-case
+      - agent-correction
+      - agent-major
+      - agent-run
+      - agent-version
       - assistant-conversation
       - assistant-usage
       - assistant-usage-policy
@@ -52,6 +61,10 @@ backend:
         token: { name: TOOLS_MAILBOX_SENDER, from: '@bridges/tools/mailbox/index.js' }
       - name: tools-file-storage-writer
         token: { name: TOOLS_FILE_STORAGE_WRITER, from: '@bridges/tools/file-storage/index.js' }
+      - name: tools-agent-registrar
+        token: { name: TOOLS_AGENT_REGISTRAR, from: '@bridges/tools/agent/index.js' }
+      - name: tools-agent-runner
+        token: { name: TOOLS_AGENT_RUNNER, from: '@bridges/tools/agent/index.js' }
       - name: auditing-data-change-writer
         token: { name: AuditingWriter, from: '@aurorajs.dev/core-back' }
       - name: auditing-http-monitor
@@ -63,6 +76,7 @@ backend:
     - src/@app/tools
     - src/@bridges/auditing
     - src/@bridges/tools
+    - src/@config/tools-agent
     - src/@config/tools-assistant
     - src/@bridges/providers/auditing-data-change-writer.bridge.ts
     - src/@bridges/providers/auditing-http-monitor.bridge.ts
@@ -75,9 +89,12 @@ backend:
     - src/@bridges/providers/tools-mailbox-inbound.bridge.ts
     - src/@bridges/providers/tools-mailbox-sender.bridge.ts
     - src/@bridges/providers/tools-file-storage-writer.bridge.ts
+    - src/@bridges/providers/tools-agent-registrar.bridge.ts
+    - src/@bridges/providers/tools-agent-runner.bridge.ts
     - test/acceptance/auditing
     - test/acceptance/tools
     - src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql
+    - src/database/migrations/0009_move_assistant_model_and_cap_to_agent.sql
 frontend:
   routes: [tools, auditing]
   navigation: { navMain: [tools, auditing] }

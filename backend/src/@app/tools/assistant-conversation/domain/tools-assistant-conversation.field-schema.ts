@@ -91,6 +91,12 @@ export const ToolsAssistantConversationFieldSchema: FieldSchema[] = [
     maxLength: 255,
   },
   {
+    name: 'agentVersion',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 16,
+  },
+  {
     name: 'modelHosting',
     type: 'enum',
     nullable: true,

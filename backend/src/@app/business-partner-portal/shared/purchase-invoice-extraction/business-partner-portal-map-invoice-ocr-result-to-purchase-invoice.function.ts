@@ -11,6 +11,7 @@ import type {
 import type { BusinessPartnerPortalExtractionStepTwoRecordedRuns } from '../extraction-step-two/business-partner-portal-extraction-step-two-values.types.js';
 import type {
   BusinessPartnerPortalInvoiceOcrExtraField,
+  BusinessPartnerPortalInvoiceOcrReading,
   BusinessPartnerPortalInvoiceOcrResult,
 } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { businessPartnerPortalLineTaxAmount } from '../purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.js';
@@ -75,15 +76,13 @@ type MappedTaxBreakdown = MappedTaxBreakdowns[number];
 export type BusinessPartnerPortalExtractionReadingStep = 'STEP_ONE' | 'STEP_TWO';
 
 /**
- * One reading of a model: which step, which model answered, which prompt version asked, and the
- * fields it replaced (always empty for step 1).
+ * One reading of a model: which step, what read it and the fields it replaced (always empty for
+ * step 1). A reading stored before the agent manager names a prompt version instead of an agent.
  */
-export interface BusinessPartnerPortalExtractionReading {
+export type BusinessPartnerPortalExtractionReading = {
   step: BusinessPartnerPortalExtractionReadingStep;
-  model: string;
-  promptVersion: string;
   replacedFields: string[];
-}
+} & (BusinessPartnerPortalInvoiceOcrReading | { model: string; promptVersion: string });
 
 /**
  * What the pipeline stored in `purchase-invoice-header.extractedData`, in Aurora field names, with
@@ -201,17 +200,11 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
     legalEntityId: string | null;
     totalAmountTolerance: number;
     taxRateDeduction?: BusinessPartnerPortalDeducedBreakdownTaxRate | null;
-    /**
-     * Keys of the ENCRYPTED header definitions. The snapshot is plaintext, so their extra fields
-     * are not copied into it (the value store encrypts them when they are saved by key).
-     */
-    encryptedFieldKeys?: readonly string[];
     /** Why the extraction found the invoice doubtful; stored in `extractedData.doubt.reasons`. */
     doubtReasons?: readonly BusinessPartnerPortalDoubtReason[];
   },
 ): BusinessPartnerPortalMappedPurchaseInvoice {
   const { header } = result;
-  const encryptedFieldKeys = context.encryptedFieldKeys ?? [];
   const address = header.supplierAddress;
 
   const headerFields: WrittenHeaderFields = {
@@ -307,15 +300,12 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         header: { ...headerFields },
         positions: snapshotPositions,
         taxBreakdowns: taxBreakdowns.map((breakdown) => ({ ...breakdown })),
-        extraFields: result.extraFields
-          .filter((extraField) => !encryptedFieldKeys.includes(extraField.name))
-          .map((extraField) => ({ ...extraField })),
+        extraFields: result.extraFields.map((extraField) => ({ ...extraField })),
         doubt: { reasons: [...(context.doubtReasons ?? [])], review: null },
         readings: [
           {
             step: 'STEP_ONE',
-            model: result.reading.model,
-            promptVersion: result.reading.promptVersion,
+            ...result.reading,
             replacedFields: [],
           },
         ],

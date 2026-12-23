@@ -78,8 +78,6 @@ jobs:
       APP_MAX_FILES_UPLOADED: 10
       OAUTH_STRATEGY: local-provider
       OAUTH_APPLICATION_CODE: aurora
-      # Placeholder: the provider only checks presence at boot; no spec calls the real API.
-      ANTHROPIC_API_KEY: ci-placeholder
       PGPASSWORD: e2e
     steps:
       - name: Checkout

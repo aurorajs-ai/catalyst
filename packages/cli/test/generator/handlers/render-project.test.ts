@@ -299,6 +299,30 @@ describe('renderProject', () => {
     });
   });
 
+  describe('agents sidecar', () => {
+    it('copies each .agent file byte-identical into blueprint/<bc>/agents/ of the rendered packages', () => {
+      const files = {
+        'tools/triage.agent': '---\nmajor: 1\n---\n# ñ\n',
+        'iam/other.agent': 'major: 1\n',
+      };
+      const catalog = loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
+
+      renderProject(
+        templatesWithFixtureSidecar(templates, tempDir, 'agents', files),
+        project(),
+        '2.1.0',
+        'demo',
+        catalog,
+        lockedNames(catalog),
+      );
+
+      expect(fs.readFileSync(project('blueprint', 'tools', 'agents', 'triage.agent'), 'utf8')).to.equal(
+        files['tools/triage.agent'],
+      );
+      expect(fs.existsSync(project('blueprint', 'iam'))).to.equal(false);
+    });
+  });
+
   describe('module definitions sidecar', () => {
     const definitions = {
       'iam/account.module.yaml': 'boundedContext: iam\nmodule: account\n# ñ\n',

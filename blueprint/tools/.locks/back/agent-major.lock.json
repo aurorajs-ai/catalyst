@@ -1,0 +1,137 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:ef10e8cc711ad74e3c7569a668ad717c9f27349d",
+      "path": "backend/src/@app/tools/tools.seed.ts"
+    },
+    {
+      "integrity": "sha1:f982800c79a40221d20a1db70008dbb18d405bac",
+      "path": "backend/src/@app/tools/agent-major/application/find/tools-find-agent-major-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:4ecd381d03086e6bc061ffd504fc48bee4fcd499",
+      "path": "backend/src/@app/tools/agent-major/application/find/tools-find-agent-major-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:e98b6b7ed89f7640b25b69077a475dcf01f182f5",
+      "path": "backend/src/@app/tools/agent-major/application/find/tools-find-agent-major.handler.ts"
+    },
+    {
+      "integrity": "sha1:5bf82dee55f90067d8139c8614279abf49a5feaa",
+      "path": "backend/src/@app/tools/agent-major/application/find/tools-find-agent-major.service.ts"
+    },
+    {
+      "integrity": "sha1:baa211ed83037c68a06800e5b66e498a3499a066",
+      "path": "backend/src/@app/tools/agent-major/application/get/tools-get-agent-majors.handler.ts"
+    },
+    {
+      "integrity": "sha1:7677056964ab3f4ab602e0ce2c15487fab607d7f",
+      "path": "backend/src/@app/tools/agent-major/application/get/tools-get-agent-majors.service.ts"
+    },
+    {
+      "integrity": "sha1:38e39974cef3a85076fcb9f88a9e6052fea4d9fa",
+      "path": "backend/src/@app/tools/agent-major/application/paginate/tools-paginate-agent-majors.handler.ts"
+    },
+    {
+      "integrity": "sha1:67ea4c6f88fd9859122bb74b5f8e8f7a7e43cc54",
+      "path": "backend/src/@app/tools/agent-major/application/paginate/tools-paginate-agent-majors.service.ts"
+    },
+    {
+      "integrity": "sha1:f436e85a1741966e0fb63a7d7e2b1ed217786df4",
+      "path": "backend/src/@app/tools/agent-major/domain/tools-agent-major.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:6cbbd4065f13737df467fc62171c14cd2d56da1d",
+      "path": "backend/src/@app/tools/agent-major/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:816467e1a24d77b2998586344d4e7b1bd7eafce5",
+      "path": "backend/src/@app/tools/agent-major/index.ts"
+    },
+    {
+      "integrity": "sha1:f02af2eefd098c794fa4ceb169175d49c12e0352",
+      "path": "backend/src/@app/tools/agent-major/infrastructure/drizzle/tools-drizzle-agent-major.repository.ts"
+    },
+    {
+      "integrity": "sha1:a03710bee7ed8637bc28a0dcc9ad7437abe82d53",
+      "path": "backend/src/@app/tools/agent-major/infrastructure/drizzle/tools-drizzle-agent-major.schema.ts"
+    },
+    {
+      "integrity": "sha1:28cad887ebf4febd8339ca93eb211490147a5832",
+      "path": "backend/src/@app/tools/index.ts"
+    },
+    {
+      "integrity": "sha1:c31d1b48419b4b54cbf0496c229403473f45d723",
+      "path": "backend/src/@api/tools/tools.module.ts"
+    },
+    {
+      "integrity": "sha1:174f15fc82c729a5db27211f74b087afa1153f47",
+      "path": "backend/src/@api/tools/agent-major/controllers/tools-find-agent-major-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:5c456b98192ddbc9c81364fdb9574f7a2f2411f4",
+      "path": "backend/src/@api/tools/agent-major/controllers/tools-find-agent-major.controller.ts"
+    },
+    {
+      "integrity": "sha1:4bdb0af2826003a6e24e3758d9f0cc0907103910",
+      "path": "backend/src/@api/tools/agent-major/controllers/tools-get-agent-majors.controller.ts"
+    },
+    {
+      "integrity": "sha1:18bfcb5c338395b24c000176ad0215adade52d3e",
+      "path": "backend/src/@api/tools/agent-major/controllers/tools-paginate-agent-majors.controller.ts"
+    },
+    {
+      "integrity": "sha1:cfe77e8eef3b075afd7a655260f080bcad3d8ac3",
+      "path": "backend/src/@api/tools/agent-major/dto/tools-agent-major.dto.ts"
+    },
+    {
+      "integrity": "sha1:d292496cc6a84d8194f312807f884f35f52333d3",
+      "path": "backend/src/@api/tools/agent-major/dto/tools-update-agent-major-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:8a64e1b8bb843c48a38cab70ff1dadf0fa7ea387",
+      "path": "backend/src/@api/tools/agent-major/dto/tools-update-agent-majors.dto.ts"
+    },
+    {
+      "integrity": "sha1:23eddba22111e360e665e4f72e8f7c10f5d1b6c5",
+      "path": "backend/src/@api/tools/agent-major/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:e778ddf1da5389d5f6aa6d1c8e9989c34bc341a6",
+      "path": "backend/src/@api/tools/agent-major/graphql/tools-agent-major.graphql"
+    },
+    {
+      "integrity": "sha1:2190e174483603a70bacb585a46a5fe7f2470222",
+      "path": "backend/src/@api/tools/agent-major/index.ts"
+    },
+    {
+      "integrity": "sha1:cdf335ad05af9923038cec01c5eb799b7af295d6",
+      "path": "backend/src/@api/tools/agent-major/resolvers/tools-find-agent-major-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f55eb6b86063deeaf1ac62ee56598be9653c404e",
+      "path": "backend/src/@api/tools/agent-major/resolvers/tools-find-agent-major.resolver.ts"
+    },
+    {
+      "integrity": "sha1:98d53096ff32f1065f432b6bcf117043afc193ce",
+      "path": "backend/src/@api/tools/agent-major/resolvers/tools-get-agent-majors.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f962d9a990fbe8aff0194dd3bef097f85673999d",
+      "path": "backend/src/@api/tools/agent-major/resolvers/tools-paginate-agent-majors.resolver.ts"
+    },
+    {
+      "integrity": "sha1:783c002199792144f4f42af6409781fa77218ffc",
+      "path": "backend/src/@api/tools/agent-major/controllers/tools-check-state-agent-major.controller.ts"
+    },
+    {
+      "integrity": "sha1:d28209ad2ce81ca64c82829ce2980ef088afa9ad",
+      "path": "backend/src/@api/tools/agent-major/resolvers/tools-check-state-agent-major.resolver.ts"
+    },
+    {
+      "integrity": "sha1:60bd271276875ce71d615d4e7905d8ccca1ebe57",
+      "path": "backend/src/@app/tools/agent-major/application/check-state/tools-check-state-agent-major.handler.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

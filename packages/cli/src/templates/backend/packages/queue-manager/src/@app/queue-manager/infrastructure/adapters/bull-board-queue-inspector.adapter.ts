@@ -4,7 +4,7 @@
  *
  * Design D3: builds a BullMQAdapter per registered queue name, injecting the
  * global Redis connection options. Maps bull-board's own typings to Aurora DTOs.
- * HR-ACL-001 COMPLY: bull-board typings are mapped inside this adapter; no double-cast
+ * HR-ACL-002 COMPLY: bull-board typings are mapped inside this adapter; no double-cast
  * leaks into the public contract.
  *
  * The adapter does NOT call createBullBoard(), does NOT import @bull-board/ui or

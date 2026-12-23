@@ -255,6 +255,11 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         taxRate: taxes[0]?.percentage ?? null,
       })),
     });
+    // An ENCRYPTED field is never asked of a model, so it is settled by any answer: otherwise every
+    // reprocess would run step 2 for it again.
+    const settledFields = context.requestedFields
+      .filter(({ valueType }) => valueType === 'ENCRYPTED')
+      .map(businessPartnerPortalToAskedExtractionField);
     const reconciliation = {
       ...reconciled,
       snapshot: businessPartnerPortalRecordExtractionStepTwo({
@@ -266,6 +271,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
         taxBreakdownRemoval: removal,
         taxAmountChanges: amountOnly,
         askedFields: asked,
+        settledFields,
         reading,
         entries: reconciled.entries,
         breakdownEntries: reconciled.breakdownEntries,
@@ -283,7 +289,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
             rejected: checked.reasons,
           }
         : null,
-      isSnapshotChanged: reading !== null,
+      isSnapshotChanged: reading !== null || settledFields.length > 0,
       lineTaxWrites: [
         ...(lineTax?.isApplied ? this.lineTaxWritesOf(context, lineTax) : []),
         ...this.amountOnlyWritesOf(context, amountOnly),

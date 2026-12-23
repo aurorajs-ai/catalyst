@@ -98,7 +98,7 @@ HR are NOT enforced uniformly. A rule's enforcement level is decided by its
 
 | Level               | Which rules                                                              | How enforced                                                          |
 | ------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| **Content-blocked** | Every rule that declares a `detect` field. The authority is the index — `byId[<id>].detect` in `blueprint/harness-rules-index.json` — not a list in prose; today `HR-ACL-001` (`as unknown as`) and `HR-DOCS-001` (rule-format content in the `docs/` orientation maps) | The content-guard BLOCKS the write (exit 2). A hard VIOLATE.          |
+| **Content-blocked** | Every rule that declares a `detect` field. The authority is the index — `byId[<id>].detect` in `blueprint/harness-rules-index.json` — not a list in prose; today `HR-ACL-002` (`as unknown as`) and `HR-DOCS-001` (rule-format content in the `docs/` orientation maps) | The content-guard BLOCKS the write (exit 2). A hard VIOLATE.          |
 | **Advisory**        | Every rule WITHOUT a `detect` field (`HR-MODULES-001`, `HR-BRIDGES-002`, `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-ARTIFACTS-001`, …) | Surfaced via the skill, prompt injection, propose detection, and checkpoint messaging. The agent applies judgment. **Never auto-blocked.** |
 
 ### Why the semantic rules are advisory, not blocked by path
@@ -114,7 +114,7 @@ A path glob cannot encode intent:
 Blocking these by path would over-block normal operations (false positives). Their
 enforcement therefore stays advisory — the agent, guided by this skill and the
 injected constraints, makes the call. Only rules whose violation is **mechanically
-detectable without ambiguity** (a literal content pattern, like `HR-ACL-001`'s
+detectable without ambiguity** (a literal content pattern, like `HR-ACL-002`'s
 `as unknown as`) get blocking teeth.
 
 ### Adding a new content-blocked rule (catalog-driven)

@@ -2,7 +2,7 @@ import { CommonLang, CommonLangDirEnum, CoreLang, CoreLangDir } from '@api/graph
 
 // CommonLangDirEnum and CoreLangDir carry the same string values (LTR/RTL) but
 // are distinct generated enum types — this map is the explicit narrowing
-// between them instead of an `as` cast (HR-ACL-001).
+// between them instead of an `as` cast (HR-ACL-002).
 const COMMON_LANG_DIR_TO_CORE_LANG_DIR: Record<CommonLangDirEnum, CoreLangDir> = {
   [CommonLangDirEnum.LTR]: CoreLangDir.LTR,
   [CommonLangDirEnum.RTL]: CoreLangDir.RTL,

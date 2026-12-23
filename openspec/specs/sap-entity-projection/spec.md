@@ -53,7 +53,7 @@ event)` en cada uno de ellos con el objeto ya traído.
 El método `project(raw, event)` de cada adapter de projector SHALL usar el tipo
 canónico de `@api/graphql` (o un tipo Aurora equivalente) para el DTO de destino
 y MUST estrechar la respuesta OData mediante assertions localizadas o validación
-runtime. MUST NOT usar el patrón `as unknown as LocalType` (per HR-ACL-001,
+runtime. MUST NOT usar el patrón `as unknown as LocalType` (per HR-ACL-002,
 content-blocked).
 
 #### Scenario: ACL mapea campo OData a campo canónico del modelo Aurora

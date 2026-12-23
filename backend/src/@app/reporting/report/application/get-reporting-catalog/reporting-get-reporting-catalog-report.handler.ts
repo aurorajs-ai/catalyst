@@ -56,7 +56,7 @@ const REPORTING_READ_PERMISSION = 'reporting.catalog.access';
 // are still typed with the legacy Sequelize-shaped `QueryStatement` (no `relations`
 // key) even though the runtime already consumes the Aurora Query DSL — build a
 // properly-typed `QueryStatement` and narrow with a single direct cast at
-// the call site (HR-ACL-001 COMPLY: one-step cast, no double-cast escape hatch).
+// the call site (HR-ACL-002 COMPLY: one-step cast, no double-cast escape hatch).
 const CATALOG_CONSTRAINT = {
   relations: { category: true },
 } satisfies QueryStatement;
@@ -101,7 +101,7 @@ export class ReportingGetReportingCatalogReportHandler {
     // execute-by-id enforces (extracted to reportingIsReportVisible, design D2).
     // Returned FLAT — the catalog component groups by category and computes the
     // favorites section client-side.
-    // HR-ACL-001 COMPLY: `r` is the canonical ReportingReport (@api/graphql) —
+    // HR-ACL-002 COMPLY: `r` is the canonical ReportingReport (@api/graphql) —
     // consumed directly, untyped-escape-hatch free.
     const visibleReports = allReports.filter((r) =>
       reportingIsReportVisible(r, { id: account?.id, dTenants }),
@@ -141,7 +141,7 @@ export class ReportingGetReportingCatalogReportHandler {
     // Drizzle-backed (DrizzleCatalystRepository) and always returns plain rows —
     // that historical branch never ran and was the reason this loop needed `any`.
     //
-    // HR-ACL-001 COMPLY: ReportingCatalogReport is a DIFFERENT (read-model) type
+    // HR-ACL-002 COMPLY: ReportingCatalogReport is a DIFFERENT (read-model) type
     // from ReportingReport (drops selection/rowId/categoryId/audit fields, adds
     // resultMode/filterDescriptors — see the file header), so this is an explicit
     // field-by-field PROJECTION, not a `...r` spread asserted into shape. Two

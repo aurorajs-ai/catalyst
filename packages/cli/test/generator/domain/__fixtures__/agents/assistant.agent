@@ -1,0 +1,54 @@
+code: assistant
+major: 1
+input:
+  language: { type: text }
+  question: { type: text, stored: false }
+  history: { type: conversation, required: false, stored: false }
+output:
+  answer: { type: text, stored: false, compare: none, description: 'The answer to the user, in the requested language' }
+  coverage:
+    type: text
+    enum: [ANSWERED, PARTIAL, NOT_FOUND]
+    compare: exact
+    description: ANSWERED when the sections or the screen block answer the question, PARTIAL when they answer part of it, NOT_FOUND when they do not
+  citedSectionIds:
+    type: list
+    items: { type: text }
+    compare: containsAll
+    description: Ids of the sections the answer is based on; empty for NOT_FOUND and when the answer comes only from the screen block
+  chosenActions:
+    type: list
+    description: The offered actions that help the user; empty when none helps
+    key: [actionId]
+    items:
+      type: object
+      fields:
+        actionId: { type: text, compare: exact, description: Id of an offered action }
+        prefill:
+          type: list
+          description: Values for the prefill fields listed on that action; empty when none
+          key: [field]
+          items: &fieldValue
+            type: object
+            fields:
+              field: { type: text, compare: exact, description: 'Name of a field, as listed' }
+              value: { type: text, compare: exact, description: "One of the listed option values; 'true' or 'false' for a boolean" }
+  formWrites:
+    type: list
+    items: *fieldValue
+    key: [field]
+    description: Fields of the open form to write because the user asked in this question
+  focusFields:
+    type: list
+    items: { type: text }
+    compare: containsAll
+    description: Names of the form fields the answer explains, most relevant first
+content:
+  provider: anthropic
+  model: claude-fictitious-model
+  effort: low
+  maxTokens: 2000
+  systemPrompt: You are the help assistant of a business application.
+  messageTemplate: |
+    Language of the answer: {{language}}
+    {{question}}

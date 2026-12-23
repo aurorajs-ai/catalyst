@@ -242,7 +242,7 @@ When the existing `architecture-checkpoint.ts` `PreToolUse` hook blocks a Write 
 
 #### Scenario: Block message surfaces a content violation in one shot
 
-- **WHEN** the checkpoint blocks a NEW file under `backend/src/@app/**` (structural gate) whose to-be-written content contains a governing active rule's `detect.pattern` (e.g. `as unknown as` for `HR-ACL-001`)
+- **WHEN** the checkpoint blocks a NEW file under `backend/src/@app/**` (structural gate) whose to-be-written content contains a governing active rule's `detect.pattern` (e.g. `as unknown as` for `HR-ACL-002`)
 - **THEN** the same first block message names that rule and its `detect.message`, so the model sees the structural objection AND the content objection together (no second round-trip needed to discover the content violation)
 
 #### Scenario: No new blocks introduced
@@ -266,8 +266,8 @@ The project SHALL provide a `PreToolUse` hook (`.claude/hooks/harness-rules-cont
 
 #### Scenario: Blocks an unambiguous mechanical violation
 
-- **WHEN** a Write/Edit targeting a path governed by `HR-ACL-001` contains the substring `as unknown as`
-- **THEN** the hook exits with code 2 and the message cites `HR-ACL-001` with that rule's `detect.message`
+- **WHEN** a Write/Edit targeting a path governed by `HR-ACL-002` contains the substring `as unknown as`
+- **THEN** the hook exits with code 2 and the message cites `HR-ACL-002` with that rule's `detect.message`
 
 #### Scenario: Catalog-driven, not hardcoded
 
