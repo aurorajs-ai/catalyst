@@ -80,3 +80,21 @@ describe('ToolsAgentBatteryService.start', () => {
     ]);
   });
 });
+
+describe('ToolsAgentBatteryService.onApplicationBootstrap', () => {
+  it.each([
+    [2, [['2 agent batteries left unfinished were marked as failed']]],
+    [0, []],
+  ])('logs how many batteries it failed, when there is any: %i', async (count, expected) => {
+    const returning = async () => Array.from({ length: count }, (_, id) => ({ id }));
+    const db = { update: () => ({ set: () => ({ where: () => ({ returning }) }) }) };
+    const Service = ToolsAgentBatteryService as unknown as new (
+      db: unknown,
+    ) => ToolsAgentBatteryService;
+    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+
+    await new Service(db).onApplicationBootstrap();
+
+    expect(log.mock.calls).toEqual(expected);
+  });
+});
