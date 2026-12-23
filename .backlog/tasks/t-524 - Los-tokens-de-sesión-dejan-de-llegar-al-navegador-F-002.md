@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T17:20:35Z'
+updated_date: '2026-12-23T17:39:21Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -18,6 +18,7 @@ dependencies: []
 references:
   - openspec/changes/adopt-full-bff-browser-session
   - https://www.rfc-editor.org/rfc/rfc10017
+  - https://github.com/aurorajs-ai/catalyst/pull/24
 priority: high
 type: enhancement
 ordinal: 396001
@@ -129,4 +130,15 @@ Revisión final: dos jueces sin hallazgos; /code-review high con 7 hallazgos, 2 
 
 #7 Conversación hablada en Chrome contra pnpm dev, con ElevenLabs y Anthropic reales y tokens de acceso de 60 s: dos preguntas de la misma conversación separadas 106 s, ambas guardadas, y el servidor renovó el token de la sesión entre ellas. Repetido con audio sintético (pausas de 30 s y 75 s): respuestas con audio y sin tokens en el navegador.
 Incidencia sin reproducir: en un intento anterior la segunda pregunta no se detectó y las barras de nivel no se movieron (el navegador no recibía sonido). Causa no determinada; T-524 no cambia la captura del micrófono.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — cambio de autenticación y sesión, tier complex
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #24
 <!-- SECTION:NOTES:END -->
