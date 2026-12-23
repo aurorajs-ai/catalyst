@@ -1,9 +1,11 @@
 ---
 id: T-525
 title: El TDD depende de si cambia el comportamiento, también en las tareas Minor
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-23T08:51:30Z'
+updated_date: '2026-12-23T08:53:33Z'
 labels:
   - tier:medium
   - lane:frontier
