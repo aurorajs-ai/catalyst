@@ -4162,6 +4162,7 @@ export interface ToolsCreateAssistantConversationInput {
   inputTokens: GraphQLInt;
   outputTokens: GraphQLInt;
   model?: Nullable<GraphQLString>;
+  agentVersion?: Nullable<GraphQLString>;
   modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
   estimatedCost?: Nullable<GraphQLFloat>;
   offeredActionIds: GraphQLString[];
@@ -4185,6 +4186,7 @@ export interface ToolsUpdateAssistantConversationByIdInput {
   inputTokens?: Nullable<GraphQLInt>;
   outputTokens?: Nullable<GraphQLInt>;
   model?: Nullable<GraphQLString>;
+  agentVersion?: Nullable<GraphQLString>;
   modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
   estimatedCost?: Nullable<GraphQLFloat>;
   offeredActionIds?: Nullable<GraphQLString[]>;
@@ -4220,6 +4222,7 @@ export interface ToolsUpdateAssistantConversationsInput {
   inputTokens?: Nullable<GraphQLInt>;
   outputTokens?: Nullable<GraphQLInt>;
   model?: Nullable<GraphQLString>;
+  agentVersion?: Nullable<GraphQLString>;
   modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
   estimatedCost?: Nullable<GraphQLFloat>;
   offeredActionIds?: Nullable<GraphQLString[]>;
@@ -10189,6 +10192,7 @@ export interface ToolsAssistantConversation {
   inputTokens: GraphQLInt;
   outputTokens: GraphQLInt;
   model?: Nullable<GraphQLString>;
+  agentVersion?: Nullable<GraphQLString>;
   modelHosting?: Nullable<ToolsAssistantConversationModelHostingEnum>;
   estimatedCost?: Nullable<GraphQLFloat>;
   offeredActionIds: GraphQLString[];

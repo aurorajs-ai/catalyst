@@ -10,6 +10,7 @@ import { Test } from '@nestjs/testing';
 import {
   TOOLS_ASSISTANT_MODEL,
   ToolsAssistantModelError,
+  ToolsAssistantModelLimitError,
 } from '../../domain/tools-assistant-model.port.js';
 import {
   ASSISTANT_QUOTA_VERDICT,
@@ -20,6 +21,7 @@ import {
   MAX_ASSISTANT_SECTIONS,
   ToolsAskAssistantAssistantUsageHandler,
 } from './tools-ask-assistant-assistant-usage.handler.js';
+import { toolsAssistantErrorCode } from './tools-assistant-errors.function.js';
 
 const ACCOUNT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const ACCOUNT_USERNAME = 'maria.lopez';
@@ -149,6 +151,7 @@ const modelOutput = (overrides: Record<string, unknown> = {}) => ({
   focusFields: [],
   usage: { inputTokens: 120, outputTokens: 30 },
   model: 'claude-haiku-5-5',
+  agentVersion: '1.2',
   ...overrides,
 });
 
@@ -335,6 +338,22 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
       await ask();
 
       expect(quota.check).toHaveBeenCalledWith({ accountId: ACCOUNT_ID, roleIds: [ROLE_ID] });
+    });
+  });
+
+  describe('the monthly limit of the assistant agent', () => {
+    it('refuses with its own translated message, stores no turn and records no usage', async () => {
+      model.ask.mockRejectedValue(new ToolsAssistantModelLimitError('limit reached'));
+
+      const error = await rejection(ask());
+
+      expect(error.getStatus()).toBe(429);
+      expect(error.getResponse()).toMatchObject({
+        translation: 'tools.error.assistantAgentLimit',
+      });
+      expect(toolsAssistantErrorCode(error)).toBe('AGENT_LIMIT');
+      expect(quota.record).not.toHaveBeenCalled();
+      expect(turns.main).not.toHaveBeenCalled();
     });
   });
 
@@ -810,6 +829,7 @@ describe('ToolsAskAssistantAssistantUsageHandler', () => {
           inputTokens: 120,
           outputTokens: 30,
           model: 'claude-haiku-5-5',
+          agentVersion: '1.2',
           modelHosting: 'HOSTED',
           estimatedCost: expect.closeTo(0.000027, 10),
           offeredActionIds: ['act-1', 'act-2'],

@@ -24,6 +24,15 @@ export class ManualCatalogSectionReader extends ManualSectionReader {
     super();
   }
 
+  permissions(lang: string): string[] {
+    const declared = this.catalog
+      .get(lang)
+      .sections.flatMap((section) => [section, ...section.actions])
+      .flatMap(({ permission }) => permission ?? []);
+
+    return [...new Set(declared)];
+  }
+
   async read({
     lang,
     sectionIds,

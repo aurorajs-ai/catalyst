@@ -1,0 +1,9 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:f5656246ca73a563db2c2bd169d331c29f8bd152",
+      "path": "backend/src/@app/tools/agents/assistant.agent.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -32,6 +32,7 @@ export const toolsAssistantConversationTable = pgTable(
     inputTokens: bigint('input_tokens', { mode: 'number' }).notNull().default(0),
     outputTokens: bigint('output_tokens', { mode: 'number' }).notNull().default(0),
     model: varchar('model', { length: 255 }),
+    agentVersion: varchar('agent_version', { length: 16 }),
     modelHosting: varchar('model_hosting'),
     estimatedCost: numeric('estimated_cost', { precision: 15, scale: 8 }),
     offeredActionIds: varchar('offered_action_ids', { length: 255 }).array().notNull().default([]),

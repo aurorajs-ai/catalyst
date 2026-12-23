@@ -1,12 +1,16 @@
-import { TOOLS_ASSISTANT_ANSWER_JSON_SCHEMA } from './tools-assistant-answer.types.js';
+import { toolsBuildAgentOutputSchema } from '@app/tools/agent/shared/functions/tools-build-agent-output-schema.function.js';
+import { TOOLS_ASSISTANT_AGENT } from '@app/tools/agents/index.js';
 
-describe('TOOLS_ASSISTANT_ANSWER_JSON_SCHEMA', () => {
-  const { required, properties } = TOOLS_ASSISTANT_ANSWER_JSON_SCHEMA as {
+describe('the answer of the assistant agent, version 1.0', () => {
+  const { required, properties } = toolsBuildAgentOutputSchema(
+    TOOLS_ASSISTANT_AGENT.outputSchema,
+    TOOLS_ASSISTANT_AGENT.content.descriptions,
+  ) as {
     required: string[];
     properties: Record<string, { description: string; enum?: string[] }>;
   };
 
-  it('requires every key of the answer', () => {
+  it('requires every key of the answer, the text first', () => {
     expect(required).toEqual([
       'answer',
       'coverage',
@@ -15,6 +19,7 @@ describe('TOOLS_ASSISTANT_ANSWER_JSON_SCHEMA', () => {
       'formWrites',
       'focusFields',
     ]);
+    expect(Object.keys(properties)).toEqual(required);
   });
 
   it('limits coverage to the three values', () => {

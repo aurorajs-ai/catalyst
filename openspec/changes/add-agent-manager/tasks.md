@@ -108,16 +108,16 @@
 
 ## 8. Assistant agent
 
-- [ ] 8.1 Write `assistant` with its not stored fields and generate it; verify version `1.0` equals
+- [x] 8.1 Write `assistant` with its not stored fields and generate it; verify version `1.0` equals
       the text and voice snapshots of 1.1
-- [ ] 8.2 Write failing tests for the assistant over the runner: streaming, usage of a failed
+- [x] 8.2 Write failing tests for the assistant over the runner: streaming, usage of a failed
       answer, no conversation text in a run, the message of a reached agent limit and the version in
       the turn; verify they fail
-- [ ] 8.3 Implement the adapter and the version field of the turn, keeping the citation of
+- [x] 8.3 Implement the adapter and the version field of the turn, keeping the citation of
       BR-TOOLS-ASSISTANT-USAGE-006; verify the tests of 8.2 and the assistant suites pass
-- [ ] 8.4 Register the input preparation and convert the contract questions into loadable cases;
+- [x] 8.4 Register the input preparation and convert the contract questions into loadable cases;
       verify the battery runs them with a fake provider
-- [ ] 8.5 Adapt `test/assistant-contract` to the runner and update its README; verify the suite runs
+- [x] 8.5 Adapt `test/assistant-contract` to the runner and update its README; verify the suite runs
       with the local adapter or its key
 - [ ] 8.6 Write failing tests and implement the action of the conversations module that creates a
       case from a turn, with both permissions and no account or answer in the case, citing

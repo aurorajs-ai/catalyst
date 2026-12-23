@@ -101,6 +101,13 @@ export class ToolsUpdateAssistantConversationsDto {
   model?: string;
 
   @ApiProperty({
+    type: String,
+    description:
+      'Version of the `tools/assistant` agent that answered, as `<major>.<minor>` (for example `1.2`). Lets reviewers compare feedback before and after a version is activated. Null for turns stored before this property existed.',
+  })
+  agentVersion?: string;
+
+  @ApiProperty({
     enum: ToolsAssistantConversationModelHostingEnum,
     description:
       'Where the model that answered runs: `HOSTED`: a third-party service billed per token; `SELF_HOSTED`: a server the owners run. Read only from the `tools.assistant.models` key-value table by model id, never inferred from the adapter. Null when the model is not in the table, and for turns stored before this property existed.',

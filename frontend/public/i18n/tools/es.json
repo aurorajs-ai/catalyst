@@ -340,6 +340,7 @@
     "Voice.Error.ASSISTANT_DISABLED": "El asistente no está disponible en este momento.",
     "Voice.Error.GLOBAL_CAP": "El asistente ha alcanzado su límite mensual de uso. Inténtalo de nuevo el próximo mes.",
     "Voice.Error.ACCOUNT_LIMIT": "Has alcanzado tu límite mensual de uso del asistente. Inténtalo de nuevo el próximo mes.",
+    "Voice.Error.AGENT_LIMIT": "El asistente ha alcanzado su límite mensual de uso. Inténtalo de nuevo el próximo mes.",
     "Voice.Error.QUESTION_TOO_LONG": "La pregunta es demasiado larga. Dila en una frase más corta.",
     "Voice.Error.INVALID_INPUT": "La conversación o el idioma de la petición no es válido.",
     "Voice.Error.INVALID_SCREEN": "El contexto de pantalla de la petición no es válido.",

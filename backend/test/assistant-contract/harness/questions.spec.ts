@@ -1,24 +1,46 @@
+import { toolsCheckAgentValues } from '@app/tools/agent/shared/functions/tools-check-agent-values.function.js';
+import { toolsParseAgentCaseFile } from '@app/tools/agent/shared/functions/tools-parse-agent-case-file.function.js';
+import { TOOLS_ASSISTANT_AGENT } from '@app/tools/agents/index.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadQuestions } from './questions.js';
 
-const row = (overrides: Record<string, unknown> = {}) => ({
-  id: 'q1',
-  question: 'text',
-  expectedCoverage: 'ANSWERED',
-  expectedSectionIds: ['s1'],
-  expectedActionIds: [],
-  group: 'tune',
-  ...overrides,
+const testCase = (name: string, startingData: Record<string, unknown> = {}) => ({
+  name,
+  startingData: { question: 'text', lang: 'es', group: 'tune', ...startingData },
+  expectedValues: {
+    coverage: 'ANSWERED',
+    citedSectionIds: ['s1'],
+    chosenActions: [{ actionId: 'a1' }],
+  },
 });
 
 describe('loadQuestions', () => {
-  it('returns the questions with the group they declare', () => {
-    const questions = loadQuestions([row(), row({ id: 'q2', group: 'validate' })]);
+  it('reads each case of the file as a question of the contract', () => {
+    const outOfScope = {
+      ...testCase('q2', { group: 'validate', route: '/a/b', answerSnippet: 'snippet' }),
+      expectedValues: { coverage: 'NOT_FOUND', chosenActions: [] },
+    };
 
-    expect(questions.map(({ id, group }) => [id, group])).toEqual([
-      ['q1', 'tune'],
-      ['q2', 'validate'],
+    expect(loadQuestions({ cases: [testCase('q1'), outOfScope] })).toEqual([
+      {
+        id: 'q1',
+        question: 'text',
+        group: 'tune',
+        expectedCoverage: 'ANSWERED',
+        expectedSectionIds: ['s1'],
+        expectedActionIds: ['a1'],
+      },
+      {
+        id: 'q2',
+        question: 'text',
+        group: 'validate',
+        route: '/a/b',
+        answerSnippet: 'snippet',
+        expectedCoverage: 'NOT_FOUND',
+        expectedSectionIds: [],
+        expectedActionIds: [],
+      },
     ]);
   });
 
@@ -27,18 +49,28 @@ describe('loadQuestions', () => {
     ['unknown', 'holdout'],
     ['not a string', 1],
   ])('fails the load naming the question when the group is %s', (_label, group) => {
-    expect(() => loadQuestions([row(), row({ id: 'q2', group })])).toThrow(
+    expect(() => loadQuestions({ cases: [testCase('q1'), testCase('q2', { group })] })).toThrow(
       /Question q2.*group.*"tune".*"validate"/,
     );
   });
 });
 
 describe('questions.es.json', () => {
-  const questions = loadQuestions(
-    JSON.parse(readFileSync(join(import.meta.dirname, '..', 'questions.es.json'), 'utf8')),
-  );
+  const source = readFileSync(join(import.meta.dirname, '..', 'questions.es.json'), 'utf8');
+  const questions = loadQuestions(JSON.parse(source));
   const count = (predicate: (coverage: string) => boolean, group: string) =>
     questions.filter((q) => q.group === group && predicate(q.expectedCoverage)).length;
+
+  it('is a case file of the assistant agent that the application can load', () => {
+    const file = toolsParseAgentCaseFile(source);
+
+    expect(file).toMatchObject({ code: 'assistant', boundedContext: 'tools', major: 1 });
+    for (const { expectedValues } of file.cases) {
+      expect(() =>
+        toolsCheckAgentValues(expectedValues, TOOLS_ASSISTANT_AGENT as never),
+      ).not.toThrow();
+    }
+  });
 
   it('splits about two thirds to tune and one third to validate', () => {
     const tune = count(() => true, 'tune');

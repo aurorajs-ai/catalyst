@@ -110,6 +110,7 @@ class FakeAssistantModel implements ToolsAssistantModel {
     focusFields: [],
     usage: USAGE,
     model: 'e2e-fake-model',
+    agentVersion: '1.0',
   };
   failure: Error | null = null;
 
@@ -344,6 +345,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
       output_tokens: string | number;
       feedback: string | null;
       feedback_reason: string | null;
+      agent_version: string | null;
     }>(sql`SELECT * FROM tools_assistant_conversation WHERE id = ${id}`);
     return rows[0];
   };
@@ -560,6 +562,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
 
         const turn = await turnRow(outcome.body.turnId);
         expect(turn).toMatchObject({
+          agent_version: '1.0',
           account_id: ASKER_ID,
           coverage: 'ANSWERED',
           sent_section_ids: [SECTION_OPEN],

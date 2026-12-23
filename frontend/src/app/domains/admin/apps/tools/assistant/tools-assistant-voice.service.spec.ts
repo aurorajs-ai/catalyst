@@ -1409,6 +1409,7 @@ describe('ToolsAssistantVoiceService', () => {
       'ASSISTANT_DISABLED',
       'GLOBAL_CAP',
       'ACCOUNT_LIMIT',
+      'AGENT_LIMIT',
       'QUESTION_TOO_LONG',
       'INVALID_INPUT',
       'INVALID_SCREEN',

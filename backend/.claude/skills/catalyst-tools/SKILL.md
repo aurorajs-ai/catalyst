@@ -954,7 +954,7 @@ Present state: the voice channel of the assistant (`backend/src/@app/tools/assis
     `voice:turn` (the stored turn plus the question, and `isSpeechFailed: true` when the voice failed; always last of a completed turn), `voice:error`
     (`{ code }`) and `voice:session-ended` (above).
   - Error codes: `INVALID_PAYLOAD`, `PHRASE_INVALID`, `PHRASE_TOO_LONG`, `BUSY`, `VOICE_FAILED`, plus the ask
-    refusals `ASSISTANT_DISABLED`, `GLOBAL_CAP`, `ACCOUNT_LIMIT`, `QUESTION_TOO_LONG`, `INVALID_INPUT`,
+    refusals `ASSISTANT_DISABLED`, `GLOBAL_CAP`, `ACCOUNT_LIMIT`, `AGENT_LIMIT`, `QUESTION_TOO_LONG`, `INVALID_INPUT`,
     `INVALID_SCREEN`, `PROVIDER_FAILED`, `TURN_NOT_STORED`. A failed step ends that turn, never the session. If the
     voice fails mid-turn, the audio end is still sent and the turn is still stored and delivered with
     `isSpeechFailed: true`; no `voice:error` follows and the chat shows `VOICE_FAILED` next to the answer.
@@ -962,13 +962,13 @@ Present state: the voice channel of the assistant (`backend/src/@app/tools/assis
   `assistant-voice/domain/testing/`; every adapter spec calls it with its transport faked.
 - The `assistant-voice` barrel is never re-exported by the `tools` core barrels; provider SDKs live in
   `@app/tools/<provider>/`. Rules and what does not belong: `assistant-voice/README.md`.
-- Local profile (offline): in `@config/tools-assistant/tools-assistant.providers.ts` bind
-  `TOOLS_ASSISTANT_MODEL` to `ToolsOpenAiCompatibleAssistantModelService` (`@app/tools/openai-compatible/`),
-  `TOOLS_ASSISTANT_STT` to `ToolsSherpaSpeechToTextService` and `TOOLS_ASSISTANT_TTS` to
+- Local profile (offline): the model is the active version of the agent `tools/assistant`, so choose a
+  version with provider `openai-compatible` and effort `none` in the agent manager; for speech, in
+  `@config/tools-assistant/tools-assistant.providers.ts` bind `TOOLS_ASSISTANT_STT` to `ToolsSherpaSpeechToTextService` and `TOOLS_ASSISTANT_TTS` to
   `ToolsSherpaTextToSpeechService` (`@app/tools/sherpa/`); each port is bound on its own, so any mix with the
   cloud adapters is valid. Env vars, read on every use: `TOOLS_ASSISTANT_LOCAL_MODEL_URL`,
   `TOOLS_ASSISTANT_LOCAL_STT_MODEL_DIR`, `TOOLS_ASSISTANT_LOCAL_TTS_MODEL_DIR` (a blank one fails the call
-  naming it); the model id is the key-value `tools.assistant.model`. Measured constraints: the model request
+  naming it); the model id is the one of the version. Measured constraints: the model request
   sends `reasoning_effort: 'none'` and reads `content` only (Qwen 3.x otherwise returns it empty); set the model
   context length at load in LM Studio; the TTS adapter normalizes Spanish text first (known limit: acronyms are
   read as words); Whisper needs no `DYLD_LIBRARY_PATH` on darwin-arm64; model files stay outside the repo and

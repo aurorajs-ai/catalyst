@@ -5,11 +5,13 @@
  * by CI. Without the key it skips. See README.md.
  */
 
-import { ToolsAnthropicAssistantModelService } from '@app/tools/anthropic/index.js';
+import { TOOLS_ASSISTANT_AGENT } from '@app/tools/agents/assistant.agent.js';
+import { ToolsAssistantAgentModelService } from '@app/tools/agents/infrastructure/tools-assistant-agent-model.service.js';
+import { toolsAssistantAgentRunnerFixture } from '@app/tools/agents/testing/tools-assistant-agent-runner.fixture.js';
+import { ToolsAnthropicAgentProviderService } from '@app/tools/anthropic/index.js';
 import { MAX_ASSISTANT_SECTIONS } from '@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.js';
 import type { ToolsAssistantModel } from '@app/tools/assistant-usage/domain/index.js';
-import type { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
-import { ToolsOpenAiCompatibleAssistantModelService } from '@app/tools/openai-compatible/index.js';
+import { ToolsOpenAiCompatibleAgentProviderService } from '@app/tools/openai-compatible/index.js';
 import {
   DEFAULT_MANUAL_ASSETS_DIR,
   loadManualCatalog,
@@ -20,49 +22,38 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ablationVariants, ablationVerdict } from './harness/ablation.js';
 import { loadQuestions } from './harness/questions.js';
-import {
-  productionSystemPrompt,
-  runQuestions,
-  type RunOptions,
-  type RunResult,
-} from './harness/run.js';
+import { runQuestions, type RunOptions, type RunResult } from './harness/run.js';
 import { summarize, type Summary } from './harness/scoring.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const API_KEY = process.env.ANTHROPIC_API_KEY;
 const IS_LOCAL = process.env.CONTRACT_ADAPTER === 'openai-compatible';
-const MODEL = process.env.CONTRACT_MODEL ?? (IS_LOCAL ? '' : 'claude-haiku-5-5');
+const MODEL = process.env.CONTRACT_MODEL ?? (IS_LOCAL ? '' : TOOLS_ASSISTANT_AGENT.content.model);
 const LANG = process.env.CONTRACT_LANG ?? 'es';
 // The chat sends every candidate up to the production cap, so the main run measures that cap.
 const CANDIDATES = Number(process.env.CONTRACT_CANDIDATES ?? MAX_ASSISTANT_SECTIONS);
 const COMPARE = (process.env.CONTRACT_COMPARE ?? '3,5').split(',').map(Number);
 const IS_ABLATION = process.env.CONTRACT_ABLATE === '1';
 
-// The ablation replaces the system prompt every adapter gets from the shared builder, so it works
-// with any adapter of the port. `vi.hoisted` makes the variable available to the hoisted mock.
-const promptOverride = vi.hoisted(() => ({ system: undefined as string | undefined }));
-vi.mock('@app/tools/assistant-usage/shared/index.js', async (importOriginal) => {
-  const shared =
-    await importOriginal<typeof import('@app/tools/assistant-usage/shared/index.js')>();
-  return {
-    ...shared,
-    toolsAssistantBuildModelMessages: (
-      ...args: Parameters<typeof shared.toolsAssistantBuildModelMessages>
-    ) => ({
-      ...shared.toolsAssistantBuildModelMessages(...args),
-      ...(promptOverride.system ? { system: promptOverride.system } : {}),
-    }),
-  };
-});
-
-// The production adapter: the key (or the server URL) comes from the environment and the model id
-// from the same key-value the application reads, faked here so the suite needs no database.
-function buildAdapter(): ToolsAssistantModel {
+// The production adapter of the port over the real runner, with the database faked: version `1.0`
+// with the provider and the model of this run. The key (or the server URL) comes from the
+// environment. The ablation passes its own system prompt, as a new version of the agent would.
+function buildAdapter(systemPrompt?: string): ToolsAssistantModel {
   const httpMonitor = { createFetch: () => globalThis.fetch } as never;
-  const keyValue = { getKeyValue: async () => MODEL } as unknown as ToolsKeyValueConfigService;
-  return IS_LOCAL
-    ? new ToolsOpenAiCompatibleAssistantModelService(keyValue, httpMonitor)
-    : new ToolsAnthropicAssistantModelService(keyValue, httpMonitor);
+  const provider = IS_LOCAL
+    ? new ToolsOpenAiCompatibleAgentProviderService(httpMonitor)
+    : new ToolsAnthropicAgentProviderService(httpMonitor);
+  const { runner } = toolsAssistantAgentRunnerFixture({
+    providers: [provider],
+    content: {
+      provider: provider.name,
+      model: MODEL,
+      effort: IS_LOCAL ? 'none' : TOOLS_ASSISTANT_AGENT.content.effort,
+      ...(systemPrompt ? { systemPrompt } : {}),
+    },
+  });
+
+  return new ToolsAssistantAgentModelService(runner);
 }
 
 const percent = (value: number) => `${(value * 100).toFixed(0)}%`;
@@ -169,14 +160,16 @@ describe.skipIf(!IS_RUNNABLE)(`assistant contract (${MODEL}, ${LANG})`, () => {
   it.skipIf(!IS_ABLATION)(
     'ablates each instruction of the system prompt (CONTRACT_ABLATE=1)',
     async () => {
-      const [full, ...variants] = ablationVariants(productionSystemPrompt());
-      promptOverride.system = full.system;
-      const fullSummary = summarizeRun(await runQuestions({ ...base, candidates: CANDIDATES }));
+      const [full, ...variants] = ablationVariants(TOOLS_ASSISTANT_AGENT.content.systemPrompt);
+      const runWith = async (system: string): Promise<Summary> =>
+        summarizeRun(
+          await runQuestions({ ...base, model: buildAdapter(system), candidates: CANDIDATES }),
+        );
+      const fullSummary = await runWith(full.system);
       const rows = [{ instruction: full.label, ...row('full', fullSummary), verdict: '-' }];
 
       for (const variant of variants) {
-        promptOverride.system = variant.system;
-        const summary = summarizeRun(await runQuestions({ ...base, candidates: CANDIDATES }));
+        const summary = await runWith(variant.system);
         rows.push({
           instruction: variant.label,
           ...row('variant', summary),

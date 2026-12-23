@@ -80,6 +80,10 @@ type ToolsAssistantConversation {
   """
   model: GraphQLString
   """
+  Version of the `tools/assistant` agent that answered, as `<major>.<minor>` (for example `1.2`). Lets reviewers compare feedback before and after a version is activated. Null for turns stored before this property existed.
+  """
+  agentVersion: GraphQLString
+  """
   Where the model that answered runs: `HOSTED`: a third-party service billed per token; `SELF_HOSTED`: a server the owners run. Read only from the `tools.assistant.models` key-value table by model id, never inferred from the adapter. Null when the model is not in the table, and for turns stored before this property existed.
   """
   modelHosting: ToolsAssistantConversationModelHostingEnum
@@ -135,6 +139,7 @@ input ToolsCreateAssistantConversationInput {
   inputTokens: GraphQLInt!
   outputTokens: GraphQLInt!
   model: GraphQLString
+  agentVersion: GraphQLString
   modelHosting: ToolsAssistantConversationModelHostingEnum
   estimatedCost: GraphQLFloat
   offeredActionIds: [GraphQLString!]!
@@ -158,6 +163,7 @@ input ToolsUpdateAssistantConversationByIdInput {
   inputTokens: GraphQLInt
   outputTokens: GraphQLInt
   model: GraphQLString
+  agentVersion: GraphQLString
   modelHosting: ToolsAssistantConversationModelHostingEnum
   estimatedCost: GraphQLFloat
   offeredActionIds: [GraphQLString!]
@@ -194,6 +200,7 @@ input ToolsUpdateAssistantConversationsInput {
   inputTokens: GraphQLInt
   outputTokens: GraphQLInt
   model: GraphQLString
+  agentVersion: GraphQLString
   modelHosting: ToolsAssistantConversationModelHostingEnum
   estimatedCost: GraphQLFloat
   offeredActionIds: [GraphQLString!]

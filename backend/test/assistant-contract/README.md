@@ -9,13 +9,15 @@ reachable through `pnpm test:assistant-contract`, and the default configs only c
 ## What belongs here
 
 - `*.contract-spec.ts`: a spec that calls the real provider.
-- `questions.<lang>.json`: the questions, as data (an in-scope one carries its `answerSnippet`). A
-  new chapter or language adds rows, not code. Every row declares its `group`, `tune` or `validate`;
-  a row without a valid one fails the load. Each may carry a `route`: the path of the screen the
-  user asks from (`/tools/key-value`, `/iam/account`). The chat always sends it to `manualSearch`,
-  so the harness passes it through the production `ManualSearchHandler` and the sections of that
-  screen rank first; without it the order is plain relevance. Give every question the route of the
-  screen it would be asked from, out-of-scope ones included.
+- `questions.<lang>.json`: the questions, as the case file of the agent `tools/assistant` (see «The
+  questions are also test cases»). A new chapter or language adds cases, not code. `startingData`
+  holds `question`, `lang`, `group` (`tune` or `validate`; a case without a valid one fails the
+  load), the `answerSnippet` of an in-scope question and, optionally, a `route`: the path of the
+  screen the user asks from (`/tools/key-value`, `/iam/account`). The chat always sends it to
+  `manualSearch`, so the harness passes it through the production `ManualSearchHandler` and the
+  sections of that screen rank first; without it the order is plain relevance. Give every question
+  the route of the screen it would be asked from, out-of-scope ones included. `expectedValues` holds
+  `coverage`, `citedSectionIds` (absent for `NOT_FOUND`) and `chosenActions` (`[]` for none).
 - `harness/`: pure helpers (scoring, retrieval check, ablation variants) with a colocated
   `*.spec.ts`; those run with the normal `pnpm test`.
 
@@ -42,7 +44,7 @@ CONTRACT_ADAPTER=openai-compatible CONTRACT_MODEL=qwen/qwen3.8-27b \
 | Variable              | Default            | Meaning                                                                                       |
 | --------------------- | ------------------ | --------------------------------------------------------------------------------------------- |
 | `ANTHROPIC_API_KEY`   | none (suite skips) | Key of the provider.                                                                          |
-| `CONTRACT_MODEL`      | `claude-haiku-5-5` | Model id, as `tools.assistant.model` would hold it (required with the local adapter).         |
+| `CONTRACT_MODEL`      | the model of `1.0` | Model id of the version the run uses (required with the local adapter).                       |
 | `CONTRACT_ADAPTER`    | Anthropic          | `openai-compatible` runs the local adapter (no key; needs `TOOLS_ASSISTANT_LOCAL_MODEL_URL`). |
 | `CONTRACT_LANG`       | `es`               | Language of the manual and of `questions.<lang>.json`.                                        |
 | `CONTRACT_CANDIDATES` | `10`               | Sections sent per question in the main run and the ablation (`MAX_ASSISTANT_SECTIONS`).       |
@@ -51,12 +53,25 @@ CONTRACT_ADAPTER=openai-compatible CONTRACT_MODEL=qwen/qwen3.8-27b \
 
 Each run also writes `results/assistant-contract-<timestamp>.json` (git-ignored).
 
-The suite asks a `ToolsAssistantModel`, so any adapter of the port can run it; the spec wires the
-production Anthropic adapter (`ToolsAnthropicAssistantModelService`) with its key-value faked. The
-prompt and the parser are the shared ones (`toolsAssistantBuildModelMessages`,
-`toolsAssistantParseModelAnswer`). It does not boot the app, so quota and the database are not
-exercised. The candidates are the first hits of the manual's own search engine
-(`ManualOramaSearchEngine`). The principal is assumed to hold every permission.
+The suite asks a `ToolsAssistantModel`: the spec wires the production adapter
+(`ToolsAssistantAgentModelService`) over the real agent runner, with the database replaced by memory
+(`src/@app/tools/agents/testing/tools-assistant-agent-runner.fixture.ts`). So a run exercises the
+input of the agent, the message template, the schema and the answer validation of version `1.0` of
+`blueprint/tools/agents/assistant.agent`, with the provider adapter of `CONTRACT_ADAPTER`. It does
+not boot the app, so quota, the monthly limit of the agent and the versions of a database are not
+exercised: to judge another version of an installation, run its battery. The candidates are the
+first hits of the manual's own search engine (`ManualOramaSearchEngine`). The principal is assumed
+to hold every permission.
+
+## The questions are also test cases
+
+The same file loads in an installation with «load cases» (`toolsLoadAgentCase`), and a battery of
+the assistant agent runs it: the agent builds each input from `question`, `lang` and `route` with
+the manual of that installation and every permission. A case compares the coverage, the cited
+sections and the chosen actions, never the answer text. It differs from this suite in three ways: it
+cannot expect that a `NOT_FOUND` question cites nothing, it compares the ids as the model answered
+them (the suite first drops those that were not sent or offered), and it says nothing about
+retrieval, `answerSnippet` or `group`.
 
 ## Tuning and validation groups
 

@@ -1,4 +1,24 @@
-import { toolsAssistantBuildModelMessages } from './tools-assistant-build-model-messages.function.js';
+import { toolsBuildAgentProviderRequest } from '@app/tools/agent/shared/functions/tools-build-agent-provider-request.function.js';
+import { TOOLS_ASSISTANT_AGENT } from '@app/tools/agents/index.js';
+import { toolsToAssistantAgentInput } from '@app/tools/agents/shared/index.js';
+
+// What a provider receives from version `1.0` for a question of the assistant port.
+function toolsAssistantBuildModelMessages(question: unknown) {
+  const { input, outputSchema, notStored, content } = TOOLS_ASSISTANT_AGENT;
+  const { request } = toolsBuildAgentProviderRequest({
+    major: { inputDefinition: input, outputSchema, notStored } as never,
+    version: content as never,
+    input: toolsToAssistantAgentInput(question as never),
+    providers: [
+      { name: content.provider, capabilities: { effortLevels: [content.effort] } } as never,
+    ],
+  });
+
+  return {
+    system: request.system,
+    messages: [...request.history, { role: 'user' as const, content: request.text }],
+  };
+}
 
 const input = {
   question: 'How do I create an invoice?',
@@ -110,9 +130,9 @@ const openScreen = {
 };
 
 const userText = (request: ReturnType<typeof toolsAssistantBuildModelMessages>): string =>
-  request.messages[0].content;
+  request.messages.at(-1)!.content;
 
-describe('toolsAssistantBuildModelMessages', () => {
+describe('the message of the assistant agent, version 1.0', () => {
   const request = toolsAssistantBuildModelMessages(input);
 
   it('sends every section with its id, every offered action and the question', () => {

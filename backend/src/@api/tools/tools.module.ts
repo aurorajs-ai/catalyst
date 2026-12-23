@@ -60,6 +60,7 @@ import { FileStorageCatalogProvidersModule } from '@config/file-storage/index.js
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
 import { toolsAgentProviderBindings } from '@config/tools-agent/index.js';
 // #region AI customizations — assistant model provider and manual reader
+import { ToolsAssistantAgentRegistration } from '@app/tools/agents/infrastructure/index.js';
 import { ToolsAssistantVoiceService } from '@app/tools/assistant-voice/application/index.js';
 import { ManualModule } from '@aurora/modules/manual/index.js';
 import { toolsAssistantProviderBindings } from '@config/tools-assistant/index.js';
@@ -206,6 +207,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsAssistantConversationRetentionService,
     // #region AI customizations — assistant model provider (composition point, HR-PORTS-001)
     ...toolsAssistantProviderBindings,
+    ToolsAssistantAgentRegistration,
     ToolsAssistantVoiceService,
     ...ToolsAssistantVoiceGateways,
     // #endregion

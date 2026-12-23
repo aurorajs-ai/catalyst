@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "24b4d12e-31fe-4bc1-8437-df32a40f194c",
+  "prevIds": [
+    "ecca2e4b-4c71-498f-a07e-892fce57b4c6"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tools_assistant_conversation",
+        "agent_version"
+      ],
+      "writes": [
+        "s|col|public.tools_assistant_conversation.agent_version",
+        "n|col|public.tools_assistant_conversation.agent_version",
+        "e|col|public.tools_assistant_conversation.agent_version"
+      ],
+      "reads": [
+        "n|tbl|public.tools_assistant_conversation",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_conversation",
+        "name": "agent_version",
+        "type": "varchar(16)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

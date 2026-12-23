@@ -105,6 +105,7 @@ export class FakeAgentProvider implements ToolsAgentProvider {
 export async function bootAgentApp(
   providers: ToolsAgentProvider[],
   accounts: Record<string, string[]>,
+  overrides: { token: symbol; value: unknown }[] = [],
 ) {
   process.env.OAUTH_STRATEGY = 'local-provider';
   const keys = mkdtempSync(join(tmpdir(), 'aurora-e2e-agent-keys-'));
@@ -118,10 +119,14 @@ export async function bootAgentApp(
   writeFileSync(process.env.OAUTH_PRIVATE_KEY_PATH, privateKey);
   writeFileSync(process.env.OAUTH_PUBLIC_KEY_PATH, publicKey);
 
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(TOOLS_AGENT_PROVIDERS)
-    .useValue(providers)
-    .compile();
+  const builder = Test.createTestingModule({ imports: [AppModule] });
+  for (const { token, value } of [
+    { token: TOOLS_AGENT_PROVIDERS, value: providers },
+    ...overrides,
+  ]) {
+    builder.overrideProvider(token).useValue(value);
+  }
+  const moduleRef = await builder.compile();
   const app: INestApplication<App> = moduleRef.createNestApplication();
   await app.listen(0, '127.0.0.1');
   const db: NodePgDatabase = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
