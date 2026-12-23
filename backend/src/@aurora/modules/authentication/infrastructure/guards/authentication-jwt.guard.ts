@@ -12,7 +12,6 @@ import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import type { Request } from 'express';
-import { timingSafeEqual } from 'node:crypto';
 import { Observable } from 'rxjs';
 import { createAnonymousAccount } from '../../domain/anonymous-account.js';
 import { InvalidTokenError } from '../../domain/errors/index.js';
@@ -25,6 +24,7 @@ import {
 import { BROWSER_SESSION_RESOLVER } from '../../domain/ports/browser-session-resolver.token.js';
 import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode.js';
 import { keepSessionAccessToken } from '../strategies/access-token-extractor.js';
+import { isSameIdentityKey } from '../strategies/is-same-identity-key.js';
 import { assertBrowserSessionRequestNotForged } from './assert-browser-session-request-not-forged.js';
 import { authenticatedAccountToRequestIdentity } from './authenticated-account-to-request-identity.js';
 import { BearerOnly } from './bearer-only.decorator.js';
@@ -221,7 +221,7 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
     }
 
     const { accessToken, identityKey } = resolution.session;
-    if (!isSameKey(String(request.headers[BROWSER_SESSION_KEY_HEADER]), identityKey)) {
+    if (!isSameIdentityKey(String(request.headers[BROWSER_SESSION_KEY_HEADER]), identityKey)) {
       throw new ConflictException({
         statusCode: 409,
         error: 'session_identity_changed',
@@ -231,11 +231,4 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
     keepSessionAccessToken(request, accessToken);
     return accessToken;
   }
-}
-
-/** Constant-time: the identity key is what a forged request would have to guess. */
-function isSameKey(presented: string, key: string): boolean {
-  const received = Buffer.from(presented);
-  const expected = Buffer.from(key);
-  return received.length === expected.length && timingSafeEqual(received, expected);
 }

@@ -15,15 +15,19 @@ import { InvalidTokenError } from '@aurora/modules/authentication/domain/errors/
 import {
   HUB_SESSION_MANAGER,
   type AuthenticatedAccount,
+  type BrowserSessionRequest,
   type IHubSessionManager,
 } from '@aurora/modules/authentication/domain/ports/index.js';
 import { authenticatedAccountToRequestIdentity } from '@aurora/modules/authentication/infrastructure/guards/index.js';
 import {
   AccessTokenLivenessService,
   AudienceConfinementService,
+  BrowserSessionCredentialService,
 } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
+import { parseAllowedOrigins } from '@aurora/services/index.js';
 import { Arr, RequestContext } from '@aurorajs.dev/core-back';
 import { Inject, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   ConnectedSocket,
   MessageBody,
@@ -44,11 +48,16 @@ export interface ToolsAssistantVoiceSocket {
   handshake: {
     auth?: Record<string, unknown>;
     headers?: Record<string, unknown>;
+    /** Client IP address; a session renewal records it. */
+    address?: string;
   };
   /** Stamped by the handshake middleware: the identity every later message is re-asserted against. */
   data: {
     accountId?: string;
+    /** Set for a handshake with a token. */
     tokenId?: string;
+    /** Set for a handshake with the session cookie, which stays in `handshake.headers`. */
+    identityKey?: string;
     inFlight?: boolean;
     /** Aborts the speech of the turn in flight; absent between turns. */
     speech?: AbortController;
@@ -78,9 +87,10 @@ const ASK_PERMISSION = 'tools.assistant.ask';
 
 // Decorator options are evaluated at module load, before DI boots, so the env is read here.
 // engine.io's `cors` only sets the CORS headers of its HTTP polling responses; it never rejects a
-// WebSocket upgrade, which is the only transport the frontend uses. The socket is still safe
-// cross-origin because its only credential is the bearer token (handshake `auth` or
-// `Authorization` header): there is no cookie or other ambient credential a foreign page could ride.
+// WebSocket upgrade, which is the only transport the frontend uses. So CORS protects nothing here:
+// the session cookie is an ambient credential that a foreign page could ride, and the handshake that
+// uses it checks `Origin` itself and demands the identity key, which that page cannot read. A token
+// (handshake `auth` or `Authorization` header) is not ambient and needs neither check.
 const corsOriginEnv = process.env.APP_CORS_ORIGIN;
 const assistantVoiceCors = corsOriginEnv
   ? { origin: corsOriginEnv.split(',').map((origin) => origin.trim()), credentials: true }
@@ -103,6 +113,11 @@ type VoiceErrorCode =
 
 type ReassertVerdict =
   { account: AuthenticatedAccount } | { endedReason: 'unauthorized' | 'unavailable' };
+
+interface VerifiedAccount {
+  account: AuthenticatedAccount;
+  tokenId: string;
+}
 
 interface PhrasePayload {
   audio: Uint8Array;
@@ -133,10 +148,10 @@ function isPhrasePayload(value: unknown): value is PhrasePayload {
 /**
  * Voice edge of the help-center assistant: a phrase in, the whole turn out (transcript, audio of
  * the answer as the model streams it, the stored turn). The socket never speaks text or a turn id
- * the client sent. The handshake copies the production dashboard gateway's and adds the ask
- * permission and the channel switches. Every message re-asserts the handshake token, the permission
- * and the switches, so a revoked token, a withdrawn permission or a turned-off channel ends the
- * session on the next message.
+ * the client sent. The handshake takes a token or the cookie of a browser session, and adds the ask
+ * permission and the channel switches. Every message re-asserts that credential, the permission and
+ * the switches, so a revoked token, an ended session, another identity, a withdrawn permission or a
+ * turned-off channel ends the voice session on the next message.
  */
 @WebSocketGateway({
   namespace: '/tools-assistant-voice',
@@ -155,6 +170,8 @@ export class ToolsAssistantVoiceGateway
     private readonly hubSessionManager: IHubSessionManager,
     private readonly accessTokenLiveness: AccessTokenLivenessService,
     private readonly audienceConfinement: AudienceConfinementService,
+    private readonly browserSession: BrowserSessionCredentialService,
+    private readonly configService: ConfigService,
     private readonly keyValueConfig: ToolsKeyValueConfigService,
     private readonly voiceService: ToolsAssistantVoiceService,
   ) {}
@@ -164,20 +181,44 @@ export class ToolsAssistantVoiceGateway
    */
   afterInit(server: ToolsAssistantVoiceServer): void {
     server.use(async (socket, next) => {
-      const token = this.extractToken(socket);
-      const verified = token ? this.hubSessionManager.verifyAccessToken(token) : null;
-
-      if (!verified) {
-        this.logger.warn(`[${socket.id}] rejected: missing or invalid access token`);
+      const refuse = (cause: string): void => {
+        this.logger.warn(`[${socket.id}] rejected: ${cause}`);
         next(new Error('unauthorized'));
-        return;
+      };
+      const { auth, headers } = socket.handshake;
+      // A token sent on purpose, valid or not, is the only credential of its handshake.
+      const usesCookie =
+        auth?.token === undefined &&
+        headers?.authorization === undefined &&
+        this.browserSession.hasSessionCookie(this.sessionRequestOf(socket));
+
+      let identityKey: string | undefined;
+      if (usesCookie) {
+        const origin = headers?.origin;
+        const allowed = parseAllowedOrigins(this.configService.get<string>('APP_CORS_ORIGIN'));
+        if (typeof origin !== 'string' || !allowed.includes(origin)) {
+          return refuse('the Origin of a cookie handshake is not listed in APP_CORS_ORIGIN');
+        }
+        if (!isNonEmptyString(auth?.identityKey)) {
+          return refuse('the cookie handshake carries no identity key');
+        }
+        identityKey = auth.identityKey;
       }
 
+      let verified: VerifiedAccount;
       try {
-        // No request path and no internal secret: a handshake never qualifies for the exceptions.
-        this.audienceConfinement.assertAllowed({ audience: verified.audience });
-        const account = await this.accessTokenLiveness.assertLive(verified.jti, verified.accountId);
-        if (!Arr.intersects([ASK_PERMISSION], account.dPermissions.all)) {
+        if (identityKey) {
+          const session = await this.browserSession.authenticate(
+            this.sessionRequestOf(socket),
+            identityKey,
+            (token) => this.verifyToken(token),
+          );
+          if (!session) return refuse('the session cannot be renewed now');
+          verified = session;
+        } else {
+          verified = await this.verifyToken(this.extractToken(socket));
+        }
+        if (!Arr.intersects([ASK_PERMISSION], verified.account.dPermissions.all)) {
           this.logger.warn(`[${socket.id}] rejected: account lacks ${ASK_PERMISSION}`);
           next(new Error('forbidden'));
           return;
@@ -191,26 +232,29 @@ export class ToolsAssistantVoiceGateway
         // Fail closed: an InvalidTokenError is the expected refusal; anything else is logged
         // because it is not a client fault.
         if (error instanceof InvalidTokenError) {
-          this.logger.warn(`[${socket.id}] rejected: ${error.message}`);
-        } else {
-          this.logger.error(
-            `[${socket.id}] rejected: handshake check failed`,
-            error instanceof Error ? error.stack : String(error),
-          );
+          return refuse(error.message);
         }
+        this.logger.error(
+          `[${socket.id}] rejected: handshake check failed`,
+          error instanceof Error ? error.stack : String(error),
+        );
         next(new Error('unauthorized'));
         return;
       }
 
-      socket.data.accountId = verified.accountId;
-      socket.data.tokenId = verified.jti;
+      socket.data.accountId = verified.account.id;
+      if (identityKey) {
+        socket.data.identityKey = identityKey;
+      } else {
+        socket.data.tokenId = verified.tokenId;
+      }
       next();
     });
   }
 
   /**
    * One whole voice turn. The principal is built from the account `reassert` just loaded for the
-   * handshake token, never from the payload; the lock spans the turn, from the phrase until its
+   * handshake credential, never from the payload; the lock spans the turn, from the phrase until its
    * turn is stored or fails.
    *
    * @rule BR-TOOLS-ASSISTANT-USAGE-010
@@ -279,7 +323,7 @@ export class ToolsAssistantVoiceGateway
 
   /**
    * Common frame of every phrase: takes the per-socket lock synchronously (two messages arriving
-   * together cannot both pass), re-asserts the token and the permission, runs the step and maps
+   * together cannot both pass), re-asserts the credential and the permission, runs the step and maps
    * any failure to a code. A failed step ends that turn, never the session. The step runs inside a
    * new request context (actor = the reasserted account, one correlation id per turn).
    *
@@ -302,7 +346,7 @@ export class ToolsAssistantVoiceGateway
         return;
       }
       // One context per turn, with a correlation id generated for it. The impersonator is always
-      // `null` on this channel: the handshake keeps no `act` claim and the cached account carries
+      // `null` on this channel: the gateway keeps no `act` claim and the cached account carries
       // none (known limitation, nothing reads it yet).
       await RequestContext.run(
         {
@@ -346,20 +390,32 @@ export class ToolsAssistantVoiceGateway
   }
 
   /**
-   * The live account while the handshake token is live, the account holds the permission and the
-   * channel switches are on; otherwise why the session must end. The switches are re-read per
-   * message because the handshake alone would let a turned-off channel keep spending provider calls
-   * until the token expires.
+   * The live account while the handshake credential is live, the account holds the permission and
+   * the channel switches are on; otherwise why the voice session must end. A browser session is live
+   * while it has not ended and keeps the identity key of the handshake, whatever token it holds. The
+   * switches are re-read per message because the handshake alone would let a turned-off channel keep
+   * spending provider calls until the credential expires.
    *
    * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
   private async reassert(client: ToolsAssistantVoiceSocket): Promise<ReassertVerdict> {
-    const { accountId, tokenId } = client.data;
-    if (!accountId || !tokenId) {
-      return { endedReason: 'unauthorized' };
-    }
+    const { accountId, tokenId, identityKey } = client.data;
     try {
-      const account = await this.accessTokenLiveness.assertLive(tokenId, accountId);
+      let account: AuthenticatedAccount;
+      if (accountId && identityKey) {
+        const session = await this.browserSession.authenticate(
+          this.sessionRequestOf(client),
+          identityKey,
+          (token) => this.verifyToken(token),
+        );
+        // The session is not over, but nothing proves the permission of its account.
+        if (!session) return { endedReason: 'unavailable' };
+        account = session.account;
+      } else if (accountId && tokenId) {
+        account = await this.accessTokenLiveness.assertLive(tokenId, accountId);
+      } else {
+        return { endedReason: 'unauthorized' };
+      }
       if (!Arr.intersects([ASK_PERMISSION], account.dPermissions.all)) {
         return { endedReason: 'unauthorized' };
       }
@@ -373,6 +429,23 @@ export class ToolsAssistantVoiceGateway
       }
       return { endedReason: 'unauthorized' };
     }
+  }
+
+  /** The checks of an access token, whether the client sent it or its session holds it. */
+  private async verifyToken(token: string | null): Promise<VerifiedAccount> {
+    const verified = token ? this.hubSessionManager.verifyAccessToken(token) : null;
+    if (!verified) {
+      throw new InvalidTokenError('Missing or invalid access token.');
+    }
+    // No request path and no internal secret: a handshake never qualifies for the exceptions.
+    this.audienceConfinement.assertAllowed({ audience: verified.audience });
+    const account = await this.accessTokenLiveness.assertLive(verified.jti, verified.accountId);
+    return { account, tokenId: verified.jti };
+  }
+
+  private sessionRequestOf(client: ToolsAssistantVoiceSocket): BrowserSessionRequest {
+    const { headers, address } = client.handshake;
+    return { headers: (headers ?? {}) as BrowserSessionRequest['headers'], ip: address };
   }
 
   /**

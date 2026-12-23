@@ -56,8 +56,8 @@ failing test and shows that it fails for the expected reason. The next task make
 
 ## 7. Voice socket
 
-- [ ] 7.1 RED: gateway specs — cookie accepted, no `Origin` refused, other origin refused, wrong key refused, renewal during a conversation continues, identity change ends it, Bearer works as before
-- [ ] 7.2 Implement the handshake and the check of each message (design decision 14), with `@rule BR-TOOLS-ASSISTANT-USAGE-010`; verify 7.1 passes
+- [x] 7.1 RED: gateway specs — cookie accepted, no `Origin` refused, other origin refused, wrong key refused, renewal during a conversation continues, identity change ends it, Bearer works as before
+- [x] 7.2 Implement the handshake and the check of each message (design decision 14), with `@rule BR-TOOLS-ASSISTANT-USAGE-010`; verify 7.1 passes
 
 ## 8. Frontend
 

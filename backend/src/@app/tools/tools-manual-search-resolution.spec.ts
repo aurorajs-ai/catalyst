@@ -1,3 +1,4 @@
+import { AuthenticationJwtGuard } from '@aurora/modules/authentication/infrastructure/guards/index.js';
 import { ManualModule, ManualSearchHandler } from '@aurora/modules/manual/index.js';
 import { Inject, Injectable, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -20,7 +21,11 @@ class ConsumerModule {}
 
 describe('ManualModule export for the tools module', () => {
   it('lets a provider of another module inject ManualSearchHandler', async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [ConsumerModule] }).compile();
+    const moduleRef = await Test.createTestingModule({ imports: [ConsumerModule] })
+      // Its dependencies are global in the app, and resolution is all that this spec tests.
+      .overrideGuard(AuthenticationJwtGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     expect(moduleRef.get(SearchConsumer).search).toBeInstanceOf(ManualSearchHandler);
 

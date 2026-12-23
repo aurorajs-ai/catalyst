@@ -19,7 +19,10 @@ import {
   AuthenticationJwtGuard,
   AuthorizationPermissionsGuard,
 } from '@aurora/modules/authentication/infrastructure/guards/index.js';
-import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
+import {
+  AccessTokenLivenessService,
+  BrowserSessionCredentialService,
+} from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { NullBrowserSessionResolverAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/null-browser-session-resolver.adapter.js';
 import { RequestContextModule } from '@aurora/modules/request-context/index.js';
@@ -101,6 +104,10 @@ describe('Authentication none-mode (e2e)', () => {
       .useValue({ loadById: vi.fn() })
       // The strategy is stubbed, so the liveness service it consumes is never reached; the stub only
       // satisfies DI (ACCOUNT_LOADER and ACCESS_TOKEN_STATE_READER come from BridgesModule, not imported here).
+      .overrideProvider(BrowserSessionCredentialService)
+      .useValue({ authenticate: vi.fn() })
+      .overrideProvider(BrowserSessionCredentialService)
+      .useValue({ authenticate: vi.fn() })
       .overrideProvider(AccessTokenLivenessService)
       .useValue({ assertLive: vi.fn() })
       // Override LocalProviderAdapter to avoid CACHE_MANAGER DI in test context

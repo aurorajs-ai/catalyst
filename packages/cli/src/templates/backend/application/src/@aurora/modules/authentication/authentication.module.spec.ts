@@ -25,6 +25,7 @@ import {
   JWT_SIGNER,
 } from './domain/ports/index.js';
 import { AccessTokenLivenessService } from './infrastructure/strategies/access-token-liveness.service.js';
+import { BrowserSessionCredentialService } from './infrastructure/strategies/browser-session-credential.service.js';
 import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js';
 import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter.js';
 import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter.js';
@@ -46,8 +47,10 @@ describe('AuthenticationModule — none mode integration', () => {
       })
         .overrideProvider(ACCOUNT_LOADER)
         .useValue({ loadById: vi.fn() })
-        // Override LocalProviderAdapter and its liveness service so neither needs CACHE_MANAGER or
-        // the access-token state reader from a non-global module
+        // Override LocalProviderAdapter and the credential checks so none needs CACHE_MANAGER, the
+        // access-token state reader or the browser-session resolver from a non-global module
+        .overrideProvider(BrowserSessionCredentialService)
+        .useValue({ authenticate: vi.fn() })
         .overrideProvider(AccessTokenLivenessService)
         .useValue({ assertLive: vi.fn() })
         .overrideProvider(LocalProviderAdapter)
@@ -120,6 +123,14 @@ describe('AuthenticationModule — none mode integration', () => {
     } else {
       process.env.OAUTH_APPLICATION_CODE = previousApplicationCode;
     }
+  });
+
+  it('exports the two credential checks that the WebSocket gateways call', () => {
+    const exported = Reflect.getMetadata('exports', AuthenticationModule) as unknown[];
+
+    expect(exported).toEqual(
+      expect.arrayContaining([AccessTokenLivenessService, BrowserSessionCredentialService]),
+    );
   });
 
   it('AuthenticationModule imports only PassportModule (HR-MODGRAPH-001)', () => {
