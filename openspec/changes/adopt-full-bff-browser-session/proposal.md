@@ -82,7 +82,7 @@ None
 - BR-OAUTH-APPLICATION-003 — deroga (its last sentence states that the seeder seeds `aurora` as a public client with no secret; the successor keeps hashing, masking and comparison, and seeds `aurora` as a confidential client on an empty table; the seeder still reconciles nothing)
 - BR-OAUTH-ACCESSTOKEN-004 — extiende (exception chosen by the owner: the BFF stores the tokens of its own sessions encrypted; the rule stays for the token issuer)
 - BR-OAUTH-CREDENTIAL-005 — extiende (exception chosen by the owner: the mutation stays the only transport that returns the token, and refuses a cookie-authenticated request; the BFF starts the impersonation without returning one)
-- BR-IAM-ACCOUNT-016 — extiende (the account-wide revocation includes the browser sessions)
+- BR-IAM-ACCOUNT-016 — extiende (the account-wide revocation includes the browser sessions and the impersonation tokens that the account obtained as operator)
 - BR-OAUTH-APPLICATION-002 — mantiene
 - BR-OAUTH-ACCESSTOKEN-003 — mantiene
 - BR-OAUTH-ACCESSTOKEN-008 — mantiene
@@ -98,7 +98,7 @@ None
 - BR-IAM-ACCOUNT-007 — mantiene
 - BR-HUB-APP-018 — mantiene
 - BR-TOOLS-ASSISTANT-USAGE-010 — mantiene
-- BR-TOOLS-ASSISTANT-USAGE-012 — mantiene
+- BR-TOOLS-ASSISTANT-USAGE-012 — extiende (the account of a turn is that of the credential of the handshake: a token or the session cookie)
 
 ### Nuevas
 

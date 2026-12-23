@@ -90,7 +90,7 @@ failing test and shows that it fails for the expected reason. The next task make
 - [x] 10.4 Run the backend, frontend, CLI and packager suites, Prettier on the diff, the barrels lint, `pnpm br:validate` and `pnpm hr:validate`
 - [x] 10.5 SPEC CONFORMITY — fresh context, read-only verifier, not the implementer: classify every requirement and scenario of `specs/**` as implemented, partial or missing, with file, line and test. Checked boxes are not evidence. Every partial or missing item returns to implementation
 - [x] 10.6 `/security-review` of the diff in fresh context; fix every confirmed finding before 10.7
-- [ ] 10.7 FINAL verification in fresh context: `judgment-day` with two blind judges, verification of every severe finding, one scoped second judgment, and `/code-review high` because the diff touches `packages/`
+- [x] 10.7 FINAL verification in fresh context: `judgment-day` with two blind judges, verification of every severe finding, one scoped second judgment, and `/code-review high` because the diff touches `packages/`
 - [ ] 10.8 Tick every acceptance criterion of T-524 with its evidence before the pull request opens
 
 ## Workflow follow-up
