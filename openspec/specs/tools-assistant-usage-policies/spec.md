@@ -69,8 +69,8 @@ role; deleting the role SHALL delete its policy.
 
 The effective monthly limit of an account SHALL be the highest limit among the policies of its
 roles. Roles without a policy SHALL NOT contribute a limit. An account none of whose roles has a
-policy SHALL have no per-account limit, and only the global cap SHALL apply to it. The framework
-SHALL NOT infer a limit for a role that declares none.
+policy SHALL have no per-account limit, and only the monthly limit of the assistant agent SHALL
+apply to it. The framework SHALL NOT infer a limit for a role that declares none.
 
 #### Scenario: Several roles with policies
 
@@ -85,7 +85,7 @@ SHALL NOT infer a limit for a role that declares none.
 #### Scenario: No role has a policy
 
 - **WHEN** none of the account's roles has a policy
-- **THEN** the account has no per-account limit and only the global cap is checked
+- **THEN** the account has no per-account limit and only the limit of the assistant agent is checked
 
 ### Requirement: The usage ledger records tokens per account and calendar month
 
@@ -116,30 +116,6 @@ SHALL overwrite the other. No client payload SHALL name the account the usage is
 
 - **WHEN** the first call of a new calendar month is recorded
 - **THEN** it creates a new entry for that month and the previous month's entry is unchanged
-
-### Requirement: The quota is checked before the provider is called
-
-Before calling the provider, the assistant SHALL refuse the question without calling it when the
-account's consumption this month has reached its effective limit, or when the total consumption of
-all accounts this month has reached the global monthly token cap held in key-value. The refusal SHALL
-carry a translated message that distinguishes the account limit from the global cap. A call that
-starts below the limit SHALL be completed and recorded even if it ends above the limit; the overshoot
-is bounded by one call per concurrent request.
-
-#### Scenario: The account limit is reached
-
-- **WHEN** the account's consumption this month equals or exceeds its effective limit
-- **THEN** the question is refused with the account-limit message and no provider is called
-
-#### Scenario: The global cap is reached
-
-- **WHEN** the total consumption this month equals or exceeds the global cap
-- **THEN** the question is refused with the global-cap message and no provider is called
-
-#### Scenario: Below both limits
-
-- **WHEN** the account is below its effective limit and the total is below the global cap
-- **THEN** the provider is called and its usage is recorded
 
 ### Requirement: The ledger is never written through the public API
 
@@ -193,3 +169,27 @@ the same period writes it; entries of earlier periods stay empty.
 - **WHEN** an administrator opens the usage screen and an entry was recorded before this capability
   existed and its account has asked nothing since
 - **THEN** that entry is listed with an empty account column
+
+### Requirement: The account limit and the agent limit are checked before the provider is called
+
+Before calling the provider, the assistant SHALL refuse the question without calling it when the
+account's consumption this month has reached its effective limit, or when the assistant agent has
+reached its monthly token limit. The refusal SHALL carry a translated message that distinguishes the
+account limit from the agent limit. A call that starts below the limit SHALL be completed and
+recorded even if it ends above the limit; the overshoot is bounded by one call per concurrent
+request.
+
+#### Scenario: The account limit is reached
+
+- **WHEN** the account's consumption this month equals or exceeds its effective limit
+- **THEN** the question is refused with the account-limit message and no provider is called
+
+#### Scenario: The agent limit is reached
+
+- **WHEN** the assistant agent has reached its monthly limit
+- **THEN** the question is refused with the agent-limit message and no provider is called
+
+#### Scenario: Below both limits
+
+- **WHEN** the account is below its effective limit and the agent is below its monthly limit
+- **THEN** the provider is called and its usage is recorded
