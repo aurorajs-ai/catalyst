@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-23T08:51:30Z'
-updated_date: '2026-12-23T09:03:22Z'
+updated_date: '2026-12-23T10:07:38Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -48,14 +48,14 @@ Files to touch:
 - [x] #7 Una búsqueda de «Minor» y «TDD» en CLAUDE.md, .claude/, openspec/config.yaml y scripts/backlog/ no encuentra ningún texto que contradiga la regla
 - [x] #8 Espejo del packager regenerado con scripts/packager/publish.mjs
 - [x] #9 Procesos y reglas de negocio de harness revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #10 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #10 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -83,4 +83,6 @@ Evidencia de los criterios (commit 33234b057c):
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #16
+
+Evidencia del criterio #10: actualizada https://github.com/aurorajs-ai/docs/pull/61 (referencia del harness, en y es).
 <!-- SECTION:NOTES:END -->
