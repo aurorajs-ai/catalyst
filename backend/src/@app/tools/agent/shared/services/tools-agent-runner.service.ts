@@ -42,9 +42,17 @@ import type { ToolsAgentInputFields } from '../functions/tools-check-agent-templ
 import { toolsCompileAgentTemplate } from '../functions/tools-render-agent-template.function.js';
 import { toolsStripAgentNotStored } from '../functions/tools-strip-agent-not-stored.function.js';
 import { toolsValidateAgentAnswer } from '../functions/tools-validate-agent-answer.function.js';
+import { ToolsAgentMonthUsageService } from './tools-agent-month-usage.service.js';
+import { ToolsAgentStateService } from './tools-agent-state.service.js';
 
 type Definition = ToolsAgentDefinition<any, any>;
 type Capability = 'streaming' | 'deferred';
+
+/** What the monthly limit of a new call is read against. */
+interface AgentBudget {
+  agentId: string;
+  monthlyTokenLimit?: number | null;
+}
 
 /** The version that runs, with what is needed to record its run. */
 interface ResolvedRun {
@@ -76,6 +84,8 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
     private readonly majorRepository: ToolsDrizzleAgentMajorRepository,
     private readonly versionRepository: ToolsDrizzleAgentVersionRepository,
     private readonly runRepository: ToolsDrizzleAgentRunRepository,
+    private readonly stateService: ToolsAgentStateService,
+    private readonly monthUsageService: ToolsAgentMonthUsageService,
     @Inject(TOOLS_AGENT_PROVIDERS) private readonly providers: ToolsAgentProvider[],
   ) {}
 
@@ -188,7 +198,10 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
       throw toRunError(error);
     });
     if (result.status === 'PENDING') return { status: 'PENDING' };
-    if (result.status === 'FAILED') throw await this.finish(resolved, runId, result.error);
+    if (result.status === 'FAILED') {
+      await this.stateService.recordRun(resolved, result.error);
+      throw await this.finish(resolved, runId, result.error);
+    }
 
     const { answer } = result;
     const { text, model, usage } = answer;
@@ -214,6 +227,7 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
     } catch (error) {
       throw this.recordError(resolved, error, { usage, model });
     }
+    await this.stateService.recordRun(resolved);
 
     return {
       status: 'COMPLETED',
@@ -257,6 +271,7 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
   ): Promise<PreparedRun> {
     const resolved = await this.resolve(definition, options.pinnedMinor);
     const { major, version } = resolved;
+    await this.assertBelowMonthlyLimit(resolved);
     const fields = major.inputDefinition as ToolsAgentInputFields;
     toolsCheckAgentInput(input, fields);
 
@@ -298,7 +313,10 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
   }
 
   /** The active version of the major the code expects, read on each run, or the pinned one. */
-  private async resolve(definition: Definition, pinnedMinor?: number): Promise<ResolvedRun> {
+  private async resolve(
+    definition: Definition,
+    pinnedMinor?: number,
+  ): Promise<ResolvedRun & AgentBudget> {
     const { code, boundedContext } = definition;
     const agent = `${boundedContext}/${code}`;
     const row = await this.agentRepository.find({
@@ -337,7 +355,26 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
       );
     }
 
-    return { agent, major, version, isPinned };
+    const { id: agentId, monthlyTokenLimit } = row;
+
+    return { agent, agentId, monthlyTokenLimit, major, version, isPinned };
+  }
+
+  /**
+   * Refuses a new call once the month reached the limit. It reads what finished runs wrote, so
+   * calls that run at once can all pass and end above it.
+   */
+  private async assertBelowMonthlyLimit(run: ResolvedRun & AgentBudget): Promise<void> {
+    const { agent, agentId, monthlyTokenLimit: limit } = run;
+    if (limit === null || limit === undefined) return;
+
+    const spent = await this.monthUsageService.total(agentId);
+    if (spent < limit) return;
+
+    throw new ToolsAgentRunError(
+      'MONTHLY_LIMIT_REACHED',
+      `The agent ${agent} reached its monthly limit of ${limit} tokens (${spent} spent)`,
+    );
   }
 
   private async findDeferred(
@@ -407,6 +444,8 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
       output: toolsStripAgentNotStored(output, notStoredOf(prepared.major).output),
     });
 
+    await this.stateService.recordRun(prepared);
+
     return {
       output: output as TOutput,
       model,
@@ -422,6 +461,7 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
     error: ToolsAgentRunError,
     call: { durationMs?: number; isDeferred?: boolean },
   ): Promise<ToolsAgentRunError> {
+    await this.stateService.recordRun(prepared, error);
     try {
       await this.write(prepared, {
         id: uuid(),

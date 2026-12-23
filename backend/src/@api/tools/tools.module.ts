@@ -3,8 +3,10 @@
  * @source blueprint/tools
  */
 import {
+  ToolsAgentMonthUsageService,
   ToolsAgentRegistryService,
   ToolsAgentRunnerService,
+  ToolsAgentStateService,
   ToolsAgentVersionLockService,
   ToolsLoadAgentsService,
 } from '@app/tools/agent/shared/services/index.js';
@@ -238,9 +240,11 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsFileStorageWriterService,
     ToolsFileStorageWriterAdapter,
     // Agent manager (zero-leak): consumers declare their agents through the registrar adapter.
+    ToolsAgentMonthUsageService,
     ToolsAgentRegistryService,
     ToolsAgentRegistrarAdapter,
     ToolsAgentRunnerService,
+    ToolsAgentStateService,
     ToolsAgentRunnerAdapter,
     ToolsAgentVersionLockService,
     ToolsLoadAgentsService,

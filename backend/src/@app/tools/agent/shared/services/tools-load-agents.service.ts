@@ -10,6 +10,7 @@ import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { ToolsAgentRegistryService } from './tools-agent-registry.service.js';
+import { ToolsAgentStateService } from './tools-agent-state.service.js';
 
 /**
  * Writes at boot what the code declares and the database lacks. The database owns the content: a
@@ -24,6 +25,7 @@ export class ToolsLoadAgentsService implements OnApplicationBootstrap {
     private readonly majorRepository: ToolsDrizzleAgentMajorRepository,
     private readonly versionRepository: ToolsDrizzleAgentVersionRepository,
     private readonly activationRepository: ToolsDrizzleAgentActivationRepository,
+    private readonly stateService: ToolsAgentStateService,
   ) {}
 
   @WithSystemContext('tools.agent-loader')
@@ -31,17 +33,23 @@ export class ToolsLoadAgentsService implements OnApplicationBootstrap {
     const definitions = this.registry.registrations().map(({ definition }) => definition);
     if (definitions.length === 0) return;
 
+    const majorIds: string[] = [];
     await this.db.transaction(async (transaction) => {
       // Blocking: an instance that waits must then see what the other one wrote.
       await transaction.execute(sql`SELECT pg_advisory_xact_lock(hashtext('tools.agent-loader'))`);
-      for (const definition of definitions) await this.load(definition, transaction);
+      for (const definition of definitions) {
+        majorIds.push(await this.load(definition, transaction));
+      }
     });
+
+    // Not awaited: a slow provider must not delay the application.
+    void this.stateService.checkAll(majorIds);
   }
 
   private async load(
     definition: ToolsAgentDefinition<unknown, unknown>,
     transaction: unknown,
-  ): Promise<void> {
+  ): Promise<string> {
     const { code, boundedContext, major, comparators, notStored, shapeHash } = definition;
     const handlerMeta: HandlerMeta = { repositoryOptions: { transaction } };
     const write = { createOptions: { transaction } };
@@ -78,7 +86,7 @@ export class ToolsLoadAgentsService implements OnApplicationBootstrap {
           handlerMeta,
         },
       );
-      return;
+      return registered.id;
     }
 
     const majorId = uuid();
@@ -116,5 +124,7 @@ export class ToolsLoadAgentsService implements OnApplicationBootstrap {
       write,
     );
     await this.activationRepository.create({ id: uuid(), versionId }, write);
+
+    return majorId;
   }
 }

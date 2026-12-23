@@ -23,6 +23,24 @@ export function toolsAgentVersionNotFound(id: string): HttpException {
   );
 }
 
+export function toolsAgentMajorNotFound(id: string): HttpException {
+  return new NotFoundException(
+    body(404, 'agentMajorNotFound', `ToolsAgentMajor with id: ${id}, not found`, { id }),
+  );
+}
+
+export function toolsAgentNotFound(id: string): HttpException {
+  return new NotFoundException(
+    body(404, 'agentNotFound', `ToolsAgent with id: ${id}, not found`, { id }),
+  );
+}
+
+export function toolsAgentUsagePeriodInvalid(): HttpException {
+  return new BadRequestException(
+    body(400, 'agentUsagePeriodInvalid', 'The period needs a valid "from" and a later "to"'),
+  );
+}
+
 export function toolsAgentVersionNotDraft(): HttpException {
   return new ConflictException(
     body(409, 'agentVersionNotDraft', 'Only a draft can be edited or deleted'),

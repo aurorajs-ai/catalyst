@@ -6342,9 +6342,11 @@ export interface IQuery {
     constraint?: Nullable<QueryStatementInput>,
   ): Pagination | Promise<Pagination>;
   toolsGetUsageAgent(
-    query?: Nullable<QueryStatementInput>,
+    id: string,
+    from: GraphQLISODateTime,
+    to: GraphQLISODateTime,
     constraint?: Nullable<QueryStatementInput>,
-  ): Nullable<ToolsAgent>[] | Promise<Nullable<ToolsAgent>[]>;
+  ): ToolsAgentUsageFigures | Promise<ToolsAgentUsageFigures>;
   toolsFindAssistantConversation(
     query?: Nullable<QueryStatementInput>,
     constraint?: Nullable<QueryStatementInput>,
@@ -7797,9 +7799,9 @@ export interface IMutation {
     constraint?: Nullable<QueryStatementInput>,
   ): boolean | Promise<boolean>;
   toolsCheckStateAgentMajor(
-    payload: ToolsUpdateAgentMajorByIdInput,
+    id: string,
     constraint?: Nullable<QueryStatementInput>,
-  ): boolean | Promise<boolean>;
+  ): ToolsAgentMajor | Promise<ToolsAgentMajor>;
   toolsCreateDraftAgentVersion(
     payload: ToolsCreateDraftAgentVersionInput,
     constraint?: Nullable<QueryStatementInput>,
@@ -10103,6 +10105,24 @@ export interface ToolsAgent {
   createdAt?: Nullable<GraphQLISODateTime>;
   updatedAt?: Nullable<GraphQLISODateTime>;
   deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentUsageFigures {
+  versions: ToolsAgentVersionFigures[];
+  monthTokens: GraphQLFloat;
+  monthlyTokenLimit?: Nullable<GraphQLInt>;
+  isLimitReached: boolean;
+}
+
+export interface ToolsAgentVersionFigures {
+  versionId: string;
+  version: GraphQLString;
+  runs: GraphQLInt;
+  failures: GraphQLInt;
+  medianDurationMs?: Nullable<GraphQLFloat>;
+  p95DurationMs?: Nullable<GraphQLFloat>;
+  inputTokens: GraphQLFloat;
+  outputTokens: GraphQLFloat;
 }
 
 export interface ToolsAssistantConversation {

@@ -3,6 +3,7 @@ import type {
   ToolsAgentProviderAnswer,
   ToolsAgentProviderCapabilities,
   ToolsAgentProviderCheck,
+  ToolsAgentProviderCheckInput,
   ToolsAgentProviderRequest,
   ToolsAgentProviderStreamEvent,
 } from '@app/tools/agent/domain/index.js';
@@ -21,6 +22,8 @@ import OpenAI from 'openai';
 const NAME = 'openai-compatible';
 // The server of the local assistant: one variable for one server.
 const URL_ENV = 'TOOLS_ASSISTANT_LOCAL_MODEL_URL';
+// A person, or the boot, waits for the check: it gives up early and asks once.
+const CHECK_OPTIONS = { timeout: 10_000, maxRetries: 0 };
 
 @Injectable()
 export class ToolsOpenAiCompatibleAgentProviderService implements ToolsAgentProvider {
@@ -42,9 +45,42 @@ export class ToolsOpenAiCompatibleAgentProviderService implements ToolsAgentProv
     return Boolean(process.env[URL_ENV]?.trim());
   }
 
-  // Fails closed until the check of task 5.7 exists: no version may be activated unchecked.
-  async check(): Promise<ToolsAgentProviderCheck> {
-    return { ok: false, message: 'The openai-compatible check is not implemented yet' };
+  async check({
+    model,
+    effort,
+    takesDocuments,
+  }: ToolsAgentProviderCheckInput): Promise<ToolsAgentProviderCheck> {
+    if (!this.isConfigured()) {
+      return {
+        ok: false,
+        message: `The environment variable ${URL_ENV} has no value. Set it and check again`,
+      };
+    }
+    if (takesDocuments && !this.capabilities.documents) {
+      return {
+        ok: false,
+        message: `The provider "${NAME}" reads no documents and the agent takes documents`,
+      };
+    }
+    if (!this.capabilities.effortLevels.includes(effort)) {
+      return { ok: false, message: `The provider "${NAME}" has no effort "${effort}"` };
+    }
+
+    try {
+      for await (const listed of this.client().models.list(CHECK_OPTIONS)) {
+        if (listed.id === model) return { ok: true };
+      }
+
+      return { ok: false, message: `The server of ${URL_ENV} does not have the model ${model}` };
+    } catch (error) {
+      const { message } = toolsAgentProviderFailure(NAME, error);
+      const what =
+        typeof (error as { status?: unknown } | null)?.status === 'number'
+          ? 'The server did not give its model list'
+          : 'The server did not answer';
+
+      return { ok: false, message: `${what}. Check ${URL_ENV} and the server (${message})` };
+    }
   }
 
   async generate(request: ToolsAgentProviderRequest): Promise<ToolsAgentProviderAnswer> {

@@ -20,7 +20,7 @@ pnpm test:packager                           # this folder's tests
 | `backend/application.mjs` | `backend/`, without its bounded contexts | `backend/application/` |
 | `frontend/application.mjs` | `frontend/`, without its bounded contexts | `frontend/application/` |
 | `mobile/application.mjs` | `mobile/`, without its example process | `mobile/application/` |
-| `publishPackage` (`lib/package-pipeline.mjs`), once per name in `MANIFEST_PACKAGES` of `publish.mjs` (`kind: framework` only) | `blueprint/packages/<package>.yaml` | `{backend,frontend}/packages/<package>/`, `backend/{business-rules,manual,module-definitions}/<bc>/`, `frontend/navigation-i18n/<package>/` |
+| `publishPackage` (`lib/package-pipeline.mjs`), once per name in `MANIFEST_PACKAGES` of `publish.mjs` (`kind: framework` only) | `blueprint/packages/<package>.yaml` | `{backend,frontend}/packages/<package>/`, `backend/{business-rules,manual,module-definitions,agents}/<bc>/`, `frontend/navigation-i18n/<package>/` |
 
 ## The mobile template
 
@@ -85,7 +85,7 @@ A package is whatever its manifest declares, and nothing else:
 1. The manifest set is validated by the CLI's own validator (`packages/cli/src/generator/domain/package-manifest.ts`); the packager imports it instead of restating the rules.
 2. A bounded context declared by two manifests, or a declared path inside a bounded context the package does not own, stops the run naming the manifest and the path.
 3. Each declared path of each half must exist; a missing one is an error. The manifest is copied into the tree as `package.yaml`.
-4. The business rules, the manual (with the `CONTEXT.md`, `processes.yaml` and `actions.yaml` of `blueprint/<bc>/` at its root when present; `SIDECAR_ROOT_FILES` in `lib/manual-sidecar.mjs`) and the module definitions (the top-level `blueprint/<bc>/*.module.yaml`, byte-identical; `lib/module-definitions-sidecar.mjs`) of the package's own bounded contexts, and the navigation i18n fragment, are written beside the tree.
+4. The business rules, the manual (with the `CONTEXT.md`, `processes.yaml` and `actions.yaml` of `blueprint/<bc>/` at its root when present; `SIDECAR_ROOT_FILES` in `lib/manual-sidecar.mjs`), the module definitions (the top-level `blueprint/<bc>/*.module.yaml`, byte-identical; `lib/module-definitions-sidecar.mjs`) and the agent definitions (`blueprint/<bc>/agents/*.agent`, byte-identical; `lib/agents-sidecar.mjs`) of the package's own bounded contexts, and the navigation i18n fragment, are written beside the tree.
 
 ## Routing by `kind`
 
@@ -94,7 +94,7 @@ The manifest's `kind` decides the destination, and nothing defaults it:
 - `framework` goes to the CLI template mirror (`templatesRoot`, `packages/cli/src/templates/`).
 - `framework-solution` never reaches the mirror, so it never reaches the public tarball.
   `publishPackage({ name, solutionRoot })` writes it, with the same layout (`backend/packages/<name>/`
-  with `package.yaml`, `frontend/packages/<name>/`, `backend/{business-rules,manual,module-definitions}/<bc>/`,
+  with `package.yaml`, `frontend/packages/<name>/`, `backend/{business-rules,manual,module-definitions,agents}/<bc>/`,
   `frontend/navigation-i18n/<name>/`), into the `solutionRoot` the caller passes, which is the root of
   the solution's own repository. Without `solutionRoot` it fails naming the manifest and writes nothing.
   Listing a solution in `MANIFEST_PACKAGES` therefore fails the run at the source, by design.

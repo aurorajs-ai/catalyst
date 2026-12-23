@@ -1,4 +1,5 @@
-import { toolsAgentMajorTable } from '@app/tools/agent-major/index.js';
+// The file and not the module barrel: its check-state handler reaches this service back.
+import { toolsAgentMajorTable } from '@app/tools/agent-major/infrastructure/drizzle/tools-drizzle-agent-major.schema.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';

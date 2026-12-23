@@ -38,8 +38,8 @@ Cross-cutting platform capabilities offered to every other bounded context: data
   of `agent-case`. Every other change is an operation of its own.
 - **Operations.** Version: `create-draft`, `update-draft`, `activate`, `delete-draft`, `export`,
   `import`. Also `check-state` (agent-major), `get-usage` (agent), `start` (agent-battery-run),
-  `review` (agent-correction) and `load` (agent-case). The six version operations work; the handlers
-  of the others are still scaffolds.
+  `review` (agent-correction) and `load` (agent-case). The six version operations, `check-state` and
+  `get-usage` work; the handlers of the others are still scaffolds.
 - **Declaration and boot.** A bounded context declares an agent through `TOOLS_AGENT_REGISTRAR` in
   `onModuleInit`, optionally with `prepareInput` and `readDocument` for its test cases. At boot the
   loader writes a new major version with its active version `.0`, refreshes comparators and
@@ -51,9 +51,31 @@ Cross-cutting platform capabilities offered to every other bounded context: data
 - **Providers.** Adapters implement `ToolsAgentProvider` and are listed in `@config/tools-agent/`:
   `anthropic` (documents, streaming, deferred through batches, the effort levels of its SDK;
   `ANTHROPIC_API_KEY`) and `openai-compatible` (text and streaming, effort `none`;
-  `TOOLS_ASSISTANT_LOCAL_MODEL_URL`). Each variable is read on each call, never at boot. Their check
-  is not implemented and fails, so no version can be activated by a person yet; the version `.0` of
-  the boot does not need one.
+  `TOOLS_ASSISTANT_LOCAL_MODEL_URL`). Each variable is read on each call, never at boot.
+- **Check.** It asks the provider for the model (Anthropic) or the model list (OpenAI-compatible),
+  so it spends no tokens; it waits 10 seconds, never retries and never throws. Anthropic compares the
+  maximum tokens, the effort and structured outputs when the API reports them, and takes the
+  retirement date and the deprecation from it. An agent whose input has a
+  document field is refused on a model that reports no PDF support, and by the OpenAI-compatible
+  adapter, which reads no documents. Deferred support is not compared: a definition does not say
+  whether its consumer defers.
+- **State.** `state`, `stateMessage`, `checkedAt`, `modelRetiresAt` and `modelWarning` of a major
+  version describe its active version, for people: no run reads them to decide anything. They are
+  written after the boot (not awaited), after an activation, by `check-state`, and by a run of the
+  active version: ready when it ends well, in error when the provider rejects the credential, the
+  account or the model, or a variable is missing. A run writes only when the state changes. A pinned
+  run, a refused one, a network failure and an invalid answer leave it. A result of a version that is
+  no longer active is dropped. Outside `check-state`, a state that cannot be written is logged and
+  changes nothing else.
+- **Use figures.** `get-usage` returns figures only, never content: per version, the runs created from
+  `from` up to `to` (failures, median and 95th percentile of the duration, tokens), and the tokens of
+  the current month with the limit. A pending or erased run counts; a deferred run has no duration;
+  batteries are not runs.
+- **Monthly limit.** `monthlyTokenLimit` of the agent is read against the input and output tokens of
+  all its runs created in the current calendar month (UTC), whatever the version. Once reached,
+  `run`, `stream` and `submit` fail with `MONTHLY_LIMIT_REACHED` before the provider, without a run;
+  `collect` is never refused. No value means no limit and `0` refuses everything. Calls that run at
+  once can end above it. A deferred run counts in the month it was submitted.
 - **Running.** A bounded context runs an agent through `TOOLS_AGENT_RUNNER` (`run`, `stream`,
   `submit`, `collect`, `eraseRuns`). The active version is read on each call; a pinned one may be
   active or retired. Input, capabilities and version are checked before the call, and a refusal there

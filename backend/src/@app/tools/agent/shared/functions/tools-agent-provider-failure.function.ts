@@ -23,12 +23,31 @@ export function toolsAgentProviderFailure(
 
   const status = (error as { status?: unknown } | null)?.status;
   const name = error instanceof Error ? error.constructor.name : typeof error;
+  const detail = `${name}${typeof status === 'number' ? `, status ${status}` : ''}`;
+  if (isBillingProblem(error)) {
+    return new ToolsAgentRunError(
+      'REJECTED_CREDENTIAL',
+      `The ${provider} account has no credit or a billing problem (${detail})`,
+      answered,
+    );
+  }
   const code = typeof status === 'number' ? CODE_BY_STATUS[status] : undefined;
 
   return new ToolsAgentRunError(
     code ?? 'PROVIDER_FAILED',
-    `The ${provider} request failed (${name}${typeof status === 'number' ? `, status ${status}` : ''})`,
+    `The ${provider} request failed (${detail})`,
     answered,
+  );
+}
+
+// An account without credit answers 400 like a bad request, and only its text tells them apart.
+// The text is read to choose the code and goes nowhere.
+function isBillingProblem(error: unknown): boolean {
+  const { type, status, message } = (error ?? {}) as Record<string, unknown>;
+
+  return (
+    type === 'billing_error' ||
+    (status === 400 && typeof message === 'string' && /credit balance/i.test(message))
   );
 }
 

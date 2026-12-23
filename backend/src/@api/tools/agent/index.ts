@@ -3,6 +3,10 @@
  * @source blueprint/tools/agent.module.yaml
  */
 // 1 - export DTOs
+export {
+  ToolsAgentUsageFiguresDto,
+  ToolsAgentVersionFiguresDto,
+} from './dto/tools-agent-usage-figures.dto.js';
 export { ToolsAgentDto } from './dto/tools-agent.dto.js';
 export { ToolsUpdateAgentByIdDto } from './dto/tools-update-agent-by-id.dto.js';
 export { ToolsUpdateAgentsDto } from './dto/tools-update-agents.dto.js';

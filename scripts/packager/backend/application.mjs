@@ -75,6 +75,8 @@ async function copyApplication() {
       // The `tools` package ships its own composition point (`tools.mjs`); the application has no
       // assistant model to bind. The barrel export is pruned with it by `cleanCompositionFiles()`.
       '!src/@config/tools-assistant/**',
+      // Likewise the agent adapters: only `ToolsModule` reads them, and `@config/index.ts` does not.
+      '!src/@config/tools-agent/**',
     ],
     { cwd: 'backend', dot: true },
   );

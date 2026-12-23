@@ -10,6 +10,7 @@ import { ToolsDrizzleAgentVersionRepository } from '@app/tools/agent-version/ind
 import { ToolsDrizzleAgentRepository } from '@app/tools/agent/index.js';
 import {
   ToolsAgentRegistryService,
+  ToolsAgentStateService,
   ToolsLoadAgentsService,
 } from '@app/tools/agent/shared/services/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
@@ -78,6 +79,7 @@ describe('tools agent loader (e2e)', () => {
         get(ToolsDrizzleAgentMajorRepository),
         get(ToolsDrizzleAgentVersionRepository),
         get(ToolsDrizzleAgentActivationRepository),
+        get(ToolsAgentStateService),
       );
       return { load: () => loader.onApplicationBootstrap() };
     };

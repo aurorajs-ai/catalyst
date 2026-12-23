@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
+  AGENTS_SOURCE_GLOB,
   BUSINESS_RULES_SOURCE_GLOB,
   MANUAL_SOURCE_GLOB,
   MODULE_DEFINITIONS_SOURCE_GLOB,
@@ -80,6 +81,16 @@ describe('the drift-check workflow covers the module-definitions sidecar', () =>
       extractWorkflowPaths().includes(MODULE_DEFINITIONS_SOURCE_GLOB),
       `the module-definitions sidecar is built from ${MODULE_DEFINITIONS_SOURCE_GLOB}, but the ` +
         "workflow's paths: filter does not list it",
+    );
+  });
+});
+
+describe('the drift-check workflow covers the agents sidecar', () => {
+  it('lists AGENTS_SOURCE_GLOB in paths:, so a PR that changes only an .agent file runs the check', () => {
+    assert.ok(
+      extractWorkflowPaths().includes(AGENTS_SOURCE_GLOB),
+      `the agents sidecar is built from ${AGENTS_SOURCE_GLOB}, but the workflow's paths: filter ` +
+        'does not list it',
     );
   });
 });

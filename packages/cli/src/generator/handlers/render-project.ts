@@ -61,6 +61,8 @@ const SIDECARS: readonly Sidecar[] = [
   // `blueprint/<bc>/*.module.yaml` (`scripts/packager/lib/module-definitions-sidecar.mjs`): the generator reads
   // a relation target's YAML even when the target belongs to an installed package.
   { destination: '.', folder: 'module-definitions', rootFiles: new Set() },
+  // `blueprint/<bc>/agents/*.agent` (`scripts/packager/lib/agents-sidecar.mjs`).
+  { destination: 'agents', folder: 'agents', rootFiles: new Set() },
 ];
 
 /** The sidecars of the package's own bounded contexts, under `blueprint/<bc>/`. */

@@ -4,6 +4,7 @@ import type {
   ToolsAgentProviderAnswer,
   ToolsAgentProviderCapabilities,
   ToolsAgentProviderCheck,
+  ToolsAgentProviderCheckInput,
   ToolsAgentProviderDeferredResult,
   ToolsAgentProviderRequest,
   ToolsAgentProviderStreamEvent,
@@ -16,12 +17,25 @@ import {
   AUDITING_HTTP_MONITOR,
   type HttpMonitor,
 } from '@bridges/auditing/http-communication/index.js';
-import { ToolsAgentRunError, type ToolsAgentUsage } from '@bridges/tools/agent/index.js';
+import {
+  ToolsAgentRunError,
+  type ToolsAgentRunErrorCode,
+  type ToolsAgentUsage,
+} from '@bridges/tools/agent/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 
 const NAME = 'anthropic';
 const API_KEY_ENV = 'ANTHROPIC_API_KEY';
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+// A person, or the boot, waits for the check: it gives up early and asks once.
+const CHECK_OPTIONS = { timeout: 10_000, maxRetries: 0 };
+// Result types of a batch request that say the account or the model cannot serve any request.
+const CODE_BY_ERROR_TYPE: Record<string, ToolsAgentRunErrorCode> = {
+  authentication_error: 'REJECTED_CREDENTIAL',
+  billing_error: 'REJECTED_CREDENTIAL',
+  permission_error: 'REJECTED_CREDENTIAL',
+  not_found_error: 'UNUSABLE_MODEL',
+};
 
 @Injectable()
 export class ToolsAnthropicAgentProviderService implements ToolsAgentProvider {
@@ -45,9 +59,26 @@ export class ToolsAnthropicAgentProviderService implements ToolsAgentProvider {
     return Boolean(process.env[API_KEY_ENV]?.trim());
   }
 
-  // Fails closed until the check of task 5.7 exists: no version may be activated unchecked.
-  async check(): Promise<ToolsAgentProviderCheck> {
-    return { ok: false, message: 'The Anthropic check is not implemented yet' };
+  async check(version: ToolsAgentProviderCheckInput): Promise<ToolsAgentProviderCheck> {
+    if (!this.isConfigured()) {
+      return {
+        ok: false,
+        message: `The environment variable ${API_KEY_ENV} has no value. Set it and check again`,
+      };
+    }
+
+    try {
+      const model = await this.client().models.retrieve(version.model, {}, CHECK_OPTIONS);
+      const problem = findProblem(model, version, this.capabilities.effortLevels);
+
+      return {
+        ok: !problem,
+        ...(problem ? { message: problem } : {}),
+        ...lifecycleOf(model),
+      };
+    } catch (error) {
+      return { ok: false, message: checkFailure(error, version.model) };
+    }
   }
 
   async generate(request: ToolsAgentProviderRequest): Promise<ToolsAgentProviderAnswer> {
@@ -115,6 +146,9 @@ export class ToolsAnthropicAgentProviderService implements ToolsAgentProvider {
 
       // A batch of the runner holds one request.
       for await (const { result } of await client.messages.batches.results(reference)) {
+        if (result.type === 'errored') {
+          return ended('ended as errored', CODE_BY_ERROR_TYPE[result.error?.error?.type]);
+        }
         if (result.type !== 'succeeded') return ended(`ended as ${result.type}`);
 
         try {
@@ -138,11 +172,93 @@ export class ToolsAnthropicAgentProviderService implements ToolsAgentProvider {
   }
 }
 
-function ended(how: string): ToolsAgentProviderDeferredResult {
+function ended(
+  how: string,
+  code: ToolsAgentRunErrorCode = 'DEFERRED_ENDED',
+): ToolsAgentProviderDeferredResult {
   return {
     status: 'FAILED',
-    error: new ToolsAgentRunError('DEFERRED_ENDED', `The Anthropic batch request ${how}`),
+    error: new ToolsAgentRunError(code, `The Anthropic batch request ${how}`),
   };
+}
+
+/** Why the model cannot serve the version. A field the API does not report is no problem. */
+function findProblem(
+  model: Anthropic.ModelInfo,
+  { model: name, effort, maxTokens, takesDocuments }: ToolsAgentProviderCheckInput,
+  effortLevels: readonly string[],
+): string | undefined {
+  const { capabilities, max_tokens: limit, lifecycle } = model;
+  const another = 'Activate a version with another model';
+
+  if (lifecycle === 'retired') return `The model ${name} is retired. ${another}`;
+  if (!effortLevels.includes(effort)) {
+    return `The provider "${NAME}" has no effort "${effort}" for the model ${name}`;
+  }
+  const lacking = lackingCapability(capabilities, effort, takesDocuments);
+  if (lacking) return `The model ${name} does not ${lacking}. ${another}`;
+  if (typeof limit === 'number' && maxTokens > limit) {
+    return `The model ${name} writes at most ${limit} tokens and the version asks for ${maxTokens}`;
+  }
+
+  return undefined;
+}
+
+/** What the version asks of the model and the API reports it lacks. */
+function lackingCapability(
+  capabilities: Anthropic.ModelInfo['capabilities'],
+  effort: string,
+  takesDocuments: boolean,
+): string | undefined {
+  if (capabilities?.structured_outputs?.supported === false) return 'support structured outputs';
+  if (takesDocuments && capabilities?.pdf_input?.supported === false) {
+    return 'read PDF documents, which the agent takes';
+  }
+  if (refusesEffort(capabilities, effort)) return `support the effort "${effort}"`;
+
+  return undefined;
+}
+
+function refusesEffort(capabilities: Anthropic.ModelInfo['capabilities'], effort: string): boolean {
+  const efforts = capabilities?.effort;
+  const level = efforts?.[effort as keyof Anthropic.EffortCapability];
+
+  return efforts?.supported === false || (typeof level === 'object' && level?.supported === false);
+}
+
+function lifecycleOf({
+  id,
+  lifecycle,
+  deprecated_at: deprecatedAt,
+  retires_at: retiresAt,
+}: Anthropic.ModelInfo): Pick<ToolsAgentProviderCheck, 'modelRetiresAt' | 'modelWarning'> {
+  const since = deprecatedAt ? ` since ${dayOf(deprecatedAt)}` : '';
+
+  return {
+    modelRetiresAt: retiresAt ? dayOf(retiresAt) : null,
+    modelWarning:
+      lifecycle === 'deprecated' ? `The provider deprecated the model ${id}${since}` : null,
+  };
+}
+
+function dayOf(instant: string): string {
+  return new Date(instant).toISOString().slice(0, 10);
+}
+
+function checkFailure(error: unknown, model: string): string {
+  const { code, message } = toolsAgentProviderFailure(NAME, error);
+
+  if (code === 'REJECTED_CREDENTIAL') {
+    return `${message}. Set a valid ${API_KEY_ENV}, or fix the credit of its account`;
+  }
+  if (code === 'UNUSABLE_MODEL') {
+    return `The model ${model} does not exist or this account cannot use it (${message})`;
+  }
+  if (typeof (error as { status?: unknown } | null)?.status !== 'number') {
+    return `The provider did not answer. Check the network and check again (${message})`;
+  }
+
+  return `${message}. Check again later`;
 }
 
 // The order of the keys is the order of the requests frozen from the calls this adapter replaces.

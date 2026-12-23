@@ -139,8 +139,5 @@ type Query {
 
 type Mutation {
   # additionalApis
-  toolsCheckStateAgentMajor(
-    payload: ToolsUpdateAgentMajorByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  toolsCheckStateAgentMajor(id: ID!, constraint: QueryStatementInput): ToolsAgentMajor!
 }

@@ -5,6 +5,8 @@ export const TOOLS_AGENT_RUN_ERROR_CODE = {
   UNSUPPORTED: 'UNSUPPORTED',
   /** No version to run: none active, or the pinned one cannot be run. */
   VERSION_NOT_FOUND: 'VERSION_NOT_FOUND',
+  /** The agent spent its tokens of the calendar month (UTC). */
+  MONTHLY_LIMIT_REACHED: 'MONTHLY_LIMIT_REACHED',
   PROVIDER_UNAVAILABLE: 'PROVIDER_UNAVAILABLE',
   MISSING_CONFIGURATION: 'MISSING_CONFIGURATION',
   /** The provider rejected the credential or the account. */

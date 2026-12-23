@@ -20,6 +20,8 @@ export interface ToolsAgentProviderCheckInput {
   model: string;
   effort: string;
   maxTokens: number;
+  /** The agent has a document input, so a run can send one. */
+  takesDocuments: boolean;
 }
 
 export interface ToolsAgentProviderCheck {

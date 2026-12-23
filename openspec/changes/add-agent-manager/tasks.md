@@ -61,14 +61,14 @@
       inputs and missing configuration; verify they fail
 - [x] 5.6 Implement the `anthropic` and `openai-compatible` adapters and the list in
       `@config/tools-agent/`; verify the tests of 5.5 pass
-- [ ] 5.7 Write failing tests for the agent state: missing and rejected credential, unusable model,
+- [x] 5.7 Write failing tests for the agent state: missing and rejected credential, unusable model,
       provider without answer, retirement date, boot not delayed, new check on request and changes
       after a run; verify they fail
-- [ ] 5.8 Implement the check of both adapters and the state of the agent; verify the tests of 5.7
+- [x] 5.8 Implement the check of both adapters and the state of the agent; verify the tests of 5.7
       pass
-- [ ] 5.9 Write failing acceptance tests and implement the use figures per version and period,
+- [x] 5.9 Write failing acceptance tests and implement the use figures per version and period,
       without batteries and without the wait of deferred runs; verify the tests pass
-- [ ] 5.10 Write failing tests and implement the monthly limit: no limit, reached, raised, new
+- [x] 5.10 Write failing tests and implement the monthly limit: no limit, reached, raised, new
       month, deferred answer, erased runs and batteries left out; verify the tests pass
 - [ ] 5.11 Declare the new bridges in `blueprint/packages/tools.yaml` and ship `.agent` files in the
       packager; verify `pnpm test:packager` passes

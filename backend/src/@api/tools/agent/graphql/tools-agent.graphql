@@ -67,7 +67,42 @@ type Query {
   toolsPaginateAgents(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 
   # additionalApis
-  toolsGetUsageAgent(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsAgent]!
+  toolsGetUsageAgent(
+    id: ID!
+    from: GraphQLISODateTime!
+    to: GraphQLISODateTime!
+    constraint: QueryStatementInput
+  ): ToolsAgentUsageFigures!
+}
+
+"""
+Figures of the runs of an agent: never their content.
+"""
+type ToolsAgentUsageFigures {
+  """
+  One row per version with runs in the period.
+  """
+  versions: [ToolsAgentVersionFigures!]!
+  """
+  Input and output tokens of the current calendar month (UTC).
+  """
+  monthTokens: GraphQLFloat!
+  monthlyTokenLimit: GraphQLInt
+  isLimitReached: Boolean!
+}
+
+type ToolsAgentVersionFigures {
+  versionId: ID!
+  """
+  Major and minor number of the version.
+  """
+  version: GraphQLString!
+  runs: GraphQLInt!
+  failures: GraphQLInt!
+  medianDurationMs: GraphQLFloat
+  p95DurationMs: GraphQLFloat
+  inputTokens: GraphQLFloat!
+  outputTokens: GraphQLFloat!
 }
 
 type Mutation {

@@ -2,31 +2,32 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-major.module.yaml
  */
-import { ToolsUpdateAgentMajorByIdInput } from '@api/graphql.js';
-import { ToolsUpdateAgentMajorByIdDto } from '@api/tools/agent-major/index.js';
-import { ToolsAgentMajorFieldSchema } from '@app/tools/agent-major/domain/index.js';
-import { ApplySchema, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { ToolsAgentMajor } from '@api/graphql.js';
+import { ToolsDrizzleAgentMajorRepository } from '@app/tools/agent-major/infrastructure/drizzle/tools-drizzle-agent-major.repository.js';
+import { toolsAgentMajorNotFound } from '@app/tools/agent/domain/index.js';
+// The file and not the services barrel: the cycle through this module barrel leaves it undefined.
+import { ToolsAgentStateService } from '@app/tools/agent/shared/services/tools-agent-state.service.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ToolsCheckStateAgentMajorHandler {
-  // TODO: inject services needed for this operation
-  constructor() {}
+  constructor(
+    private readonly repository: ToolsDrizzleAgentMajorRepository,
+    private readonly stateService: ToolsAgentStateService,
+  ) {}
 
-  // @ApplySchema runs the aggregate's FieldSchema over `payload`. Two behaviours to know: it
-  // REWRITES values (a `password` key is bcrypt-hashed right here, so never forward this payload
-  // to another decorated handler), and it rejects with 400 a key matching a `readOnly` property,
-  // or a `createOnly` one under 'update'. Yours to adjust: switch `operation` to 'create',
-  // declare `payloadIndex: N` if `payload` moves off argument 0, or remove the decorator when
-  // `payload` is not aggregate-shaped — removal is required, not cosmetic: a primitive arrives
-  // mangled, because the pipeline copies it with a spread.
-  @ApplySchema({ schema: ToolsAgentMajorFieldSchema, operation: 'update' })
+  /** Checks the active version now and returns the major version with its fresh state. */
   async main(
-    payload: ToolsUpdateAgentMajorByIdInput | ToolsUpdateAgentMajorByIdDto,
+    id: string,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
-  ): Promise<boolean> {
-    // TODO: implement business logic
-    return true;
+  ): Promise<ToolsAgentMajor> {
+    const found = await this.repository.findById(id, { constraint, handlerMeta });
+    if (!found) throw toolsAgentMajorNotFound(id);
+
+    await this.stateService.check(id);
+
+    return this.repository.findById(id, { constraint, handlerMeta });
   }
 }

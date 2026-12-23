@@ -23,9 +23,16 @@ import {
   toolsAgentVersionChanged,
   toolsAgentVersionNotFound,
   type ToolsAgentProvider,
+  type ToolsAgentProviderCheck,
 } from '@app/tools/agent/domain/index.js';
 import { toolsCompareAgentBatteryHits } from '@app/tools/agent/shared/functions/index.js';
-import { ToolsAgentVersionLockService } from '@app/tools/agent/shared/services/index.js';
+// The file and not the module barrel: it reaches the check-state handler and back to the services.
+import { ToolsDrizzleAgentMajorRepository } from '@app/tools/agent-major/infrastructure/drizzle/tools-drizzle-agent-major.repository.js';
+import { toolsAgentCheckInput } from '@app/tools/agent/shared/functions/tools-agent-check-input.function.js';
+import {
+  ToolsAgentStateService,
+  ToolsAgentVersionLockService,
+} from '@app/tools/agent/shared/services/index.js';
 import { HandlerMeta, QueryStatement, uuid } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 
@@ -38,10 +45,12 @@ export interface ToolsAgentActivationPrincipal {
 export class ToolsActivateAgentVersionHandler {
   constructor(
     private readonly repository: ToolsDrizzleAgentVersionRepository,
+    private readonly majorRepository: ToolsDrizzleAgentMajorRepository,
     private readonly activationRepository: ToolsDrizzleAgentActivationRepository,
     private readonly batteryRunRepository: ToolsDrizzleAgentBatteryRunRepository,
     private readonly batteryResultRepository: ToolsDrizzleAgentBatteryResultRepository,
     private readonly lock: ToolsAgentVersionLockService,
+    private readonly stateService: ToolsAgentStateService,
     @Inject(TOOLS_AGENT_PROVIDERS) private readonly providers: ToolsAgentProvider[],
   ) {}
 
@@ -57,7 +66,7 @@ export class ToolsActivateAgentVersionHandler {
     if (found.status === ToolsAgentVersionStatusEnum.ACTIVE) throw toolsAgentVersionAlreadyActive();
 
     // Before the transaction: a provider call must not hold the lock of the major version.
-    await this.check(found);
+    const checked = await this.check(found);
 
     await this.lock.run(found.majorId, async (transaction) => {
       const meta: HandlerMeta = { ...handlerMeta, repositoryOptions: { transaction } };
@@ -66,8 +75,8 @@ export class ToolsActivateAgentVersionHandler {
       if (version.status === ToolsAgentVersionStatusEnum.ACTIVE) {
         throw toolsAgentVersionAlreadyActive();
       }
-      const checked = ['provider', 'model', 'effort', 'maxTokens'] as const;
-      if (checked.some((key) => version[key] !== found[key])) throw toolsAgentVersionChanged();
+      const asked = ['provider', 'model', 'effort', 'maxTokens'] as const;
+      if (asked.some((key) => version[key] !== found[key])) throw toolsAgentVersionChanged();
 
       const active = await this.repository.find({
         queryStatement: {
@@ -107,16 +116,21 @@ export class ToolsActivateAgentVersionHandler {
       );
     });
 
+    // The check that admitted the version is its state now that it is the active one.
+    await this.stateService.save(found.majorId, found.id, checked);
+
     return true;
   }
 
-  private async check(version: ToolsAgentVersion): Promise<void> {
+  private async check(version: ToolsAgentVersion): Promise<ToolsAgentProviderCheck> {
     const provider = this.providers.find((candidate) => candidate.name === version.provider);
     if (!provider) throw toolsAgentProviderUnavailable(version.provider);
 
-    const { model, effort, maxTokens } = version;
-    const result = await provider.check({ model, effort, maxTokens });
+    const major = await this.majorRepository.findById(version.majorId);
+    const result = await provider.check(toolsAgentCheckInput(version, major));
     if (!result.ok) throw toolsAgentProviderCheckFailed(result.message ?? provider.name);
+
+    return result;
   }
 
   /**

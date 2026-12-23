@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tsImport } from 'tsx/esm/api';
 
+import { writeAgentsSidecar } from './agents-sidecar.mjs';
 import { listBoundedContexts } from './bc-pruning.mjs';
 import { writeBusinessRulesSidecar } from './business-rules-sidecar.mjs';
 import { cleanPublish } from './clean-publish.mjs';
@@ -134,6 +135,11 @@ export async function publishPackage({
 
   if (manifest.backend.paths.length > 0) {
     for (const boundedContext of [...ownedBoundedContexts(manifest)].sort()) {
+      writeAgentsSidecar({
+        boundedContext,
+        outRoot: `${outRoot}/backend/agents`,
+        sourceRoot: `${root}/blueprint`,
+      });
       writeBusinessRulesSidecar({
         boundedContext,
         outRoot: `${outRoot}/backend/business-rules`,

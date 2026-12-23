@@ -500,3 +500,346 @@ describe('agent provider openai-compatible: request', () => {
     await expect(provider.collect()).rejects.toMatchObject({ code: 'UNSUPPORTED' });
   });
 });
+
+const version = (more: object = {}) => ({
+  model: 'some-model',
+  effort: 'low',
+  maxTokens: 500,
+  takesDocuments: false,
+  ...more,
+});
+
+/** A server that never answers: only the timeout of the adapter ends the call. */
+const hang = (_url: unknown, init?: RequestInit) =>
+  new Promise<Response>((_resolve, reject) => {
+    init!.signal!.addEventListener('abort', () => reject(new DOMException('', 'AbortError')));
+  });
+
+const calledUrls = () => fetchMock.mock.calls.map(([url]) => String(url as string | URL));
+
+describe('agent provider anthropic: check', () => {
+  const original = process.env['ANTHROPIC_API_KEY'];
+  let provider: ToolsAnthropicAgentProviderService;
+
+  const supported = { supported: true };
+  const model = (more: object = {}) => ({
+    id: 'some-model',
+    type: 'model',
+    max_tokens: 1000,
+    capabilities: {
+      structured_outputs: supported,
+      effort: { supported: true, low: supported, xhigh: null, max: { supported: false } },
+    },
+    lifecycle: 'active',
+    deprecated_at: null,
+    retires_at: null,
+    ...more,
+  });
+
+  beforeEach(() => {
+    process.env['ANTHROPIC_API_KEY'] = 'sk-fictitious';
+    fetchMock.mockReset();
+    provider = new ToolsAnthropicAgentProviderService(httpMonitor as never);
+  });
+
+  afterAll(() => {
+    if (original === undefined) delete process.env['ANTHROPIC_API_KEY'];
+    else process.env['ANTHROPIC_API_KEY'] = original;
+  });
+
+  it('asks only for the model, which generates nothing', async () => {
+    fetchMock.mockResolvedValue(json(model()));
+
+    await expect(provider.check(version())).resolves.toEqual({
+      ok: true,
+      modelRetiresAt: null,
+      modelWarning: null,
+    });
+    expect(calledUrls()).toEqual(['https://api.anthropic.com/v1/models/some-model']);
+    expect(fetchMock.mock.calls[0][1]!.method?.toUpperCase()).toBe('GET');
+  });
+
+  it('names the variable when it has no value, without a call', async () => {
+    delete process.env['ANTHROPIC_API_KEY'];
+
+    const result = await provider.check(version());
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain('ANTHROPIC_API_KEY');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      'a rejected credential',
+      401,
+      'authentication_error',
+      'echo sk-fictitious',
+      'ANTHROPIC_API_KEY',
+    ],
+    [
+      'an account without credit',
+      400,
+      'invalid_request_error',
+      'Your credit balance is too low',
+      'credit',
+    ],
+    ['a billing error', 402, 'billing_error', 'echo secret', 'credit'],
+    ['an unknown model', 404, 'not_found_error', 'echo secret', 'some-model'],
+    ['a failure of the provider', 529, 'overloaded_error', 'echo secret', '529'],
+  ])('reports %s', async (_case, status, type, text, expected) => {
+    fetchMock.mockResolvedValue(json({ type: 'error', error: { type, message: text } }, status));
+
+    const result = await provider.check(version());
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain(expected);
+    expect(result.message).not.toContain(text);
+    expect(result.message).not.toContain('sk-fictitious');
+  });
+
+  it('gives up on a provider that does not answer, without a second try', async () => {
+    fetchMock.mockImplementation(hang);
+    vi.useFakeTimers();
+
+    const checking = provider.check(version());
+    await vi.advanceTimersByTimeAsync(10_000);
+    const result = await checking;
+    vi.useRealTimers();
+
+    expect(result).toMatchObject({ ok: false });
+    expect(result.message).toContain('did not answer');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['more tokens than the model writes', { maxTokens: 1001 }, {}, '1001'],
+    ['an effort the model lacks', { effort: 'max' }, {}, 'max'],
+    ['an effort the adapter lacks', { effort: 'none' }, {}, 'none'],
+    [
+      'structured outputs the model lacks',
+      {},
+      { capabilities: { structured_outputs: { supported: false } } },
+      'structured',
+    ],
+    [
+      'a model without any effort',
+      {},
+      { capabilities: { effort: { supported: false } } },
+      'effort',
+    ],
+  ])('refuses %s', async (_case, asked, reported, expected) => {
+    fetchMock.mockResolvedValue(json(model(reported)));
+
+    const result = await provider.check(version(asked));
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain(expected);
+    expect(result.message).toContain('some-model');
+  });
+
+  it('refuses an agent with documents on a model that reads no PDF', async () => {
+    const answer = () =>
+      Response.json({
+        id: 'some-model',
+        type: 'model',
+        capabilities: { pdf_input: { supported: false } },
+      });
+
+    fetchMock.mockImplementation(async () => answer());
+    const refused = await provider.check(version({ takesDocuments: true }));
+    const withoutDocuments = await provider.check(version());
+
+    expect(refused.ok).toBe(false);
+    expect(refused.message).toContain('PDF');
+    expect(refused.message).toContain('some-model');
+    expect(withoutDocuments.ok).toBe(true);
+  });
+
+  it('takes a field the API does not report as no problem', async () => {
+    fetchMock.mockResolvedValue(json({ id: 'some-model', type: 'model', capabilities: null }));
+
+    await expect(
+      provider.check(version({ maxTokens: 9999, effort: 'xhigh', takesDocuments: true })),
+    ).resolves.toEqual({
+      ok: true,
+      modelRetiresAt: null,
+      modelWarning: null,
+    });
+  });
+
+  it('warns of a deprecated model with its retirement day, and stays ready', async () => {
+    fetchMock.mockResolvedValue(
+      json(
+        model({
+          lifecycle: 'deprecated',
+          deprecated_at: '2026-10-01T00:00:00Z',
+          retires_at: '2027-04-01T00:00:00Z',
+        }),
+      ),
+    );
+
+    const result = await provider.check(version());
+
+    expect(result).toMatchObject({ ok: true, modelRetiresAt: '2027-04-01' });
+    expect(result.modelWarning).toContain('deprecated');
+    expect(result.modelWarning).toContain('2026-10-01');
+  });
+
+  it('refuses a retired model', async () => {
+    fetchMock.mockResolvedValue(
+      json(model({ lifecycle: 'retired', retires_at: '2026-01-05T00:00:00Z' })),
+    );
+
+    const result = await provider.check(version());
+
+    expect(result).toMatchObject({ ok: false, modelRetiresAt: '2026-01-05' });
+    expect(result.message).toContain('retired');
+  });
+});
+
+describe('agent provider openai-compatible: check', () => {
+  const original = process.env['TOOLS_ASSISTANT_LOCAL_MODEL_URL'];
+  let provider: ToolsOpenAiCompatibleAgentProviderService;
+
+  const list = (...ids: string[]) =>
+    json({ object: 'list', data: ids.map((id) => ({ id, object: 'model' })) });
+  const local = (more: object = {}) => version({ effort: 'none', ...more });
+
+  beforeEach(() => {
+    process.env['TOOLS_ASSISTANT_LOCAL_MODEL_URL'] = 'http://local.invalid/v1';
+    fetchMock.mockReset();
+    provider = new ToolsOpenAiCompatibleAgentProviderService(httpMonitor as never);
+  });
+
+  afterAll(() => {
+    if (original === undefined) delete process.env['TOOLS_ASSISTANT_LOCAL_MODEL_URL'];
+    else process.env['TOOLS_ASSISTANT_LOCAL_MODEL_URL'] = original;
+  });
+
+  it('asks only for the model list of the server', async () => {
+    fetchMock.mockResolvedValue(list('other', 'some-model'));
+
+    await expect(provider.check(local())).resolves.toEqual({ ok: true });
+    expect(calledUrls()).toEqual(['http://local.invalid/v1/models']);
+    expect(fetchMock.mock.calls[0][1]!.method?.toUpperCase()).toBe('GET');
+  });
+
+  it('names a model the server does not list', async () => {
+    fetchMock.mockResolvedValue(list('other'));
+
+    const result = await provider.check(local());
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain('some-model');
+  });
+
+  it('names the variable when it has no value, without a call', async () => {
+    delete process.env['TOOLS_ASSISTANT_LOCAL_MODEL_URL'];
+
+    const result = await provider.check(local());
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain('TOOLS_ASSISTANT_LOCAL_MODEL_URL');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses an agent with documents, which it cannot read, without a call', async () => {
+    const result = await provider.check(local({ takesDocuments: true }));
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain('documents');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses an effort the adapter lacks', async () => {
+    const result = await provider.check(local({ effort: 'high' }));
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain('high');
+  });
+
+  it.each([
+    ['a rejected request', 401, '401'],
+    ['a server without that route', 404, '404'],
+  ])('reports %s without its text', async (_case, status, expected) => {
+    fetchMock.mockResolvedValue(json({ error: { message: 'echo secret' } }, status));
+
+    const result = await provider.check(local());
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain(expected);
+    expect(result.message).not.toContain('secret');
+  });
+
+  it('gives up on a server that does not answer, without a second try', async () => {
+    fetchMock.mockImplementation(hang);
+    vi.useFakeTimers();
+
+    const checking = provider.check(local());
+    await vi.advanceTimersByTimeAsync(10_000);
+    const result = await checking;
+    vi.useRealTimers();
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain('did not answer');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('agent provider failure: account problems', () => {
+  const original = process.env['ANTHROPIC_API_KEY'];
+
+  beforeEach(() => {
+    process.env['ANTHROPIC_API_KEY'] = 'sk-fictitious';
+    fetchMock.mockReset();
+  });
+
+  afterAll(() => {
+    if (original === undefined) delete process.env['ANTHROPIC_API_KEY'];
+    else process.env['ANTHROPIC_API_KEY'] = original;
+  });
+
+  it.each([
+    [400, 'invalid_request_error', 'Your credit balance is too low to access the API: secret-text'],
+    [402, 'billing_error', 'secret-text'],
+  ])('reads HTTP %i %s as a rejected account, without the text', async (status, type, text) => {
+    fetchMock.mockResolvedValue(json({ type: 'error', error: { type, message: text } }, status));
+    const provider = new ToolsAnthropicAgentProviderService(httpMonitor as never);
+
+    const error = await provider.generate(request({ effort: 'low' })).catch((reason) => reason);
+
+    expect(error).toMatchObject({ code: 'REJECTED_CREDENTIAL', isRetryable: false });
+    expect(error.message).toContain('credit');
+    expect(error.message).not.toContain('secret');
+  });
+
+  it.each([
+    ['authentication_error', 'REJECTED_CREDENTIAL'],
+    ['billing_error', 'REJECTED_CREDENTIAL'],
+    ['permission_error', 'REJECTED_CREDENTIAL'],
+    ['not_found_error', 'UNUSABLE_MODEL'],
+    ['api_error', 'DEFERRED_ENDED'],
+  ])('ends a batch request errored with %s as %s', async (type, code) => {
+    const batch = {
+      id: 'batch_1',
+      type: 'message_batch',
+      processing_status: 'ended',
+      results_url: 'https://api.anthropic.com/v1/messages/batches/batch_1/results',
+    };
+    const result = {
+      type: 'errored',
+      error: { type: 'error', error: { type, message: 'secret' } },
+    };
+    fetchMock
+      .mockResolvedValueOnce(json(batch))
+      .mockResolvedValueOnce(json(batch))
+      .mockResolvedValueOnce(new Response(`${JSON.stringify({ custom_id: 'run-1', result })}\n`));
+    const provider = new ToolsAnthropicAgentProviderService(httpMonitor as never);
+
+    const collected = await provider.collect('batch_1');
+
+    expect(collected).toMatchObject({ status: 'FAILED', error: { code } });
+    expect(collected.status === 'FAILED' && collected.error.message).not.toContain('secret');
+  });
+});
