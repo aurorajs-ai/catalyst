@@ -17,28 +17,12 @@
  * GraphQL transport instead of REST — there is no prior GraphQL e2e precedent
  * in this repo, so this suite establishes the pattern.
  *
- * TEST DOUBLE (documented, not hidden): the `Upload` GraphQL scalar is replaced
- * by `TestUploadScalar` below, a synchronous test double. It accepts a JSON-safe
- * `{ filename, mimetype, base64 }` descriptor instead of a real multipart part,
- * and resolves to the EXACT SAME shape the real `graphql-upload` `Upload` promise
- * resolves to (`{ filename, mimetype, createReadStream() }`) — the resolver
- * (`storageAccountMapResolverFileWithStream`) and every layer below it
- * (`StorageAccountUploadFileFileManagerResolver`,
- * `StorageAccountLocalFileManagerService`) run UNMODIFIED and REAL; only the
- * wire-level encoding of "how the file bytes got from the HTTP request into a
- * stream" is swapped from multipart to base64-JSON, avoiding real multipart
- * fixtures in this suite. What this suite does NOT exercise:
- * `graphqlUploadExpress`'s own multipart parsing (that is `graphql-upload`'s
- * code, not this BC's) and the real `UploadScalar` from `@aurorajs.dev/core-back`
- * (a two-line delegation to `graphql-upload`'s own `GraphQLUpload.parseValue`).
- * Both are pre-existing, already-wired production code exercised today only by
- * manual/real-server testing — this gap is NOT new debt introduced by
- * storage-account, and is orthogonal to the file-manager logic this task is
- * verifying.
+ * Uploads are real multipart requests: `graphqlUploadExpress` (registered here as in
+ * `main.ts`) parses them and the real `UploadScalar` validates each value.
  *
  * Superagent's `.send(object)` calls `.type('json')` internally ONLY when no
  * `content-type` header is already set (see `superagent/lib/request-base.js`
- * `RequestBase.prototype.send`), so every POST below sets
+ * `RequestBase.prototype.send`), so every JSON POST below sets
  * `Content-Type: application/json` explicitly BEFORE `.send(...)` — this
  * predates the Vitest migration and stays regardless of any `mime` double.
  */
@@ -57,18 +41,18 @@ import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/inde
 import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { RequestContextModule } from '@aurora/modules/request-context/index.js';
+import { UploadScalar } from '@aurorajs.dev/core-back';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { CacheModule } from '@nestjs/cache-manager';
 import { INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { CustomScalar, GraphQLModule, Scalar } from '@nestjs/graphql';
+import { GraphQLModule } from '@nestjs/graphql';
 import { JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
 import GraphQLJSON from 'graphql-type-json';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { Readable } from 'node:stream';
 import { ExtractJwt } from 'passport-jwt';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -88,40 +72,6 @@ const authorizedAccount = {
   dPermissions: { all: [uploadPermission, getPermission] },
   dTenants: [] as string[],
 };
-
-interface TestUploadValue {
-  filename: string;
-  mimetype: string;
-  base64: string;
-}
-
-// See file-header "TEST DOUBLE" note — replaces the real `graphql-upload`
-// `Upload` scalar with a JSON-safe descriptor that resolves to the IDENTICAL
-// shape (`{ filename, mimetype, createReadStream() }`) the real transport produces.
-@Scalar('Upload', () => TestUploadScalar)
-class TestUploadScalar implements CustomScalar<TestUploadValue, unknown> {
-  description = 'e2e test double for the Upload scalar (see spec file header).';
-
-  parseValue(value: TestUploadValue): Promise<{
-    filename: string;
-    mimetype: string;
-    createReadStream: () => Readable;
-  }> {
-    return Promise.resolve({
-      filename: value.filename,
-      mimetype: value.mimetype,
-      createReadStream: () => Readable.from(Buffer.from(value.base64, 'base64')),
-    });
-  }
-
-  serialize(value: unknown): TestUploadValue {
-    return value as TestUploadValue;
-  }
-
-  parseLiteral(): never {
-    throw new Error('TestUploadScalar only supports variables, not inline literals.');
-  }
-}
 
 @Module({
   imports: [
@@ -151,7 +101,7 @@ class TestUploadScalar implements CustomScalar<TestUploadValue, unknown> {
     { provide: StorageAccountFileManagerService, useClass: StorageAccountLocalFileManagerService },
     StorageAccountUploadFileFileManagerResolver,
     StorageAccountGetBase64FileFileManagerResolver,
-    TestUploadScalar,
+    UploadScalar,
   ],
 })
 class StorageAccountGraphQLTestModule {}
@@ -195,6 +145,10 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    // `main.ts` registers this middleware; the Nest testing application does not.
+    const { default: graphqlUploadExpress } =
+      await import('graphql-upload/graphqlUploadExpress.mjs');
+    app.use('/graphql', graphqlUploadExpress({ maxFileSize: 1_000_000, maxFiles: 1 }));
     await app.listen(0, '127.0.0.1');
 
     authorizedToken = new JwtService({ secret: TEST_JWT_SECRET }).sign({
@@ -223,32 +177,33 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
     }
   `;
 
-  function uploadRequest(token: string | undefined, fileId: string, base64Content: string) {
+  const uploadVariables = (fileId: string, file: unknown) => ({
+    file: {
+      id: fileId,
+      file,
+      relativePathSegments: ['e2e-storage-account'],
+      containerName: null,
+    },
+  });
+
+  function uploadRequest(token: string | undefined, fileId: string, content: string) {
     const req = request(app.getHttpServer())
       .post('/graphql')
-      .set('Content-Type', 'application/json'); // see file-header note on the `mime` mock.
+      .set('Apollo-Require-Preflight', 'true'); // Apollo's CSRF check blocks a bare multipart POST.
     if (token) req.set('Authorization', `Bearer ${token}`);
 
-    return req.send({
-      query: uploadMutation,
-      variables: {
-        file: {
-          id: fileId,
-          file: { filename: 'hello.txt', mimetype: 'text/plain', base64: base64Content },
-          relativePathSegments: ['e2e-storage-account'],
-          containerName: null,
-        },
-      },
-    });
+    return req
+      .field(
+        'operations',
+        JSON.stringify({ query: uploadMutation, variables: uploadVariables(fileId, null) }),
+      )
+      .field('map', JSON.stringify({ '0': ['variables.file.file'] }))
+      .attach('0', Buffer.from(content), { filename: 'hello.txt', contentType: 'text/plain' });
   }
 
   it('storageAccountUploadFileFileManager persists the file and returns isUploaded=true + url', async () => {
     const content = 'hello e2e storage-account';
-    const res = await uploadRequest(
-      authorizedToken,
-      'e2e-upload-file-id',
-      Buffer.from(content).toString('base64'),
-    ).expect(200);
+    const res = await uploadRequest(authorizedToken, 'e2e-upload-file-id', content).expect(200);
 
     expect(res.body.errors).toBeUndefined();
     const descriptor = res.body.data.storageAccountUploadFileFileManager;
@@ -267,12 +222,29 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
     expect(writtenContent).toBe(content);
   });
 
+  it.each([
+    ['authenticated', true],
+    ['unauthenticated', false],
+  ])('a value that is not a file is a GraphQL validation error (%s)', async (_case, withToken) => {
+    const uploadFile = vi.spyOn(app.get(StorageAccountFileManagerService), 'uploadFile');
+    const req = request(app.getHttpServer())
+      .post('/graphql')
+      .set('Content-Type', 'application/json');
+    if (withToken) req.set('Authorization', `Bearer ${authorizedToken}`);
+
+    const res = await req.send({
+      query: uploadMutation,
+      variables: uploadVariables('e2e-not-a-file', 'plain text'),
+    });
+
+    expect(res.body.errors).toHaveLength(1);
+    expect(res.body.errors[0].message).toContain('Upload value invalid.');
+    expect(res.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
+    expect(uploadFile).not.toHaveBeenCalled();
+  });
+
   it('an unauthenticated upload request is rejected (no Authorization header)', async () => {
-    const res = await uploadRequest(
-      undefined,
-      'e2e-unauth',
-      Buffer.from('should never be written').toString('base64'),
-    ).expect(200); // GraphQL always answers 200; the failure surfaces in `errors`.
+    const res = await uploadRequest(undefined, 'e2e-unauth', 'should never be written').expect(200); // GraphQL always answers 200; the failure surfaces in `errors`.
 
     expect(res.body.errors).toBeDefined();
     expect(res.body.data?.storageAccountUploadFileFileManager ?? null).toBeNull();
@@ -284,7 +256,7 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
     const uploadRes = await uploadRequest(
       authorizedToken,
       'e2e-base64-source-id',
-      Buffer.from(sourceContent).toString('base64'),
+      sourceContent,
     ).expect(200);
     const uploaded = uploadRes.body.data.storageAccountUploadFileFileManager;
 

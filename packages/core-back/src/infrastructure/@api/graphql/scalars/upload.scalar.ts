@@ -1,28 +1,21 @@
 import { CustomScalar, Scalar } from '@nestjs/graphql';
+import GraphQLUpload from 'graphql-upload/GraphQLUpload.mjs';
 
+// The methods must stay synchronous: GraphQL does not await them, so a rejected promise skips
+// validation and, if no resolver awaits it, ends the process as an unhandled rejection.
 @Scalar('Upload', (_type) => UploadScalar)
 export class UploadScalar implements CustomScalar<any, any> {
   description = 'Upload custom scalar type';
 
-  async parseValue(value: any): Promise<any> {
-    const GraphQLUpload = await this.importGraphQLUpload();
+  parseValue(value: any): any {
     return GraphQLUpload.parseValue(value);
   }
 
-  async serialize(value: any): Promise<any> {
-    const GraphQLUpload = await this.importGraphQLUpload();
+  serialize(value: any): any {
     return GraphQLUpload.serialize(value);
   }
 
-  async parseLiteral(ast: any): Promise<any> {
-    const GraphQLUpload = await this.importGraphQLUpload();
+  parseLiteral(ast: any): any {
     return GraphQLUpload.parseLiteral(ast, null);
-  }
-
-  private async importGraphQLUpload(): Promise<any> {
-    const mod = (await import('graphql-upload/GraphQLUpload.mjs')) as unknown as {
-      default: any;
-    };
-    return mod.default;
   }
 }
