@@ -191,7 +191,7 @@ function row(text: string): HTMLButtonElement {
 
 beforeEach(() => {
   // jsdom has no layout: brain's command scrolls the highlighted row into view.
-  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.scrollIntoView ??= () => undefined;
 });
 
 afterEach(() => {

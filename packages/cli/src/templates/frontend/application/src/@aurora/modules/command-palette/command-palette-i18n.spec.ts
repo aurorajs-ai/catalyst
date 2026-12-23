@@ -17,7 +17,7 @@ import { CommandPaletteService } from './command-palette.service';
 
 /** Renders the trigger and the open palette with the REAL catalogs of the scope. */
 function render(lang: 'en' | 'es') {
-  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.scrollIntoView ??= () => undefined;
   TestBed.configureTestingModule({
     imports: [
       TranslocoTestingModule.forRoot({
