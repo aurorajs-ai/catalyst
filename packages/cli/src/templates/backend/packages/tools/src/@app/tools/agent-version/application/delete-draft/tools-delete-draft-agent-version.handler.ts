@@ -22,6 +22,8 @@ export class ToolsDeleteDraftAgentVersionHandler {
   /**
    * A draft was never active: no operation returns a version to DRAFT. Its batteries go by the
    * cascade of the database, which also refuses a version that a run or an activation names.
+   *
+   * @rule BR-TOOLS-AGENT-003
    */
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<boolean> {
     const found = await this.repository.findById(id, { constraint, handlerMeta });

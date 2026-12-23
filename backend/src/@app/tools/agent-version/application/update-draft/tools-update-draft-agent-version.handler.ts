@@ -37,6 +37,7 @@ export class ToolsUpdateDraftAgentVersionHandler {
     @Inject(TOOLS_AGENT_PROVIDERS) private readonly providers: ToolsAgentProvider[],
   ) {}
 
+  /** @rule BR-TOOLS-AGENT-003 */
   async main(
     payload: ToolsUpdateDraftAgentVersionInput | ToolsUpdateDraftAgentVersionDto,
     constraint?: QueryStatement,

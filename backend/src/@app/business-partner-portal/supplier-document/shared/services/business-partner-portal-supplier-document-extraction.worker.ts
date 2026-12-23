@@ -74,7 +74,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionError extends Unreco
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-040
  * @rule BR-BPP-SUPPLIER-DOCUMENT-012
- * @rule BR-BPP-SUPPLIER-DOCUMENT-026
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-045
  * @rule BR-BPP-SUPPLIER-DOCUMENT-027
  * @rule BR-BPP-SUPPLIER-DOCUMENT-028
  */

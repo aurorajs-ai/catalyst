@@ -445,7 +445,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
     });
   });
 
-  describe('model configuration (BR-BPP-SUPPLIER-DOCUMENT-026)', () => {
+  describe('model configuration (BR-BPP-SUPPLIER-DOCUMENT-045)', () => {
     it('reads no key-value itself: the agent version chooses the model', async () => {
       await expect(worker.extract(DOCUMENT_ID)).resolves.toBeUndefined();
 

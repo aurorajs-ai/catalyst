@@ -308,7 +308,11 @@ export class ToolsAgentRunnerService implements Omit<
     };
   }
 
-  /** The active version of the major the code expects, read on each run, or the pinned one. */
+  /**
+   * The active version of the major the code expects, read on each run, or the pinned one.
+   *
+   * @rule BR-TOOLS-AGENT-002
+   */
   private async resolve(
     definition: Definition,
     pinnedMinor?: number,
@@ -359,6 +363,8 @@ export class ToolsAgentRunnerService implements Omit<
   /**
    * Refuses a new call once the month reached the limit. It reads what finished runs wrote, so
    * calls that run at once can all pass and end above it.
+   *
+   * @rule BR-TOOLS-AGENT-008
    */
   private async assertBelowMonthlyLimit(run: ResolvedRun & AgentBudget): Promise<void> {
     const { agent, agentId, monthlyTokenLimit: limit } = run;

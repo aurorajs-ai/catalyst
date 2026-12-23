@@ -116,7 +116,7 @@ export interface ToolsAskAssistantResult {
  * One handler for both transports (HR-FLOWS-001). Neither this class nor the adapter logs the
  * question or the answer: a failure logs the turn id, which is enough to find the turn.
  *
- * @rule BR-TOOLS-ASSISTANT-USAGE-001 — a refused quota never reaches the provider, and every call
+ * @rule BR-TOOLS-ASSISTANT-USAGE-014 — a refused quota never reaches the provider, and every call
  *   that did reach it is recorded, also when the answer declines the question.
  * @rule BR-TOOLS-ASSISTANT-USAGE-004 — only actions the sections declare and the principal may open
  *   are offered; a choice outside them is dropped and the answer is still returned. An action
@@ -161,7 +161,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
    * screen, question length, quota, sections, offered actions, previous turns. Throws the errors
    * of the ask; the model, the ledger and the turn table are untouched.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-001 — a refused quota stops here, before the provider.
+   * @rule BR-TOOLS-ASSISTANT-USAGE-014 — a refused quota stops here, before the provider.
    * @rule BR-TOOLS-ASSISTANT-USAGE-003 — the window of previous turns is read with the account of
    *   the token.
    * @rule BR-TOOLS-ASSISTANT-USAGE-005 — the form snapshot is validated here and never stored.
@@ -216,7 +216,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
    * What follows a complete model answer: record its usage, drop whatever the sections and the form
    * do not back, store the turn and build the result.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-001 — the usage of the call is recorded also when the answer
+   * @rule BR-TOOLS-ASSISTANT-USAGE-014 — the usage of the call is recorded also when the answer
    *   declines the question.
    * @rule BR-TOOLS-ASSISTANT-USAGE-004 — only offered actions survive, with the prefill fields
    *   their declaration lists; a choice outside them is dropped and the answer is still returned.
@@ -301,7 +301,7 @@ export class ToolsAskAssistantAssistantUsageHandler {
    * the agent-limit refusal when the agent reached its limit. Only an error that says the provider
    * already spent tokens is billed; anything else spent none.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-001 — usage the provider reported is recorded on failure too.
+   * @rule BR-TOOLS-ASSISTANT-USAGE-014 — usage the provider reported is recorded on failure too.
    */
   async recordFailure(
     prepared: ToolsAskAssistantPrepared,

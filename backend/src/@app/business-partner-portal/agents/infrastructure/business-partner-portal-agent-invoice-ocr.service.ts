@@ -21,7 +21,7 @@ import {
  * the next document. A failure that retrying cannot fix (no version, a missing credential, the
  * monthly limit, a refusal) is an invalid request: the job fails with `CONFIG_INVALID`.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-026
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-045
  */
 @Injectable()
 export class BusinessPartnerPortalAgentInvoiceOcrService extends BusinessPartnerPortalInvoiceOcrService {

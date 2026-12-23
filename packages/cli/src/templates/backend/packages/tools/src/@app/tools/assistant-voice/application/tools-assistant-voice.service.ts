@@ -115,7 +115,7 @@ export class ToolsAssistantVoiceService {
    * is stored whole. A refusal of the ask, a model failure or a failure to store the turn is thrown
    * to the transport, which maps it to a code.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-001 — usage is recorded by `finish` and `recordFailure`.
+   * @rule BR-TOOLS-ASSISTANT-USAGE-014 — usage is recorded by `finish` and `recordFailure`.
    * @rule BR-TOOLS-ASSISTANT-USAGE-003 — an interrupted turn is stored whole.
    * @rule BR-TOOLS-ASSISTANT-USAGE-004 — only the `answer` text is spoken; actions and citations
    *   stay in the stored turn for the chat.

@@ -40,7 +40,11 @@ export class ToolsImportAgentVersionHandler {
     @Inject(TOOLS_AGENT_PROVIDERS) private readonly providers: ToolsAgentProvider[],
   ) {}
 
-  /** Always creates a draft, with the version number of the file. */
+  /**
+   * Always creates a draft, with the version number of the file.
+   *
+   * @rule BR-TOOLS-AGENT-005
+   */
   @Format(ToolsAgentVersionFieldSchema)
   async main(
     payload: ToolsImportAgentVersionInput | ToolsImportAgentVersionDto,
