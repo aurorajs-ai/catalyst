@@ -524,6 +524,7 @@
     "Reason": "Motivo",
     "Activated": "Versión {{version}} activada",
     "ImportTitle": "Importar una versión",
+    "ImportedInAnotherAgent": "El fichero es de otro agente. El borrador se ha creado en ese agente, no en este.",
     "ImportMessage": "Elige un fichero .agent exportado. La importación siempre crea un borrador.",
     "File": "Fichero",
     "From": "Desde (UTC)",

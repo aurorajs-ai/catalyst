@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
+import { toast } from '@spartan-ng/brain/sonner';
 import {
   MAJOR_1,
   answered,
@@ -20,7 +21,7 @@ import { AgentVersionsComponent } from '../ui/agent-versions.component';
 import AgentDetailComponent from './agent-detail.component';
 
 vi.mock('@spartan-ng/brain/sonner', () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }));
 
 const AGENT = {
@@ -206,6 +207,21 @@ describe('AgentDetailComponent', () => {
     expect(
       backend.callsOf('ToolsGetAgentVersionsForManager').at(-1)!.variables.query.where,
     ).toEqual({ majorId: { eq: MAJOR_1.id } });
+  });
+
+  it('keeps its major version and says so when the draft belongs to another agent', async () => {
+    const { fixture } = await setup();
+    const versions = fixture.debugElement.query(By.directive(AgentVersionsComponent))
+      .componentInstance as AgentVersionsComponent;
+    const before = versions.major().id;
+
+    versions.imported.emit({ majorId: 'major-of-another-agent' } as never);
+    await settle(fixture);
+
+    expect(versions.major().id).toBe(before);
+    expect(toast.warning).toHaveBeenCalledWith(
+      'The file belongs to another agent. The draft was created in that agent, not in this one.',
+    );
   });
 
   it('reads the cases and batteries only while their tab is open', async () => {

@@ -524,6 +524,7 @@
     "Reason": "Reason",
     "Activated": "Version {{version}} activated",
     "ImportTitle": "Import a version",
+    "ImportedInAnotherAgent": "The file belongs to another agent. The draft was created in that agent, not in this one.",
     "ImportMessage": "Choose an exported .agent file. An import always creates a draft.",
     "File": "File",
     "From": "From (UTC)",

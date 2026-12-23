@@ -23,7 +23,11 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { type ToolsAgent } from '@src/src/app/aurora.types';
 import { newestMajor } from '../data-access/agent-manager.derive';
-import { injectAgentManagerApi, type AgentMajor } from '../data-access/agent-manager.fetcher';
+import {
+  injectAgentManagerApi,
+  type AgentMajor,
+  type AgentVersion,
+} from '../data-access/agent-manager.fetcher';
 import { injectAgentNumberFormat } from '../data-access/agent-manager.format';
 import { AGENT_DETAIL_CONFIG } from '../data-access/agent.detail-config';
 import { AGENT_LIST_CONFIG } from '../data-access/agent.list-config';
@@ -217,7 +221,7 @@ import { AgentFormComponent } from './agent-form.component';
               <au-agent-versions
                 [major]="major"
                 (activated)="onActivated()"
-                (imported)="selectedMajorId.set($event.majorId)"
+                (imported)="onImported($event)"
               />
             }
           </div>
@@ -376,6 +380,15 @@ export default class AgentDetailComponent {
     this.majors.value.update((majors) =>
       majors?.map((major) => (major.id === checked.id ? checked : major)),
     );
+  }
+
+  protected onImported({ majorId }: AgentVersion): void {
+    // The file names its agent, which can be another one.
+    if (this.majorList().some((major) => major.id === majorId)) {
+      this.selectedMajorId.set(majorId);
+    } else {
+      toast.warning(this.transloco.translate('tools.agent.ImportedInAnotherAgent'));
+    }
   }
 
   protected onActivated(): void {
