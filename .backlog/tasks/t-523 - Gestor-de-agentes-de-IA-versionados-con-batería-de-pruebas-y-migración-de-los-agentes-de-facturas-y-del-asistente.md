@@ -3,11 +3,11 @@ id: T-523
 title: >-
   Gestor de agentes de IA versionados con batería de pruebas, y migración de los
   agentes de facturas y del asistente
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:13:55Z'
-updated_date: '2026-12-23T15:16:10Z'
+updated_date: '2026-12-23T16:13:48Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -113,3 +113,15 @@ PR #18 abierta. El criterio #8 (documentación técnica) queda pendiente hasta d
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #18
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-23T16:13:48Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
