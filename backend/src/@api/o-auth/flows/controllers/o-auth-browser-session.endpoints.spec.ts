@@ -672,6 +672,17 @@ describe('browser session endpoints', () => {
       });
     });
 
+    it('hands the actor of an impersonated principal to the flow, which vetoes a chain', async () => {
+      const actorId = '3c9d1f2a-7b4e-4c1a-9e2d-5a6b7c8d9e0f';
+      principal.impersonatedBy = actorId;
+
+      await start();
+
+      expect(impersonateHandler.main).toHaveBeenCalledWith(
+        expect.objectContaining({ requesterImpersonatedBy: actorId }),
+      );
+    });
+
     it('requires the impersonation permission', async () => {
       principal.dPermissions = { all: [] };
 

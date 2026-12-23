@@ -86,7 +86,7 @@ failing test and shows that it fails for the expected reason. The next task make
 - [x] 10.2 Repeat the sign-in, the renewal and the sign-out with a satellite and a hub on two different sites
 - [x] 10.3 Verify the mobile application, the MCP server and one client-credentials integration with Bearer
 - [ ] 10.4 Run the backend, frontend, CLI and packager suites, Prettier on the diff, the barrels lint, `pnpm br:validate` and `pnpm hr:validate`
-- [ ] 10.5 SPEC CONFORMITY — fresh context, read-only verifier, not the implementer: classify every requirement and scenario of `specs/**` as implemented, partial or missing, with file, line and test. Checked boxes are not evidence. Every partial or missing item returns to implementation
+- [x] 10.5 SPEC CONFORMITY — fresh context, read-only verifier, not the implementer: classify every requirement and scenario of `specs/**` as implemented, partial or missing, with file, line and test. Checked boxes are not evidence. Every partial or missing item returns to implementation
 - [ ] 10.6 `/security-review` of the diff in fresh context; fix every confirmed finding before 10.7
 - [ ] 10.7 FINAL verification in fresh context: `judgment-day` with two blind judges, verification of every severe finding, one scoped second judgment, and `/code-review high` because the diff touches `packages/`
 - [ ] 10.8 Tick every acceptance criterion of T-524 with its evidence before the pull request opens
@@ -95,3 +95,4 @@ failing test and shows that it fails for the expected reason. The next task make
 
 - Before the first boot that applies the migrations on the shared development database, a person sets `OAUTH_APPLICATION_SECRET` and checks the satellites that use the application `aurora`.
 - After the archive: `/business-rules:promote`, with the result written in T-524.
+- At the archive, rewrite the Purpose of `openspec/specs/authentication/spec.md`: it still describes `TokenStore`, and a delta changes requirements only.

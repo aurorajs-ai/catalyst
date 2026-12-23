@@ -151,3 +151,26 @@ The adapter is wired into the factory under the `local-provider` case (see the `
 - **WHEN** a request presents an impersonation token for an account whose principal is not yet cached
 - **THEN** the value stored in `cache-manager` under `jwt-account:${accountId}` carries no `impersonatedBy` actor
 - **AND** a subsequent request for the same account presenting a normal token resolves a principal whose `impersonatedBy` is `null`
+
+### Requirement: End-to-end authentication behavior is unchanged
+
+When `OAUTH_STRATEGY` resolves to a JWT mode (`aurora-hub` or `local-provider`), the system MUST validate incoming Bearer tokens against the claim set and header defined by `oauth-token-issuance` ("JWT payload contains only minimal claims"); tokens in the previous `aci` format are no longer accepted. Every rejection of an access token by `AuthenticationJwtGuard` MUST follow RFC 6750 §3: HTTP 401, body `{ "statusCode": 401, "error": "invalid_token", "error_description": <string> }`, and on REST responses the header `WWW-Authenticate: Bearer error="invalid_token"`. A request that the session cookie authenticates can also be refused with HTTP 403, 409 or 503, as `oauth-browser-session` defines. The `error_description` MUST be the fixed text `The access token is missing or invalid.` unless the rejection is an `InvalidTokenError`, whose own description is used; the guard MUST NOT echo the passport library's raw message (it can disclose internals such as the expected audience). `AuthenticationJwtGuard.handleRequest` MUST NOT be weakened by the `none` mode. No environment variable other than `OAUTH_STRATEGY` SHALL need to change for the hub's JWT modes; a satellite additionally relies on `OAUTH_APPLICATION_CODE` for the `aud` check.
+
+#### Scenario: Valid token end-to-end
+
+- **WHEN** a request with a HUB-signed Bearer token whose `sub` resolves to an active account and whose row is live is sent to any `@Auth`-protected endpoint
+- **THEN** the request is processed normally
+- **AND** the response contains the same body shape as before this change
+
+#### Scenario: Invalid token end-to-end
+
+- **WHEN** a request with an expired, malformed, revoked, or missing Bearer token is sent to any `@Auth`-protected REST endpoint under a JWT mode
+- **THEN** the response is HTTP 401 with body containing `{ "statusCode": 401, "error": "invalid_token" }` and an `error_description`
+- **AND** the response carries `WWW-Authenticate: Bearer error="invalid_token"`
+- **AND** the rejection is produced by `AuthenticationJwtGuard.handleRequest`
+- **AND** the `error_description` does not contain any text produced by the passport library
+
+#### Scenario: GraphQL rejection carries the same error code
+
+- **WHEN** the same invalid token is sent to a protected GraphQL operation
+- **THEN** the GraphQL error's original error carries `statusCode: 401` and `error: "invalid_token"`

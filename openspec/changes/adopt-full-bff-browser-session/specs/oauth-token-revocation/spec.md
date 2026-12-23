@@ -30,8 +30,8 @@ When an account stops being active, or the password of its user changes, the sys
 
 #### Scenario: Bulk deactivation revokes every matched account
 
-- **WHEN** a bulk account update sets `isActive = false` on several accounts
-- **THEN** the tokens and sessions of every matched account are revoked
+- **WHEN** a write path passes several accounts to the revocation port
+- **THEN** the tokens and sessions of every matched account are revoked in one call
 
 #### Scenario: Updates that touch neither field revoke nothing
 

@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import type { SQL } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { Mock } from 'vitest';
+import { OAuthBrowserSessionService } from '../../browser-session/o-auth-browser-session.service.js';
 import { OAuthRevokeAccountSessionsService } from './o-auth-revoke-account-sessions.service.js';
 
 const dialect = new PgDialect();
@@ -14,13 +15,20 @@ describe('OAuthRevokeAccountSessionsService', () => {
   let service: OAuthRevokeAccountSessionsService;
   let tx: { execute: Mock };
   let db: { transaction: Mock };
+  let sessionService: { revokeImpersonation: Mock };
 
   beforeEach(async () => {
     tx = { execute: vi.fn().mockResolvedValue({ rows: [], rowCount: 0 }) };
     db = { transaction: vi.fn().mockImplementation(async (callback) => callback(tx)) };
 
+    sessionService = { revokeImpersonation: vi.fn().mockResolvedValue(undefined) };
+
     const moduleRef = await Test.createTestingModule({
-      providers: [OAuthRevokeAccountSessionsService, { provide: DRIZZLE_CONNECTION, useValue: db }],
+      providers: [
+        OAuthRevokeAccountSessionsService,
+        { provide: DRIZZLE_CONNECTION, useValue: db },
+        { provide: OAuthBrowserSessionService, useValue: sessionService },
+      ],
     }).compile();
 
     service = moduleRef.get(OAuthRevokeAccountSessionsService);
@@ -112,6 +120,49 @@ describe('OAuthRevokeAccountSessionsService', () => {
 
     expect(callerTx.execute).toHaveBeenCalledTimes(6);
     expect(db.transaction).not.toHaveBeenCalled();
+  });
+
+  /** The rows that the browser session revocation returns. */
+  const endingSessions = (rows: Array<{ impersonationAccessToken: string | null }>) =>
+    vi.fn(async (query: SQL) => ({
+      rows: /^UPDATE o_auth_browser_session SET is_revoked/.test(compiled(query).sql) ? rows : [],
+    }));
+
+  it('revokes the impersonation token of every browser session that it ends', async () => {
+    tx.execute = endingSessions([
+      { impersonationAccessToken: 'encrypted-one' },
+      { impersonationAccessToken: null },
+      { impersonationAccessToken: 'encrypted-two' },
+    ]);
+
+    await service.main(['account-1']);
+
+    expect(sessionService.revokeImpersonation.mock.calls.map(([row]) => row)).toEqual([
+      { impersonationAccessToken: 'encrypted-one' },
+      { impersonationAccessToken: null },
+      { impersonationAccessToken: 'encrypted-two' },
+    ]);
+  });
+
+  it('never waits for that revocation, which needs its own connection', async () => {
+    const callerTx = { execute: endingSessions([{ impersonationAccessToken: 'encrypted-one' }]) };
+    sessionService.revokeImpersonation.mockReturnValue(new Promise(() => {}));
+
+    await service.main(['account-1'], { transaction: callerTx });
+
+    expect(sessionService.revokeImpersonation).toHaveBeenCalledTimes(1);
+  });
+
+  it('revokes no impersonation token when the account revocation fails', async () => {
+    const rows = endingSessions([{ impersonationAccessToken: 'encrypted-one' }]);
+    tx.execute = vi.fn(async (query: SQL) => {
+      if (compiled(query).sql.includes('impersonated_account_id IN')) throw new Error('db down');
+      return rows(query);
+    });
+
+    await expect(service.main(['account-1'])).rejects.toThrow('db down');
+
+    expect(sessionService.revokeImpersonation).not.toHaveBeenCalled();
   });
 
   it('does nothing for an empty account list', async () => {

@@ -9,7 +9,8 @@ handshake auth or in the `Authorization: Bearer` header, or the cookie of a live
 invalid, expired or revoked credential SHALL be refused with `unauthorized`. The cookie is an ambient
 credential, so a handshake that uses it SHALL also carry an `Origin` in `APP_CORS_ORIGIN` and the current
 identity key in the handshake auth; otherwise it SHALL be refused with `unauthorized`. A handshake with a
-token does not depend on an origin check. The backend renews the tokens of the session before it decides.
+token does not depend on an origin check. The backend renews the tokens of the session before it decides; when it cannot renew them, it SHALL refuse the
+handshake with `unauthorized` and keep the session.
 
 #### Scenario: No token
 
@@ -37,7 +38,8 @@ Every message received on an open session SHALL re-assert that the credential of
 account still holds `tools.assistant.ask`, and that `tools.assistant.isEnabled` plus at least one mode key
 are still `true`. For a browser session, live means that the session did not end and keeps the identity key of
 the handshake; a renewal of its tokens does not end the voice session. When the credential or the permission check fails, the server SHALL emit `voice:session-ended`
-with reason `unauthorized` and disconnect; when the switches are off, with reason `unavailable`. In both
+with reason `unauthorized` and disconnect; when the switches are off, or the tokens of the
+browser session cannot be renewed at that moment, with reason `unavailable`. In both
 cases it SHALL process nothing of that message.
 
 #### Scenario: Token revoked mid-session

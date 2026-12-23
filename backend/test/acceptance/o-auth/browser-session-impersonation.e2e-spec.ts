@@ -356,6 +356,17 @@ describe('o-auth — impersonation and end of browser sessions (e2e)', () => {
     );
   });
 
+  it('revokes the impersonation token when the account of the operator is revoked', async () => {
+    const { browser } = await impersonating();
+    expect(await impersonationTokens()).toEqual([false]);
+
+    await app.get(OAuthRevokeAccountSessionsService, { strict: false }).main([OPERATOR_ID]);
+
+    await asBrowser(http().get('/api/iam/account/me'), browser).expect(401);
+    // The revocation is not awaited by the account revocation.
+    await vi.waitFor(async () => expect(await impersonationTokens()).toEqual([true]));
+  });
+
   it('purges ended and expired sessions, and revokes the tokens of the expired ones first', async () => {
     const ended = await signIn(TARGET_ID);
     await asBrowser(http().post('/api/auth/logout'), ended).expect(200);

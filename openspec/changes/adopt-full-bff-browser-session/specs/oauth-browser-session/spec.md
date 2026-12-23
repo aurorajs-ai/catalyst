@@ -158,7 +158,7 @@ Each session SHALL have an identity key: a random value that changes at the star
 
 ### Requirement: The browser reads the session state from the backend
 
-`GET /auth/session` SHALL answer HTTP 200 with the state of the session: whether it is authenticated and, when it is, the account id, the actor account id or `null`, the identity key and the expiry time. It SHALL answer with `Cache-Control: no-store`. Without a live session it SHALL answer HTTP 200 with `isAuthenticated: false`.
+`GET /auth/session` SHALL answer HTTP 200 with the state of the session: whether it is authenticated and, when it is, the account id, the actor account id or `null`, the identity key and the expiry time. It SHALL answer with `Cache-Control: no-store`. Without a live session it SHALL answer HTTP 200 with `isAuthenticated: false`. When a renewal that is due cannot run, it SHALL answer HTTP 503 and keep the session.
 
 #### Scenario: Live session
 

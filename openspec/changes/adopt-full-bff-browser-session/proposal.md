@@ -70,6 +70,8 @@ back-channel logout from the hub to its satellites.
 - `oauth-token-retention`: expired browser sessions are purged.
 - `oauth-token-revocation`: account-wide revocation includes browser sessions.
 - `tools-assistant-voice`: the voice socket accepts the session cookie.
+- `bc-package-manifest` and `package-installer-cli`: the package `authorization-code` is retired.
+- `frontend-role-ui-preferences`: an identity change that the client follows also applies the preferences.
 
 ## Processes affected
 

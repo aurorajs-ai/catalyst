@@ -325,6 +325,20 @@ describe('tools assistant voice — browser session cookie (e2e)', () => {
     expect(refused).toEqual(Array(5).fill('unauthorized'));
   });
 
+  it('renews the expired access token in the handshake, which connects at the first attempt', async () => {
+    const session = await openSession();
+    const before = await accessTokenOf(session.identityKey);
+    await db.execute(sql`
+      UPDATE o_auth_browser_session SET access_token_expires_at = now() - interval '1 minute'
+      WHERE identity_key = ${session.identityKey}
+    `);
+
+    const client = await openVoice(session);
+
+    expect(await accessTokenOf(session.identityKey)).not.toBe(before);
+    expect(await send(client)).toEqual(PROCESSED);
+  });
+
   it('keeps the voice session through a renewal of the tokens', async () => {
     const session = await openSession();
     const client = await openVoice(session);

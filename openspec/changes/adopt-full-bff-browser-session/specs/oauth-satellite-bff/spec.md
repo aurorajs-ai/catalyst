@@ -114,6 +114,19 @@ user.
 - **THEN** `POST /auth/logout` still resolves successfully for the caller
 - **AND** the browser session is ended and its cookie is deleted
 
+### Requirement: The client secret stays backend-only
+
+The OAuth client secret MUST be read only by the backend (from `OAUTH_APPLICATION_SECRET`). The BFF uses it
+for the client authentication at the issuer; in `local-provider` mode the seeder and the initializer also
+read it, to store its hash (`oauth-application-secret-hashing`). It MUST NOT be required by, or shipped in, the
+satellite frontend bundle for the Authorization Code flow.
+
+#### Scenario: Secret confined to the BFF
+
+- **WHEN** the Authorization Code flow runs
+- **THEN** the client secret is present only in the satellite backend (BFF) requests to the hub
+- **AND** the satellite frontend does not need `oAuth.applicationSecret` to complete the flow
+
 ## REMOVED Requirements
 
 ### Requirement: `/auth/refresh` uses the RFC `/token` refresh grant

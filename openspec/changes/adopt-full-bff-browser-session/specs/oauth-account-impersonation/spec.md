@@ -41,10 +41,10 @@ When an impersonation of a browser session ends (stop, sign-out or end of the se
 
 ### Requirement: Impersonation is a dedicated flow exposed over GraphQL
 
-The system SHALL expose account impersonation as a dedicated OAuth protocol flow over GraphQL only
-(mutation `oAuthCreateImpersonateToken`), and the resolver MUST delegate to the composite handler
-without replicating any validation, veto, or issuance logic. No REST route exposes impersonation
-(`POST /api/o-auth/impersonate` is retired). The browser session
+The system SHALL issue an impersonation token to a caller only through a dedicated OAuth protocol flow over
+GraphQL (mutation `oAuthCreateImpersonateToken`), and the resolver MUST delegate to the composite handler
+without replicating any validation, veto, or issuance logic. No REST route returns an
+impersonation token (`POST /api/o-auth/impersonate` is retired). The browser session
 of the BFF is the one other caller of the composite handler (`oauth-browser-session`); it returns no token. Impersonation MUST NOT be exposed as an additional `grant_type` of
 `POST /api/o-auth/token`: that endpoint authenticates an application by its declared client
 authentication method, whereas impersonation is requested by an already-authenticated principal
@@ -70,7 +70,7 @@ like every access token it is revocable through its `jti` row. Successor of BR-O
 
 #### Scenario: Neither transport carries its own decision logic
 
-- **WHEN** the impersonation resolver is inspected (it is the only transport left)
+- **WHEN** the impersonation resolver is inspected (it is the only transport that returns a token)
 - **THEN** it contains neither the permission checks, the vetoes, the token TTL, nor the audit write
 - **AND** it calls the composite handler exactly once per request
 
