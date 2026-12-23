@@ -236,8 +236,11 @@ their `.eta` templates.
 - [A stolen database and a stolen key pair give the tokens] → The key pair is outside the database. The tokens end with the session.
 - [The hub is down] → Sessions work until the access token expires, then answer 503 and continue when the hub returns.
 - [The change of the key pair ends all sessions] → Accepted; the users sign in again.
-- [The change is large] → The task groups 1 to 7 add the backend while the present frontend still works; group 8 changes the
-  frontend; group 9 removes the old surface.
+- [The change is large] → The task groups 1 to 7 add the backend; group 8 changes the frontend; group 9 removes the old surface.
+- [The present frontend cannot sign in with `local-provider` between groups 3 and 8] → Group 3 makes `aurora` confidential, and
+  the present SPA requests the token without a secret, so the token endpoint refuses it. The branch merges complete. Until
+  group 8 is done, run the branch only against a disposable database: its migration would stop the login of every checkout
+  that uses the same database.
 
 ## Migration Plan
 
