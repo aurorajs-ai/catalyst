@@ -53,7 +53,7 @@ still be readable.
 #### Scenario: An invoice read before this change
 
 - **WHEN** a person opens an invoice whose reading has only a prompt version
-- **THEN** the invoice opens and shows that reading
+- **THEN** the invoice opens and keeps that reading
 
 ### Requirement: An encrypted field is read once and stored only encrypted
 

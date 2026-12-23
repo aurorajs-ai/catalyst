@@ -161,10 +161,13 @@
       verify the readings, the runs and the versions
 - [ ] 11.2 Regenerate the packager mirror as the last write; verify a second run changes nothing and
       `pnpm test:packager` and `pnpm cli:test` pass
-- [ ] 11.3 SPEC CONFORMITY in fresh context with a read-only verifier: classify every requirement
+- [x] 11.3 SPEC CONFORMITY in fresh context with a read-only verifier: classify every requirement
       and scenario with evidence; verify none is partial or missing
-- [ ] 11.4 Security review in fresh context (`/security-review`): permissions, import, templates,
+- [x] 11.4 Security review in fresh context (`/security-review`): permissions, import, templates,
       credentials and customer data; verify confirmed findings are fixed
+      Result: no High. Fixed: the erasure of loaded cases and of any form of the uuid. Not changed
+      (Low): a case can name any document, documented in `blueprint/tools/CONTEXT.md`; the nesting
+      of `each` in a draft has no limit
 - [ ] 11.5 FINAL verification in fresh context: `judgment-day` with two blind judges and
       `/code-review high`, because the change touches `packages/`; verify every confirmed finding is
       fixed
