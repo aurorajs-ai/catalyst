@@ -48,7 +48,7 @@ $ npm install -g @aurorajs.dev/catalyst-cli
 $ catalyst COMMAND
 running command...
 $ catalyst (--version)
-@aurorajs.dev/catalyst-cli/7.0.0 darwin-arm64 node-v26.13.0
+@aurorajs.dev/catalyst-cli/8.0.0 darwin-arm64 node-v26.13.0
 $ catalyst --help [COMMAND]
 USAGE
   $ catalyst COMMAND
@@ -67,7 +67,7 @@ USAGE
 * [`catalyst backup`](docs/backup.md) - List, take and restore the backup copies of a Coolify environment
 * [`catalyst deploy`](docs/deploy.md) - Deploy Aurora projects
 * [`catalyst env`](docs/env.md) - Encrypt/decrypt environment files with SOPS
-* [`catalyst generate`](docs/generate.md) - Generate a module's source code from its YAML definition.
+* [`catalyst generate`](docs/generate.md) - Generate a module's source code from its YAML definition, or an agent's from its .agent file.
 * [`catalyst help`](docs/help.md) - Display help for catalyst.
 * [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys, or the pair of one deployment environment with --env)
 * [`catalyst new`](docs/new.md) - Create a new Aurora monorepo project.
