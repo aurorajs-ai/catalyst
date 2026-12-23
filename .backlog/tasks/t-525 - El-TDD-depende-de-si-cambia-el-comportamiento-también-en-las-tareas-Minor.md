@@ -1,11 +1,11 @@
 ---
 id: T-525
 title: El TDD depende de si cambia el comportamiento, también en las tareas Minor
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-23T08:51:30Z'
-updated_date: '2026-12-23T10:07:38Z'
+updated_date: '2026-12-23T10:13:54Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -86,3 +86,15 @@ Evidencia de los criterios (commit 33234b057c):
 
 Evidencia del criterio #10: actualizada https://github.com/aurorajs-ai/docs/pull/61 (referencia del harness, en y es).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-23T10:13:54Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
