@@ -98,6 +98,15 @@ describe('blueprint/packages manifests', () => {
     expect(identity?.backend.paths).to.not.include('src/@app/tools');
   });
 
+  it('makes identity require the client secret and the allowed origins, with no default', () => {
+    const identity = loadPackageManifests(MANIFESTS_DIRECTORY).find(
+      (manifest) => manifest.name === 'identity',
+    );
+
+    expect(identity?.env).to.have.property('OAUTH_APPLICATION_SECRET', null);
+    expect(identity?.env).to.have.property('APP_CORS_ORIGIN', null);
+  });
+
   describe('the tools assistant', () => {
     const manifests = loadPackageManifests(MANIFESTS_DIRECTORY);
     const tools = manifests.find((manifest) => manifest.name === 'tools');

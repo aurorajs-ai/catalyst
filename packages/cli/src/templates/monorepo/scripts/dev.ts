@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import {
   buildCorsOrigins,
   buildDevPanes,
+  buildSessionCookieEnv,
   computeDevPorts,
   isSameDirectory,
   readBasePorts,
@@ -35,18 +36,19 @@ console.log(`[dev] backend: http://localhost:${ports.backend}   frontend: ${fron
 
 // process.env wins over .env in @nestjs/config (no `override` option set in
 // backend/src/@aurora/shared.module.ts), so these values would replace the shared backend/.env —
-// only done for a worktree, whose backend/.env is a symlink to the main checkout's; the main
-// checkout keeps its own .env untouched.
-const backendEnv: NodeJS.ProcessEnv = isMainCheckout
-  ? process.env
-  : {
-      ...process.env,
-      APP_PORT: String(ports.backend),
-      APP_CORS_ORIGIN: buildCorsOrigins(ports),
-      APP_FRONTEND_URL: frontendOrigin,
-      OAUTH_SIGN_IN_FRONTEND_URL: frontendOrigin,
-      OAUTH_REDIRECT_URI: `${frontendOrigin}/callback`,
-    };
+// ports and URLs only for a worktree, whose backend/.env is a symlink to the main checkout's. The
+// cookie settings go to every checkout: they belong to `http://localhost`, not to a checkout.
+const backendEnv: NodeJS.ProcessEnv = {
+  ...process.env,
+  ...buildSessionCookieEnv(worktreeRoot, mainRoot),
+  ...(!isMainCheckout && {
+    APP_PORT: String(ports.backend),
+    APP_CORS_ORIGIN: buildCorsOrigins(ports),
+    APP_FRONTEND_URL: frontendOrigin,
+    OAUTH_SIGN_IN_FRONTEND_URL: frontendOrigin,
+    OAUTH_REDIRECT_URI: `${frontendOrigin}/callback`,
+  }),
+};
 
 // `pnpm front:dev --port <n> --define KEY=value` (no `--`) forwards the extra flags straight
 // through the nested `pnpm --filter aurora-front start:local` to `ng serve`'s own named options —

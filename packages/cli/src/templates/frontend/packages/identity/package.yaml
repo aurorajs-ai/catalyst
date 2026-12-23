@@ -5,6 +5,10 @@ requires:
   - tools
 env:
   OAUTH_STRATEGY: local-provider
+  # Secret of the confidential application `aurora`, and the origins that may sign in: the boot
+  # and the sign-in need them, and no default is right for every project.
+  OAUTH_APPLICATION_SECRET: null
+  APP_CORS_ORIGIN: null
   MAILER_ENABLED: null
   MAILER_HOST: null
   MAILER_PORT: null

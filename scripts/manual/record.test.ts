@@ -11,7 +11,9 @@ import {
   labelPattern,
   mediaFile,
   parseRecordArgs,
+  pageGraphql,
   parseVideoSteps,
+  recorderBackendEnv,
   stepFailureMessage,
 } from './record';
 
@@ -312,5 +314,62 @@ describe('findLangId', () => {
       () => findLangId(langs, 'de'),
       (error: Error) => error.message.includes("'de'"),
     );
+  });
+});
+
+describe('pageGraphql', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  // Runs the function a real page would run, against a stubbed `fetch`
+  const page = { evaluate: <A, R>(run: (arg: A) => R, arg: A): R => run(arg) } as unknown as Parameters<typeof pageGraphql>[0];
+
+  it('authenticates with the session cookie and the identity key of the session, never a token', async () => {
+    const calls: [string, RequestInit][] = [];
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      calls.push([url, init]);
+      const body = url.endsWith('/api/auth/session')
+        ? { isAuthenticated: true, identityKey: 'the-identity-key' }
+        : { data: { ok: true } };
+      return new Response(JSON.stringify(body));
+    }) as typeof fetch;
+
+    const result = await pageGraphql(page, 'http://localhost:9480', 'query { ok }', { a: 1 });
+
+    assert.deepEqual(result, { data: { ok: true } });
+    const [[sessionUrl, session], [graphqlUrl, graphql]] = calls;
+    assert.equal(sessionUrl, 'http://localhost:9480/api/auth/session');
+    assert.equal(session.credentials, 'include');
+    assert.ok((session.headers as Record<string, string>)['X-Aurora-Session']);
+    assert.equal(graphqlUrl, 'http://localhost:9480/graphql');
+    assert.equal(graphql.credentials, 'include');
+    assert.deepEqual(graphql.headers, { 'Content-Type': 'application/json', 'X-Aurora-Session': 'the-identity-key' });
+    assert.deepEqual(JSON.parse(graphql.body as string), { query: 'query { ok }', variables: { a: 1 } });
+  });
+});
+
+describe('recorderBackendEnv', () => {
+  const fileEnv = { DATABASE_HOST: 'db', APP_CORS_ORIGIN: 'http://localhost:4200', OAUTH_APPLICATION_SECRET: '' };
+  const build = () => recorderBackendEnv(fileEnv, 'aurora_manual_x', 'http://localhost:9481');
+
+  it('keeps the connection of backend/.env and allows the origin of the recorder frontend', () => {
+    const env = build();
+
+    assert.equal(env.DATABASE_HOST, 'db');
+    assert.equal(env.DATABASE_SCHEMA, 'aurora_manual_x');
+    assert.equal(env.APP_CORS_ORIGIN, 'http://localhost:9481');
+  });
+
+  it('sends the session cookie over plain HTTP', () => {
+    assert.equal(build().OAUTH_BROWSER_SESSION_COOKIE_SECURE, 'false');
+  });
+
+  it('gives the empty database a client secret of its own', () => {
+    const secret = build().OAUTH_APPLICATION_SECRET ?? '';
+
+    assert.ok(secret.length >= 32);
+    assert.notEqual(build().OAUTH_APPLICATION_SECRET, secret);
   });
 });

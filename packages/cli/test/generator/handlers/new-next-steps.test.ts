@@ -34,6 +34,14 @@ describe('newNextSteps', () => {
     expect(text).to.match(/APP_CORS_ORIGIN=http:\/\/localhost:4200\n/);
   });
 
+  // identity stops the boot without it, and a project never gets a shared default
+  it('tells the developer to create the secret of the application before the first boot', () => {
+    expect(text).to.include('OAUTH_APPLICATION_SECRET');
+    expect(text).to.include('openssl rand -hex 32');
+    expect(text.indexOf('OAUTH_APPLICATION_SECRET')).to.be.greaterThan(text.indexOf('catalyst add identity'));
+    expect(text.indexOf('OAUTH_APPLICATION_SECRET')).to.be.lessThan(text.indexOf('pnpm dev'));
+  });
+
   it('tells the developer to create an empty PostgreSQL database', () => {
     expect(text).to.match(/empty PostgreSQL database/);
   });

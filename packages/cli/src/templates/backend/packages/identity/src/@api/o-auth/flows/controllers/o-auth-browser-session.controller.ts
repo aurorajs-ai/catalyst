@@ -22,7 +22,6 @@ import {
 } from '@aurora/modules/authentication/index.js';
 import { HttpService } from '@nestjs/axios';
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -33,29 +32,11 @@ import {
   Post,
   Req,
   Res,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { AxiosError } from 'axios';
 import type { Request, Response } from 'express';
 import { lastValueFrom } from 'rxjs';
 import { oAuthReadCookieSessionRequest } from './o-auth-read-cookie-session-request.js';
-
-/**
- * Response shape from the hub's RFC 6749 POST /api/o-auth/token endpoint.
- */
-interface HubTokenResponse {
-  access_token: string;
-  token_type: string;
-  expires_in: number;
-  refresh_token: string;
-}
-
-/** Shape of `POST /auth/refresh`. */
-interface FrontendTokenResponse {
-  accessToken: string;
-  refreshToken: string;
-}
 
 /**
  * The BFF of the browser session, `/auth/*`. Transport only for the session endpoints: it reads
@@ -68,9 +49,6 @@ export class OAuthBrowserSessionController {
 
   /** The `OAuthApplication.code` of this application (`OAUTH_APPLICATION_CODE`). */
   private readonly applicationCode: string;
-
-  /** Used ONLY in the HTTP Basic header sent to the hub. Never sent to the browser. */
-  private readonly applicationSecret: string;
 
   private readonly redirectUri: string;
   private readonly frontendUrl: string;
@@ -89,7 +67,6 @@ export class OAuthBrowserSessionController {
 
     this.applicationCode = this.configService.get('OAUTH_APPLICATION_CODE', '');
 
-    this.applicationSecret = this.configService.get('OAUTH_APPLICATION_SECRET', '');
     this.redirectUri = this.configService.get(
       'OAUTH_REDIRECT_URI',
       'http://localhost:4200/callback',
@@ -168,44 +145,6 @@ export class OAuthBrowserSessionController {
   @Auth()
   verifyToken(@Req() req: Request): { valid: boolean; payload: Record<string, unknown> } {
     return { valid: true, payload: req.user as Record<string, unknown> };
-  }
-
-  /**
-   * Refresh the access token using a valid refresh token.
-   *
-   * POSTs to the hub's RFC 6749 POST /api/o-auth/token endpoint with:
-   *   - Content-Type: application/x-www-form-urlencoded
-   *   - body: grant_type=refresh_token, refresh_token
-   *   - Authorization: Basic base64(applicationCode:applicationSecret)
-   *
-   * The legacy `/credentials` endpoint is no longer used.
-   */
-  @Post('refresh')
-  async refreshToken(@Body() body: { refreshToken: string }): Promise<FrontendTokenResponse> {
-    const formBody = new URLSearchParams({
-      grant_type: 'refresh_token',
-      refresh_token: body.refreshToken,
-    }).toString();
-
-    let response;
-    try {
-      response = await lastValueFrom(
-        this.httpService.post<HubTokenResponse>(`${this.hubApiUrl}/api/o-auth/token`, formBody, {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: this.buildBasicAuthHeader(),
-          },
-        }),
-      );
-    } catch (error) {
-      // Map to a clean exception — never let the raw AxiosError (with config/Authorization) propagate.
-      this.mapHubError(error as AxiosError);
-    }
-
-    return {
-      accessToken: response.data.access_token,
-      refreshToken: response.data.refresh_token,
-    };
   }
 
   /**
@@ -305,45 +244,6 @@ export class OAuthBrowserSessionController {
       frontendUrl: this.frontendUrl,
       jwksUrl: `${this.hubApiUrl}/.well-known/jwks.json`,
     };
-  }
-
-  /**
-   * Maps an AxiosError from the hub's RFC 6749 /token endpoint to a clean NestJS
-   * HttpException. Prevents the raw AxiosError (which carries `config.headers.Authorization`
-   * — the HTTP Basic secret) from propagating to NestJS's default exception handler.
-   *
-   * Mapping rules (RFC 6749 error codes):
-   *   - `invalid_client`  → 401 UnauthorizedException (bad credentials)
-   *   - `invalid_grant`   → 400 BadRequestException   (expired / replayed code/token)
-   *   - anything else     → 401 UnauthorizedException  (safe default for the auth flow)
-   *
-   * Only the hub HTTP status and the RFC error code are logged — NEVER the request config
-   * or Authorization header.
-   */
-  private mapHubError(axiosError: AxiosError): never {
-    const hubStatus = axiosError.response?.status ?? 0;
-    const hubErrorCode = (axiosError.response?.data as Record<string, string> | undefined)?.error;
-
-    // Log only non-sensitive diagnostic info.
-    this.logger.warn(`Hub token endpoint returned ${hubStatus}: ${hubErrorCode ?? 'unknown'}`);
-
-    if (hubErrorCode === 'invalid_grant') {
-      throw new BadRequestException('Token exchange failed: invalid or expired grant.');
-    }
-
-    // invalid_client and all other hub errors → Unauthorized (safe default for auth flows).
-    throw new UnauthorizedException('Token exchange failed: client authentication error.');
-  }
-
-  /**
-   * Builds the HTTP Basic authorization header value.
-   *
-   * Format: `Basic base64(<applicationCode>:<applicationSecret>)`
-   * Per RFC 6749 §2.3.1. The secret stays backend-only (design.md D5).
-   */
-  private buildBasicAuthHeader(): string {
-    const credentials = `${this.applicationCode}:${this.applicationSecret}`;
-    return `Basic ${Buffer.from(credentials).toString('base64')}`;
   }
 
   private assertNotForged(req: Request): void {

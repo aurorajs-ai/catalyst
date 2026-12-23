@@ -87,7 +87,7 @@ entre dominios distintos por las restricciones de cookies de terceros y CORS.
 ```
 1. Usuario en la app central hace click en "Abrir Facturación" (en el launchpad del HUB)
 
-2. La app satélite redirige al Authorization Server de la central:
+2. El backend de la app satélite (`GET /auth/login`) redirige al Authorization Server de la central:
    GET central.dominio.com/oauth/authorize
        ?response_type=code
        &client_id=facturacion          (el code de la OAuthApplication)
@@ -106,14 +106,15 @@ entre dominios distintos por las restricciones de cookies de terceros y CORS.
 
 5. La app satélite (BACKEND, server-to-server) intercambia el code por tokens:
    POST central.dominio.com/oauth/token
-   { grant_type: "authorization_code", code, client_id, client_secret, redirect_uri, code_verifier }
+   Authorization: Basic base64(client_id:client_secret)
+   grant_type=authorization_code&code=...&redirect_uri=...&code_verifier=...
 
 6. El Authorization Server responde con tokens:
    { access_token (JWT RS256), refresh_token, expires_in, token_type: "Bearer" }
 
-7. La app satélite almacena los tokens:
-   - access_token  -> entregado al frontend (memoria / storage según su política)
-   - refresh_token -> cookie httpOnly en el dominio de la app satélite
+7. La app satélite guarda los tokens en su BACKEND, cifrados, en una sesión de navegador
+   (`o_auth_browser_session`, BC `o-auth`). Al navegador solo llega una cookie httpOnly,
+   SameSite=Strict, con un identificador opaco: ningún token.
 
 8. Usuario autenticado en la app satélite sin haber reintroducido credenciales
 ```
@@ -122,8 +123,17 @@ entre dominios distintos por las restricciones de cookies de terceros y CORS.
 
 Cuando el `access_token` expira en una app satélite, su backend renueva server-to-server
 (`grant_type: refresh_token`) contra el `/oauth/token` de la central, de forma transparente para el
-usuario. Si el `refresh_token` también expiró, se repite el flujo de autorización (paso 2); si la
-`hub_session` sigue viva, el code se emite sin login.
+usuario. Si el `refresh_token` ya no vale, o la sesión de navegador alcanza su máximo (12 horas
+desde el login, `OAUTH_BROWSER_SESSION_TTL_SECONDS`), se repite el flujo de autorización (paso 2); si
+la `hub_session` sigue viva, el code se emite sin login. Si la central no responde, la satélite
+contesta 503 y conserva la sesión.
+
+Una satélite renueva las sesiones de todos sus usuarios desde una sola IP. Por eso las peticiones con
+HTTP Basic tienen un límite propio en la central (`THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT`, 120 por
+minuto, `client_id` e IP).
+
+El frontend de una satélite y su propio backend deben ser *same-site* (mismo dominio registrable y
+esquema), porque la cookie es SameSite=Strict. La central puede estar en cualquier dominio.
 
 ### OpenID Connect Discovery (FUTURO — no implementado)
 
@@ -151,7 +161,7 @@ GET {hub}/​.well-known/openid-configuration
 | ----------------------- | --------------------------------- | ----------------------------------- | ------------------------------------- |
 | Authorization Code Flow | Funciona                          | Funciona                            | Estándar, no depende del dominio      |
 | Token exchange          | Server-to-server POST             | Server-to-server POST               | Sin restricción CORS (es backend)     |
-| Refresh token           | Cookie httpOnly en `.dominio.com` | Cookie httpOnly en el dominio satélite | Cada app gestiona su propio refresh   |
+| Tokens                  | En el backend de la satélite      | En el backend de la satélite        | El navegador solo tiene su cookie de sesión |
 | Seguridad del code      | BR-OAUTH-AUTHCODE-001/002/004     | Igual                               | Estándar, no depende del dominio      |
 
 PKCE (Proof Key for Code Exchange): la app genera `code_verifier` + `code_challenge` (SHA256), envía
@@ -185,6 +195,8 @@ $ (alta desde la pantalla Apps del HUB, `/hub/app`, o vía API)
       OAUTH_APPLICATION_SECRET=generated-secret
       OAUTH_REDIRECT_URI=https://facturacion.com/auth/callback
       OAUTH_HUB_SERVER_URL=https://central.dominio.com   # URL base del backend central (APP_URL de la central)
+
+      La satélite necesita además `APP_CORS_ORIGIN` con la URL de su propio frontend.
 
    4. La app aparece en el launchpad y puede hacer SSO
 ```
