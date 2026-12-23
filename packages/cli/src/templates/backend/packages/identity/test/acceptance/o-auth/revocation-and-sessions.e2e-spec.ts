@@ -41,6 +41,7 @@ vi.hoisted(() => {
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
 import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code/index.js';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
 import { TokenRetentionService } from '@app/o-auth/shared/index.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
@@ -375,7 +376,22 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       const principal = await createPrincipal();
       const { refresh_token: original } = await login(principal);
 
+      // Hold both requests at the rotation: one that reads the token after the other rotated it is
+      // reuse, not a lost race, and kills the family.
+      const repository = app.get(OAuthDrizzleRefreshTokenRepository, { strict: false });
+      const revokeIfActive = repository.revokeIfActive.bind(repository);
+      let release: () => void;
+      const bothAtRotation = new Promise<void>((resolve) => (release = resolve));
+      let arrivals = 0;
+      vi.spyOn(repository, 'revokeIfActive').mockImplementation(async (id) => {
+        arrivals += 1;
+        if (arrivals === 2) release();
+        await bothAtRotation;
+        return revokeIfActive(id);
+      });
+
       const [first, second] = await Promise.all([refreshGrant(original), refreshGrant(original)]);
+      expect(arrivals).toBe(2);
       const outcomes = [first, second];
       const winners = outcomes.filter(({ status }) => [200, 201].includes(status));
       const losers = outcomes.filter(({ status }) => status === 400);
