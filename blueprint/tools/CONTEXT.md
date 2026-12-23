@@ -32,6 +32,8 @@ Cross-cutting platform capabilities offered to every other bounded context: data
 
 ## Agent manager
 
+To declare, connect or test an agent, read `.claude/skills/catalyst-agent/SKILL.md`.
+
 - **Model.** An agent has major versions (one shape each) and minor versions (the content). Runs, the
   activation record, corrections, cases and batteries hang from a version, a major version or a run.
 - **Writes.** No generic write operation is exposed, except `updateById` of `agent` and `deleteById`

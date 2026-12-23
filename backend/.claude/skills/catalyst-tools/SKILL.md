@@ -84,6 +84,9 @@ the set of ports it publishes (key-value, custom-fields, mailbox, file-storage; 
 
 > A configurable lifecycle (state machine) or client-edited rules (rules engine) belong to the `automation` BC: see `backend/.claude/skills/catalyst-automation/SKILL.md`.
 
+> An AI agent (a versioned LLM call run by the agent manager of `tools`) is declared, connected and tested
+> with `.claude/skills/catalyst-agent/SKILL.md`, at the repository root.
+
 > The **webhook** module is declared in YAML but has **no backend implementation yet** — out of
 > scope. Do not assume it works.
 

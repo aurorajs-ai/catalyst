@@ -151,9 +151,9 @@
 
 ## 10. Skill
 
-- [ ] 10.1 Create `catalyst-agent` with the content of design D12 and point to it from
+- [x] 10.1 Create `catalyst-agent` with the content of design D12 and point to it from
       `catalyst-tools`; verify a fresh session writes a valid `.agent` file with it
-- [ ] 10.2 Regenerate the skill registry and the skills index; verify both list the skill
+- [x] 10.2 Regenerate the skill registry and the skills index; verify both list the skill
 
 ## 11. Integration checks
 
