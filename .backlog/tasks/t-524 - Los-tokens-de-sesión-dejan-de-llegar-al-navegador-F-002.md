@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T15:34:27Z'
+updated_date: '2026-12-23T15:54:48Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -109,4 +109,6 @@ Grupo 9 de 10: 47 de 56 tareas. Una aplicación nueva con identity compila, arra
 Cierre de sesión corregido en commit aparte: si POST /auth/logout falla, /sign-out avisa y ofrece reintentar, y solo navega al emisor tras la confirmación del backend. Frontend 4882, CLI 5801 y empaquetador 616 en verde. Pendiente 9.4 (vaciar el secreto de la plantilla .env).
 
 Grupo 9 en 378e33cc8a; cierre de sesión en e7380fcad1. Grupo 10: 10.1 probada en Chrome (inicio, renovación, suplantación, dos pestañas, cierre con fallo y reintento; de voz, solo la autenticación del socket), 10.2 probada con satélite en 127.0.0.1 y hub en localhost, 10.3 probada (móvil por HTTP, MCP y client credentials 40/40, suite móvil 350). En curso: conformidad con la especificación y revisión de seguridad.
+
+Grupo 10: 10.4 y 10.5 cerradas. Backend 9660, frontend, packager 616 y CLI 5801 en verde; validadores en verde. La conformidad con la especificación y la revisión de seguridad han terminado y sus correcciones están en commits. Quedan la decisión sobre el límite de peticiones del endpoint de tokens, los jueces y la revisión final.
 <!-- SECTION:NOTES:END -->
