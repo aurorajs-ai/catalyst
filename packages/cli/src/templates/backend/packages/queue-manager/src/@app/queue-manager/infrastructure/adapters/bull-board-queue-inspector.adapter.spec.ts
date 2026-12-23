@@ -71,7 +71,10 @@ describe('BullBoardQueueInspectorAdapter', () => {
   };
 
   const fakeRetention = {
-    'orders-sync': { completed: { count: 1000, age: 604800 }, failed: { count: 5000, age: 2592000 } },
+    'orders-sync': {
+      completed: { count: 1000, age: 604800 },
+      failed: { count: 5000, age: 2592000 },
+    },
   };
 
   beforeEach(() => {
