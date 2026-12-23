@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-correction.module.yaml
  */
-import { ToolsUpdateAgentCorrectionByIdInput } from '@api/graphql.js';
+import { ToolsReviewAgentCorrectionInput } from '@api/graphql.js';
 import { ToolsReviewAgentCorrectionHandler } from '@app/tools/agent-correction/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
@@ -15,7 +15,7 @@ export class ToolsReviewAgentCorrectionResolver {
 
   @Mutation('toolsReviewAgentCorrection')
   async main(
-    @Args('payload') payload: ToolsUpdateAgentCorrectionByIdInput,
+    @Args('payload') payload: ToolsReviewAgentCorrectionInput,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ): Promise<boolean> {

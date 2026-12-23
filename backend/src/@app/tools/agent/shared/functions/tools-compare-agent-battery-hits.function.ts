@@ -20,6 +20,9 @@ export interface ToolsAgentBatteryComparison {
   fields: ToolsAgentBatteryFieldComparison[];
   comparedCases: number;
   errorCases: number;
+  errorCaseIds: string[];
+  /** Cases whose verdict differs between the versions in some field. */
+  differingCases: { agentCaseId: string; fields: string[] }[];
   /** Fields that lost more cases than the threshold. */
   worseFields: string[];
   hasPassed: boolean;
@@ -47,18 +50,20 @@ export function toolsCompareAgentBatteryHits({
   }
   const fields = new Map<string, ToolsAgentBatteryFieldComparison>();
   let comparedCases = 0;
-  let errorCases = 0;
+  const errorCaseIds: string[] = [];
+  const differingCases: ToolsAgentBatteryComparison['differingCases'] = [];
 
-  for (const rows of byCase.values()) {
+  for (const [agentCaseId, rows] of byCase) {
     const candidate = rows.filter((row) => row.versionId === candidateVersionId);
     const active = rows.filter((row) => row.versionId === activeVersionId);
 
     if ([...candidate, ...active].some((row) => row.error || !row.hits)) {
-      errorCases++;
+      errorCaseIds.push(agentCaseId);
       continue;
     }
     if (candidate.length === 0 || active.length === 0) continue;
     comparedCases++;
+    const differing: string[] = [];
 
     for (const field of Object.keys(candidate[0].hits!)) {
       const total = fields.get(field) ?? {
@@ -76,7 +81,9 @@ export function toolsCompareAgentBatteryHits({
       total.activeHits += activeVerdict.isHit ? 1 : 0;
       total.isUnstable ||= candidateVerdict.isUnstable || activeVerdict.isUnstable;
       fields.set(field, total);
+      if (candidateVerdict.isHit !== activeVerdict.isHit) differing.push(field);
     }
+    if (differing.length > 0) differingCases.push({ agentCaseId, fields: differing });
   }
 
   const worseFields = [...fields.values()]
@@ -86,9 +93,11 @@ export function toolsCompareAgentBatteryHits({
   return {
     fields: [...fields.values()],
     comparedCases,
-    errorCases,
+    errorCases: errorCaseIds.length,
+    errorCaseIds,
+    differingCases,
     worseFields,
-    hasPassed: comparedCases > 0 && errorCases === 0 && worseFields.length === 0,
+    hasPassed: comparedCases > 0 && errorCaseIds.length === 0 && worseFields.length === 0,
   };
 }
 

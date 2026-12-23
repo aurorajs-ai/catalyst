@@ -26,8 +26,6 @@ import {
   type ToolsAgentCollectResult,
   type ToolsAgentDeferredRun,
   type ToolsAgentDefinition,
-  type ToolsAgentDocument,
-  type ToolsAgentMessage,
   type ToolsAgentRunOptions,
   type ToolsAgentRunResult,
   type ToolsAgentStreamEvent,
@@ -36,17 +34,17 @@ import {
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { eq, inArray } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { toolsBuildAgentOutputSchema } from '../functions/tools-build-agent-output-schema.function.js';
-import { toolsCheckAgentInput } from '../functions/tools-check-agent-input.function.js';
-import type { ToolsAgentInputFields } from '../functions/tools-check-agent-template.function.js';
-import { toolsCompileAgentTemplate } from '../functions/tools-render-agent-template.function.js';
+import { toolsAgentRunError, toolsErrorName } from '../functions/tools-agent-run-error.function.js';
+import {
+  toolsBuildAgentProviderRequest,
+  type ToolsAgentCapability,
+} from '../functions/tools-build-agent-provider-request.function.js';
 import { toolsStripAgentNotStored } from '../functions/tools-strip-agent-not-stored.function.js';
 import { toolsValidateAgentAnswer } from '../functions/tools-validate-agent-answer.function.js';
 import { ToolsAgentMonthUsageService } from './tools-agent-month-usage.service.js';
 import { ToolsAgentStateService } from './tools-agent-state.service.js';
 
 type Definition = ToolsAgentDefinition<any, any>;
-type Capability = 'streaming' | 'deferred';
 
 /** What the monthly limit of a new call is read against. */
 interface AgentBudget {
@@ -75,7 +73,10 @@ interface PreparedRun extends ResolvedRun {
  * consumer does next. Nothing of an input, an answer or a prompt goes to a log or an error.
  */
 @Injectable()
-export class ToolsAgentRunnerService implements IToolsAgentRunner {
+export class ToolsAgentRunnerService implements Omit<
+  IToolsAgentRunner,
+  'recordFinal' | 'createCase'
+> {
   private readonly logger = new Logger(ToolsAgentRunnerService.name);
 
   constructor(
@@ -101,7 +102,7 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
     try {
       answer = await prepared.provider.generate(prepared.request);
     } catch (error) {
-      throw await this.recordFailure(prepared, toRunError(error), {
+      throw await this.recordFailure(prepared, toolsAgentRunError(error), {
         durationMs: elapsed(startedAt),
       });
     }
@@ -136,7 +137,7 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
     } catch (error) {
       if (isRecorded) throw error;
       isRecorded = true;
-      const { code, message, usage, model } = toRunError(error);
+      const { code, message, usage, model } = toolsAgentRunError(error);
       throw await this.recordFailure(
         prepared,
         new ToolsAgentRunError(code, message, {
@@ -173,7 +174,7 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
     try {
       ({ reference } = await prepared.provider.submit(prepared.request, runId));
     } catch (error) {
-      throw await this.recordFailure(prepared, toRunError(error), { isDeferred: true });
+      throw await this.recordFailure(prepared, toolsAgentRunError(error), { isDeferred: true });
     }
 
     await this.write(prepared, {
@@ -195,7 +196,7 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
 
     // A failure here says nothing about the call: the run stays pending.
     const result = await provider.collect(reference).catch((error: unknown) => {
-      throw toRunError(error);
+      throw toolsAgentRunError(error);
     });
     if (result.status === 'PENDING') return { status: 'PENDING' };
     if (result.status === 'FAILED') {
@@ -209,7 +210,7 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
     try {
       output = toolsValidateAgentAnswer(text, resolved.major.outputSchema);
     } catch (error) {
-      const { code, message } = toRunError(error);
+      const { code, message } = toolsAgentRunError(error);
       throw await this.finish(
         resolved,
         runId,
@@ -267,48 +268,21 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
     definition: Definition,
     input: unknown,
     options: ToolsAgentRunOptions = {},
-    capability?: Capability,
+    capability?: ToolsAgentCapability,
   ): Promise<PreparedRun> {
     const resolved = await this.resolve(definition, options.pinnedMinor);
-    const { major, version } = resolved;
     await this.assertBelowMonthlyLimit(resolved);
-    const fields = major.inputDefinition as ToolsAgentInputFields;
-    toolsCheckAgentInput(input, fields);
-
-    const values = input as Record<string, unknown>;
-    const record = { ...values };
-    const documents: ToolsAgentDocument[] = [];
-    const history: ToolsAgentMessage[] = [];
-    for (const [name, field] of Object.entries(fields)) {
-      if (!values[name]) continue;
-      if (field.type === 'conversation') history.push(...(values[name] as ToolsAgentMessage[]));
-      if (field.type === 'document') {
-        const document = values[name] as ToolsAgentDocument;
-        documents.push(document);
-        record[name] = { mediaType: document.mediaType, reference: document.reference ?? null };
-      }
-    }
-
-    const provider = this.providerOf(version);
-    assertCapabilities(provider, version.effort, documents.length > 0, capability);
+    const { major, version } = resolved;
 
     return {
       ...resolved,
-      provider,
-      record: toolsStripAgentNotStored(record, notStoredOf(major).input),
-      request: {
-        model: version.model,
-        effort: version.effort,
-        maxTokens: version.maxTokens,
-        system: version.systemPrompt,
-        history,
-        documents: documents.map(({ mediaType, content }) => ({ mediaType, content })),
-        text: toolsCompileAgentTemplate(version.messageTemplate)(values),
-        outputSchema: toolsBuildAgentOutputSchema(
-          major.outputSchema,
-          version.descriptions as Record<string, string>,
-        ),
-      },
+      ...toolsBuildAgentProviderRequest({
+        major,
+        version,
+        input,
+        providers: this.providers,
+        capability,
+      }),
     };
   }
 
@@ -426,7 +400,7 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
     try {
       output = toolsValidateAgentAnswer(text, prepared.major.outputSchema);
     } catch (error) {
-      const { code, message } = toRunError(error);
+      const { code, message } = toolsAgentRunError(error);
       throw await this.recordFailure(
         prepared,
         new ToolsAgentRunError(code, message, { usage, model }),
@@ -573,41 +547,11 @@ export class ToolsAgentRunnerService implements IToolsAgentRunner {
     error: unknown,
     answered?: { usage?: ToolsAgentUsage; model?: string },
   ): ToolsAgentRunError {
-    const message = `A run of the agent ${agent} could not be recorded (${nameOf(error)})`;
+    const message = `A run of the agent ${agent} could not be recorded (${toolsErrorName(error)})`;
     this.logger.error(message);
 
     return new ToolsAgentRunError('RECORD_FAILED', message, answered);
   }
-}
-
-function assertCapabilities(
-  { name, capabilities }: ToolsAgentProvider,
-  effort: string,
-  hasDocuments: boolean,
-  capability?: Capability,
-): void {
-  const missing = [
-    hasDocuments && !capabilities.documents && 'documents',
-    capability && !capabilities[capability] && capability,
-    !capabilities.effortLevels.includes(effort) && `effort "${effort}"`,
-  ].filter(Boolean);
-
-  if (missing.length > 0) {
-    throw new ToolsAgentRunError(
-      'UNSUPPORTED',
-      `The provider "${name}" does not support ${missing.join(', ')}`,
-    );
-  }
-}
-
-function toRunError(error: unknown): ToolsAgentRunError {
-  return error instanceof ToolsAgentRunError
-    ? error
-    : new ToolsAgentRunError('PROVIDER_FAILED', `The provider call failed (${nameOf(error)})`);
-}
-
-function nameOf(error: unknown): string {
-  return error instanceof Error ? error.name : typeof error;
 }
 
 function notStoredOf(major: ToolsAgentMajor): { input: string[]; output: string[] } {

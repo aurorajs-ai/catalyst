@@ -2,10 +2,11 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-battery-run.module.yaml
  */
-import { ToolsUpdateAgentBatteryRunByIdDto } from '@api/tools/agent-battery-run/index.js';
+import { ToolsStartAgentBatteryRunDto } from '@api/tools/agent-battery-run/index.js';
 import { ToolsStartAgentBatteryRunHandler } from '@app/tools/agent-battery-run/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
+import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -22,12 +23,16 @@ export class ToolsStartAgentBatteryRunController {
     type: Boolean,
   })
   async main(
-    @Body() payload: ToolsUpdateAgentBatteryRunByIdDto,
+    @Body() payload: ToolsStartAgentBatteryRunDto,
+    @CurrentAccount() account: AuthenticatedAccount,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ) {
-    return await this.handler.main(payload, constraint, {
-      timezone,
-    });
+    return await this.handler.main(
+      payload,
+      { accountId: account.id, accountUsername: account.username },
+      constraint,
+      { timezone },
+    );
   }
 }

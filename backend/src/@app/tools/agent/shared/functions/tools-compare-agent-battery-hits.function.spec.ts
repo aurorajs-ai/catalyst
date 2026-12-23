@@ -78,4 +78,18 @@ describe('toolsCompareAgentBatteryHits', () => {
     expect(compare([]).hasPassed).toBe(false);
     expect(compare([result('candidate', 'c1', { total: true })]).hasPassed).toBe(false);
   });
+
+  it('lists the cases where the versions differ, with their fields, and those with an error', () => {
+    const comparison = compare([
+      result('candidate', 'same', { total: true }),
+      result('active', 'same', { total: true }),
+      result('candidate', 'differs', { total: false, date: true }),
+      result('active', 'differs', { total: true, date: true }),
+      result('candidate', 'failed', null, 'Provider failed'),
+      result('active', 'failed', { total: true }),
+    ]);
+
+    expect(comparison.differingCases).toEqual([{ agentCaseId: 'differs', fields: ['total'] }]);
+    expect(comparison.errorCaseIds).toEqual(['failed']);
+  });
 });

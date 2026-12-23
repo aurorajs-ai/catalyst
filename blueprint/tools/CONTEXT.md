@@ -38,8 +38,7 @@ Cross-cutting platform capabilities offered to every other bounded context: data
   of `agent-case`. Every other change is an operation of its own.
 - **Operations.** Version: `create-draft`, `update-draft`, `activate`, `delete-draft`, `export`,
   `import`. Also `check-state` (agent-major), `get-usage` (agent), `start` (agent-battery-run),
-  `review` (agent-correction) and `load` (agent-case). The six version operations, `check-state` and
-  `get-usage` work; the handlers of the others are still scaffolds.
+  `review` (agent-correction), `load` (agent-case) and `get-comparison` (agent-battery-result).
 - **Declaration and boot.** A bounded context declares an agent through `TOOLS_AGENT_REGISTRAR` in
   `onModuleInit`, optionally with `prepareInput` and `readDocument` for its test cases. At boot the
   loader writes a new major version with its active version `.0`, refreshes comparators and
@@ -86,12 +85,37 @@ Cross-cutting platform capabilities offered to every other bounded context: data
   retryable mark and the usage when the provider reported it. A stream the consumer stops is a
   `FAILED` run with the tokens reported until then. `eraseRuns` runs inside the transaction of the
   consumer and removes content, corrections and cases; the figures stay.
+- **Final values and corrections.** `recordFinal` takes the values a person accepted, partial or
+  whole: a field not sent is not checked. Each difference with the answer, by the comparators of the
+  major version, becomes a `PENDING` correction; a second call replaces them while none is
+  classified, and is refused afterwards. A call for an erased run does nothing. `review` marks one
+  `AGENT_ERROR` or `DISCARDED`. The review that leaves none pending creates one test case when some
+  is an agent error, without the discarded fields, and the run accepts no further change. A run of
+  an agent with an input field not stored, or a document without a reference, makes no case.
+- **Test cases.** `createCase` of the runner and `load` check the same things: a stored input (with
+  documents as references) or starting data, and expected values against the output shape. `load`
+  reads a file with `code`, `boundedContext`, `major` and `cases` (`name`, `input` or
+  `startingData`, `expectedValues`), at most 64 KiB, all or nothing. Loading it twice creates the
+  cases twice.
+- **Battery.** `start` takes a version that is not the active one and 1, 3 or 5 repetitions, and
+  keeps the active version and the threshold of that moment. It answers at once and runs inside the
+  backend process, so `tools` needs no Redis: one battery at a time per process, the others
+  `PENDING`. At boot every `PENDING` or `RUNNING` battery becomes `FAILED` and nothing resumes; a
+  person starts it again. With several instances on one database, a booting one can fail a battery
+  alive in another, which still completes it. Each case is prepared once, without account or tenant
+  (`prepareInput` and `readDocument`), and sent to both versions, four calls at a time, retrying a
+  provider that does not answer. It leaves no run and touches neither the monthly limit nor the
+  state. A failed execution is kept as the error of its case; a battery with an error does not
+  pass. Without an active version there is no verdict.
+- **Battery figures.** A field is hit by the majority of its repetitions and is unstable when they
+  differ. `get-comparison` returns field names, case ids, hits and tokens, never a value.
 - **Export and import.** A `.agent` file without the shape: `code`, `boundedContext`, `version`
   (quoted), `shapeHash` and `content`, at most 64 KiB, without aliases or tags. An import always
   creates a draft.
 - **Permissions.** One per operation, seeded with `roleIds: []` and assigned by hand. `editDraft`
   covers `create-draft` and `update-draft`; `delete-draft` needs `tools.agentVersion.delete`;
-  `get-usage` needs `tools.agent.get`; the threshold and the limit need `tools.agent.update`.
+  `get-usage` needs `tools.agent.get`; `get-comparison` needs `tools.agentBatteryResult.get`; the
+  threshold and the limit need `tools.agent.update`.
 - **Customer data.** `agent-run`, `agent-correction`, `agent-case` and `agent-battery-result` have
   their own read permissions and no data auditing, which would copy the data. No relation of `agent`,
   `agent-major`, `agent-version`, `agent-activation` or `agent-battery-run` reaches them. Among these

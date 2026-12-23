@@ -22,6 +22,14 @@ export const TOOLS_AGENT_RUN_ERROR_CODE = {
   DEFERRED_ENDED: 'DEFERRED_ENDED',
   /** No run of this agent holds the reference. */
   UNKNOWN_REFERENCE: 'UNKNOWN_REFERENCE',
+  /** Values expected from an answer that do not follow the output shape, or a case that cannot be. */
+  INVALID_VALUES: 'INVALID_VALUES',
+  /** No run of this agent has the id. */
+  UNKNOWN_RUN: 'UNKNOWN_RUN',
+  /** Only an answered run has values to compare. */
+  RUN_NOT_COMPLETED: 'RUN_NOT_COMPLETED',
+  /** A person started to classify the differences of the run, so its final values are settled. */
+  RUN_ALREADY_REVIEWED: 'RUN_ALREADY_REVIEWED',
   /** The call answered but its run could not be written. */
   RECORD_FAILED: 'RECORD_FAILED',
 } as const;

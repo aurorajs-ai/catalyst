@@ -78,7 +78,7 @@ export class ToolsAgentBatteryRunDto {
   @ApiProperty({
     enum: ToolsAgentBatteryRunStatusEnum,
     description:
-      'PENDING: queued. RUNNING: calls in progress. COMPLETED: every case was processed. FAILED: the battery could not finish.',
+      'PENDING: waiting for its turn. RUNNING: calls in progress. COMPLETED: every case was processed. FAILED: the battery could not finish.',
   })
   status: ToolsAgentBatteryRunStatusEnum;
 

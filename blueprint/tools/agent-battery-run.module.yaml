@@ -11,7 +11,7 @@ front:
   outlineIcon: lucideListChecks
   solidIcon: lucideListChecks
 description: |
-  Module holding one row per battery: the comparison of a candidate version with the active one over every test case of a major version. It holds the parameters and the verdict, never the data of the cases. Started only through its operation; the job writes the progress.
+  Module holding one row per battery: the comparison of a candidate version with the active one over every test case of a major version. It holds the parameters and the verdict, never the data of the cases. Started only through its operation; its execution writes the progress.
 aggregateProperties:
   - name: id
     type: id
@@ -88,7 +88,7 @@ aggregateProperties:
       - COMPLETED
       - FAILED
     description: |
-      PENDING: queued. RUNNING: calls in progress. COMPLETED: every case was processed. FAILED: the battery could not finish.
+      PENDING: waiting for its turn. RUNNING: calls in progress. COMPLETED: every case was processed. FAILED: the battery could not finish.
   - name: hasPassed
     type: boolean
     nullable: true

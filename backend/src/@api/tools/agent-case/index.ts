@@ -4,6 +4,7 @@
  */
 // 1 - export DTOs
 export { ToolsAgentCaseDto } from './dto/tools-agent-case.dto.js';
+export { ToolsLoadAgentCaseDto } from './dto/tools-load-agent-case.dto.js';
 export { ToolsUpdateAgentCaseByIdDto } from './dto/tools-update-agent-case-by-id.dto.js';
 export { ToolsUpdateAgentCasesDto } from './dto/tools-update-agent-cases.dto.js';
 

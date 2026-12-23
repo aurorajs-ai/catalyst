@@ -1,3 +1,6 @@
+export * from './tools-agent-battery.service.js';
+export * from './tools-agent-case.service.js';
+export * from './tools-agent-final-values.service.js';
 export * from './tools-agent-month-usage.service.js';
 export * from './tools-agent-registry.service.js';
 export * from './tools-agent-runner.service.js';

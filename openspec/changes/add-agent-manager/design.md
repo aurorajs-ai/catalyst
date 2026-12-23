@@ -185,7 +185,15 @@ over the same rows.
 
 ### D9. Battery
 
-A battery is a BullMQ job. For each case it prepares the input once, calls both versions and stores
+A battery runs inside the backend process. The start records it and answers at once; the process
+runs one battery at a time, in the order they were started, and the others wait as `PENDING`. A
+restart resumes nothing: at boot every `PENDING` or `RUNNING` battery is set to `FAILED`, and a
+person starts it again. With several instances on one database, a booting one can thus fail a battery
+alive in another, which goes on and writes `COMPLETED` over it. The reason is that Redis stays
+optional: `identity` requires `tools`, so a queue here would force `queue-manager` on every
+installation. A BullMQ job was discarded for that.
+
+For each case it prepares the input once, calls both versions and stores
 two results. Hits are computed per top-level output field; a keyed list is compared per key, so
 `header[invoiceDate]` has its own row. The comparison functions are pure and shared with the
 corrections.

@@ -156,3 +156,69 @@ export function toolsAgentVersionExists(version: string): HttpException {
     ),
   );
 }
+
+export function toolsAgentCorrectionNotFound(id: string): HttpException {
+  return new NotFoundException(
+    body(404, 'agentCorrectionNotFound', `ToolsAgentCorrection with id: ${id}, not found`, { id }),
+  );
+}
+
+export function toolsAgentCorrectionStatusInvalid(): HttpException {
+  return new BadRequestException(
+    body(
+      400,
+      'agentCorrectionStatusInvalid',
+      'A difference is classified as an agent error or discarded',
+    ),
+  );
+}
+
+export function toolsAgentCorrectionCaseCreated(): HttpException {
+  return new ConflictException(
+    body(
+      409,
+      'agentCorrectionCaseCreated',
+      'The differences of this run already made a test case and cannot change',
+    ),
+  );
+}
+
+export function toolsAgentCaseLoadInvalidFile(detail: string): HttpException {
+  return new BadRequestException(
+    body(400, 'agentCaseLoadInvalidFile', `The file cannot be loaded: ${detail}`, { detail }),
+  );
+}
+
+export function toolsAgentCaseInvalid(name: string, detail: string): HttpException {
+  return new BadRequestException(
+    body(400, 'agentCaseInvalid', `Nothing was loaded. ${name}: ${detail}`, { name, detail }),
+  );
+}
+
+export function toolsAgentBatteryRepetitionsInvalid(): HttpException {
+  return new BadRequestException(
+    body(400, 'agentBatteryRepetitionsInvalid', 'A battery repeats each case 1, 3 or 5 times'),
+  );
+}
+
+export function toolsAgentBatteryNoCases(): HttpException {
+  return new BadRequestException(
+    body(
+      400,
+      'agentBatteryNoCases',
+      'This major version has no test case: create or load one first',
+    ),
+  );
+}
+
+export function toolsAgentBatteryCandidateActive(): HttpException {
+  return new BadRequestException(
+    body(400, 'agentBatteryCandidateActive', 'The active version cannot be its own candidate'),
+  );
+}
+
+export function toolsAgentBatteryRunNotFound(id: string): HttpException {
+  return new NotFoundException(
+    body(404, 'agentBatteryRunNotFound', `ToolsAgentBatteryRun with id: ${id}, not found`, { id }),
+  );
+}

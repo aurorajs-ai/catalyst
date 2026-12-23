@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-correction.module.yaml
  */
-import { ToolsUpdateAgentCorrectionByIdDto } from '@api/tools/agent-correction/index.js';
+import { ToolsReviewAgentCorrectionDto } from '@api/tools/agent-correction/index.js';
 import { ToolsReviewAgentCorrectionHandler } from '@app/tools/agent-correction/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
@@ -22,7 +22,7 @@ export class ToolsReviewAgentCorrectionController {
     type: Boolean,
   })
   async main(
-    @Body() payload: ToolsUpdateAgentCorrectionByIdDto,
+    @Body() payload: ToolsReviewAgentCorrectionDto,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ) {

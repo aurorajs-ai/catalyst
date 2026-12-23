@@ -121,8 +121,74 @@ type Query {
     constraint: QueryStatementInput
   ): [ToolsAgentBatteryResult]!
 
+  # additionalApis
+  toolsGetComparisonAgentBatteryResult(
+    id: ID!
+    constraint: QueryStatementInput
+  ): ToolsAgentBatteryComparison!
+
   toolsPaginateAgentBatteryResults(
     query: QueryStatementInput
     constraint: QueryStatementInput
   ): Pagination!
+}
+
+"""
+Figures of a battery: field names and identifiers, never a value of a case.
+"""
+type ToolsAgentBatteryComparison {
+  candidateVersionId: ID!
+  activeVersionId: ID
+  status: ToolsAgentBatteryRunStatusEnum!
+  hasPassed: GraphQLBoolean
+  """
+  Cases that ran without errors on the versions compared.
+  """
+  comparedCases: GraphQLInt!
+  fields: [ToolsAgentBatteryFieldFigures!]!
+  """
+  Tokens each version used.
+  """
+  versions: [ToolsAgentBatteryVersionFigures!]!
+  differingCases: [ToolsAgentBatteryDifferingCase!]!
+  """
+  Cases with an error in some execution; they count neither as hits nor as misses.
+  """
+  errorCaseIds: [ID!]!
+}
+
+type ToolsAgentBatteryFieldFigures {
+  field: GraphQLString!
+  """
+  Cases that check the field and ran without errors.
+  """
+  cases: GraphQLInt!
+  candidateHits: GraphQLInt!
+  """
+  Null without an active version, as the difference.
+  """
+  activeHits: GraphQLInt
+  difference: GraphQLInt
+  """
+  Lost more cases than the threshold of the battery.
+  """
+  isWorse: GraphQLBoolean!
+  """
+  The repetitions of a version differ in some case.
+  """
+  isUnstable: GraphQLBoolean!
+}
+
+type ToolsAgentBatteryVersionFigures {
+  versionId: ID!
+  inputTokens: GraphQLFloat!
+  outputTokens: GraphQLFloat!
+}
+
+type ToolsAgentBatteryDifferingCase {
+  agentCaseId: ID!
+  """
+  Fields whose verdict differs between the versions.
+  """
+  fields: [GraphQLString!]!
 }

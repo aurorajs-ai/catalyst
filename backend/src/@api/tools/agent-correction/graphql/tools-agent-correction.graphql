@@ -76,6 +76,11 @@ input ToolsUpdateAgentCorrectionsInput {
   finalValue: JSON
   status: ToolsAgentCorrectionStatusEnum
 }
+input ToolsReviewAgentCorrectionInput {
+  id: ID!
+  status: ToolsAgentCorrectionStatusEnum!
+}
+
 type Query {
   toolsFindAgentCorrection(
     query: QueryStatementInput
@@ -98,7 +103,7 @@ type Query {
 type Mutation {
   # additionalApis
   toolsReviewAgentCorrection(
-    payload: ToolsUpdateAgentCorrectionByIdInput!
+    payload: ToolsReviewAgentCorrectionInput!
     constraint: QueryStatementInput
   ): Boolean!
 }

@@ -4,6 +4,7 @@
  */
 // 1 - export DTOs
 export { ToolsAgentBatteryRunDto } from './dto/tools-agent-battery-run.dto.js';
+export { ToolsStartAgentBatteryRunDto } from './dto/tools-start-agent-battery-run.dto.js';
 export { ToolsUpdateAgentBatteryRunByIdDto } from './dto/tools-update-agent-battery-run-by-id.dto.js';
 export { ToolsUpdateAgentBatteryRunsDto } from './dto/tools-update-agent-battery-runs.dto.js';
 

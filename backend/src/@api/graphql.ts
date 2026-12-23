@@ -3888,6 +3888,12 @@ export interface ToolsUpdateAgentBatteryRunsInput {
   finishedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface ToolsStartAgentBatteryRunInput {
+  id: string;
+  candidateVersionId: string;
+  repetitions?: Nullable<GraphQLInt>;
+}
+
 export interface ToolsCreateAgentCaseInput {
   id: string;
   majorId: string;
@@ -3918,6 +3924,10 @@ export interface ToolsUpdateAgentCasesInput {
   runId?: Nullable<string>;
 }
 
+export interface ToolsLoadAgentCaseInput {
+  content: GraphQLString;
+}
+
 export interface ToolsCreateAgentCorrectionInput {
   id: string;
   runId: string;
@@ -3943,6 +3953,11 @@ export interface ToolsUpdateAgentCorrectionsInput {
   answeredValue?: Nullable<JSON>;
   finalValue?: Nullable<JSON>;
   status?: Nullable<ToolsAgentCorrectionStatusEnum>;
+}
+
+export interface ToolsReviewAgentCorrectionInput {
+  id: string;
+  status: ToolsAgentCorrectionStatusEnum;
 }
 
 export interface ToolsCreateAgentMajorInput {
@@ -6221,6 +6236,10 @@ export interface IQuery {
     query?: Nullable<QueryStatementInput>,
     constraint?: Nullable<QueryStatementInput>,
   ): Nullable<ToolsAgentBatteryResult>[] | Promise<Nullable<ToolsAgentBatteryResult>[]>;
+  toolsGetComparisonAgentBatteryResult(
+    id: string,
+    constraint?: Nullable<QueryStatementInput>,
+  ): ToolsAgentBatteryComparison | Promise<ToolsAgentBatteryComparison>;
   toolsPaginateAgentBatteryResults(
     query?: Nullable<QueryStatementInput>,
     constraint?: Nullable<QueryStatementInput>,
@@ -7783,19 +7802,16 @@ export interface IMutation {
     files: StorageAccountFileManagerFileUploadedInput[],
   ): Nullable<StorageAccountFileManagerFile>[] | Promise<Nullable<StorageAccountFileManagerFile>[]>;
   toolsStartAgentBatteryRun(
-    payload: ToolsUpdateAgentBatteryRunByIdInput,
+    payload: ToolsStartAgentBatteryRunInput,
     constraint?: Nullable<QueryStatementInput>,
   ): boolean | Promise<boolean>;
   toolsDeleteAgentCaseById(
     id: string,
     constraint?: Nullable<QueryStatementInput>,
   ): Nullable<ToolsAgentCase> | Promise<Nullable<ToolsAgentCase>>;
-  toolsLoadAgentCase(
-    payload: ToolsUpdateAgentCaseByIdInput,
-    constraint?: Nullable<QueryStatementInput>,
-  ): boolean | Promise<boolean>;
+  toolsLoadAgentCase(payload: ToolsLoadAgentCaseInput): boolean | Promise<boolean>;
   toolsReviewAgentCorrection(
-    payload: ToolsUpdateAgentCorrectionByIdInput,
+    payload: ToolsReviewAgentCorrectionInput,
     constraint?: Nullable<QueryStatementInput>,
   ): boolean | Promise<boolean>;
   toolsCheckStateAgentMajor(
@@ -9974,6 +9990,39 @@ export interface ToolsAgentBatteryResult {
   createdAt?: Nullable<GraphQLISODateTime>;
   updatedAt?: Nullable<GraphQLISODateTime>;
   deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentBatteryComparison {
+  candidateVersionId: string;
+  activeVersionId?: Nullable<string>;
+  status: ToolsAgentBatteryRunStatusEnum;
+  hasPassed?: Nullable<GraphQLBoolean>;
+  comparedCases: GraphQLInt;
+  fields: ToolsAgentBatteryFieldFigures[];
+  versions: ToolsAgentBatteryVersionFigures[];
+  differingCases: ToolsAgentBatteryDifferingCase[];
+  errorCaseIds: string[];
+}
+
+export interface ToolsAgentBatteryFieldFigures {
+  field: GraphQLString;
+  cases: GraphQLInt;
+  candidateHits: GraphQLInt;
+  activeHits?: Nullable<GraphQLInt>;
+  difference?: Nullable<GraphQLInt>;
+  isWorse: GraphQLBoolean;
+  isUnstable: GraphQLBoolean;
+}
+
+export interface ToolsAgentBatteryVersionFigures {
+  versionId: string;
+  inputTokens: GraphQLFloat;
+  outputTokens: GraphQLFloat;
+}
+
+export interface ToolsAgentBatteryDifferingCase {
+  agentCaseId: string;
+  fields: GraphQLString[];
 }
 
 export interface ToolsAgentBatteryRun {

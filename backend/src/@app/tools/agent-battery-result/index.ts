@@ -18,6 +18,7 @@ import { ToolsPaginateAgentBatteryResultsService } from './application/paginate/
 // 4 - import handlers
 import { ToolsFindAgentBatteryResultByIdHandler } from './application/find/tools-find-agent-battery-result-by-id.handler.js';
 import { ToolsFindAgentBatteryResultHandler } from './application/find/tools-find-agent-battery-result.handler.js';
+import { ToolsGetComparisonAgentBatteryResultHandler } from './application/get-comparison/tools-get-comparison-agent-battery-result.handler.js';
 import { ToolsGetAgentBatteryResultsHandler } from './application/get/tools-get-agent-battery-results.handler.js';
 import { ToolsPaginateAgentBatteryResultsHandler } from './application/paginate/tools-paginate-agent-battery-results.handler.js';
 
@@ -34,10 +35,12 @@ export {
   ToolsFindAgentBatteryResultByIdHandler,
   ToolsFindAgentBatteryResultHandler,
   ToolsGetAgentBatteryResultsHandler,
+  ToolsGetComparisonAgentBatteryResultHandler,
   ToolsPaginateAgentBatteryResultsHandler,
 };
 
 export const ToolsAgentBatteryResultHandlers = [
+  ToolsGetComparisonAgentBatteryResultHandler,
   ToolsPaginateAgentBatteryResultsHandler,
   ToolsGetAgentBatteryResultsHandler,
   ToolsFindAgentBatteryResultByIdHandler,

@@ -3,6 +3,9 @@
  * @source blueprint/tools
  */
 import {
+  ToolsAgentBatteryService,
+  ToolsAgentCaseService,
+  ToolsAgentFinalValuesService,
   ToolsAgentMonthUsageService,
   ToolsAgentRegistryService,
   ToolsAgentRunnerService,
@@ -243,6 +246,9 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsAgentMonthUsageService,
     ToolsAgentRegistryService,
     ToolsAgentRegistrarAdapter,
+    ToolsAgentCaseService,
+    ToolsAgentFinalValuesService,
+    ToolsAgentBatteryService,
     ToolsAgentRunnerService,
     ToolsAgentStateService,
     ToolsAgentRunnerAdapter,

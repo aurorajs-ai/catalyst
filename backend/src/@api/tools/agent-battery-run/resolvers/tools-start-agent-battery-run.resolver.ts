@@ -2,10 +2,11 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-battery-run.module.yaml
  */
-import { ToolsUpdateAgentBatteryRunByIdInput } from '@api/graphql.js';
+import { ToolsStartAgentBatteryRunInput } from '@api/graphql.js';
 import { ToolsStartAgentBatteryRunHandler } from '@app/tools/agent-battery-run/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
+import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -15,12 +16,16 @@ export class ToolsStartAgentBatteryRunResolver {
 
   @Mutation('toolsStartAgentBatteryRun')
   async main(
-    @Args('payload') payload: ToolsUpdateAgentBatteryRunByIdInput,
+    @Args('payload') payload: ToolsStartAgentBatteryRunInput,
+    @CurrentAccount() account: AuthenticatedAccount,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ): Promise<boolean> {
-    return await this.handler.main(payload, constraint, {
-      timezone,
-    });
+    return await this.handler.main(
+      payload,
+      { accountId: account.id, accountUsername: account.username },
+      constraint,
+      { timezone },
+    );
   }
 }

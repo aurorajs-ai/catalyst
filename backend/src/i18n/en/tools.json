@@ -63,6 +63,15 @@
     "agentImportUnknownAgent": "This installation has no agent \"{agent}\"",
     "agentImportUnknownMajor": "The agent \"{agent}\" has no major version {major}",
     "agentImportShapeMismatch": "The shape of the file ({fileHash}) differs from the shape of this installation ({hash})",
-    "agentVersionExists": "Version {version} already exists: change the version in the file"
+    "agentVersionExists": "Version {version} already exists: change the version in the file",
+    "agentCorrectionNotFound": "No agent correction with id \"{id}\"",
+    "agentCorrectionStatusInvalid": "A difference is classified as an agent error or discarded",
+    "agentCorrectionCaseCreated": "The differences of this run already made a test case and cannot change",
+    "agentCaseLoadInvalidFile": "The file cannot be loaded: {detail}",
+    "agentCaseInvalid": "Nothing was loaded. {name}: {detail}",
+    "agentBatteryRepetitionsInvalid": "A battery repeats each case 1, 3 or 5 times",
+    "agentBatteryNoCases": "This major version has no test case: create or load one first",
+    "agentBatteryCandidateActive": "The active version cannot be its own candidate",
+    "agentBatteryRunNotFound": "No agent battery with id \"{id}\""
   }
 }

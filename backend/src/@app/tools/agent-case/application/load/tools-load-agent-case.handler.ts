@@ -2,31 +2,82 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-case.module.yaml
  */
-import { ToolsUpdateAgentCaseByIdInput } from '@api/graphql.js';
-import { ToolsUpdateAgentCaseByIdDto } from '@api/tools/agent-case/index.js';
-import { ToolsAgentCaseFieldSchema } from '@app/tools/agent-case/domain/index.js';
-import { ApplySchema, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { ToolsLoadAgentCaseInput } from '@api/graphql.js';
+import { ToolsLoadAgentCaseDto } from '@api/tools/agent-case/index.js';
+// The files and not the module barrels: see the runner.
+import { ToolsDrizzleAgentMajorRepository } from '@app/tools/agent-major/infrastructure/drizzle/tools-drizzle-agent-major.repository.js';
+import {
+  toolsAgentCaseInvalid,
+  toolsAgentCaseLoadInvalidFile,
+  toolsAgentImportUnknownAgent,
+  toolsAgentImportUnknownMajor,
+} from '@app/tools/agent/domain/index.js';
+import { ToolsDrizzleAgentRepository } from '@app/tools/agent/infrastructure/drizzle/tools-drizzle-agent.repository.js';
+import {
+  toolsParseAgentCaseFile,
+  type ToolsAgentCaseFile,
+} from '@app/tools/agent/shared/functions/index.js';
+import {
+  ToolsAgentCaseService,
+  ToolsAgentRegistryService,
+} from '@app/tools/agent/shared/services/index.js';
+import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
+import { ToolsAgentRunError } from '@bridges/tools/agent/index.js';
+import { Inject, Injectable } from '@nestjs/common';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 @Injectable()
 export class ToolsLoadAgentCaseHandler {
-  // TODO: inject services needed for this operation
-  constructor() {}
+  constructor(
+    @Inject(DRIZZLE_CONNECTION) private readonly db: NodePgDatabase,
+    private readonly agentRepository: ToolsDrizzleAgentRepository,
+    private readonly majorRepository: ToolsDrizzleAgentMajorRepository,
+    private readonly registry: ToolsAgentRegistryService,
+    private readonly caseService: ToolsAgentCaseService,
+  ) {}
 
-  // @ApplySchema runs the aggregate's FieldSchema over `payload`. Two behaviours to know: it
-  // REWRITES values (a `password` key is bcrypt-hashed right here, so never forward this payload
-  // to another decorated handler), and it rejects with 400 a key matching a `readOnly` property,
-  // or a `createOnly` one under 'update'. Yours to adjust: switch `operation` to 'create',
-  // declare `payloadIndex: N` if `payload` moves off argument 0, or remove the decorator when
-  // `payload` is not aggregate-shaped — removal is required, not cosmetic: a primitive arrives
-  // mangled, because the pipeline copies it with a spread.
-  @ApplySchema({ schema: ToolsAgentCaseFieldSchema, operation: 'update' })
+  /** Loads the hand-written cases of a file, all of them or none. */
   async main(
-    payload: ToolsUpdateAgentCaseByIdInput | ToolsUpdateAgentCaseByIdDto,
-    constraint?: QueryStatement,
+    payload: ToolsLoadAgentCaseInput | ToolsLoadAgentCaseDto,
     handlerMeta?: HandlerMeta,
   ): Promise<boolean> {
-    // TODO: implement business logic
+    const file = this.parse(payload.content);
+    const { code, boundedContext } = file;
+    const name = `${boundedContext}/${code}`;
+
+    const agent = await this.agentRepository.find({
+      queryStatement: { where: { code: { eq: code }, boundedContext: { eq: boundedContext } } },
+      handlerMeta,
+    });
+    if (!agent) throw toolsAgentImportUnknownAgent(name);
+    const major = await this.majorRepository.find({
+      queryStatement: { where: { agentId: { eq: agent.id }, number: { eq: file.major } } },
+      handlerMeta,
+    });
+    if (!major) throw toolsAgentImportUnknownMajor(name, String(file.major));
+
+    const registration = this.registry.find(boundedContext, code, file.major);
+    const rows = file.cases.map((testCase, index) => {
+      try {
+        return this.caseService.prepare(major, registration, testCase);
+      } catch (error) {
+        if (!(error instanceof ToolsAgentRunError)) throw error;
+        throw toolsAgentCaseInvalid(`case ${index + 1} "${testCase.name}"`, error.message);
+      }
+    });
+
+    await this.db.transaction(async (transaction) => {
+      for (const row of rows) await this.caseService.insert(major.id, row, { transaction });
+    });
+
     return true;
+  }
+
+  private parse(source: string): ToolsAgentCaseFile {
+    try {
+      return toolsParseAgentCaseFile(source);
+    } catch (error) {
+      throw toolsAgentCaseLoadInvalidFile((error as Error).message);
+    }
   }
 }

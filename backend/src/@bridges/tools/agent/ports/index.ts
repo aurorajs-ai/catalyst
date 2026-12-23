@@ -16,10 +16,13 @@ export type { ToolsAgentRunErrorCode, ToolsAgentUsage } from './tools-agent-run.
 export { TOOLS_AGENT_RUNNER } from './tools-agent-runner.port.js';
 export type {
   IToolsAgentRunner,
+  ToolsAgentCaseInput,
   ToolsAgentCollectResult,
   ToolsAgentDeferredRun,
+  ToolsAgentNewCase,
   ToolsAgentRunOptions,
   ToolsAgentRunResult,
   ToolsAgentRunVersion,
   ToolsAgentStreamEvent,
+  ToolsAgentValues,
 } from './tools-agent-runner.port.js';

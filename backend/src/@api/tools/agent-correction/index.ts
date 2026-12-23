@@ -4,6 +4,7 @@
  */
 // 1 - export DTOs
 export { ToolsAgentCorrectionDto } from './dto/tools-agent-correction.dto.js';
+export { ToolsReviewAgentCorrectionDto } from './dto/tools-review-agent-correction.dto.js';
 export { ToolsUpdateAgentCorrectionByIdDto } from './dto/tools-update-agent-correction-by-id.dto.js';
 export { ToolsUpdateAgentCorrectionsDto } from './dto/tools-update-agent-corrections.dto.js';
 

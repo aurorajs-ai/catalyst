@@ -1,18 +1,28 @@
-import { ToolsAgentRunnerService } from '@app/tools/agent/shared/services/index.js';
+import {
+  ToolsAgentCaseService,
+  ToolsAgentFinalValuesService,
+  ToolsAgentRunnerService,
+} from '@app/tools/agent/shared/services/index.js';
 import { Injectable } from '@nestjs/common';
 import type {
   IToolsAgentRunner,
   ToolsAgentCollectResult,
   ToolsAgentDeferredRun,
   ToolsAgentDefinition,
+  ToolsAgentNewCase,
   ToolsAgentRunOptions,
   ToolsAgentRunResult,
   ToolsAgentStreamEvent,
+  ToolsAgentValues,
 } from '../ports/index.js';
 
 @Injectable()
 export class ToolsAgentRunnerAdapter implements IToolsAgentRunner {
-  constructor(private readonly runner: ToolsAgentRunnerService) {}
+  constructor(
+    private readonly runner: ToolsAgentRunnerService,
+    private readonly finalValuesService: ToolsAgentFinalValuesService,
+    private readonly caseService: ToolsAgentCaseService,
+  ) {}
 
   run<TInput, TOutput>(
     definition: ToolsAgentDefinition<TInput, TOutput>,
@@ -43,6 +53,21 @@ export class ToolsAgentRunnerAdapter implements IToolsAgentRunner {
     reference: string,
   ): Promise<ToolsAgentCollectResult<TOutput>> {
     return this.runner.collect(definition, reference);
+  }
+
+  recordFinal<TInput, TOutput>(
+    definition: ToolsAgentDefinition<TInput, TOutput>,
+    runId: string,
+    finalValues: ToolsAgentValues<NoInfer<TOutput>>,
+  ): Promise<void> {
+    return this.finalValuesService.record(definition, runId, finalValues);
+  }
+
+  createCase<TInput, TOutput>(
+    definition: ToolsAgentDefinition<TInput, TOutput>,
+    testCase: ToolsAgentNewCase<NoInfer<TInput>, NoInfer<TOutput>>,
+  ): Promise<string> {
+    return this.caseService.create(definition, testCase);
   }
 
   eraseRuns(runIds: string[], options: { transaction: unknown }): Promise<void> {

@@ -79,6 +79,10 @@ input ToolsUpdateAgentCasesInput {
   expectedValues: JSON
   runId: ID
 }
+input ToolsLoadAgentCaseInput {
+  content: GraphQLString!
+}
+
 type Query {
   toolsFindAgentCase(query: QueryStatementInput, constraint: QueryStatementInput): ToolsAgentCase
 
@@ -93,8 +97,5 @@ type Mutation {
   toolsDeleteAgentCaseById(id: ID!, constraint: QueryStatementInput): ToolsAgentCase
 
   # additionalApis
-  toolsLoadAgentCase(
-    payload: ToolsUpdateAgentCaseByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  toolsLoadAgentCase(payload: ToolsLoadAgentCaseInput!): Boolean!
 }

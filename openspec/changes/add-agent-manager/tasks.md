@@ -75,17 +75,17 @@
 
 ## 6. Corrections and battery
 
-- [ ] 6.1 Write failing tests for every comparator, keyed and positional lists and partial final
+- [x] 6.1 Write failing tests for every comparator, keyed and positional lists and partial final
       values; verify they fail
-- [ ] 6.2 Implement the comparators as pure functions; verify the tests of 6.1 pass
-- [ ] 6.3 Write failing tests for final values, classification and case creation, including
+- [x] 6.2 Implement the comparators as pure functions; verify the tests of 6.1 pass
+- [x] 6.3 Write failing tests for final values, classification and case creation, including
       discarded fields and repeated final values; verify they fail
-- [ ] 6.4 Implement `recordFinal`, the review operation and the case creation; verify the tests of
+- [x] 6.4 Implement `recordFinal`, the review operation and the case creation; verify the tests of
       6.3 pass
-- [ ] 6.5 Write failing tests for the battery: one preparation per case, two versions, repetitions
+- [x] 6.5 Write failing tests for the battery: one preparation per case, two versions, repetitions
       by majority, unstable fields, threshold, case error, no active version and no `agent-run`
       rows; verify they fail
-- [ ] 6.6 Implement the battery job, its results, `createCase` and the load of hand-written cases;
+- [x] 6.6 Implement the battery execution, its results, `createCase` and the load of hand-written cases;
       verify the tests of 6.5 pass
 
 ## 7. Invoice agents

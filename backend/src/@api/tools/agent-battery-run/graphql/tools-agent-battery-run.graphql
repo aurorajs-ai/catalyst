@@ -40,7 +40,7 @@ type ToolsAgentBatteryRun {
   """
   threshold: GraphQLInt!
   """
-  PENDING: queued. RUNNING: calls in progress. COMPLETED: every case was processed. FAILED: the battery could not finish.
+  PENDING: waiting for its turn. RUNNING: calls in progress. COMPLETED: every case was processed. FAILED: the battery could not finish.
   """
   status: ToolsAgentBatteryRunStatusEnum!
   """
@@ -114,6 +114,12 @@ input ToolsUpdateAgentBatteryRunsInput {
   accountUsername: GraphQLString
   finishedAt: GraphQLISODateTime
 }
+input ToolsStartAgentBatteryRunInput {
+  id: ID!
+  candidateVersionId: ID!
+  repetitions: GraphQLInt
+}
+
 type Query {
   toolsFindAgentBatteryRun(
     query: QueryStatementInput
@@ -136,7 +142,7 @@ type Query {
 type Mutation {
   # additionalApis
   toolsStartAgentBatteryRun(
-    payload: ToolsUpdateAgentBatteryRunByIdInput!
+    payload: ToolsStartAgentBatteryRunInput!
     constraint: QueryStatementInput
   ): Boolean!
 }

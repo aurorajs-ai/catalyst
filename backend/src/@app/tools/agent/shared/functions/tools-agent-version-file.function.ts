@@ -1,4 +1,10 @@
-import { LineCounter, parseDocument, stringify, visit } from 'yaml';
+import { stringify } from 'yaml';
+import {
+  toolsAsYamlMap as asMap,
+  toolsAssertYamlKeys as assertKeys,
+  toolsAsYamlText as asText,
+  toolsReadAgentYaml,
+} from './tools-read-agent-yaml.function.js';
 
 /** Far above a real version and below the request limit of the server. */
 export const TOOLS_AGENT_VERSION_FILE_MAX_BYTES = 64 * 1024;
@@ -49,11 +55,7 @@ export function toolsSerializeAgentVersionFile(file: ToolsAgentVersionFile): str
  * file, which can end up in a log.
  */
 export function toolsParseAgentVersionFile(source: string): ToolsAgentVersionFile {
-  if (Buffer.byteLength(source, 'utf8') > TOOLS_AGENT_VERSION_FILE_MAX_BYTES) {
-    throw new Error(`the file is larger than ${TOOLS_AGENT_VERSION_FILE_MAX_BYTES} bytes`);
-  }
-
-  const root = asMap(readYaml(source), 'the file');
+  const root = asMap(toolsReadAgentYaml(source, TOOLS_AGENT_VERSION_FILE_MAX_BYTES), 'the file');
   assertKeys(root, ROOT_KEYS, '');
   const content = asMap(root.content, '"content"');
   assertKeys(content, CONTENT_KEYS, 'content.');
@@ -85,49 +87,4 @@ export function toolsParseAgentVersionFile(source: string): ToolsAgentVersionFil
       descriptions: descriptions as Record<string, string>,
     },
   };
-}
-
-function readYaml(source: string): unknown {
-  const lineCounter = new LineCounter();
-  const document = parseDocument(source, { lineCounter, customTags: [], merge: false });
-  // A tag the parser does not know is only a warning for it; here it is refused.
-  const [problem] = [...document.errors, ...document.warnings];
-  if (problem) {
-    const { line, col } = lineCounter.linePos(problem.pos[0]);
-    throw new Error(`the file is not valid YAML (${problem.code}, line ${line}, column ${col})`);
-  }
-
-  // Aliases are how a small file expands into a huge value.
-  let hasAlias = false;
-  visit(document, {
-    Alias: () => {
-      hasAlias = true;
-      return visit.BREAK;
-    },
-  });
-  if (hasAlias) throw new Error('the file must not use an alias');
-
-  return document.toJS({ maxAliasCount: 0 });
-}
-
-function asMap(value: unknown, name: string): Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw new Error(`${name} must be a map`);
-  }
-
-  return value as Record<string, unknown>;
-}
-
-function asText(value: unknown, name: string): string {
-  if (typeof value !== 'string') throw new Error(`"${name}" must be a text`);
-
-  return value;
-}
-
-function assertKeys(map: Record<string, unknown>, keys: string[], prefix: string): void {
-  const unknown = Object.keys(map).find((key) => !keys.includes(key));
-  if (unknown !== undefined) throw new Error(`unknown key "${prefix}${unknown}"`);
-
-  const missing = keys.find((key) => !Object.hasOwn(map, key));
-  if (missing !== undefined) throw new Error(`the key "${prefix}${missing}" is missing`);
 }

@@ -154,3 +154,23 @@ need its own permission, because it spends provider tokens.
 
 - **WHEN** the battery runs an invoice agent
 - **THEN** no invoice changes
+
+### Requirement: A restart does not resume a battery
+
+A battery SHALL run inside the backend process. When the application starts, every battery that is
+waiting or running SHALL be shown as failed, and none SHALL resume by itself.
+
+#### Scenario: The application restarts during a battery
+
+- **WHEN** the backend stops while a battery runs and starts again
+- **THEN** the battery is failed, with its finish date and no results
+
+#### Scenario: Starting it again
+
+- **WHEN** a person starts a battery of the same candidate after that failure
+- **THEN** a new battery runs every case
+
+#### Scenario: Another instance starts while a battery runs
+
+- **WHEN** a second instance on the same database starts while the first one runs a battery
+- **THEN** the first one finishes it and it is shown as completed, with its results
