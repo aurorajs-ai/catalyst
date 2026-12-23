@@ -5,10 +5,10 @@ import {
 } from '@app/o-auth/flows/index.js';
 import { UnsupportedMediaTypeException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import type { Mock } from 'vitest';
 import { OAuthCreateTokenController } from './o-auth-create-token.controller.js';
+import { OAuthTokenThrottlerGuard } from './o-auth-token.throttle.js';
 
 const FORM_URLENCODED = 'application/x-www-form-urlencoded';
 
@@ -51,10 +51,10 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
       controllers: [OAuthCreateTokenController],
       providers: [{ provide: OAuthCreateTokenHandler, useValue: handler }],
     })
-      // ThrottlerGuard is the only NestJS guard wired by the controller. We bypass it
+      // OAuthTokenThrottlerGuard is the only NestJS guard wired by the controller. We bypass it
       // here — rate-limit behavior is an integration concern (e2e or @nestjs/throttler's
       // own tests), not a transport-mapping concern.
-      .overrideGuard(ThrottlerGuard)
+      .overrideGuard(OAuthTokenThrottlerGuard)
       .useValue({ canActivate: () => true })
       .compile();
 

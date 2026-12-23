@@ -204,8 +204,11 @@ registers `aurora-mobile` as a public application.
 ### 12. Request budget of confidential clients
 
 The limit of 5 per minute and IP is for public clients. One satellite sends all its renewals from one address. Requests with
-HTTP Basic use their own limit, 120 per minute, counted per `client_id` and IP. The count includes failed requests, so the
-limit also applies to attempts to guess a secret.
+HTTP Basic for a registered confidential application use their own limit, 120 per minute, counted per `client_id` and IP. The
+count includes failed requests, so the limit also applies to attempts to guess a secret.
+
+`OAuthTokenThrottlerGuard` looks up the application before it selects the budget. Without the lookup, each invented name would
+open a new budget of 120. The cost is one read by a unique index for each request with HTTP Basic.
 
 ### 13. Frontend
 

@@ -79,6 +79,7 @@ failing test and shows that it fails for the expected reason. The next task make
 - [x] 9.4 Add the new variables to the environment of `blueprint/packages/identity.yaml` and to the deployment templates of the CLI; verify the package environment tests
 - [x] 9.5 Update `blueprint/o-auth/CONTEXT.md` and `blueprint/hub/CONTEXT.md` to the new state, with the same-site requirement and the migration plan; verify that no sentence says that a token reaches the frontend
 - [x] 9.6 Regenerate the template mirror with `node scripts/packager/publish.mjs`; verify that a new scaffold with `identity` builds, boots and signs in
+- [x] 9.7 Give the confidential budget only to a registered confidential application; invented names spend the budget of the IP
 
 ## 10. Integration checks
 
@@ -87,7 +88,7 @@ failing test and shows that it fails for the expected reason. The next task make
 - [x] 10.3 Verify the mobile application, the MCP server and one client-credentials integration with Bearer
 - [x] 10.4 Run the backend, frontend, CLI and packager suites, Prettier on the diff, the barrels lint, `pnpm br:validate` and `pnpm hr:validate`
 - [x] 10.5 SPEC CONFORMITY — fresh context, read-only verifier, not the implementer: classify every requirement and scenario of `specs/**` as implemented, partial or missing, with file, line and test. Checked boxes are not evidence. Every partial or missing item returns to implementation
-- [ ] 10.6 `/security-review` of the diff in fresh context; fix every confirmed finding before 10.7
+- [x] 10.6 `/security-review` of the diff in fresh context; fix every confirmed finding before 10.7
 - [ ] 10.7 FINAL verification in fresh context: `judgment-day` with two blind judges, verification of every severe finding, one scoped second judgment, and `/code-review high` because the diff touches `packages/`
 - [ ] 10.8 Tick every acceptance criterion of T-524 with its evidence before the pull request opens
 

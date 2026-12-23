@@ -1,12 +1,19 @@
 /**
- * The request budget of `POST /o-auth/token` and `POST /o-auth/revoke`, over HTTP: public clients
- * per IP, HTTP Basic requests per `client_id` and IP. The handlers are fakes, the guard is real.
+ * The request budget of `POST /o-auth/token` and `POST /o-auth/revoke`, over HTTP: per `client_id`
+ * and IP for HTTP Basic of a registered confidential application, per IP for the rest. The handlers
+ * and the application lookup are fakes, the guard is real.
  */
 import { InvalidClientError } from '@app/o-auth/flows/domain/errors/index.js';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+
+const REGISTERED: Record<string, string> = {
+  satellite: 'CLIENT_SECRET_BASIC',
+  other: 'CLIENT_SECRET_BASIC',
+  'public-app': 'NONE',
+};
 
 const ENDPOINTS = ['/o-auth/token', '/o-auth/revoke'];
 
@@ -16,6 +23,7 @@ const bootApp = async (): Promise<INestApplication<App>> => {
   const { ThrottlerModule } = await import('@nestjs/throttler');
   const { OAuthCreateTokenHandler, OAuthRevokeTokenHandler } =
     await import('@app/o-auth/flows/index.js');
+  const { OAuthFindApplicationService } = await import('@app/o-auth/application/index.js');
   const { OAuthCreateTokenController } = await import('./o-auth-create-token.controller.js');
   const { OAuthRevokeTokenController } = await import('./o-auth-revoke-token.controller.js');
 
@@ -26,12 +34,22 @@ const bootApp = async (): Promise<INestApplication<App>> => {
     }),
   };
 
+  const findApplication = {
+    main: vi.fn(async ({ where }: { where: { code: { eq: string } } }) => {
+      const code = where.code.eq;
+      // PostgreSQL refuses this byte in a text value.
+      if (code.includes('\0')) throw new Error('invalid byte sequence');
+      return REGISTERED[code] ? { code, tokenEndpointAuthMethod: REGISTERED[code] } : null;
+    }),
+  };
+
   const moduleRef = await Test.createTestingModule({
     imports: [ThrottlerModule.forRoot([{ name: 'default', limit: 100, ttl: 60_000 }])],
     controllers: [OAuthCreateTokenController, OAuthRevokeTokenController],
     providers: [
       { provide: OAuthCreateTokenHandler, useValue: handler },
       { provide: OAuthRevokeTokenHandler, useValue: handler },
+      { provide: OAuthFindApplicationService, useValue: findApplication },
     ],
   }).compile();
 
@@ -109,6 +127,26 @@ describe('OAuth token endpoints — request budget', () => {
       expect((await post(path, basic('satellite', 'right'), '10.0.0.2')).status).not.toBe(429);
       expect((await post(path)).status).not.toBe(429);
     });
+
+    it('spends the public budget of the address on invented client names, however many', async () => {
+      let name = 0;
+      const send = () => post(path, basic(`invented-${name++}`, 'guess'));
+      expect(await statuses(5, send)).not.toContain(429);
+
+      expect((await send()).status).toBe(429);
+      expect((await post(path)).status).toBe(429);
+      expect((await post(path, basic('satellite', 'right'))).status).not.toBe(429);
+    });
+
+    it.each(['public-app', 'nul\0byte'])(
+      'counts HTTP Basic for %j, which is no confidential application, in the public budget',
+      async (clientId) => {
+        await statuses(5, () => post(path, basic(clientId, 'guess')));
+
+        expect((await post(path, basic(clientId, 'guess'))).status).toBe(429);
+        expect((await post(path)).status).toBe(429);
+      },
+    );
 
     it.each(['Basic bm8tY29sb24=', 'Basic ', 'Bearer some-token'])(
       'counts the unreadable header %j in the public budget',

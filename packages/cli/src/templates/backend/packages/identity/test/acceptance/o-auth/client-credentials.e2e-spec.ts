@@ -246,6 +246,23 @@ describe('o-auth — client credentials grant (e2e)', () => {
     }
   }, 30_000);
 
+  describe('request budget', () => {
+    it('gives the confidential budget to a registered confidential application only', async () => {
+      const publicApplication = await provisionApplication({
+        method: 'NONE',
+        grantType: 'CLIENT_CREDENTIALS',
+        label: 'budget',
+      });
+      const limitOf = async (code: string) =>
+        (await clientCredentials(code, 'wrong')).headers['x-ratelimit-limit'];
+
+      expect(await limitOf(confidential.code)).toBe('120');
+      expect(await limitOf(publicApplication.code)).toBe('1000');
+      expect(await limitOf(`invented-${RUN_KEY}`)).toBe('1000');
+      expect(await limitOf('nul\0byte')).toBe('1000');
+    });
+  });
+
   describe('token issuance', () => {
     it('issues an access token with no refresh token and writes the audit rows', async () => {
       const res = await clientCredentials(confidential.code);

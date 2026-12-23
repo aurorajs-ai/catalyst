@@ -4,7 +4,7 @@
 
 ### Requirement: Rate limiting on `/api/oauth/token`
 
-The endpoint `POST /api/oauth/token` MUST be rate-limited via `@nestjs/throttler`. The limit SHALL default to 5 requests per 60_000 ms (1 minute) per remote IP address, configurable via env vars `THROTTLE_OAUTH_TOKEN_LIMIT` (default 5) and `THROTTLE_OAUTH_TOKEN_TTL_MS` (default 60000). Requests in excess of the limit MUST be rejected with HTTP 429 and the standard `Retry-After` header. A request that authenticates as a confidential client (HTTP Basic) SHALL have its own budget instead, counted per `client_id` and IP address, configurable via `THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT` (default 120) with the same window, because one satellite backend renews the sessions of all its users from one address. No other endpoint in the application is required to carry rate limiting in this phase.
+The endpoint `POST /api/oauth/token` MUST be rate-limited via `@nestjs/throttler`. The limit SHALL default to 5 requests per 60_000 ms (1 minute) per remote IP address, configurable via env vars `THROTTLE_OAUTH_TOKEN_LIMIT` (default 5) and `THROTTLE_OAUTH_TOKEN_TTL_MS` (default 60000). Requests in excess of the limit MUST be rejected with HTTP 429 and the standard `Retry-After` header. A request with HTTP Basic whose `client_id` is a registered application that declares `CLIENT_SECRET_BASIC` SHALL have its own budget instead, counted per `client_id` and IP address, configurable via `THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT` (default 120) with the same window, because one satellite backend renews the sessions of all its users from one address. HTTP Basic with any other `client_id` SHALL spend the budget of the IP address, so a caller cannot open a new budget with an invented name. The budget can thus show that a confidential `client_id` exists: a `client_id` is a public identifier, not a secret. No other endpoint in the application is required to carry rate limiting in this phase.
 
 #### Scenario: 6th request within 1 minute throttled
 
@@ -27,6 +27,16 @@ The endpoint `POST /api/oauth/token` MUST be rate-limited via `@nestjs/throttler
 
 - **WHEN** one address sends 121 requests with HTTP Basic for the same `client_id` within 60 seconds with defaults
 - **THEN** the last one returns HTTP 429, whether or not the secret is correct
+
+#### Scenario: Invented client names share the budget of the address
+
+- **WHEN** one address sends 6 requests with HTTP Basic within 60 seconds with defaults, each with a different `client_id` that no application has
+- **THEN** the 6th returns HTTP 429
+
+#### Scenario: HTTP Basic for a public application
+
+- **WHEN** one address sends 6 requests with HTTP Basic for an application that declares `NONE` within 60 seconds with defaults
+- **THEN** the 6th returns HTTP 429
 
 ### Requirement: Client authentication follows the application's declared token endpoint auth method
 

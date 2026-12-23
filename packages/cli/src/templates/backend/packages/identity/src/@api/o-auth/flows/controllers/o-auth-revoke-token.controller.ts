@@ -10,8 +10,8 @@ import {
   UnsupportedMediaTypeException,
   UseGuards,
 } from '@nestjs/common';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
-import { OAUTH_TOKEN_THROTTLE } from './o-auth-token.throttle.js';
+import { Throttle } from '@nestjs/throttler';
+import { OAUTH_TOKEN_THROTTLE, OAuthTokenThrottlerGuard } from './o-auth-token.throttle.js';
 
 /**
  * REST endpoint `POST /api/o-auth/revoke` per RFC 7009 (OAuth2 Token Revocation). Pure
@@ -34,7 +34,7 @@ export class OAuthRevokeTokenController {
 
   @Post('revoke')
   @HttpCode(200)
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(OAuthTokenThrottlerGuard)
   @Throttle(OAUTH_TOKEN_THROTTLE)
   // RFC 7009 §2.2 — revocation responses must not be cached by intermediaries.
   @Header('Cache-Control', 'no-store')

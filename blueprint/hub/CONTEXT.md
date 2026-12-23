@@ -129,7 +129,7 @@ la `hub_session` sigue viva, el code se emite sin login. Si la central no respon
 contesta 503 y conserva la sesión.
 
 Una satélite renueva las sesiones de todos sus usuarios desde una sola IP. Por eso las peticiones con
-HTTP Basic tienen un límite propio en la central (`THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT`, 120 por
+HTTP Basic de una aplicación confidencial registrada tienen un límite propio en la central (`THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT`, 120 por
 minuto, `client_id` e IP).
 
 El frontend de una satélite y su propio backend deben ser *same-site* (mismo dominio registrable y

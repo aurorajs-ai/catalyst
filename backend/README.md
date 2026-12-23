@@ -101,8 +101,8 @@ To run this backend as the identity authority:
    OAUTH_LOGIN_LOCK_SECONDS=900        # 15 min
 
    # Rate limiting per IP (defaults shown)
-   THROTTLE_OAUTH_TOKEN_LIMIT=5        # POST /o-auth/token, public clients, per IP
-   THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT=120  # /o-auth/token and /revoke with Basic, per client_id and IP
+   THROTTLE_OAUTH_TOKEN_LIMIT=5        # /o-auth/token and /revoke, public and unknown clients, per IP
+   THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT=120  # same endpoints, registered confidential clients, per client_id and IP
    THROTTLE_OAUTH_TOKEN_TTL_MS=60000
    THROTTLE_OAUTH_SIGN_IN_LIMIT=5      # POST /o-auth/sign-in
    THROTTLE_OAUTH_SIGN_IN_TTL_MS=60000
