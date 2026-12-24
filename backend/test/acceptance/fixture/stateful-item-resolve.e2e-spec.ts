@@ -14,7 +14,10 @@
  * this run's own ids: the manual `ERROR` to `READY` edge ships with no roles, so the suite adds its
  * own role to the pivot (additively) and removes only that row.
  */
-import { FixtureTransitionStatefulItemHandler } from '@app/fixture/stateful-item/index.js';
+import {
+  FixtureResolveStatefulItemHandler,
+  FixtureTransitionStatefulItemHandler,
+} from '@app/fixture/stateful-item/index.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
@@ -23,6 +26,7 @@ import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
@@ -33,6 +37,10 @@ import {
   deleteAccessTokenFixtures,
 } from '../authentication/authentication-access-token.fixture.js';
 import { inSystemContext } from '../request-context/system-context.fixture.js';
+import {
+  captureUncaughtExceptions,
+  PacedUpload,
+} from '../storage-account/storage-account-paced-upload.fixture.js';
 
 const ENTITY_TYPE = 'FixtureStatefulItem';
 const STATE_FIELD = 'stateId';
@@ -641,6 +649,34 @@ describe('fixture — resolve a stateful item end to end (e2e)', () => {
       photo: null,
     });
     expect(storedFiles(ITEM_IDS.badQuantity)).toEqual([]);
+  });
+
+  it('GraphQL: a rejected quantity followed by a cut connection is not an uncaught exception', async () => {
+    const uncaught = captureUncaughtExceptions();
+    const resolve = vi.spyOn(
+      moduleRef.get(FixtureResolveStatefulItemHandler, { strict: false }),
+      'main',
+    );
+
+    try {
+      const upload = new PacedUpload(
+        app.getHttpServer() as unknown as Server,
+        tokenOperator,
+        {
+          query: RESOLVE_MUTATION,
+          variables: { payload: { id: ITEM_IDS.badQuantity, quantity: 0, photo: null } },
+        },
+        { '0': ['variables.payload.photo'] },
+      );
+      await upload.startFile('0', 'camera.jpg', 'image/jpeg', JPEG);
+      await vi.waitFor(() => expect(resolve.mock.settledResults[0]?.type).toBe('rejected'));
+      await upload.disconnect();
+
+      expect(uncaught.errors).toEqual([]);
+      expect(storedFiles(ITEM_IDS.badQuantity)).toEqual([]);
+    } finally {
+      uncaught.stop();
+    }
   });
 
   it('REST: a fractional quantity is rejected and nothing is stored', async () => {
