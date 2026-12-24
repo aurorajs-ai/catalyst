@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-23T20:22:49Z'
-updated_date: '2026-12-24T09:20:33Z'
+updated_date: '2026-12-24T09:40:53Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -50,23 +50,52 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una prueba escrita antes del arreglo reproduce la caída con el código actual y pasa con el nuevo
-- [ ] #2 En una subida múltiple, un fichero que supera el tamaño máximo sin ser el último devuelve un error y no deja ninguna excepción sin capturar
-- [ ] #3 Si los datos se rechazan y el cliente corta la conexión o supera el tamaño máximo, no queda ninguna excepción sin capturar
-- [ ] #4 Una subida cuyo stream falla antes de escribirse termina con error: no se queda esperando ni deja un fichero parcial
-- [ ] #5 Los casos anteriores se comprueban también en la subida de documentos del portal de proveedores
-- [ ] #6 Una subida correcta, de uno o de varios ficheros, sigue funcionando
-- [ ] #7 Procesos y reglas de negocio de storage-account revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #8 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #9 Procesos y reglas de negocio de framework revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #10 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #11 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #1 Una prueba escrita antes del arreglo reproduce la caída con el código actual y pasa con el nuevo
+- [x] #2 En una subida múltiple, un fichero que supera el tamaño máximo sin ser el último devuelve un error y no deja ninguna excepción sin capturar
+- [x] #3 Si los datos se rechazan y el cliente corta la conexión o supera el tamaño máximo, no queda ninguna excepción sin capturar
+- [x] #4 Una subida cuyo stream falla antes de escribirse termina con error: no se queda esperando ni deja un fichero parcial
+- [x] #5 Los casos anteriores se comprueban también en la subida de documentos del portal de proveedores
+- [x] #6 Una subida correcta, de uno o de varios ficheros, sigue funcionando
+- [x] #7 Procesos y reglas de negocio de storage-account revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #8 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #9 Procesos y reglas de negocio de framework revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #10 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #11 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios
+
+- #1: con el código anterior fallan 5 pruebas de storage-account y 7 de portal y fixture; con el arreglo pasan las 52 de los 5 ficheros e2e.
+- #2: `storage-account-file-manager-graphql.e2e-spec.ts`, «a file over the maximum size that is not the last one returns an error».
+- #3: mismo fichero, «rejected data followed by a cut connection…» y «…by a file over the maximum size…».
+- #4: mismo fichero, «a file that fails before it is written…» y «a connection cut while the file is written leaves no partial file».
+- #5: `supplier-document-failed-upload.e2e-spec.ts`, con las mutaciones de proveedor y de administración.
+- #6: «several correct files are all stored with their contents» y «a correct document is stored with its contents».
+- #7, #8 y #9: sin cambios. Ningún proceso ni regla cambia; storage-account y framework no tienen catálogo.
+- #10: sin cambios. El capítulo `supplier-document` ya dice que un archivo que falla muestra su motivo.
+- #11: sin cambios. La documentación no describe cómo se abre una subida, y el arreglo restaura el comportamiento esperado.
+
+Decisión: no se toca `packages/core-back/`. El stream abre la subida en la primera lectura, así que `Fs.storageStream` nunca recibe un stream que ya falló. No hace falta publicar core-back ni subir su versión mínima.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — la tarea preveía tocar `packages/core-back/`; al final no hizo falta
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #28
+<!-- SECTION:NOTES:END -->
