@@ -3,9 +3,11 @@ id: T-529
 title: >-
   Una subida de ficheros interrumpida o rechazada no termina el proceso del
   backend
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-23T20:22:49Z'
+updated_date: '2026-12-24T09:20:33Z'
 labels:
   - tier:medium
   - lane:frontier
