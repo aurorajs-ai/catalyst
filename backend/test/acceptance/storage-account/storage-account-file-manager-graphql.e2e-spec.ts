@@ -30,6 +30,7 @@
 import {
   StorageAccountGetBase64FileFileManagerResolver,
   StorageAccountUploadFileFileManagerResolver,
+  StorageAccountUploadFilesFileManagerResolver,
 } from '@api/storage-account/file-manager/resolvers/index.js';
 import {
   StorageAccountFileManagerService,
@@ -58,12 +59,16 @@ import { JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
 import GraphQLJSON from 'graphql-type-json';
+import { existsSync, readdirSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import type { Server } from 'node:http';
 import { join } from 'node:path';
 import { ExtractJwt } from 'passport-jwt';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+import { captureUncaughtExceptions, PacedUpload } from './storage-account-paced-upload.fixture.js';
 
+const MAX_FILE_SIZE = 1_000_000;
 const TEST_JWT_SECRET = 'storage-account-e2e-jwt-secret';
 
 const uploadPermission = storageAccountPermissions.find(
@@ -108,6 +113,7 @@ const authorizedAccount = {
     { provide: BROWSER_SESSION_RESOLVER, useClass: NullBrowserSessionResolverAdapter },
     { provide: StorageAccountFileManagerService, useClass: StorageAccountLocalFileManagerService },
     StorageAccountUploadFileFileManagerResolver,
+    StorageAccountUploadFilesFileManagerResolver,
     StorageAccountGetBase64FileFileManagerResolver,
     UploadScalar,
   ],
@@ -158,7 +164,7 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
     // `main.ts` registers this middleware; the Nest testing application does not.
     const { default: graphqlUploadExpress } =
       await import('graphql-upload/graphqlUploadExpress.mjs');
-    app.use('/graphql', graphqlUploadExpress({ maxFileSize: 1_000_000, maxFiles: 1 }));
+    app.use('/graphql', graphqlUploadExpress({ maxFileSize: MAX_FILE_SIZE, maxFiles: 2 }));
     await app.listen(0, '127.0.0.1');
 
     authorizedToken = new JwtService({ secret: TEST_JWT_SECRET }).sign({
@@ -258,6 +264,155 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
 
     expect(res.body.errors).toBeDefined();
     expect(res.body.data?.storageAccountUploadFileFileManager ?? null).toBeNull();
+  });
+
+  describe('an upload that fails', () => {
+    const FOLDER = 'e2e-failed-upload';
+    const PART = Buffer.alloc(1_000, 'a');
+    const OVERFLOW = Buffer.alloc(MAX_FILE_SIZE, 'a');
+    const uploadFilesMutation = `
+      mutation UploadFiles($files: [StorageAccountFileManagerFileUploadedInput!]!) {
+        storageAccountUploadFilesFileManager(files: $files) {
+          filename
+          relativePathSegments
+        }
+      }
+    `;
+
+    let uncaught: ReturnType<typeof captureUncaughtExceptions>;
+
+    beforeEach(() => {
+      uncaught = captureUncaughtExceptions();
+    });
+
+    afterEach(() => uncaught.stop());
+
+    const input = (id: string, relativePathSegments = [FOLDER]) => ({
+      id,
+      file: null,
+      relativePathSegments,
+    });
+
+    const singleUpload = (id: string, relativePathSegments?: string[]) =>
+      new PacedUpload(
+        app.getHttpServer() as Server,
+        authorizedToken,
+        { query: uploadMutation, variables: { file: input(id, relativePathSegments) } },
+        { '0': ['variables.file.file'] },
+      );
+
+    const doubleUpload = (firstId: string, secondId: string) =>
+      new PacedUpload(
+        app.getHttpServer() as Server,
+        authorizedToken,
+        { query: uploadFilesMutation, variables: { files: [input(firstId), input(secondId)] } },
+        { '0': ['variables.files.0.file'], '1': ['variables.files.1.file'] },
+      );
+
+    const spyOnUploadFile = () => vi.spyOn(app.get(StorageAccountFileManagerService), 'uploadFile');
+
+    const storedFiles = (): string[] => {
+      const directory = join(publicRootAbsolutePath, FOLDER);
+      return existsSync(directory) ? readdirSync(directory) : [];
+    };
+
+    it('a file over the maximum size that is not the last one returns an error', async () => {
+      const upload = doubleUpload('too-large-first', 'second');
+      await upload.startFile('0', 'first.txt', 'text/plain', PART);
+      await upload.sendBytes(OVERFLOW);
+      await upload.endFile();
+      await upload.startFile('1', 'second.txt', 'text/plain', PART);
+      await upload.endFile();
+      const { body } = await upload.finish();
+
+      expect(uncaught.errors).toEqual([]);
+      expect(body.errors?.[0].message).toContain('exceeds the 1000000 byte size limit');
+      expect(storedFiles()).not.toContain('too-large-first.txt');
+    });
+
+    it('a connection cut between two files is not an uncaught exception', async () => {
+      const upload = doubleUpload('cut-first', 'cut-second');
+      await upload.startFile('0', 'first.txt', 'text/plain', PART);
+      await upload.disconnect();
+
+      expect(uncaught.errors).toEqual([]);
+      expect(storedFiles()).not.toContain('cut-first.txt');
+    });
+
+    it('rejected data followed by a cut connection is not an uncaught exception', async () => {
+      const uploadFile = spyOnUploadFile();
+      const upload = singleUpload('rejected-cut', ['..']);
+      await upload.startFile('0', 'file.txt', 'text/plain', PART);
+      await vi.waitFor(() => expect(uploadFile.mock.settledResults[0]?.type).toBe('rejected'));
+      await upload.disconnect();
+
+      expect(uncaught.errors).toEqual([]);
+    });
+
+    it('rejected data followed by a file over the maximum size returns the rejection', async () => {
+      const uploadFile = spyOnUploadFile();
+      const upload = singleUpload('rejected-too-large', ['..']);
+      await upload.startFile('0', 'file.txt', 'text/plain', PART);
+      await vi.waitFor(() => expect(uploadFile.mock.settledResults[0]?.type).toBe('rejected'));
+      await upload.sendBytes(OVERFLOW);
+      await upload.endFile();
+      const { body } = await upload.finish();
+
+      expect(uncaught.errors).toEqual([]);
+      expect(body.errors).toHaveLength(1);
+      expect(body.errors?.[0].message).not.toContain('size limit');
+    });
+
+    it('a file that fails before it is written returns the error and leaves no file', async () => {
+      const service = app.get(StorageAccountFileManagerService);
+      const original = service.uploadFile.bind(service);
+      let startWriting!: () => void;
+      const fileFailed = new Promise<void>((resolve) => (startWriting = resolve));
+      const uploadFile = spyOnUploadFile().mockImplementation(async (...args) => {
+        await fileFailed;
+        return original(...args);
+      });
+
+      const upload = singleUpload('failed-before-write');
+      await upload.startFile('0', 'file.txt', 'text/plain', PART);
+      await vi.waitFor(() => expect(uploadFile).toHaveBeenCalled());
+      await upload.sendBytes(OVERFLOW);
+      startWriting();
+      await upload.endFile();
+      const { body } = await upload.finish();
+
+      expect(uncaught.errors).toEqual([]);
+      expect(body.errors?.[0].message).toContain('exceeds the 1000000 byte size limit');
+      expect(storedFiles()).not.toContain('failed-before-write.txt');
+    });
+
+    it('a connection cut while the file is written leaves no partial file', async () => {
+      const uploadFile = spyOnUploadFile();
+      const upload = singleUpload('cut-while-writing');
+      await upload.startFile('0', 'file.txt', 'text/plain', PART);
+      await vi.waitFor(() => expect(storedFiles()).toContain('cut-while-writing.txt'));
+      await upload.disconnect();
+
+      await vi.waitFor(() => expect(uploadFile.mock.settledResults[0]?.type).toBe('rejected'));
+      expect(uncaught.errors).toEqual([]);
+      expect(storedFiles()).not.toContain('cut-while-writing.txt');
+    });
+
+    it('several correct files are all stored with their contents', async () => {
+      const upload = doubleUpload('correct-first', 'correct-second');
+      await upload.startFile('0', 'first.txt', 'text/plain', Buffer.from('first '));
+      await upload.sendBytes(Buffer.from('content'));
+      await upload.endFile();
+      await upload.startFile('1', 'second.txt', 'text/plain', Buffer.alloc(300_000, 'b'));
+      await upload.endFile();
+      const { body } = await upload.finish();
+
+      expect(body.errors).toBeUndefined();
+      expect(uncaught.errors).toEqual([]);
+      const read = (filename: string) => readFile(join(publicRootAbsolutePath, FOLDER, filename));
+      expect((await read('correct-first.txt')).toString()).toBe('first content');
+      expect((await read('correct-second.txt')).equals(Buffer.alloc(300_000, 'b'))).toBe(true);
+    });
   });
 
   it('storageAccountGetBase64FileFileManager returns the base64-encoded contents of the uploaded file', async () => {

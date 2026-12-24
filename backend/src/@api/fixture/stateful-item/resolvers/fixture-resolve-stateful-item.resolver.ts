@@ -4,7 +4,9 @@
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - payload is FixtureResolveStatefulItemInput and the mutation returns the item. The `Upload`
- *    promise of the photo is resolved into a stream here, before the handler runs.
+ *    promise of the photo is resolved into a stream here, before the handler runs. The stream opens
+ *    the upload on its FIRST READ: an open upload that nobody reads yet has no `error` listener, so
+ *    a client that disconnects would end the process.
  *  - @CurrentAccount() forwarded to handlerMeta.currentAccount: the state machine authorizes the
  *    manual transition against the roles of this account.
  */
@@ -14,6 +16,7 @@ import { Auth } from '@aurora/decorators/index.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Readable } from 'node:stream';
 
 @Resolver()
 @Auth('fixture.statefulItem.update')
@@ -33,7 +36,12 @@ export class FixtureResolveStatefulItemResolver {
         id: payload.id,
         quantity: payload.quantity,
         photo: {
-          stream: upload.createReadStream(),
+          stream: Readable.from(
+            (async function* () {
+              yield* upload.createReadStream();
+            })(),
+            { objectMode: false },
+          ),
           filename: upload.filename,
           mimetype: upload.mimetype,
         },

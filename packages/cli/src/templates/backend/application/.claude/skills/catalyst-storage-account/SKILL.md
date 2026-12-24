@@ -63,6 +63,9 @@ supplier's inside, and HR-BRIDGES-002 routes every cross-BC dependency through `
 `uploadFiles` takes the RESOLVED upload: `file` is already a readable stream. A GraphQL resolver
 resolves the `Upload` scalar into that shape in its own `@api` layer before calling the handler
 (`business-partner-portal-map-resolver-files-with-stream.function.ts` is the example).
+That stream opens the upload on its first read. Never pass `upload.createReadStream()` itself: an
+open upload that nobody reads yet has no `error` listener, so a client that disconnects, or a file
+over the maximum size, ends the backend process.
 
 ### What `uploadFiles` returns
 
