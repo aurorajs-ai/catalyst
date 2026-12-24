@@ -3,11 +3,11 @@ id: T-529
 title: >-
   Una subida de ficheros interrumpida o rechazada no termina el proceso del
   backend
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-23T20:22:49Z'
-updated_date: '2026-12-24T09:40:53Z'
+updated_date: '2026-12-24T10:01:03Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -99,3 +99,15 @@ Decisión: no se toca `packages/core-back/`. El stream abre la subida en la prim
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #28
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-24T10:01:03Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
