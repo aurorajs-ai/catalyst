@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-25T12:04:35Z'
+updated_date: '2026-12-25T12:23:31Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -39,7 +39,6 @@ LISTAS — sin dependencias abiertas
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
-  T-530 [In Progress] - El login permite ver la contraseña que se escribe
 EN ESPERA
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
 <!-- SECTION:DESCRIPTION:END -->
