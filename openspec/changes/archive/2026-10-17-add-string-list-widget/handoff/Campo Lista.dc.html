@@ -261,7 +261,7 @@
 const HOSTS = ['app', 'admin', 'portal', 'api', 'auth', 'staging', 'dev', 'qa'];
 const PATHS = ['/callback', '/oauth/callback', '/auth/return', '/login/callback'];
 const SEED_A = [];
-HOSTS.forEach((h, i) => PATHS.forEach((p, j) => { if ((i + j) % 4 !== 3) SEED_A.push(`https://${h}.aurora.avvale.com${p}`); }));
+HOSTS.forEach((h, i) => PATHS.forEach((p, j) => { if ((i + j) % 4 !== 3) SEED_A.push(`https://${h}.aurora.com${p}`); }));
 SEED_A.push('http://localhost:4200/callback', 'http://localhost:4200/oauth/callback');
 const SEED_B = [];
 ['iam.account', 'iam.role', 'iam.tenant', 'iam.permission', 'oauth.client', 'oauth.application', 'oauth.accessToken', 'queue.job', 'common.country', 'common.lang', 'message.inbox'].forEach(r => ['get', 'create', 'update', 'delete'].forEach(a => SEED_B.push(`${r}.${a}`)));

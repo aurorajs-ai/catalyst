@@ -2,7 +2,7 @@
 
 ## Why
 
-Catalyst has no base for mobile applications, so every solution with field users would build sign-in, navigation, theming and camera access from zero. The trigger is the migration of Orion, whose Flutter application (`avvale/orion-app`) serves drivers and loaders through guided processes. Backlog task: T-497.
+Catalyst has no base for mobile applications, so every solution with field users would build sign-in, navigation, theming and camera access from zero. The trigger is the migration of Orion, whose Flutter application (`aurora/orion-app`) serves drivers and loaders through guided processes. Backlog task: T-497.
 
 ## What Changes
 

@@ -36,7 +36,7 @@ muestran en un dashboard; la mecánica de SSO y la provisión OAuth llegan en H1
 - **Construye el dashboard del HUB** — un *app launcher*: una rejilla responsive de tarjetas de app,
   una por aplicación registrada (nombre, icono, color de acento, descripción y enlace a la `url` de
   la app), según el prototipo de referencia
-  (https://avvale.github.io/aurora-catalyst-prototype/main/hub/dashboard). Esta es la parte
+  (https://aurorajs-ai.github.io/catalyst/main/hub/dashboard). Esta es la parte
   legítimamente **hand-written** sobre los datos del listado generado de `HubApp`.
 - **i18n** para las cadenas del nuevo módulo y del dashboard (scope `hub`, en `es` y `en`).
 

@@ -109,12 +109,12 @@ first-hand. No defect appeared, so no follow-up task was opened. Two test accoun
 database: `t28-smoke-service` (SERVICE) and `t28-smoke-user` (USER).
 
 - [x] 12.1 Camino NEW SERVICE: tipo Servicio → username, code, cliente (si >1), email (con async), tenants (si >1), tags (si hay), scopes (si cliente seleccionado y hay), roles, isActive → Crear → verificar 200 y aparición en listado sin user.name
-  - Created `t28-smoke-service` (code `T28SVC`, email `t28-smoke-service@avvale.com`, tenant SYSCOVER2, tag TAG12, role Usuario, isActive on).
+  - Created `t28-smoke-service` (code `T28SVC`, email `t28-smoke-service@aurora.com`, tenant SYSCOVER2, tag TAG12, role Usuario, isActive on).
   - Selecting Servicio removed the Cliente selector and added the Username field. The scopes selector stayed absent, because the auto-selected client exposes no scope options.
   - Async email: `test@aurora.com` raised "Este email ya está en uso." with a red border; a free address cleared it.
   - Crear → `POST /graphql` 200, toast "Creado correctamente", redirect to the list. The new row shows Código `T28SVC` and an empty Nombre column, so no `user.name`.
 - [x] 12.2 Camino NEW USER: tipo Usuario → username, code, cliente (si >1), email (async), tenants, tags, scopes, roles, isActive, name, surname, langId, password (probar generador y toggle), repeatPassword (probar mismatch) → Crear → verificar 200 y aparición en listado con user.name
-  - Created `t28-smoke-user` (code `T28USR`, email `t28-smoke-user@avvale.com`, tenants SYSCOVER2 + INDUSTRIAS GOMEZ, tags aa233 + tast38, role Usuario, name T28, surname "Smoke User", langId Español).
+  - Created `t28-smoke-user` (code `T28USR`, email `t28-smoke-user@aurora.com`, tenants SYSCOVER2 + INDUSTRIAS GOMEZ, tags aa233 + tast38, role Usuario, name T28, surname "Smoke User", langId Español).
   - Generator: one click filled both password fields and turned all five rules green (min length 8, digit, special character, lowercase, uppercase); the strength bar filled completely.
   - Toggle: the eye button switches Contraseña between masked dots and plain text. Repetir contraseña stays masked, which is deliberate.
   - Mismatch: deleting two characters from Repetir contraseña raised "Los valores no coinciden.".
@@ -124,7 +124,7 @@ database: `t28-smoke-service` (SERVICE) and `t28-smoke-user` (USER).
   - No user block: the DOM holds no `#name`, `#surname`, `#password` or `#langId`.
   - All values prefilled (email, username, tenant SYSCOVER2, tag TAG12, role Usuario). This also shows the T-2 defect stays fixed.
   - avoidEmails: re-entering the account's OWN email raised no error; entering `test@aurora.com` raised "Este email ya está en uso.".
-  - Saved with the email changed to `t28-smoke-service-edit@avvale.com` → `IamUpdateAccountById` 200, toast "Guardado correctamente", the list shows the new email.
+  - Saved with the email changed to `t28-smoke-service-edit@aurora.com` → `IamUpdateAccountById` 200, toast "Guardado correctamente", the list shows the new email.
 - [x] 12.4 Camino EDIT USER: abrir cuenta USER → tipo deshabilitado, bloque usuario visible con datos prellenados, dejar password vacío para no cambiar, modificar nombre, guardar → verificar 200 y password sin cambios
   - "Tipo deshabilitado" is covered by PR #119 (T-18), merge commit `4b393c1fe099d22e5a946e1b4d94c46de05d3015` on main. Re-observed here anyway: `#type` reads "Usuario" with `disabled === true`.
   - User block visible and prefilled: T28 / Smoke User / t28-smoke-user / Español.

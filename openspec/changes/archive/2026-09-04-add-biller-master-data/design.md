@@ -338,7 +338,7 @@ reviewed in `git status` after every regen (see Risks).
 
 ### D16 — Excel → field mapping (for the import change)
 
-Source: the delivered `Excel_datos_anonimizado_avvale.xlsx`, contract in PRD §8.2. Columns not
+Source: the delivered `Excel_datos_anonimizado.xlsx`, contract in PRD §8.2. Columns not
 listed here are ignored (system-of-origin audit columns, ~55 in `Transacciones`). Column names are
 compared exactly after trimming; the literal string `NULL` is a null.
 

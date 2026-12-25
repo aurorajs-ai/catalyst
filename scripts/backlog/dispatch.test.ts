@@ -2267,7 +2267,7 @@ describe('realGit — the board commit', () => {
         'the foreign README must never appear in any git argument',
       );
       assert.equal(
-        call.args.includes('.backlog/docs/biller-dataset/Excel_datos_anonimizado_avvale.xlsx'),
+        call.args.includes('.backlog/docs/biller-dataset/Excel_datos_anonimizado.xlsx'),
         false,
         'the foreign .xlsx must never appear in any git argument',
       );
