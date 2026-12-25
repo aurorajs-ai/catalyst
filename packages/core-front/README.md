@@ -75,4 +75,4 @@ pnpm release:core-front
 
 ## License
 
-MIT
+[Apache License 2.0](LICENSE)
