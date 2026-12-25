@@ -220,6 +220,9 @@ async function editPackageJson() {
   // MCP SDK: the `mcp` package declares it, so only a project that installs the package carries it.
   delete pkg.dependencies['@modelcontextprotocol/sdk'];
 
+  // Apache-2.0 covers this repository, not the project a developer generates from it.
+  pkg.license = 'UNLICENSED';
+
   // test/load and its config do not ship (see the exclusions above)
   delete pkg.scripts['test:load'];
   delete pkg.scripts['test:assistant-contract'];

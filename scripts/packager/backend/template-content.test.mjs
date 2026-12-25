@@ -59,6 +59,15 @@ describe('the identity package ships the o-auth bridges its install wires', () =
   }
 });
 
+describe('the application template does not license the generated project', () => {
+  // The backend of this repository is Apache-2.0. A generated project belongs to whoever generates
+  // it, so the template must not declare that license on their behalf.
+  it('package.json declares UNLICENSED', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(APPLICATION, 'package.json'), 'utf8'));
+    assert.equal(pkg.license, 'UNLICENSED');
+  });
+});
+
 describe('the application template ships no load measurements', () => {
   // Like test/acceptance: the load specs import bounded contexts the scaffold does not ship, and
   // their results/ carry the measuring machine's metadata.
