@@ -1,13 +1,13 @@
-# aurora-catalyst-cli
+# @aurorajs.dev/catalyst-cli
 
-A new CLI generated with oclif
+Command-line tool that creates, generates and deploys Aurora Catalyst projects.
 
 [![oclif](https://img.shields.io/badge/cli-oclif-brightgreen.svg)](https://oclif.io)
-[![Version](https://img.shields.io/npm/v/aurora-catalyst-cli.svg)](https://npmjs.org/package/aurora-catalyst-cli)
-[![Downloads/week](https://img.shields.io/npm/dw/aurora-catalyst-cli.svg)](https://npmjs.org/package/aurora-catalyst-cli)
+[![Version](https://img.shields.io/npm/v/@aurorajs.dev/catalyst-cli.svg)](https://www.npmjs.com/package/@aurorajs.dev/catalyst-cli)
+[![Downloads/week](https://img.shields.io/npm/dw/@aurorajs.dev/catalyst-cli.svg)](https://www.npmjs.com/package/@aurorajs.dev/catalyst-cli)
 
 <!-- toc -->
-* [aurora-catalyst-cli](#aurora-catalyst-cli)
+* [@aurorajs.dev/catalyst-cli](#aurorajsdevcatalyst-cli)
 * [Usage](#usage)
 * [Commands](#commands)
 * [Command Topics](#command-topics)
@@ -38,6 +38,7 @@ A new CLI generated with oclif
 * [Deploy to Coolify](#deploy-to-coolify)
 * [edit .env.prod, then:](#edit-envprod-then)
 * [declare aurora.yaml, create the age key and .sops.yaml, write backend/.env.prod](#declare-aurorayaml-create-the-age-key-and-sopsyaml-write-backendenvprod)
+* [License](#license)
 <!-- tocstop -->
 
 # Usage
@@ -845,3 +846,7 @@ An unknown or malformed id changes nothing. If a step after the stop fails, the 
 - The OAuth key contents reach the container as variables; the image's entrypoint writes them to `0600` files and removes them from the environment before the backend starts, so the backend process never holds them.
 - The age key and the OAuth key files stay on your laptop (gitignored).
 - Nothing secret is placed in an argument list, a log or an error message: values travel on standard input.
+
+# License
+
+[Apache License 2.0](LICENSE)
