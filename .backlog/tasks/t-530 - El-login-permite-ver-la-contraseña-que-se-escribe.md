@@ -1,11 +1,11 @@
 ---
 id: T-530
 title: El login permite ver la contraseña que se escribe
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-25T11:49:43Z'
-updated_date: '2026-12-25T11:56:24Z'
+updated_date: '2026-12-25T12:11:02Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -78,3 +78,15 @@ PR: https://github.com/aurorajs-ai/catalyst/pull/29
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #29
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-25T12:11:02Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
