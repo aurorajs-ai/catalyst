@@ -21,6 +21,7 @@ import { of, throwError, type Observable } from 'rxjs';
 import { vi } from 'vitest';
 
 import es from '../../../../../public/i18n/auth/es.json';
+import rootEs from '../../../../../public/i18n/es.json';
 
 import { LoginForm, isSafeContinueUrl, resolveContinueNavigationTarget } from './login-form';
 
@@ -513,6 +514,64 @@ describe('LoginForm — forgot-password link', () => {
   });
 });
 
+describe('LoginForm — password visibility', () => {
+  const setup = async () => {
+    const auth = { signIn: vi.fn() };
+    TestBed.configureTestingModule({
+      imports: [
+        LoginForm,
+        TranslocoTestingModule.forRoot({
+          langs: { es: { ...rootEs, auth: es } },
+          translocoConfig: { defaultLang: 'es', availableLangs: ['es'] },
+        }),
+      ],
+      providers: [
+        provideRouter([]),
+        { provide: AuthenticationService, useValue: auth },
+        { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: CONTINUE_URL }) },
+      ],
+    });
+    const fixture = TestBed.createComponent(LoginForm);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const passwordInput = () =>
+      host.querySelector('input[autocomplete="current-password"]') as HTMLInputElement;
+    const buttonNamed = (name: string) =>
+      host.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
+    return { fixture, auth, host, passwordInput, buttonNamed };
+  };
+
+  it('reveals the typed password and hides it again without submitting the form', async () => {
+    const { fixture, auth, passwordInput, buttonNamed } = await setup();
+    fixture.componentInstance.loginModel.set({
+      email: 'user@example.com',
+      password: 'secret-pass',
+    });
+    fixture.detectChanges();
+    expect(passwordInput().type).toBe('password');
+
+    expect(buttonNamed('Mostrar contraseña')).not.toBeNull();
+    buttonNamed('Mostrar contraseña')?.click();
+    fixture.detectChanges();
+    expect(passwordInput().type).toBe('text');
+    expect(passwordInput().value).toBe('secret-pass');
+
+    buttonNamed('Ocultar contraseña')?.click();
+    fixture.detectChanges();
+    expect(passwordInput().type).toBe('password');
+    expect(auth.signIn).not.toHaveBeenCalled();
+  });
+
+  it('does not offer to generate a password', async () => {
+    const { host, buttonNamed } = await setup();
+
+    expect(buttonNamed('Mostrar contraseña')).not.toBeNull();
+    expect(host.querySelector('[data-testid="generate-password"]')).toBeNull();
+  });
+});
+
 describe('LoginForm — second factor template', () => {
   const setup = (outcome: SignInOutcome, verify: Observable<boolean> = of(true)) => {
     const auth = {
@@ -609,7 +668,9 @@ describe('LoginForm — second factor template', () => {
     await settle();
     const host = fixture.nativeElement as HTMLElement;
     // The user types the password and leaves the field: it is now touched.
-    const password = host.querySelector('#password') as HTMLInputElement;
+    const password = host.querySelector(
+      'input[autocomplete="current-password"]',
+    ) as HTMLInputElement;
     password.value = 'secret-pass';
     password.dispatchEvent(new Event('input'));
     password.dispatchEvent(new Event('blur'));
