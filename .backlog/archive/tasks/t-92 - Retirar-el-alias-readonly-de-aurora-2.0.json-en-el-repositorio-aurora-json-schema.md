@@ -73,7 +73,7 @@ Hallazgo fuera de alcance: los 15 fixtures del repositorio apuntan su directiva 
 - **Intervenciones humanas:** 2 — tipo: respuesta a Blocked y otra (decisión sobre si la descripción mantiene una promesa de versión futura)
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
-- **Fuente:** PR avvale/aurora-json-schema número 4
+- **Fuente:** PR aurorajs-ai/schema número 4
 
 Cierre de la Definition of Done. Se marcan los items 3 y 4, que se cumplieron: los dos criterios de aceptacion quedan marcados con su evidencia, y el PR numero 4 se abrio contra main de aurora-json-schema y esta mergeado en el commit c629721.
 

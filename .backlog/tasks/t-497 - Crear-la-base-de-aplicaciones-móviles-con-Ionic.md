@@ -16,7 +16,7 @@ labels:
 milestone: m-39
 dependencies: []
 references:
-  - https://github.com/avvale/orion-app
+  - https://github.com/aurorajs-ai/orion-app
   - openspec/changes/add-mobile-application-base
 priority: high
 type: feature
@@ -27,7 +27,7 @@ ordinal: 370001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: Catalyst no tiene base para aplicaciones móviles. Cada solución con usuarios de campo (la primera, la migración de Orion, hoy en Flutter) tendría que empezar de cero login, navegación, tema y cámara.
-Evidencia: no hay ninguna mención a Ionic ni a Capacitor en el repositorio; la app de referencia es https://github.com/avvale/orion-app (12 pantallas, procesos guiados por perfil, fotos y sesión en almacenamiento seguro).
+Evidencia: no hay ninguna mención a Ionic ni a Capacitor en el repositorio; la app de referencia es https://github.com/aurorajs-ai/orion-app (12 pantallas, procesos guiados por perfil, fotos y sesión en almacenamiento seguro).
 Alcance: aplicación `mobile/` con Ionic 9, Angular 22 y Capacitor 9, organizada por perfil y proceso; login con navegador del sistema y PKCE; acceso por permisos; tema por proyecto con paleta y estilo separados; proceso de ejemplo sobre `fixture/stateful-item`.
 Fuera de alcance: soporte móvil en el CLI y en `catalyst new` (el packager solo se ajusta para excluir `mobile/`), generación de pantallas, modo sin conexión, avisos push, GPS y escáner.
 Hecho cuando: el proceso de ejemplo se completa de principio a fin en Android e iOS con dos estilos distintos.

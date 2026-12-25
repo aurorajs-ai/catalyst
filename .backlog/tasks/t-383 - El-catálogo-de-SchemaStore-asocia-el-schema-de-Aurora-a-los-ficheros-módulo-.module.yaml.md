@@ -57,7 +57,7 @@ Files to touch:
 
 Evidencia de los criterios:
 - #1: SchemaStore/schemastore#6618; node cli.js check exit 0 (catalog.json valida, sin fileMatch duplicados). El criterio cambió con aprobación del humano: el merge depende de SchemaStore.
-- #2: schema-versioning.md muestra fileMatch ["*.aurora.yaml", "*.aurora.yml", "**/blueprint/*/*.module.yaml"] (PR #677). Fragmento local de aurora-json-schema: avvale/aurora-json-schema#16.
+- #2: schema-versioning.md muestra fileMatch ["*.aurora.yaml", "*.aurora.yml", "**/blueprint/*/*.module.yaml"] (PR #677). Fragmento local de aurora-json-schema: aurorajs-ai/schema#16.
 - #3: sin cambios. No hay blueprint/framework, ni processes.yaml de framework, ni reglas de framework en business-rules-index.json; el diff solo cambia documentación de una skill.
 - DoD #1 y #2: no aplican; el diff es solo Markdown fuera de los workspaces con tests y Prettier.
 

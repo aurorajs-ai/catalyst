@@ -18,7 +18,7 @@ references:
     .backlog/tasks/t-280 -
     Servir-el-PDF-de-una-factura-enviada-a-la-app-de-BTP-de-ACME.md
   - 'https://github.com/aurorajs-ai/catalyst/pull/539'
-  - 'https://github.com/avvale/aurora-json-schema/pull/15'
+  - 'https://github.com/aurorajs-ai/schema/pull/15'
   - 'https://github.com/aurorajs-ai/catalyst-docs/pull/5'
 priority: high
 type: feature
@@ -64,7 +64,7 @@ Files to touch:
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Evidencia de los criterios (PR #539, avvale/aurora-json-schema#15, aurorajs-ai/catalyst-docs#5):
+Evidencia de los criterios (PR #539, aurorajs-ai/schema#15, aurorajs-ai/catalyst-docs#5):
 - #1 aurora-2.0.json: layersDefinition referenciada desde excludedOperations[].layers y additionalApis[].excludedLayers; 1 fixture positivo y 3 negativos; Ajv estricto clasifica bien los 43 fixtures.
 - #2 Filtro por capa en file-manager.ts (escritura), barrels @api/@app, SDL y graphql.ts del frontend; tests additional-api-excluded-layers*.test.ts y graphql-fragment-emission.test.ts.
 - #3 front.handler.ts usa getAdditionalApi*(…, 'ui') en la guarda; front-handler-operation-name-collision.test.ts:202-222.

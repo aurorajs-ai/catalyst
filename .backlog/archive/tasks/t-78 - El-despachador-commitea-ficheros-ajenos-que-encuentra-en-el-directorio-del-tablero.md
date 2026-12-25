@@ -27,7 +27,7 @@ Problema: el despachador commitea el directorio del tablero entero, así que arr
 Evidencia — incidente real del 2026-09-14. Durante una sesión interactiva se dejaron dos ficheros sin versionar en `.backlog/docs/biller-dataset/` mientras se preparaba su propia rama. La siguiente pasada del despachador los absorbió:
 
     4b836e4c5 chore(backlog): sync board state (T-74 -> Done)
-     .backlog/docs/biller-dataset/Excel_datos_anonimizado_avvale.xlsx | Bin 0 -> 180389 bytes
+     .backlog/docs/biller-dataset/Excel_datos_anonimizado.xlsx | Bin 0 -> 180389 bytes
      .backlog/docs/biller-dataset/README.md                           |  76 +++++++++
      ...-servicio-a-dialog-y-componer-su-maquetado.md                 |   9 ++-
 
@@ -84,7 +84,7 @@ AC#2 (sin regresión): dispatch.test.ts:2120 'still commits every structural ent
 
 AC#3 (explícito, nunca silencioso): dispatch.ts:844-848 console.error con el conteo y la lista de paths excluidos, ANTES de decidir si hay algo propio que commitear. Test: dispatch.test.ts:2234 'logs the excluded foreign path(s) via console.error'. Decisión de diseño (ya en el plan y en el comentario del código): ignorar+loguear, nunca fallar el pase — un fichero suelto bajo .backlog no debe parar el tablero entero; fallar convertiría cualquier residuo ajeno en un incidente que bloquea todo despacho.
 
-AC#4 (reproduce el incidente real): dispatch.test.ts:2138-2170 reconstruye el incidente del 2026-09-14 exacto — README.md + Excel_datos_anonimizado_avvale.xlsx bajo .backlog/docs/biller-dataset/ (sin prefijo de ID) junto a un M .backlog/tasks/t-74.md legítimo; el test comprueba que ningún argumento de ninguna llamada a git contiene los paths ajenos.
+AC#4 (reproduce el incidente real): dispatch.test.ts:2138-2170 reconstruye el incidente del 2026-09-14 exacto — README.md + Excel_datos_anonimizado.xlsx bajo .backlog/docs/biller-dataset/ (sin prefijo de ID) junto a un M .backlog/tasks/t-74.md legítimo; el test comprueba que ningún argumento de ninguna llamada a git contiene los paths ajenos.
 
 AC#5 (maintenance.ts sin duplicar el patrón): grep sobre scripts/backlog/ confirma que 'git add .backlog' sin filtrar solo aparece en un texto de error simulado (dispatch.test.ts:3027), nunca en código real. maintenance.ts no ejecuta git add propio: consume MaintenanceGit.commitBacklogChanges (interfaz en maintenance.ts:205-214, JSDoc actualizado con la referencia a T-78) implementada una sola vez en dispatch.ts:realGit(). El espejo del generador (packages/cli/src/templates/monorepo/scripts/backlog/{dispatch,maintenance}.ts) es idéntico byte a byte al original (diff vacío) — no requiere resync.
 

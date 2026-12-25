@@ -92,7 +92,7 @@ Pendiente de medir en la exploración:
 - #3: patches/@spartan-ng__brain@1.5.0.patch + patches/README.md; el packager copia patches/** (monorepo.mjs, con test); test de comportamiento en string-list.component.spec.ts; incidencia upstream spartan-ng/spartan#1812 y PR con el arreglo spartan-ng/spartan#1813.
 - #4: string-list-field.eta; tests string-list-widget.test.ts y front-handler-string-list-validation.test.ts; claves StringList.* en public/i18n.
 - #5: .claude/skills/catalyst-schema/front-presentation.md; spec delta frontend-module-generator.
-- #6: avvale/aurora-json-schema#10, fusionada el 2026-10-17.
+- #6: aurorajs-ai/schema#10, fusionada el 2026-10-17.
 - #7: rules-engine-string-list-input borrado; editor y celda usan au-string-list; 283 tests de string-list y automation en verde.
 
 ## Registro de ejecución

@@ -20,7 +20,7 @@ references:
   - T-156
   - packages/cli/src/templates/codegen/partials/form/field-label.eta
   - 'https://github.com/aurorajs-ai/catalyst/pull/506'
-  - 'https://github.com/avvale/aurora-json-schema/pull/14'
+  - 'https://github.com/aurorajs-ai/schema/pull/14'
 priority: medium
 type: feature
 ordinal: 120001
@@ -81,7 +81,7 @@ created: 2026-10-20 23:08
 ---
 Evidencia de los criterios (cambio OpenSpec `add-field-hint-tooltip`, rama `task/T-250`):
 
-- **#1** `widget.hint: { text, example? }` en `PropertyWidget` (`packages/cli/src/generator/domain/model.ts`) y en `widgetDefinition` de `aurora-2.0.json` (avvale/aurora-json-schema#14). Ajv estricto: el esquema compila, el fixture positivo pasa y los dos negativos fallan en `required` y `additionalProperties`; el YAML de sap-pull-source con 20 ayudas valida.
+- **#1** `widget.hint: { text, example? }` en `PropertyWidget` (`packages/cli/src/generator/domain/model.ts`) y en `widgetDefinition` de `aurora-2.0.json` (aurorajs-ai/schema#14). Ajv estricto: el esquema compila, el fixture positivo pasa y los dos negativos fallan en `required` y `additionalProperties`; el YAML de sap-pull-source con 20 ayudas valida.
 - **#2** `partials/form/field-hint.eta` emite el icono `lucideInfo` con `[hlmTooltip]` y `role="button"` junto a la etiqueta (17 parciales con `field-label.eta` + `boolean-field.eta`). Claves `<Campo>Hint`, `<Campo>Example` y `Example`, escritas en en/es solo si faltan. Tests: `field-hint.test.ts`, `code-writer-translations.test.ts`. Navegador: 20 tooltips en es y en; axe sin violaciones en los iconos.
 - **#3** Los goldens byte a byte (`excluded-api-ui-emission-baseline.test.ts`, `encrypted-field-form.test.ts`) pasan sin tocar ningún fixture; las importaciones de tooltip solo se emiten si un campo renderizado declara ayuda.
 - **#4** 20 `widget.hint` en `blueprint/sap-integration/sap-pull-source.aurora.yaml`; el formulario regenerado es salida pura del generador (sin `.origin`, hash del lock igual) con 20 tooltips. Las claves compartidas `WatermarkHint`/`CreationWatermarkHint` pasan a una por campo, con la traducción al español copiada.

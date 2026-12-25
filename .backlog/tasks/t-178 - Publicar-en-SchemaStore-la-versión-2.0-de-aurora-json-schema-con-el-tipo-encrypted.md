@@ -25,7 +25,7 @@ ordinal: 55001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: la gramática aurora-2.0.json ya admite el tipo encrypted (PR avvale/aurora-json-schema#5, en main), pero SchemaStore sigue sirviendo la versión anterior. Los editores no reconocen type: encrypted hasta que se publique.
+Problema: la gramática aurora-2.0.json ya admite el tipo encrypted (PR aurorajs-ai/schema#5, en main), pero SchemaStore sigue sirviendo la versión anterior. Los editores no reconocen type: encrypted hasta que se publique.
 Evidencia: npm run publish:schemastore -- --version=2.0 falló el 2026-09-21 en la comprobación de SchemaStore (node cli.js check): los 17 fixtures de negative_test/aurora-2.0/ no tenían la línea # yaml-language-server en la primera línea. Hay una PR en aurora-json-schema que la añade. El propietario decidió el 2026-09-21 no publicar todavía.
 Hecho cuando: SchemaStore sirve una aurora-2.0.json que contiene encrypted.
 
@@ -50,11 +50,11 @@ Se trabaja en /Users/carlos/Projects/aurora/aurora-json-schema, no en este repos
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-PR de la línea pragma en los 17 fixtures negativos: https://github.com/avvale/aurora-json-schema/pull/6. Validada con ajv: los 17 negativos siguen fallando por su motivo y los 8 positivos pasan. Su merge cumple el criterio 1.
+PR de la línea pragma en los 17 fixtures negativos: https://github.com/aurorajs-ai/schema/pull/6. Validada con ajv: los 17 negativos siguen fallando por su motivo y los 8 positivos pasan. Su merge cumple el criterio 1.
 
-2026-10-01: el criterio 3 original pasaba ya antes de publicar: SchemaStore servía una 2.0 antigua que conservaba encrypted de antes de su retirada (9377d32). Se sustituye por la igualdad con main. Decisión del propietario: una versión nueva solo por un cambio incompatible; lo compatible se acumula en la última versión publicada (SchemaStore admite la actualización en el sitio, precedente PR #6188). Por eso la 2.1 (PR avvale/aurora-json-schema#7) se integra en la 2.0 y desaparece. Limpieza del repositorio de gramáticas pedida por el propietario: fuera aurora-2020-12.json y license-report-config.json (sin referencias), README sustituido por un puntero a CLAUDE.md.
+2026-10-01: el criterio 3 original pasaba ya antes de publicar: SchemaStore servía una 2.0 antigua que conservaba encrypted de antes de su retirada (9377d32). Se sustituye por la igualdad con main. Decisión del propietario: una versión nueva solo por un cambio incompatible; lo compatible se acumula en la última versión publicada (SchemaStore admite la actualización en el sitio, precedente PR #6188). Por eso la 2.1 (PR aurorajs-ai/schema#7) se integra en la 2.0 y desaparece. Limpieza del repositorio de gramáticas pedida por el propietario: fuera aurora-2020-12.json y license-report-config.json (sin referencias), README sustituido por un puntero a CLAUDE.md.
 
-2026-10-01: PR de SchemaStore https://github.com/SchemaStore/schemastore/pull/6439 abierta con aprobación del propietario; node cli.js check --schema-name=aurora-2.0.json pasa en modo estricto (prueba de control: un fixture positivo roto la hace fallar). La 2.0 del repositorio no pasaba el modo estricto: faltaban las correcciones de la PR #6188 de SchemaStore; corregido en avvale/aurora-json-schema#9. El script de publicación tuvo tres defectos en esta ejecución, corregidos a mano en la rama del fork: reordena las claves numéricas de catalog.json (renovate), vuelve a meter la versión en ajvNotStrictMode aunque ya pase el modo estricto, y toma por válido un clon temporal que macOS vació.
+2026-10-01: PR de SchemaStore https://github.com/SchemaStore/schemastore/pull/6439 abierta con aprobación del propietario; node cli.js check --schema-name=aurora-2.0.json pasa en modo estricto (prueba de control: un fixture positivo roto la hace fallar). La 2.0 del repositorio no pasaba el modo estricto: faltaban las correcciones de la PR #6188 de SchemaStore; corregido en aurorajs-ai/schema#9. El script de publicación tuvo tres defectos en esta ejecución, corregidos a mano en la rama del fork: reordena las claves numéricas de catalog.json (renovate), vuelve a meter la versión en ajvNotStrictMode aunque ya pase el modo estricto, y toma por válido un clon temporal que macOS vació.
 
 ## Registro de ejecución
 
@@ -67,7 +67,7 @@ PR de la línea pragma en los 17 fixtures negativos: https://github.com/avvale/a
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #376
 
-2026-10-01: avvale/aurora-json-schema#9 y aurorajs-ai/catalyst#376 fusionadas. El aurora-2.0.json de main es igual al de la PR #6439 de SchemaStore (jq -S); sus 4 checks pasan. Pendiente: que SchemaStore la fusione y publique (criterio 3).
+2026-10-01: aurorajs-ai/schema#9 y aurorajs-ai/catalyst#376 fusionadas. El aurora-2.0.json de main es igual al de la PR #6439 de SchemaStore (jq -S); sus 4 checks pasan. Pendiente: que SchemaStore la fusione y publique (criterio 3).
 
 2026-10-02: criterio 3 cumplido. El despliegue por push de la PR #6439 (aab158f8) se canceló el 2026-10-01 en una ráfaga de merges (concurrency group 'pages'). Lo publicó el despliegue de 1fe6fe0f (push 22:53 UTC, cron 00:01 UTC del 2026-10-02). Medido a las 09:34 UTC: https://www.schemastore.org/aurora-2.0.json (last-modified 2026-10-02 00:02:28 GMT) es igual al aurora-2.0.json de main de aurora-json-schema; diff de jq -S vacío.
 <!-- SECTION:NOTES:END -->

@@ -261,7 +261,7 @@ pero la salida de esta sección es la del esquema real y sustituye a la anterior
   insert en lote, un día antes del endurecimiento de la columna. Las 18 filas coinciden con el
   tamaño del conjunto entregado que documenta
   `openspec/changes/archive/2026-09-04-add-biller-master-data/design.md` (D16), que mapea
-  `deregisteredAt` desde `Fecha_Baja_PAN` de `Excel_datos_anonimizado_avvale.xlsx`.
+  `deregisteredAt` desde `Fecha_Baja_PAN` de `Excel_datos_anonimizado.xlsx`.
   `blueprint/biller/CONTEXT.md` declara la importación del Excel fuera de alcance, y no está
   implementada en el repositorio.
 

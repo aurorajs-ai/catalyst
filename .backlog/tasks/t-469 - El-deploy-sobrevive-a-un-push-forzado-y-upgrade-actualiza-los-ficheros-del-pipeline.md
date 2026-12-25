@@ -17,7 +17,7 @@ labels:
 milestone: m-33
 dependencies: []
 references:
-  - https://github.com/avvale/acme-business-partner-portal/pull/27
+  - https://github.com/aurorajs-ai/acme-business-partner-portal/pull/27
 priority: medium
 type: bug
 ordinal: 342001

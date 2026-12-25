@@ -119,7 +119,7 @@ El change archivado `non-editable-field-codegen` no estudió ni aplazó la varia
 **iam/account:** convivencia como decisión final dentro del AC #5. No hay migración ni tarea nueva. BR-IAM-ACCOUNT-002 y su 409 no cambian.
 **Coste de retirar:** bajo. Si se quita la clave y se regenera, vuelven los inputs; el flag de runtime no hace nada si no está. Queda fijada la opción de operación de `@ApplySchema` y la regla upsert/createOnly.
 
-**JSON schema (`/Users/carlos/Projects/aurora/aurora-json-schema/aurora-2.0.json`, remoto `git@github.com:avvale/aurora-json-schema.git`):**
+**JSON schema (`/Users/carlos/Projects/aurora/aurora-json-schema/aurora-2.0.json`, remoto `git@github.com:aurorajs-ai/schema.git`):**
 - El CLI no lo carga: `schema-loader.ts` solo valida claves obligatorias, bloque front y tipos, y pasa las claves desconocidas por cast (`:44`).
 - En este repo no hay CI, cabecera `yaml-language-server`, `.vscode yaml.schemas` ni script que lo use. `_catalog-runtime/validate.ts` usa ajv para los catálogos BR/HR, no para `*.aurora.yaml`.
 - Solo lo consumen los editores, vía el catálogo de SchemaStore (`fileMatch *.aurora.yaml` -> `schemastore.org/aurora-2.0.json`), la validación manual con ajv y los tests propios de ese repo.
@@ -173,7 +173,7 @@ Ruido de búsqueda que justifica el rename: 705 declaraciones del modificador `r
 ## Evidencia de los criterios de aceptacion (2026-09-14, rama task/T-27)
 
 - **AC #2 (mecanismos existentes, uno a uno):** tabla mecanismo por mecanismo en `openspec/changes/add-create-only-property-semantics/design.md` D1 (linea 76; tabla en la 81). Ningun mecanismo existente cubre la necesidad.
-- **AC #3 (esquema declarativo):** propiedad `createOnly` en `packages/cli/src/generator/domain/model.ts:213`; validacion de carga en `validateAndNormalizePropertyFlags` (`schema-loader.ts:217`), siete reglas con recursion a pivots; spec `specs/create-only-property-semantics/spec.md`. Gramatica oficial: PR avvale/aurora-json-schema#3.
+- **AC #3 (esquema declarativo):** propiedad `createOnly` en `packages/cli/src/generator/domain/model.ts:213`; validacion de carga en `validateAndNormalizePropertyFlags` (`schema-loader.ts:217`), siete reglas con recursion a pivots; spec `specs/create-only-property-semantics/spec.md`. Gramatica oficial: PR aurorajs-ai/schema#3.
 - **AC #4 (bloqueo en formulario Y guarda en update, sin codigo a mano):** el handler de update generado declara `@ApplySchema({ schema, operation: "update" })` (`update-by-id.handler.ts.eta:60`); el runtime rechaza con 400 (`sanitize-record.function.ts:238`); el formulario generado deshabilita el control y quita la clave del payload en transporte de update (`__module_name__-form.component.ts.eta:490` y `:543`). Tests: `test/codegen/backend/create-only-update-handler-decorator.test.ts`, `test/codegen/frontend/create-only-field-form.test.ts`, `sanitize-record.function.spec.ts`.
 - **AC #5 (iam/account):** convivencia, sin migracion: `design.md` D9 (linea 235) y la tabla de convivencia en `.claude/skills/catalyst-schema/types-reference.md:145`.
 - **AC #6 (que va y que NO va):** seccion Property flags en `types-reference.md:87`, con Que NO va en `createOnly` en la linea 128; contrato de runtime en `packages/core-back/src/modules/type-handlers/TYPE-HANDLERS.md`.
