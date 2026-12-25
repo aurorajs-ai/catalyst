@@ -3,6 +3,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { email, form, FormField, minLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
+  AuroraPasswordInput,
   AuthenticationService,
   AuTwoFactorEnrollment,
   isSafeRedirectPath,
@@ -142,6 +143,7 @@ export type LoginStep = 'credentials' | 'code' | 'enroll' | 'recovery-codes';
     NgIcon,
     TranslocoDirective,
     TranslocoPipe,
+    AuroraPasswordInput,
     AuTwoFactorEnrollment,
     HlmInputOtpImports,
   ],
@@ -200,12 +202,12 @@ export type LoginStep = 'credentials' | 'code' | 'enroll' | 'recovery-codes';
                     {{ t('auth.signIn.ForgotPassword') }}
                   </a>
                 </div>
-                <input
-                  id="password"
-                  type="password"
+                <aurora-password-input
                   [formField]="loginForm.password"
-                  hlmInput
-                  autocomplete="current-password"
+                  [showGenerate]="false"
+                  [autocomplete]="'current-password'"
+                  [showPasswordLabel]="t('ShowPassword')"
+                  [hidePasswordLabel]="t('HidePassword')"
                 />
                 @if (loginForm.password().touched() && loginForm.password().invalid()) {
                   <hlm-field-error>
