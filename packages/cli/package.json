@@ -6,7 +6,7 @@
   "bin": {
     "catalyst": "./bin/run.js"
   },
-  "bugs": "https://github.com/avvale/aurora-catalyst/issues",
+  "bugs": "https://github.com/aurorajs-ai/catalyst/issues",
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
     "@inquirer/checkbox": "^7.0.1",
