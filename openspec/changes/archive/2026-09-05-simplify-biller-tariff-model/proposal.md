@@ -15,7 +15,7 @@ Evidence, from the 2026-06-16 requirements meeting (`Desarrollo Software.vtt`):
   dispositivo. Hay algunos que tienen descuento... tenemos una promoción de friends and family que
   tiene un codiguito y, en base a eso, pues ese dispositivo en vez de ser 20 al año, pues es no sé,
   15 al año... todo eso lo indica la promoción asociada al dispositivo."*
-- Pablo Virseda (Avvale) [00:07:53–00:08:00]: *"A nivel telecomunicaciones, la promoción es la
+- Pablo [00:07:53–00:08:00]: *"A nivel telecomunicaciones, la promoción es la
   tarifa, lo que pasa es que va incluida si tiene o no tiene un descuento asociado."* — Sol Ortega
   [00:08:00]: *"Eso es, y es anual."*
 

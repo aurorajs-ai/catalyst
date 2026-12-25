@@ -21,7 +21,7 @@ import {
 import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.ts';
 import { MOBILE_TEMPLATE_FIXTURE, writeTree } from './scaffold-fixtures.ts';
 
-const ID = 'com.avvale.orion';
+const ID = 'com.aurora.orion';
 const TOKENS = `${MOBILE_APP_ID_TOKEN}|${MOBILE_APP_NAME_TOKEN}`;
 
 function files(root: string): string[] {
@@ -165,7 +165,7 @@ describe('the real mobile template', () => {
   before(() => {
     tempDir = fs.mkdtempSync(join(tmpdir(), 'aurora-render-real-mobile-'));
     dest = join(tempDir, 'orion');
-    renderScaffold(templates, dest, '2.1.0', 'orion', { mobile: { id: 'com.avvale.orion', name: "L'Atelier & Co" } });
+    renderScaffold(templates, dest, '2.1.0', 'orion', { mobile: { id: 'com.aurora.orion', name: "L'Atelier & Co" } });
   });
 
   after(() => {
@@ -202,7 +202,7 @@ describe('the real mobile template', () => {
       'mobile/android/app/src/main/java/dev/aurorajs/mobile/MainActivity.java',
     ]);
     expect(read(dest, 'mobile/android/app/build.gradle')).to.contain('namespace = "dev.aurorajs.mobile"');
-    expect(read(dest, 'mobile/android/app/build.gradle')).to.contain('applicationId "com.avvale.orion"');
+    expect(read(dest, 'mobile/android/app/build.gradle')).to.contain('applicationId "com.aurora.orion"');
   });
 
   it('keeps the executable bit of gradlew', () => {

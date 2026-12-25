@@ -311,7 +311,7 @@ fixture never declares it) is a defect to fix, not coverage.
 
 ### D13: the official grammar is a SEPARATE branch and PR in `aurora-json-schema`
 
-`aurora-2.0.json` lives in `git@github.com:avvale/aurora-json-schema.git`, not in this repo, and it
+`aurora-2.0.json` lives in `git@github.com:aurorajs-ai/schema.git`, not in this repo, and it
 is not on this worktree's edit path. Its change — add `createOnly`, rename `readonly` to `readOnly`
 while keeping the old key accepted and marked deprecated, and add positive and negative fixtures —
 is declared as a task here and executed there.

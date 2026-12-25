@@ -83,7 +83,7 @@ describe('provision', () => {
           'deployment:',
           `  provider: ${provider}`,
           '  host: { automatic_reboot: "04:00", docker_address_pool: 172.30.0.0/16 }',
-          '  coolify: { version: "4.4.6", admin: { username: admin, email: ops@avvale.com } }',
+          '  coolify: { version: "4.4.6", admin: { username: admin, email: ops@aurora.com } }',
           'environments:',
           '  prod: { back: { domain: api.demo.com }, front: { domain: app.demo.com } }',
           '',
@@ -199,7 +199,7 @@ describe('provision', () => {
           '  provider: coolify',
           ...(extra.dns ? ['  dns: { provider: ionos }'] : []),
           '  host: { automatic_reboot: "04:00", docker_address_pool: 172.30.0.0/16 }',
-          '  coolify: { version: "4.4.6", admin: { username: admin, email: ops@avvale.com } }',
+          '  coolify: { version: "4.4.6", admin: { username: admin, email: ops@aurora.com } }',
           ...(extra.backups
             ? ['  backups: { destination: { type: s3, endpoint: "https://s3.example.com", bucket: copies, region: eu-west-1, path: demo } }']
             : []),

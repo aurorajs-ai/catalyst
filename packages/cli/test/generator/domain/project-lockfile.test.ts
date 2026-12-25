@@ -156,9 +156,9 @@ describe('project lockfile', () => {
     const base = 'cliVersion: 2.1.0\npackages: []\n';
 
     it('reads the declared identifier and name and leaves the key out when absent', () => {
-      expect(parseProjectLockfile(`${base}mobile:\n  id: com.avvale.orion\n  name: Orion\n`)).to.deep.equal({
+      expect(parseProjectLockfile(`${base}mobile:\n  id: com.aurora.orion\n  name: Orion\n`)).to.deep.equal({
         cliVersion: '2.1.0',
-        mobile: { id: 'com.avvale.orion', name: 'Orion' },
+        mobile: { id: 'com.aurora.orion', name: 'Orion' },
         packages: [],
       });
       expect(parseProjectLockfile(base)).to.not.have.property('mobile');
@@ -167,20 +167,20 @@ describe('project lockfile', () => {
     it('writes the field after the pipeline and keeps the bytes of a lockfile without it', () => {
       const withMobile = serializeProjectLockfile({
         cliVersion: '2.1.0',
-        mobile: { id: 'com.avvale.orion', name: 'Orion' },
+        mobile: { id: 'com.aurora.orion', name: 'Orion' },
         packages: [],
         pipeline: 'github/coolify',
       });
 
       expect(withMobile).to.equal(
-        'cliVersion: 2.1.0\npackages: []\npipeline: github/coolify\nmobile:\n  id: com.avvale.orion\n  name: Orion\n',
+        'cliVersion: 2.1.0\npackages: []\npipeline: github/coolify\nmobile:\n  id: com.aurora.orion\n  name: Orion\n',
       );
       expect(serializeProjectLockfile({ cliVersion: '2.1.0', packages: [] })).to.equal(base);
     });
 
     it('round-trips a name that YAML would otherwise read as another type or break', () => {
       for (const name of ['true', '123', "L'Atelier & Co", 'a: b', '# not a comment', ' padded ', '$&']) {
-        const lockfile = { cliVersion: '2.1.0', mobile: { id: 'com.avvale.orion', name }, packages: [] };
+        const lockfile = { cliVersion: '2.1.0', mobile: { id: 'com.aurora.orion', name }, packages: [] };
 
         expect(parseProjectLockfile(serializeProjectLockfile(lockfile)), name).to.deep.equal(lockfile);
       }
@@ -188,16 +188,16 @@ describe('project lockfile', () => {
 
     const malformed: Array<[string, string]> = [
       ['not a mapping', 'mobile: true'],
-      ['a list', 'mobile:\n  - com.avvale.orion'],
+      ['a list', 'mobile:\n  - com.aurora.orion'],
       ['a missing id', 'mobile:\n  name: Orion'],
-      ['a missing name', 'mobile:\n  id: com.avvale.orion'],
+      ['a missing name', 'mobile:\n  id: com.aurora.orion'],
       ['an identifier without a dot', 'mobile:\n  id: orion\n  name: Orion'],
       ['an identifier with a segment starting with a digit', 'mobile:\n  id: com.1orion\n  name: Orion'],
       ['an identifier with a hyphen', 'mobile:\n  id: com.my-app\n  name: Orion'],
-      ['an empty name', 'mobile:\n  id: com.avvale.orion\n  name: ""'],
-      ['a multi-line name', 'mobile:\n  id: com.avvale.orion\n  name: "a\\nb"'],
-      ['a name with a control character', 'mobile:\n  id: com.avvale.orion\n  name: "a\\u0007b"'],
-      ['an unknown entry', 'mobile:\n  id: com.avvale.orion\n  name: Orion\n  extra: 1'],
+      ['an empty name', 'mobile:\n  id: com.aurora.orion\n  name: ""'],
+      ['a multi-line name', 'mobile:\n  id: com.aurora.orion\n  name: "a\\nb"'],
+      ['a name with a control character', 'mobile:\n  id: com.aurora.orion\n  name: "a\\u0007b"'],
+      ['an unknown entry', 'mobile:\n  id: com.aurora.orion\n  name: Orion\n  extra: 1'],
     ];
 
     for (const [label, yaml] of malformed) {

@@ -43,7 +43,7 @@ function varsOf(shell: FakeRemoteShell): Record<string, unknown> {
 
 
 const TARGET: CoolifyServerTarget = {
-  admin: { email: 'ops@avvale.com', username: 'admin' },
+  admin: { email: 'ops@aurora.com', username: 'admin' },
   automaticReboot: '04:00',
   coolifyVersion: '4.4.6',
   dockerAddressPool: '172.30.0.0/16',
@@ -392,7 +392,7 @@ describe('CoolifyPlatformAdapter', () => {
         backup_known_hosts: [],
         backup_schedules: [],
         backup_unscheduled: [],
-        coolify_admin_email: 'ops@avvale.com',
+        coolify_admin_email: 'ops@aurora.com',
         coolify_admin_username: 'admin',
         coolify_version: '4.4.6',
         deploy_keys: [],

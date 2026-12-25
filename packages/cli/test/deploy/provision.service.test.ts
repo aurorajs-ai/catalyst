@@ -30,7 +30,7 @@ import type {
 
 import { type ProvisionRun, ProvisionService } from '../../src/deploy/services/provision.service.ts';
 
-function target(host: string, email = 'ops@avvale.com'): CoolifyServerTarget {
+function target(host: string, email = 'ops@aurora.com'): CoolifyServerTarget {
   return {
     admin: { email, username: 'admin' },
     automaticReboot: '04:00',
@@ -295,7 +295,7 @@ function arrange(
     { backups: fakeBackups, logger, platform, remoteShell: shell },
     {
       adminPasswordSet: options.adminPasswordSet ?? false,
-      dnsLookup: options.dns ?? lookupOf({ mx: [{ exchange: 'mail.avvale.com', priority: 10 }] }),
+      dnsLookup: options.dns ?? lookupOf({ mx: [{ exchange: 'mail.aurora.com', priority: 10 }] }),
       tcpProbe: probe,
     },
   );

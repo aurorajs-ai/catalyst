@@ -2251,7 +2251,7 @@ describe('realGit — the board commit', () => {
       run: (command, args, cwd) => recorded.push({ command, args, cwd }),
       readBacklogStatus: () =>
         '?? .backlog/docs/biller-dataset/README.md\0' +
-        '?? .backlog/docs/biller-dataset/Excel_datos_anonimizado_avvale.xlsx\0' +
+        '?? .backlog/docs/biller-dataset/Excel_datos_anonimizado.xlsx\0' +
         'M  .backlog/tasks/t-74.md\0',
     }).commitBacklogChanges('chore(backlog): reconcile');
 
@@ -2267,7 +2267,7 @@ describe('realGit — the board commit', () => {
         'the foreign README must never appear in any git argument',
       );
       assert.equal(
-        call.args.includes('.backlog/docs/biller-dataset/Excel_datos_anonimizado_avvale.xlsx'),
+        call.args.includes('.backlog/docs/biller-dataset/Excel_datos_anonimizado.xlsx'),
         false,
         'the foreign .xlsx must never appear in any git argument',
       );

@@ -40,7 +40,7 @@ Alternatives: the CLI edits the shared files during the render (rejected: it rep
 
 ```yaml
 mobile:
-  id: com.avvale.orion
+  id: com.aurora.orion
   name: Orion
 ```
 

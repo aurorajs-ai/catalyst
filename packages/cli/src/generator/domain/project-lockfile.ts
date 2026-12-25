@@ -76,7 +76,7 @@ export function parseMobileApplication(raw: unknown): MobileApplication {
 
   if (typeof id !== 'string' || !MOBILE_ID_FORM.test(id)) {
     throw new Error(
-      '"mobile" id must be two or more dot-separated segments, each starting with a letter and holding only letters and digits, for example com.avvale.orion',
+      '"mobile" id must be two or more dot-separated segments, each starting with a letter and holding only letters and digits, for example com.aurora.orion',
     );
   }
 

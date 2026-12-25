@@ -645,7 +645,7 @@ Measurements. They are deferrable, because each one is a task scheduled before t
       - The old env-only entry (`… catalyst-deploy prod`) is gone from `authorized_keys`. **The old `prod.apps`, `prod.token` and the Coolify token `catalyst-deploy-prod` remain**, and `provision audit` does not report them. Decision 11 promises only that the old entry is dropped.
     - **1. Following the guide:** no step outside the guide, apart from the test-repository artefacts: the commit on top of `main`'s history, and `pipeline --force` to refresh a set copied by an older CLI.
       - `catalyst deploy` pushed `environments/prod` fast-forward, and the whole workflow was green (backend and frontend).
-      - The boot log holds `IamBootstrapSeeder done — admin login ready: carlos.rodriguez@avvale.com`: 1 line with the email, **0 lines with the password**.
+      - The boot log holds `IamBootstrapSeeder done — admin login ready: carlos.rodriguez.palacin@gmail.com`: 1 line with the email, **0 lines with the password**.
       - `POST https://api-final…/api/o-auth/sign-in` with the bootstrap admin, the frontend's `Origin` and the body the frontend's adapter sends → `204` and a `hub_session` cookie. The cookie came without the `Secure` attribute over HTTPS; the guide names no `OAUTH_SESSION_COOKIE_SECURE`.
     - **2. Case 2 with HTTPS: Let's Encrypt issued valid certificates.**
       - `curl` without `-k`: `https://api-final…/api/health` → `200 {"status":"ok",…}` and `https://app-final…/` → `200`, verify result 0.
@@ -732,7 +732,7 @@ Measurements. They are deferrable, because each one is a task scheduled before t
   - **First `provision`:** exit 0 in 114 s. 23 server items, Docker and Coolify included:
     - `docker-ce 5:29.9.1-1~ubuntu.26.04~resolute`;
     - the Coolify containers `coolify:4.4.6`, `postgres:15-alpine`, `redis:7-alpine`, `traefik:v3.7`, `sentinel:1.0.2`, all healthy;
-    - `is_registration_enabled=f`, `is_auto_update_enabled=f`, `is_api_enabled=t`, root user `carlos.rodriguez@avvale.com`, `servers.port` 22;
+    - `is_registration_enabled=f`, `is_auto_update_enabled=f`, `is_api_enabled=t`, root user `carlos.rodriguez.palacin@gmail.com`, `servers.port` 22;
     - the virtualenv: `ansible [core 2.17.14]` on Python 3.14.4.
     A laptop probe of 8000, 6001 and 6002 during it saw 0 successful connections.
   - **Firewall:**

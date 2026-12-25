@@ -97,7 +97,7 @@ export function writeBackupConfig(dir: string, provider = 'coolify'): string {
       'deployment:',
       `  provider: ${provider}`,
       '  host: { automatic_reboot: "04:00", docker_address_pool: 172.30.0.0/16 }',
-      '  coolify: { version: "4.4.6", admin: { username: admin, email: ops@avvale.com } }',
+      '  coolify: { version: "4.4.6", admin: { username: admin, email: ops@aurora.com } }',
       '  backups:',
       '    destination: { type: s3, endpoint: "https://s3.example.com", bucket: copies, region: eu-west-1, path: demo }',
       'environments:',

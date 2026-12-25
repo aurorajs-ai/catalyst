@@ -19,7 +19,7 @@ ARGUMENTS
 FLAGS
   -f, --force                Overwrite existing directory.
       --mobile=<value>       Include the mobile application, with this application identifier (two or more dot-separated
-                             segments, for example com.avvale.orion).
+                             segments, for example com.aurora.orion).
       --mobile-name=<value>  Name the mobile application shows on the device. Default: the project folder name.
 
 DESCRIPTION

@@ -56,11 +56,11 @@ describe('assertAdminEmailDomain', () => {
     for (const failing of ['resolveMx', 'resolve4', 'resolve6'] as const) {
       it(`propagates ${code} from ${failing} as a lookup failure, not as a missing record`, async () => {
         const message = await messageOf(
-          assertAdminEmailDomain('ops@avvale.com', lookupThatFails(code, failing)),
+          assertAdminEmailDomain('ops@aurora.com', lookupThatFails(code, failing)),
         );
 
         expect(message).to.include('DNS lookup');
-        expect(message).to.include('avvale.com');
+        expect(message).to.include('aurora.com');
         expect(message).to.include(code);
         expect(message).to.not.include('has no MX, A or AAAA record');
       });
@@ -71,9 +71,9 @@ describe('assertAdminEmailDomain', () => {
     const lookup: DnsLookup = {
       resolve4: lookupFailingWith('ETIMEOUT').resolve4,
       resolve6: lookupFailingWith('ETIMEOUT').resolve6,
-      resolveMx: async () => [{ exchange: 'mail.avvale.com', priority: 10 }],
+      resolveMx: async () => [{ exchange: 'mail.aurora.com', priority: 10 }],
     };
 
-    await assertAdminEmailDomain('ops@avvale.com', lookup);
+    await assertAdminEmailDomain('ops@aurora.com', lookup);
   });
 });

@@ -27,7 +27,7 @@ import {
 } from '../../src/deploy/domain/playbook-vars.ts';
 
 const TARGET: CoolifyServerTarget = {
-  admin: { email: 'ops@avvale.com', username: 'admin' },
+  admin: { email: 'ops@aurora.com', username: 'admin' },
   automaticReboot: '04:00',
   coolifyVersion: '4.4.6',
   dockerAddressPool: '172.30.0.0/16',
@@ -97,7 +97,7 @@ function runWriter(dir: string, password: string): { env: string; stdout: string
     env: {
       CATALYST_COOLIFY_ADMIN_PASSWORD: password,
       PATH: process.env.PATH,
-      ROOT_USER_EMAIL: 'ops@avvale.com',
+      ROOT_USER_EMAIL: 'ops@aurora.com',
       ROOT_USERNAME: 'admin',
     },
     input: script.replaceAll('/data/coolify', dir),
@@ -166,7 +166,7 @@ describe('playbook vars', () => {
         backup_known_hosts: [],
         backup_schedules: [],
         backup_unscheduled: [],
-        coolify_admin_email: 'ops@avvale.com',
+        coolify_admin_email: 'ops@aurora.com',
         coolify_admin_username: 'admin',
         coolify_version: '4.4.6',
         deploy_keys: [],

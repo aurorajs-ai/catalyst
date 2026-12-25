@@ -4,10 +4,10 @@ import { StringList } from './string-list.component';
 type Story = StoryObj<StringList>;
 
 const REDIRECT_URIS = [
-  'https://app.aurora.avvale.com/callback',
-  'https://app.aurora.avvale.com/oauth/callback',
-  'https://app.aurora.avvale.com/auth/return',
-  'https://admin.aurora.avvale.com/callback',
+  'https://app.aurora.com/callback',
+  'https://app.aurora.com/oauth/callback',
+  'https://app.aurora.com/auth/return',
+  'https://admin.aurora.com/callback',
 ];
 
 const meta: Meta<StringList> = {

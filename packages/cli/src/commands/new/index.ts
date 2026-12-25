@@ -35,7 +35,7 @@ With --mobile <application-id> the project also includes the mobile application:
     }),
     mobile: Flags.string({
       description:
-        'Include the mobile application, with this application identifier (two or more dot-separated segments, for example com.avvale.orion).',
+        'Include the mobile application, with this application identifier (two or more dot-separated segments, for example com.aurora.orion).',
     }),
     'mobile-name': Flags.string({
       dependsOn: ['mobile'],

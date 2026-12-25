@@ -103,7 +103,7 @@ A third writability state, declared in the YAML and honored end to end with no h
 ### Part C — the official grammar (separate repository, separate PR)
 
 `aurora-2.0.json` lives in `/Users/carlos/Projects/aurora/aurora-json-schema`
-(`git@github.com:avvale/aurora-json-schema.git`) and declares `"additionalProperties": false` at
+(`git@github.com:aurorajs-ai/schema.git`) and declares `"additionalProperties": false` at
 every object level (line 5 and five more). MEASURED: the CLI does NOT load it —
 `packages/cli/src/generator/domain/schema-loader.ts` validates required keys, the `front` block and
 the property types, and casts unknown keys through. Only editors consume it, through SchemaStore.

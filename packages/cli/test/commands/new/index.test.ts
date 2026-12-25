@@ -66,7 +66,7 @@ describe('new --mobile', () => {
     it('rejects an identifier without a dot, explaining the form with an example, and creates no folder', async () => {
       const { error } = await runNew(['orion', '--mobile', 'orion']);
 
-      expect(error?.message).to.match(/dot-separated/).and.to.contain('com.avvale.orion');
+      expect(error?.message).to.match(/dot-separated/).and.to.contain('com.aurora.orion');
       expect(folders()).to.deep.equal([]);
     });
 
@@ -88,7 +88,7 @@ describe('new --mobile', () => {
 
     for (const name of ['', '   ', 'two\nlines', 'bell\u0007']) {
       it(`rejects the name ${JSON.stringify(name)}`, async () => {
-        const { error } = await runNew(['orion', '--mobile', 'com.avvale.orion', '--mobile-name', name]);
+        const { error } = await runNew(['orion', '--mobile', 'com.aurora.orion', '--mobile-name', name]);
 
         expect(error?.message, JSON.stringify(name)).to.match(/Invalid --mobile.*name must be non-empty/s);
         expect(folders()).to.deep.equal([]);
@@ -102,15 +102,15 @@ describe('new --mobile', () => {
     });
 
     it('defaults the name to the basename of the project folder', () => {
-      expect(resolveMobileApplication('some/dir/orion', 'com.avvale.orion')).to.deep.equal({
-        id: 'com.avvale.orion',
+      expect(resolveMobileApplication('some/dir/orion', 'com.aurora.orion')).to.deep.equal({
+        id: 'com.aurora.orion',
         name: 'orion',
       });
     });
 
     it('keeps the given name as typed', () => {
-      expect(resolveMobileApplication('orion', 'com.avvale.orion', "L'Atelier & Co")).to.deep.equal({
-        id: 'com.avvale.orion',
+      expect(resolveMobileApplication('orion', 'com.aurora.orion', "L'Atelier & Co")).to.deep.equal({
+        id: 'com.aurora.orion',
         name: "L'Atelier & Co",
       });
     });
@@ -118,24 +118,24 @@ describe('new --mobile', () => {
 
   describe('the created project', () => {
     it('stores the identifier and the name, and commits the mobile files in aurora/scaffold', async () => {
-      const { error } = await runNew(['orion', '--mobile', 'com.avvale.orion', '--mobile-name', 'Orion App']);
+      const { error } = await runNew(['orion', '--mobile', 'com.aurora.orion', '--mobile-name', 'Orion App']);
 
       expect(error).to.equal(undefined);
       expect(readProjectLockfile(join(workDir, 'cwd', 'orion'))?.mobile).to.deep.equal({
-        id: 'com.avvale.orion',
+        id: 'com.aurora.orion',
         name: 'Orion App',
       });
-      expect(read('orion/mobile/capacitor.config.ts')).to.contain("appId: 'com.avvale.orion'").and.to.contain("appName: 'Orion App'");
+      expect(read('orion/mobile/capacitor.config.ts')).to.contain("appId: 'com.aurora.orion'").and.to.contain("appName: 'Orion App'");
       const committed = git(join(workDir, 'cwd', 'orion'), 'ls-tree', '-r', '--name-only', 'aurora/scaffold').split('\n');
       expect(committed).to.include.members(['mobile/capacitor.config.ts', 'scripts/mobile-dev.ts', '.claude/skills/catalyst-mobile/SKILL.md']);
     }).timeout(120_000);
 
     it('names the application after the project folder when --mobile-name is absent', async () => {
-      const { error } = await runNew(['orion', '--mobile', 'com.avvale.orion']);
+      const { error } = await runNew(['orion', '--mobile', 'com.aurora.orion']);
 
       expect(error).to.equal(undefined);
       expect(readProjectLockfile(join(workDir, 'cwd', 'orion'))?.mobile).to.deep.equal({
-        id: 'com.avvale.orion',
+        id: 'com.aurora.orion',
         name: 'orion',
       });
     }).timeout(120_000);

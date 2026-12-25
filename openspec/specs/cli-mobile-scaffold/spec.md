@@ -10,7 +10,7 @@ Lets a team create an Aurora project that includes the mobile application, with 
 `catalyst new <app> --mobile <application-id>` SHALL create a project that includes the mobile workspace, its root scripts, its workspace configuration and its skill, all of them in the `aurora/scaffold` commit. Without `--mobile` the created files MUST be the ones created before this option existed.
 
 #### Scenario: Project with mobile
-- **WHEN** `catalyst new orion --mobile com.avvale.orion` finishes
+- **WHEN** `catalyst new orion --mobile com.aurora.orion` finishes
 - **THEN** `orion/mobile` exists, the workspace and the root scripts include it, the `catalyst-mobile` skill is installed and the `aurora/scaffold` commit contains those files
 
 #### Scenario: Project without mobile
@@ -32,15 +32,15 @@ The identifier SHALL be accepted only when it is valid on Android and on iOS: tw
 The generated application SHALL use the identifier of the project as Android application id and iOS bundle identifier, and the name of the project as the name the device shows. When `--mobile-name` is absent, the name SHALL be the project folder name.
 
 #### Scenario: Identity on both platforms
-- **WHEN** a project is created with `--mobile com.avvale.orion --mobile-name "Orion"`
-- **THEN** the Android application id and the iOS bundle identifier are `com.avvale.orion`, both platforms show `Orion`, and the identifier and the name of the framework application appear in neither place
+- **WHEN** a project is created with `--mobile com.aurora.orion --mobile-name "Orion"`
+- **THEN** the Android application id and the iOS bundle identifier are `com.aurora.orion`, both platforms show `Orion`, and the identifier and the name of the framework application appear in neither place
 
 #### Scenario: Name with special characters
 - **WHEN** the name is `L'Atelier & Co`
 - **THEN** every native, web and configuration file stays valid and the device shows that exact name
 
 #### Scenario: Default name
-- **WHEN** a project is created with `catalyst new orion --mobile com.avvale.orion`
+- **WHEN** a project is created with `catalyst new orion --mobile com.aurora.orion`
 - **THEN** the application name is `orion`
 
 ### Requirement: The generated application starts without an example process

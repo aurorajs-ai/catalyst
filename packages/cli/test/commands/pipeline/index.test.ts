@@ -230,7 +230,7 @@ describe('pipeline', () => {
   });
 
   describe('mobile application', () => {
-    const MOBILE = { id: 'com.avvale.orion', name: 'Orion' };
+    const MOBILE = { id: 'com.aurora.orion', name: 'Orion' };
     const mobileFiles = (): string[] => git(project, 'ls-files', 'mobile').split('\n').filter(Boolean);
 
     it('keeps the mobile files and the lockfile field of a project that declares it', async () => {
@@ -247,7 +247,7 @@ describe('pipeline', () => {
       expect(mobileFiles()).to.deep.equal(before);
       expect(readFileSync(join(project, 'mobile/capacitor.config.ts'), 'utf8')).to.equal(config);
       expect(readFileSync(join(project, 'aurora.lock.yaml'), 'utf8')).to.contain(
-        'pipeline: github/coolify\nmobile:\n  id: com.avvale.orion\n  name: Orion\n',
+        'pipeline: github/coolify\nmobile:\n  id: com.aurora.orion\n  name: Orion\n',
       );
     });
 

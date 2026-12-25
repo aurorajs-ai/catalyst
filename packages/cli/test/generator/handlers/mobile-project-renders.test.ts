@@ -26,7 +26,7 @@ import {
 
 const OLD_VERSION = '2.1.0';
 const NEW_VERSION = '2.2.0';
-const MOBILE = { id: 'com.avvale.orion', name: 'Orion' };
+const MOBILE = { id: 'com.aurora.orion', name: 'Orion' };
 
 const NO_STEPS: PostMergeSteps = {
   installDependencies() {},

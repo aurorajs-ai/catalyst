@@ -18,4 +18,4 @@
 ## 3. Verification
 
 - [x] 3.1 Backend unit specs for `iam/account` green (the `iam-me-account.handler` spec passes; it is the only account spec). Barrel edits don't regress other suites — the account barrel already pulled `@Auth`-decorated classes.
-- [x] 3.2 Browser smoke PASSED: the sidebar footer shows the real user ("Jose Carlos Palacín" / carlos.rodriguez@avvale.com) instead of the hardcoded "Carlos"/"carlos@aurora.dev"; `iamMeAccount` resolved with data, console clean. (Non-admin variant not separately exercised; the logged-in account succeeded through `@Auth()` no-permission.)
+- [x] 3.2 Browser smoke PASSED: the sidebar footer shows the real user ("Jose Carlos Palacín" / carlos.rodriguez.palacin@gmail.com) instead of the hardcoded "Carlos"/"carlos@aurora.dev"; `iamMeAccount` resolved with data, console clean. (Non-admin variant not separately exercised; the logged-in account succeeded through `@Auth()` no-permission.)
