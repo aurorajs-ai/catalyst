@@ -43,6 +43,14 @@ Command-line tool that creates, generates and deploys Aurora Catalyst projects.
 
 # Usage
 
+The CLI requires Node.js 24.15 or later in the 24 line, or Node.js 26 or later. Node.js 25 is not supported. Check yours with `node --version`, then install with an explicit `@latest`:
+
+```sh
+npm install -g @aurorajs.dev/catalyst-cli@latest
+```
+
+Without `@latest`, npm on an unsupported Node.js silently installs the newest **older** CLI that accepts it (on Node.js 22, version 7.0.0). With `@latest`, npm installs the current version and prints an `EBADENGINE` warning instead: upgrade Node.js before you use the CLI.
+
 <!-- usage -->
 ```sh-session
 $ npm install -g @aurorajs.dev/catalyst-cli
