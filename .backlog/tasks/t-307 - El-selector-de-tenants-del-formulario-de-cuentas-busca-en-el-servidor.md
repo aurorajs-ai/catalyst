@@ -24,7 +24,7 @@ ordinal: 178001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el formulario de cuentas carga los tenants como opciones con un límite de 1000 y un selector síncrono. Con más tenants, los ya asignados que quedan fuera del límite no se pintan, y si se toca el selector se borran de la cuenta al guardar.
 
-Evidencia: base de datos local, 2026-10-21: 4156 tenants; la cuenta carlos.rodriguez@avvale.com tiene 17 tenants directos y el formulario muestra 1. account.resolvers.ts (optionList$, limit 1000) y account-form.component.ts (au-multiple-search-select para tenantIds).
+Evidencia: base de datos local, 2026-10-21: 4156 tenants; la cuenta carlos.rodriguez.palacin@gmail.com tiene 17 tenants directos y el formulario muestra 1. account.resolvers.ts (optionList$, limit 1000) y account-form.component.ts (au-multiple-search-select para tenantIds).
 
 Hecho cuando: el selector de tenants del formulario de cuentas busca en el servidor y muestra y conserva todos los tenants directos de la cuenta, sea cual sea el número de tenants.
 

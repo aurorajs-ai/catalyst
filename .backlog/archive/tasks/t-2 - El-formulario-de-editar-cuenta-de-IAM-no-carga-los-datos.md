@@ -26,7 +26,7 @@ ordinal: 2000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 El formulario de editar cuenta (`/iam/account/edit/:id`) abre con TODOS los campos vacios: Tipo en "Seleccionar", Codigo vacio, Email vacio, Tenants en "Seleccionar", Etiquetas en "Seleccionar" y Roles en "Seleccionar". El interruptor Activo aparece encendido. La cuenta si tiene esos datos: la fila de la lista los muestra correctamente.
 
-Cuenta con la que se reprodujo, que es el dato que faltaba en el primer reporte: `carlos.rodriguez@avvale.com`, codigo ADMIN, tipo USER, id `e49586f6-bd9b-40b6-839e-84128ee87636`. URL exacta:
+Cuenta con la que se reprodujo, que es el dato que faltaba en el primer reporte: `carlos.rodriguez.palacin@gmail.com`, codigo ADMIN, tipo USER, id `e49586f6-bd9b-40b6-839e-84128ee87636`. URL exacta:
 `http://localhost:4200/iam/account/edit/e49586f6-bd9b-40b6-839e-84128ee87636`.
 
 Reproducido TRES veces el 2026-09-07: dos entrando desde el menu "..." de la fila en la lista, y una tercera navegando directamente a la URL con una sesion recien iniciada. En las tres el formulario quedo vacio, y en una de ellas se esperaron dos segundos adicionales antes de mirar, asi que no es un parpadeo de carga.
@@ -171,7 +171,7 @@ Reparacion aplicada:
   DESPUES: len 15, nulls 0, fuera_de_pivote 0
 
 Verificacion en el navegador: /iam/account/edit/e49586f6-... carga completo. Tipo Usuario, Codigo
-ADMIN, email carlos.rodriguez@avvale.com, los 15 tenants, etiqueta TAG1, rol Administrator, y el
+ADMIN, email carlos.rodriguez.palacin@gmail.com, los 15 tenants, etiqueta TAG1, rol Administrator, y el
 bloque Usuario con Jose Carlos / Palacin / English.
 
 IMPORTANTE — esto repara el DATO, no el CODIGO. La cadena de silencio del frontend sigue intacta:
