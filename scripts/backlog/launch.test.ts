@@ -457,9 +457,9 @@ describe('loadLaneConfig', () => {
 
     it('accepts an org/team slug, which is what gh --add-reviewer takes for a team', () => {
       assert.equal(
-        loadLaneConfig(minimalLanesJson({ harnessReviewer: 'avvale/harness-reviewers' }))
+        loadLaneConfig(minimalLanesJson({ harnessReviewer: 'aurora/harness-reviewers' }))
           .harnessReviewer,
-        'avvale/harness-reviewers',
+        'aurora/harness-reviewers',
       );
     });
 
