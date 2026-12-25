@@ -74,7 +74,7 @@ Files to touch:
 
 Revision del tier aplicada. AC1: code-writer.ts generateFrontRoutes emite './<modulo>/data-access' (resolversModulePath), con migracion in-place del especificador antiguo que conserva alias, namespace y default imports (tests con fixture de ambas formas, rojo->verde). AC2: test de migracion compara las lineas loadComponent literalmente contra el fixture. AC3: tools.routes.ts regenerado sin hallazgos; los diez *.routes.ts alineados y los sub-barrels data-access de planner y production-dashboard creados: hr:lint-barrels en rutas 57 -> 0. AC4: pnpm cli:test 2622. tsc frontend 0 errores; ng test production-planning 184/184, tools 121/121; espejo sin deriva; pies de atribucion a cero.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/168
+PR: https://github.com/aurorajs-ai/catalyst/pull/168
 <!-- SECTION:NOTES:END -->
 
 ## Comments

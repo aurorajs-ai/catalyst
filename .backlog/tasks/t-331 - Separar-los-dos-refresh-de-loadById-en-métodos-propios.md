@@ -14,7 +14,7 @@ labels:
 milestone: m-25
 dependencies: []
 references:
-  - https://github.com/avvale/aurora-catalyst/pull/559
+  - https://github.com/aurorajs-ai/catalyst/pull/559
 priority: low
 type: chore
 ordinal: 203001

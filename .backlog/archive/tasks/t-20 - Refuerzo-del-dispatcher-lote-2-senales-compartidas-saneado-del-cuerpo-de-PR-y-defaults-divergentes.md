@@ -63,7 +63,7 @@ Files to touch:
 
 2026-09-11 lote task/T-34: la puerta se movio al tipo. MaintenanceGh.mergedState es obligatorio (maintenance.ts:157); un caller sin cablear no compila. Borrado el guard de ejecucion inicial tras la revision (agotaba el presupuesto de recuperacion del slot). Caso outage (mergedState devuelve unknown) sigue empujando, con test. maintenance+entry 163/163.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
+PR: https://github.com/aurorajs-ai/catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

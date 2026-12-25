@@ -110,7 +110,7 @@ Nota fuera de alcance (no bloqueante, no tocado: Solution mode no toca packages/
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-14 12:18
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/197
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/197
 ---
 
 created: 2026-09-14 12:33

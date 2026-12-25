@@ -63,7 +63,7 @@ Evidencia de los criterios de aceptación (rama task/T-273, commits 495091a82 y 
 - #3: se guarda en `purchase-invoice-header.extractedData` con nombres de Aurora (`header.confidence`, `positions[i].confidence`, `positions[i].taxes[j].confidence`, `taxBreakdowns[i].confidence`), en la transacción que crea la factura (`shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts:201-310`). Sin migración. Regla BR-BPP-PURCHASE-INVOICE-HEADER-023.
 - #4: las filas de la factura no llevan `confidence` (test 'leaves the invoice rows without a confidence key'); la suite del BC pasa entera, 93 ficheros y 1387 tests. Conformidad con la spec: todo implementado. judgment-day con dos jueces: APPROVED.
 
-PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/453
+PR abierta a main: https://github.com/aurorajs-ai/catalyst/pull/453
 
 ## Registro de ejecución
 

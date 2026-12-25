@@ -15,7 +15,7 @@ dependencies: []
 references:
   - T-320
   - T-221
-  - https://github.com/avvale/aurora-catalyst/pull/586
+  - https://github.com/aurorajs-ai/catalyst/pull/586
 priority: medium
 type: bug
 ordinal: 214001

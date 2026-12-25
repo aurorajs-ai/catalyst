@@ -153,7 +153,7 @@ AC corregidos 2026-09-11 con el usuario. #2: la redaccion anterior (cero hallazg
 
 created: 2026-09-10 23:03
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/145 (rama task/T-45 -> main). Commit 427304fae, 25 ficheros. Los 5 criterios marcados con evidencia en las notas.
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/145 (rama task/T-45 -> main). Commit 427304fae, 25 ficheros. Los 5 criterios marcados con evidencia en las notas.
 ---
 
 created: 2026-09-11 06:00

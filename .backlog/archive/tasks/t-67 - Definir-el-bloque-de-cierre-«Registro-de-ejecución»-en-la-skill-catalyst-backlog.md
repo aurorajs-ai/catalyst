@@ -69,7 +69,7 @@ Files to touch:
 
 Verificación: `pnpm test:skills-index` — 21 pruebas, 0 fallos.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/185
+PR: https://github.com/aurorajs-ai/catalyst/pull/185
 
 ## Definition of Done — evidencia (2026-09-14)
 

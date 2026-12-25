@@ -13,7 +13,7 @@ labels:
   - bc:production-planning
 dependencies: []
 references:
-  - https://github.com/avvale/aurora-catalyst/pull/734
+  - https://github.com/aurorajs-ai/catalyst/pull/734
 type: chore
 ordinal: 285001
 ---
@@ -60,7 +60,7 @@ eec734666 — Eventos: columna Proceso fija a 220 px (sin minSize).
 - Commits: 18bc17d17, 7610e7229, eec734666, 2d6459efd.
 - Tests: `pnpm --filter aurora-front test --include src/app/domains/admin/apps/production-planning` → 337/337.
 - Prettier y hr:lint-barrels: sin incidencias.
-- PR: https://github.com/avvale/aurora-catalyst/pull/734
+- PR: https://github.com/aurorajs-ai/catalyst/pull/734
 <!-- SECTION:NOTES:END -->
 
 ## Comments

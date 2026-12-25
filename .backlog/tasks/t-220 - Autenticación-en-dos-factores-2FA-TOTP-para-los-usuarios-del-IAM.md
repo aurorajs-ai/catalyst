@@ -76,7 +76,7 @@ Evidencia de los criterios de aceptación (change OpenSpec `add-iam-two-factor-t
 
 Puertas: spec conformity (fresh context) conforme tras cerrar 4 huecos de test; /security-review sin hallazgos; judgment-day dos jueces APPROVED (2 WARNING verificados y corregidos) + juez de los cambios de UI posteriores APPROVED; /code-review high no aplica (sin cambios en packages/).
 
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/406 (rama task/T-220, integrada con main el 2026-10-05).
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/406 (rama task/T-220, integrada con main el 2026-10-05).
 
 ## Registro de ejecución
 

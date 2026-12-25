@@ -79,7 +79,7 @@ Evidencia: pnpm --filter aurora-back test src/@app/tools/key-value/ -> 6 fichero
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-27 17:49
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/334
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/334
 ---
 
 created: 2026-09-27 20:42

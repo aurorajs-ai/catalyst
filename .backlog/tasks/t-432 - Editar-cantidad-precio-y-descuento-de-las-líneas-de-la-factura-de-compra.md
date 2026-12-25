@@ -14,7 +14,7 @@ labels:
 milestone: m-21
 dependencies: []
 references:
-  - https://github.com/avvale/aurora-catalyst/pull/754
+  - https://github.com/aurorajs-ai/catalyst/pull/754
   - T-430
 priority: medium
 type: feature

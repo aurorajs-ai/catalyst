@@ -128,7 +128,7 @@ Reencolo en la misma rama `task/T-81`. El reintento parte del trabajo ya commite
 
 created: 2026-09-15 06:35
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/206
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/206
 ---
 
 created: 2026-09-15 06:52

@@ -72,7 +72,7 @@ Evidencia de los criterios (rutas bajo backend/src/@app/business-partner-portal/
 - #9 BR-BPP-SUPPLIER-DOCUMENT-016 en supplier-document.md, con el caso 10 % + 21 % en una sola fila (14,3 %, no se deduce).
 Revisión: juez ciego + /code-review medium; 2 rondas de corrección (A–D y 1–4); re-juicio final APPROVED. Tests: 29 ficheros, 587 tests en shared/. br:validate 0/0; espejo regenerado sin deriva; test:packager 0 fallos.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/442
+PR: https://github.com/aurorajs-ai/catalyst/pull/442
 
 ## Registro de ejecución
 

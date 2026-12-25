@@ -86,7 +86,7 @@ Dependencia de T-255 retirada: solo existía por el directorio entero de plantil
 
 created: 2026-10-18 21:53
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/478
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/478
 ---
 
 created: 2026-10-18 22:03

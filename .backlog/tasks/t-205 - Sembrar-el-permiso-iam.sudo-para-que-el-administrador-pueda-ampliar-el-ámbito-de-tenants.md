@@ -69,7 +69,7 @@ Base de datos de desarrollo: la cuenta de administrador de arranque no existe y 
 
 Revisión: juez ciego con conformidad 4/4; revisión de seguridad sin hallazgos explotables en un proyecto por defecto. Tests: pnpm --filter aurora-back test src/@app/iam/ → 19 ficheros, 164 tests OK. Prettier OK; lint de barrels sin avisos en los ficheros tocados (55 avisos previos en main).
 
-PR: https://github.com/avvale/aurora-catalyst/pull/329
+PR: https://github.com/aurorajs-ai/catalyst/pull/329
 
 ## Registro de ejecución
 

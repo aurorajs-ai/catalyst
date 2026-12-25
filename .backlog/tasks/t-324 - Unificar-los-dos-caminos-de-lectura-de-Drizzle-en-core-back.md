@@ -69,7 +69,7 @@ Evidencia de los criterios (cambio OpenSpec unify-drizzle-read-paths, rama task/
 - Puertas: conformidad con la spec sin ausencias; /security-review sin hallazgos; judgment-day (2 jueces) y /code-review high: 1 hallazgo verificado (tests debilitados), corregido y revisado otra vez. JUDGMENT: APPROVED.
 - core-back 1201/1201 tests y tsc limpio; backend 6926/6926 tests y los mismos 55 errores de tsc que main; test:packager 366/366.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/560
+PR: https://github.com/aurorajs-ai/catalyst/pull/560
 
 ## Registro de ejecución
 

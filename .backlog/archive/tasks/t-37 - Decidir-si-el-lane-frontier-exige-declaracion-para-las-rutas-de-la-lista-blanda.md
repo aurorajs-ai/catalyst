@@ -62,7 +62,7 @@ Files to touch:
 
 2026-09-11 lote task/T-34: AC1 decision 'no exigir' registrada en README (Forbidden paths, split by mechanism), verificada contra close.ts checkScope (frontier no lee declaredFiles); AC2 no aplica por la respuesta.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
+PR: https://github.com/aurorajs-ai/catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

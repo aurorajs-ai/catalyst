@@ -63,7 +63,7 @@ Evidencia de los criterios de aceptación (rama task/T-149):
 - AC4: revisión visual hecha por el propietario el 2026-10-11, incluida la carga de 10 ficheros con nombres largos (contenido dentro del diálogo, lista con desplazamiento).
 Verificación: frontend 4 ficheros / 26 tests en verde; backend supplier-document 18 ficheros / 226 tests en verde; Prettier y hr:lint-barrels sin violaciones.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/436
+PR: https://github.com/aurorajs-ai/catalyst/pull/436
 
 ## Registro de ejecución
 

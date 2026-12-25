@@ -91,7 +91,7 @@ PR mergeado: tarea completada.
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-PR https://github.com/avvale/aurora-catalyst/pull/241
+PR https://github.com/aurorajs-ai/catalyst/pull/241
 
 El tipo `date` del YAML genera ahora una columna `date` real de Postgres. 22 columnas de 10 módulos migradas con el cast `USING (col AT TIME ZONE 'UTC')::date`; ninguna de las 81 filas con valor cambió de día.
 

@@ -175,7 +175,7 @@ Si un paso falla, no se aplica nada y se añade el motivo a `doubt.reasons` (có
 - Prettier (backend y frontend) y `hr:lint-barrels` pasan sobre el diff.
 - Comprobaciones de CI locales: builds back/front, arranque del módulo, br:validate, manual:compile, processes:validate, test:esm-specifiers, boundary, contracts, manual, processes, catalog, packager, peer-singleton, cli:test y deriva del espejo: todas pasan.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/745
+PR: https://github.com/aurorajs-ai/catalyst/pull/745
 
 ## Registro de ejecución
 

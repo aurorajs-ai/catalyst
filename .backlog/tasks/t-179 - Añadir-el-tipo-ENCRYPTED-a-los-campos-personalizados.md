@@ -73,7 +73,7 @@ Decisiones del propietario durante la verificación: type de custom-field-defini
 Verificación: conformidad con la spec en contexto limpio, dos jueces ciegos, /code-review high y dos rejuicios (APPROVED). pnpm cli:test 3374 passing; frontend verde; ng build limpio; e2e del fixture 65/65; packager 264/264.
 Hallazgo fuera de alcance, medido: en el listado del hijo del fixture, ordenar por parent.name genera SQL roto (order by vacío) y buscar por parent.name da Unknown relational filter field "name". Viene de T-183, no de este cambio.
 
-PR abierto: https://github.com/avvale/aurora-catalyst/pull/297
+PR abierto: https://github.com/aurorajs-ai/catalyst/pull/297
 
 ## Registro de ejecución
 

@@ -84,7 +84,7 @@ AC3: revision completa de las 22 yaml con type jsonb en blueprint, cruzada con c
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-27 17:48
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/333
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/333
 ---
 
 created: 2026-09-27 20:37

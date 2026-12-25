@@ -18,7 +18,7 @@ dependencies:
   - T-107
 references:
   - T-107
-  - 'https://github.com/avvale/aurora-catalyst/pull/260'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/260'
 priority: medium
 type: bug
 ordinal: 1000
@@ -93,7 +93,7 @@ AC4: pnpm cli:test en verde: 2956 passing, 0 failing (linea base 2952 + 4 tests 
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-18 12:42
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/261
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/261
 ---
 
 created: 2026-09-18 13:57

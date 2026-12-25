@@ -94,7 +94,7 @@ Defectos del generador detectados y no corregidos, por estar el repositorio en m
 author: orchestrator
 created: 2026-09-18 11:10
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/260 . Cuatro commits sobre main en la rama task/T-107. El criterio de aceptación 4 queda sin marcar a propósito, con su medición en las notas: se cumple en los módulos sin personalización de maquetado y no se cumple en hub app ni en business partner.
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/260 . Cuatro commits sobre main en la rama task/T-107. El criterio de aceptación 4 queda sin marcar a propósito, con su medición en las notas: se cumple en los módulos sin personalización de maquetado y no se cumple en hub app ni en business partner.
 ---
 
 author: orchestrator

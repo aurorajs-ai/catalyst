@@ -152,7 +152,7 @@ Experimento T-351 (doc-14) — rondas de judgment-day (1 juez, Medium directa):
 - Ronda 2 (re-juicio acotado): 0 graves; 1 WARNING teórico (valor sustituido por el paso 2 vuelve a contar como causante al reprocesar) -> documentado en BR-061, sin código.
 - Corrección del orquestador antes del juicio: EQUAL/KEPT_HUMAN_CORRECTION con discrepancia contaban como no resueltos (contra el criterio #5).
 
-PR: https://github.com/avvale/aurora-catalyst/pull/645 (rama task/T-364). El reconciliador cierra la tarea al fusionar.
+PR: https://github.com/aurorajs-ai/catalyst/pull/645 (rama task/T-364). El reconciliador cierra la tarea al fusionar.
 
 ## Registro de ejecución
 

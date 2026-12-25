@@ -132,7 +132,7 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 
 created: 2026-09-10 22:06
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/143 (task/T-42 → main). Trabajada en sesión interactiva; los dos bloqueos del intento despachado eran del carril, no de la tarea.
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/143 (task/T-42 → main). Trabajada en sesión interactiva; los dos bloqueos del intento despachado eran del carril, no de la tarea.
 ---
 
 created: 2026-09-10 22:16

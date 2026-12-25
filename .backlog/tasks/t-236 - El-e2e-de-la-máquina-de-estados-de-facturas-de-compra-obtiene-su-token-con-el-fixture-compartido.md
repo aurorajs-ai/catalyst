@@ -71,7 +71,7 @@ Evidencia: #1 el spec importa createAccessTokenFixture / deleteAccessTokenFixtur
 
 created: 2026-10-02 12:04
 ---
-PR abierto a main: https://github.com/avvale/aurora-catalyst/pull/391
+PR abierto a main: https://github.com/aurorajs-ai/catalyst/pull/391
 ---
 
 created: 2026-10-02 12:10

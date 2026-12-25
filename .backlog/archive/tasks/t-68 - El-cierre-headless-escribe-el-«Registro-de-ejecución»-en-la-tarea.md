@@ -75,7 +75,7 @@ Desviación sobre «Files to touch»: el paso a Done no ocurre en `close.ts` sin
 
 Decisión de diseño: un fallo al escribir el bloque nunca bloquea el paso a Done. Deja un único comentario en la tarea. Bloquear la transición dejaba la tarea `In Progress` para siempre y sin señal en el tablero.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/188 (commits bdfb0ab0f y 0d1600ca3, este último con el espejo del packager).
+PR: https://github.com/aurorajs-ai/catalyst/pull/188 (commits bdfb0ab0f y 0d1600ca3, este último con el espejo del packager).
 
 Incidente tras el merge: el mantenimiento de las 10:20 escribió en esta tarea un bloque falso (`Modo: headless`, `Intervenciones humanas: 0 — tipo: ninguna`, `Fuente: sin evidencia`), porque trata como headless toda tarea sin intentos. Se sustituyó a mano por el bloque de abajo. El arreglo está en la PR #189.
 

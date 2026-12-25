@@ -84,7 +84,7 @@ Test command actualizado al del frontend porque el unico test que fija el fix vi
 
 Revision del tier aplicada: spec tautologico del backend retirado (b56b59dce); helper relationCell distingue relacion ausente (guion) de campo vacio (valor tal cual), 12/12 tests del modulo rojo->verde (44366cf2f). Backend 2241/2241. Espejo sin cambios (supplier-document no se empaqueta).
 
-PR: https://github.com/avvale/aurora-catalyst/pull/164
+PR: https://github.com/aurorajs-ai/catalyst/pull/164
 <!-- SECTION:NOTES:END -->
 
 ## Comments

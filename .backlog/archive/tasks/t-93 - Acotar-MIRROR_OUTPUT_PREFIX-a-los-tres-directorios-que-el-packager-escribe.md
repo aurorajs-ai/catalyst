@@ -83,7 +83,7 @@ MIRROR_OUTPUT_PREFIXES en close.ts:610 pasa de un unico prefijo packages/cli/src
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-15 12:27
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/212
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/212
 ---
 
 created: 2026-09-15 14:24

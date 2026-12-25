@@ -84,7 +84,7 @@ Evidencia de los criterios (commit a5eb2b2e5, rama task/T-362):
 
 Puertas: un juez judgment-day (ronda 1: 7/7 presentes, 2 WARNING reales y 2 sugerencias corregidos), /code-review medium (2 hallazgos reales corregidos: coma flotante en la ventaja e isCached; 7 como INFO por YAGNI), segunda revisión del juez: APPROVED. Tests de BPP: 148 ficheros, 2137 tests pasan. Prettier y hr:lint-barrels limpios; br:validate 0 errores y 0 avisos; mirror del packager sin diferencias.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/641
+PR: https://github.com/aurorajs-ai/catalyst/pull/641
 
 ## Registro de ejecución
 

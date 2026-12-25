@@ -15,7 +15,7 @@ milestone: m-10
 dependencies: []
 references:
   - T-103
-  - 'https://github.com/avvale/aurora-catalyst/pull/241'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/241'
 priority: high
 type: spike
 ordinal: 46000

@@ -97,7 +97,7 @@ Comando de test declarado en verde: pnpm --filter aurora-front test, 171 fichero
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-15 23:17
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/224
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/224
 ---
 
 created: 2026-09-15 23:19

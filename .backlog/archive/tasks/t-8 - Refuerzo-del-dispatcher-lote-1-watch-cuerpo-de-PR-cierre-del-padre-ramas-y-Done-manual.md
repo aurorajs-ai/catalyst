@@ -126,7 +126,7 @@ El `security-path-on-local` que aparece en T-8-probe-archived-2026-09-08.log era
 author: orchestrator
 created: 2026-09-08 22:04
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/115 — rama feat/backlog-dispatcher-hardening -> main, 34 commits.
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/115 — rama feat/backlog-dispatcher-hardening -> main, 34 commits.
 
 Definicion de hecho:
 1. Tests con el comando declarado: pnpm test:backlog 1094/1094 (linea base 968) y pnpm test:packager 219/219. Ademas npx tsc --noEmit --strict scripts/backlog/*.ts limpio.

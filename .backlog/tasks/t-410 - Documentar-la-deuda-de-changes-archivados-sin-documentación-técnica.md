@@ -54,7 +54,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 ## Resultado
 
-PR de docs: avvale/aurora-catalyst-docs#10 (rama `task/T-410`, 5 commits, 137 ficheros). `pnpm test` 9/9; `pnpm verify` 196 páginas, 441 enlaces, 0 rotos. EN y ES simétricos.
+PR de docs: aurorajs-ai/catalyst-docs#10 (rama `task/T-410`, 5 commits, 137 ficheros). `pnpm test` 9/9; `pnpm verify` 196 páginas, 441 enlaces, 0 rotos. EN y ES simétricos.
 
 ## Clasificación (AC #1)
 
@@ -221,5 +221,5 @@ DoD #2: el repo de docs no tiene script de Prettier ni lint de barrels (scripts:
 - **Intervenciones humanas:** 3 — tipo: otra
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
-- **Fuente:** PR avvale/aurora-catalyst-docs#10
+- **Fuente:** PR aurorajs-ai/catalyst-docs#10
 <!-- SECTION:NOTES:END -->

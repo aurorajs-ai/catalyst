@@ -13,7 +13,7 @@ labels:
   - bc:core-back
 dependencies: []
 references:
-  - https://github.com/avvale/aurora-catalyst/pull/558
+  - https://github.com/aurorajs-ai/catalyst/pull/558
 priority: medium
 type: chore
 ordinal: 200001
@@ -67,7 +67,7 @@ Evidencia (2026-10-28):
 - Migrador rc.5: getMigrationsToRun compara por nombre, una transacción, sin advisory lock. Versión actualizada en catalyst-schema-migrations/SKILL.md y migrations/drizzle/README.md.
 - Banco T-161 (60 002 filas, p50/p95 ms) rc.4 -> rc.5: página por defecto 17.5/19.1 -> 15.3/17.6; página profunda 30.8/34.2 -> 29.1/32.5; búsqueda libre 264.2/271.4 -> 268.8/272.4. Sin regresión. Línea base de T-324.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/558. pnpm install --frozen-lockfile pasa. Criterio #2: backend tsc conserva los 55 errores previos de main; ninguno nuevo.
+PR: https://github.com/aurorajs-ai/catalyst/pull/558. pnpm install --frozen-lockfile pasa. Criterio #2: backend tsc conserva los 55 errores previos de main; ninguno nuevo.
 
 Fallo de CI «Schema drift check» resuelto (commit 8144ef5af): drizzle-kit rc.5 exige snapshots en formato 9 y `drizzle-kit up` rechazaba los 22 snapshots anteriores a 20260722165358_normalize-legacy-index-names por nombres de índice repetidos. Cada nombre repetido toma el nombre real del snapshot de la normalización (1032 cambios); después `drizzle-kit up` convirtió 128 carpetas. Solo cambian snapshot.json. `pnpm db:check` sin drift; los 8 checks del PR #558 pasan.
 

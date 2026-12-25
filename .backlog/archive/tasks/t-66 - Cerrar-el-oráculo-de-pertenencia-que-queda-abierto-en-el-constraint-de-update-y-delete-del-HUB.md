@@ -17,7 +17,7 @@ dependencies: []
 references:
   - openspec/changes/close-hub-accounts-query-oracle/design.md
   - .backlog/archive/docs/T-4/PRD-RELACIONES-CRUZADAS.md
-  - 'https://github.com/avvale/aurora-catalyst/pull/179'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/179'
 priority: medium
 type: bug
 ordinal: 88500
@@ -61,7 +61,7 @@ Files to touch:
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-2026-09-13 — Implementada, revisada y publicada. PR **#179** → `main`: https://github.com/avvale/aurora-catalyst/pull/179 (cabeza `66822bfd45a719ec4b38eff125a3bf670582a34c`, base `main` `157f2e554`, 8 ficheros, +120/−14).
+2026-09-13 — Implementada, revisada y publicada. PR **#179** → `main`: https://github.com/aurorajs-ai/catalyst/pull/179 (cabeza `66822bfd45a719ec4b38eff125a3bf670582a34c`, base `main` `157f2e554`, 8 ficheros, +120/−14).
 
 **El arreglo.** `hubAssertNoAccountsReference(constraint)` como primera sentencia de `main()` en los dos handlers, antes de `hubSanitizeEagerLoads` y de cualquier servicio. En el borrado queda 33 líneas por encima de `db.transaction`, así que un rechazo no abre transacción ni deja efecto. No se duplica la lógica de recorrido (AC3).
 

@@ -62,7 +62,7 @@ Evidencia de los criterios (spec: backend/src/@app/business-partner-portal/share
 - Decisión humana: MailerService es dependencia obligatoria (sin @Optional); el idioma sale de un nuevo langId del contacto (null -> idioma de respaldo de la plataforma).
 - Verificación: 2 jueces ciegos + re-juicio APPROVED; /code-review medium sin defectos nuevos. Suite acotada 351/351 tres veces; test:packager 264/264.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/363
+PR: https://github.com/aurorajs-ai/catalyst/pull/363
 
 ## Registro de ejecución
 

@@ -67,7 +67,7 @@ PR de la línea pragma en los 17 fixtures negativos: https://github.com/avvale/a
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #376
 
-2026-10-01: avvale/aurora-json-schema#9 y avvale/aurora-catalyst#376 fusionadas. El aurora-2.0.json de main es igual al de la PR #6439 de SchemaStore (jq -S); sus 4 checks pasan. Pendiente: que SchemaStore la fusione y publique (criterio 3).
+2026-10-01: avvale/aurora-json-schema#9 y aurorajs-ai/catalyst#376 fusionadas. El aurora-2.0.json de main es igual al de la PR #6439 de SchemaStore (jq -S); sus 4 checks pasan. Pendiente: que SchemaStore la fusione y publique (criterio 3).
 
 2026-10-02: criterio 3 cumplido. El despliegue por push de la PR #6439 (aab158f8) se canceló el 2026-10-01 en una ráfaga de merges (concurrency group 'pages'). Lo publicó el despliegue de 1fe6fe0f (push 22:53 UTC, cron 00:01 UTC del 2026-10-02). Medido a las 09:34 UTC: https://www.schemastore.org/aurora-2.0.json (last-modified 2026-10-02 00:02:28 GMT) es igual al aurora-2.0.json de main de aurora-json-schema; diff de jq -S vacío.
 <!-- SECTION:NOTES:END -->

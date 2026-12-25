@@ -113,7 +113,7 @@ T-95 mergeada (PR 217): launch.ts fuerza CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 
 
 created: 2026-09-15 21:24
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/220
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/220
 ---
 
 created: 2026-09-15 21:44

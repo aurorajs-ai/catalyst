@@ -72,7 +72,7 @@ Evidencia de los criterios de aceptación (2026-10-28, cambio OpenSpec add-tools
 - DoD #1: pnpm --filter aurora-back test src/@app/tools/ -> 42 ficheros, 325 tests en verde.
 - DoD #2: Prettier en verde sobre el diff (las snapshot.json de drizzle-kit quedan sin formatear, igual que en main). hr:lint-barrels: los 7 hallazgos manuales están fuera del diff; el diff solo añade un hallazgo informativo de fichero generado (import E4 del schema de tools/mailbox), que no cuenta para el código de salida.
 
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/550
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/550
 
 ## Registro de ejecución
 

@@ -52,4 +52,4 @@ EXAMPLES
   $ catalyst pipeline
 ```
 
-_See code: [src/commands/pipeline/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/pipeline/index.ts)_
+_See code: [src/commands/pipeline/index.ts](https://github.com/aurorajs-ai/catalyst/blob/main/packages/cli/src/commands/pipeline/index.ts)_

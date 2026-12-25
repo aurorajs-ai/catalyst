@@ -13,8 +13,8 @@ labels:
   - 'bc:packager'
 dependencies: []
 references:
-  - 'https://github.com/avvale/aurora-catalyst/pull/514'
-  - 'https://github.com/avvale/aurora-catalyst/actions/runs/39752286272'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/514'
+  - 'https://github.com/aurorajs-ai/catalyst/actions/runs/39752286272'
 priority: high
 type: bug
 ordinal: 180001

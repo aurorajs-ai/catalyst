@@ -22,7 +22,7 @@ Runners de este cambio (design D9). TDD obligatorio: el test rojo va antes de la
       `pnpm --filter aurora-front build`. Sin base de datos, sin `secrets`
 - [x] 1.4 Subir la rama y dejar enlazada en la tarea la ejecución en rojo (falla en el build del
       backend de `new`): es la evidencia de que el gate falla cuando el andamiaje no compila.
-      Evidencia: run https://github.com/avvale/aurora-catalyst/actions/runs/36978042824 sobre `e2b13d6f3`
+      Evidencia: run https://github.com/aurorajs-ai/catalyst/actions/runs/36978042824 sobre `e2b13d6f3`
       (solo el workflow), falla en «Build the backend of catalyst new» con 237 errores
 
 ## 2. Funciones del empaquetador que no callan (criterio 5, design D6)

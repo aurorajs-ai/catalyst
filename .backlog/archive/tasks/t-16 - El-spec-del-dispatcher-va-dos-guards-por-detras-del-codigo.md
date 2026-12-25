@@ -58,7 +58,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-11 lote task/T-34: spec enumera los diez guards reales en orden (1,1c,1d,1b,2,3,4,4b,5,6) verificados contra guards.ts evaluateGuards; seccion 'Slot acquisition and branch resolution' documenta el throw de slots.ts resolveBranch; openspec validate --specs OK. La nota 'Dispatch, paso a paso' del diagrama del usuario tambien dice seis: la actualiza el.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
+PR: https://github.com/aurorajs-ai/catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

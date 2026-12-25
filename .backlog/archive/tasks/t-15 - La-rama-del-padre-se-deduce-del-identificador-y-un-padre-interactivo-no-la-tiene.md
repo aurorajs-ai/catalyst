@@ -16,7 +16,7 @@ milestone: m-0
 dependencies: []
 references:
   - T-14
-  - 'https://github.com/avvale/aurora-catalyst/pull/123'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/123'
 priority: high
 type: bug
 ordinal: 4500

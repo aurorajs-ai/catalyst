@@ -54,7 +54,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-12: fila array de field-schema-and-decorators.md corregida (rechazo incondicional de elemento null con índice; rules.minLength solo añade mínimo; tipo del elemento no validado), verificado contra array.type-handler.ts. Gemelo regenerado por scripts/packager/publish.mjs, byte-idéntico. pnpm test:packager 220/220. Commit 1adc0a67 en task/T-32.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/162
+PR: https://github.com/aurorajs-ai/catalyst/pull/162
 <!-- SECTION:NOTES:END -->
 
 ## Comments

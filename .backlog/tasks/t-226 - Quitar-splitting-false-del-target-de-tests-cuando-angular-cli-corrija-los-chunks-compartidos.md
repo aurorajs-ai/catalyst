@@ -16,7 +16,7 @@ labels:
 dependencies: []
 references:
   - https://github.com/angular/angular-cli/issues/33728
-  - https://github.com/avvale/aurora-catalyst/pull/369
+  - https://github.com/aurorajs-ai/catalyst/pull/369
 priority: low
 type: chore
 ordinal: 98001

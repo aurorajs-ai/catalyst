@@ -73,7 +73,7 @@ Evidencia de los criterios de aceptación (rama task/T-183, change openspec i18n
 
 Definition of Done: pnpm --filter @aurorajs.dev/core-back test pasa 1101/1101; prettier limpio en los 31 ficheros TypeScript del diff (commit 4104b514b formatea el único que fallaba); pnpm hr:lint-barrels no marca ningún fichero de la rama (los 55 avisos son de otros módulos).
 
-PR abierto a main: https://github.com/avvale/aurora-catalyst/pull/294. Pendiente del propietario: publicar core-back 4.4.0 (tarea 11.2).
+PR abierto a main: https://github.com/aurorajs-ai/catalyst/pull/294. Pendiente del propietario: publicar core-back 4.4.0 (tarea 11.2).
 
 ## Registro de ejecución
 

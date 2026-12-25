@@ -16,7 +16,7 @@ labels:
 milestone: m-25
 dependencies: []
 references:
-  - https://github.com/avvale/aurora-catalyst/pull/624
+  - https://github.com/aurorajs-ai/catalyst/pull/624
 priority: medium
 type: bug
 ordinal: 228001

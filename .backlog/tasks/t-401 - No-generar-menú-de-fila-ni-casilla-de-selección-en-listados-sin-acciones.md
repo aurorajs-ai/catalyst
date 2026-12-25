@@ -61,7 +61,7 @@ Evidencia de los criterios (2026-11-15):
 - Espejo del packager regenerado con scripts/packager/publish.mjs. tsc del front limpio. Prettier del front limpio. hr:lint-barrels: 38 avisos previos, ninguno en rutas del diff. packages/cli no aplica Prettier (82 de 84 tests ya fallan su chequeo).
 - Verificación: judgment-day, un juez, APROBADO en ronda 2, y /code-review medium. 4 hallazgos corregidos, 2 refutados.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/720
+PR: https://github.com/aurorajs-ai/catalyst/pull/720
 
 ## Registro de ejecución
 

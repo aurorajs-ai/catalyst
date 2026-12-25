@@ -68,7 +68,7 @@ Evidencia (2026-10-29, rama task/T-330, commit 86738449d):
 - Espejo del CLI regenerado (`node scripts/packager/publish.mjs`); `pnpm test:packager` 366/366.
 - Verificación: juez ciego (judgment-day, un juez) → 1 WARNING (real), espejo sin regenerar: verificado y corregido. `/code-review medium` → 0 bugs; 3 sugerencias de limpieza sin incidente detrás, no aplicadas.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/565
+PR: https://github.com/aurorajs-ai/catalyst/pull/565
 
 ## Registro de ejecución
 

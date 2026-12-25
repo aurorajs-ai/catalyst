@@ -60,7 +60,7 @@ Evidencia de criterios (rama task/T-203, rebasada sobre main el 2026-09-27):
 - #5: BR-PROD-EVENT-002 en blueprint/production-planning/business-rules/production-order-position-event.md; pnpm br:validate: 26 archivos, 0 errores, 0 warnings.
 Verificacion: tests acotados 4 ficheros / 45 tests en verde; Prettier limpio en el diff salvo aurora.types.ts (codegen, tampoco cumple en main); hr:lint-barrels sin violaciones en el diff. Revision: judgment-day (un juez) con conformidad 5/5 y un aviso real verificado y corregido, re-juicio aprobado; /code-review medium sin hallazgos.
 
-PR abierto: https://github.com/avvale/aurora-catalyst/pull/332
+PR abierto: https://github.com/aurorajs-ai/catalyst/pull/332
 
 ## Registro de ejecución
 

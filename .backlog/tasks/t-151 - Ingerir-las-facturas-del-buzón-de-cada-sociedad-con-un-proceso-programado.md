@@ -85,7 +85,7 @@ Riesgo aceptado (seguridad, bajo): con el permiso `legalEntity.update` se puede 
 
 Requisito de despliegue: la carpeta `Inbox/Processed` debe existir en cada buzón.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/432
+PR: https://github.com/aurorajs-ai/catalyst/pull/432
 
 ## Registro de ejecución
 

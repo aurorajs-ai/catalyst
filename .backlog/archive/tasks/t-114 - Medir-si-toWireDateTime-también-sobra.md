@@ -17,9 +17,9 @@ dependencies:
   - T-108
 references:
   - T-110
-  - 'https://github.com/avvale/aurora-catalyst/pull/242'
-  - 'https://github.com/avvale/aurora-catalyst/pull/244'
-  - 'https://github.com/avvale/aurora-catalyst/pull/258'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/242'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/244'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/258'
 priority: low
 type: chore
 ordinal: 103500

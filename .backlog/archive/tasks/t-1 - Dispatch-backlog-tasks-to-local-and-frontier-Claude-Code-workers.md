@@ -63,7 +63,7 @@ Follow-ups left open (exposure nil on this machine: the user settings file has 0
 
 ## Phase 9 evidence (2026-09-07)
 
-9.1 Minor local -> PR: task T-5 (Arr.hasSameValues), lane:local, Qwen3.8-27B. Attempt 3 opened PR #93 (https://github.com/avvale/aurora-catalyst/pull/93). Worker: TDD (red test first), 33 spec tests green, ACs ticked via worker-edit.ts; close: scope, prettier, declared test, Sonnet reviewer VERDICT: pass, PR.
+9.1 Minor local -> PR: task T-5 (Arr.hasSameValues), lane:local, Qwen3.8-27B. Attempt 3 opened PR #93 (https://github.com/aurorajs-ai/catalyst/pull/93). Worker: TDD (red test first), 33 spec tests green, ACs ticked via worker-edit.ts; close: scope, prettier, declared test, Sonnet reviewer VERDICT: pass, PR.
 9.3 Failure -> Blocked -> retry on the same branch: attempts 1 and 2 blocked with a cause (reviewer-failed: stale ANTHROPIC_API_KEY; open-pr-failed: stale GITHUB_TOKEN), work saved as WIP on task/T-5 each time, retries reused the branch, attempt counter reached 3/3.
 9.6 backlog:watch T-5 followed the live stream and the final summary.
 Fixes measured and applied on main (uncommitted, to go in a fix PR): dispatcher-owned writes carry BACKLOG_DISPATCH_ACTIVE and never spawn a pass; stderr captured on failures; onStatusChange/plist detach all stdio (Backlog.md holds the task lock while the callback's pipes are open); board writes retry 6x on "being modified by another process"; local lane --setting-sources user + deny composition (--bare does NOT skip settings; overlay Bash(python3 -c *) had leaked); envelope names the slot cwd; reviewer drops every ANTHROPIC_*; dispatcher gh calls drop GITHUB_TOKEN/GH_TOKEN; Edit(./**) measured as working.

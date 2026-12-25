@@ -68,7 +68,7 @@ Evidencia de los criterios (rama task/T-199, verificación de conformidad 7.2 + 
 
 Límite conocido (teórico, sin incidente): la comparación del widget Dato empareja la fila anterior por TODAS sus dimensiones; en un informe agrupado por una dimensión de tiempo (p. ej. mes) nunca coincide y se ve 'comparación no disponible'. Hoy no existe ningún cubo con dimensión temporal. Punto de entrada: findComparisonRow en frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts.
 
-PR #326 abierta a main (https://github.com/avvale/aurora-catalyst/pull/326). DoD: tests acotados en verde (backend con `npx vitest run src/@app/dashboard/` desde backend/, porque `pnpm --filter aurora-back test -- ruta` ejecuta la suite entera); Prettier limpio en los ficheros escritos a mano (solo fallan 4 generados); hr:lint-barrels sin violaciones nuevas; espejo del packager regenerado y test:packager 264/264. Pendiente tras el merge: archivar el change y promover sus 3 reglas (tarea 8.1) en una PR aparte.
+PR #326 abierta a main (https://github.com/aurorajs-ai/catalyst/pull/326). DoD: tests acotados en verde (backend con `npx vitest run src/@app/dashboard/` desde backend/, porque `pnpm --filter aurora-back test -- ruta` ejecuta la suite entera); Prettier limpio en los ficheros escritos a mano (solo fallan 4 generados); hr:lint-barrels sin violaciones nuevas; espejo del packager regenerado y test:packager 264/264. Pendiente tras el merge: archivar el change y promover sus 3 reglas (tarea 8.1) en una PR aparte.
 
 ## Registro de ejecución
 

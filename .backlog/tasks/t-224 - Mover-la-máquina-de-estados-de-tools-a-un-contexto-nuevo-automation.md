@@ -62,7 +62,7 @@ DoD: Prettier sin avisos nuevos en el diff (los 6 avisos ya existen en main, fic
 Puertas: /security-review sin hallazgos (76/76 endpoints con el mismo @Auth); judgment-day APPROVED (1 WARNING real corregido: la nota post-deploy incluye automation.access); /code-review high sin hallazgos que actuar.
 Pendiente tras el deploy: conceder a mano automation.access y los 36 automation.stateMachine* (37) a los roles que tenían los de tools.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/373
+PR: https://github.com/aurorajs-ai/catalyst/pull/373
 
 ## Registro de ejecución
 

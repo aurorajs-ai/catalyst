@@ -341,7 +341,7 @@ The adapter is tested with a fake `RemoteShellPort` and a fake `CiCdPort`: call 
 
 Owner questions:
 - **Q1 [DECIDED 2026-10-16, option b].** CI reaches the server over SSH with a restricted deploy key and a forced command. There is no Coolify instance domain (decision 11).
-- **Q2 [DECIDED 2026-10-17]: the owner's server 203.0.113.10 (Ubuntu 26.04, amd64) and the throwaway repository avvale/aurora-catalyst-test; no owned domain (case 3).** Original question, blocking for tasks 1.8, 1.9 and 10.5:** Multipass VMs cannot obtain Let's Encrypt certificates or be reached by GitHub-hosted runners. Case 3 (generated domain) needs only a public server and a throwaway GitHub repository, not an owned domain. An IONOS zone is optional evidence for case 1. Measurements M1–M5, most of M7, and acceptance criteria 1–4 run on Multipass. TLS, the run from a real runner, fail2ban under real runner traffic, and acceptance criterion 5 need a public server with DNS names under a domain the owner controls, plus a throwaway GitHub repository. Which server, domain and repository?
+- **Q2 [DECIDED 2026-10-17]: the owner's server 203.0.113.10 (Ubuntu 26.04, amd64) and the throwaway repository aurorajs-ai/catalyst-test; no owned domain (case 3).** Original question, blocking for tasks 1.8, 1.9 and 10.5:** Multipass VMs cannot obtain Let's Encrypt certificates or be reached by GitHub-hosted runners. Case 3 (generated domain) needs only a public server and a throwaway GitHub repository, not an owned domain. An IONOS zone is optional evidence for case 1. Measurements M1–M5, most of M7, and acceptance criteria 1–4 run on Multipass. TLS, the run from a real runner, fail2ban under real runner traffic, and acceptance criterion 5 need a public server with DNS names under a domain the owner controls, plus a throwaway GitHub repository. Which server, domain and repository?
 
 Measurements. They are deferrable, because each one is a task scheduled before the code that depends on it. Results are recorded here as [ANSWERED].
 - **M1. API session.** On a VM provisioned by delivery 1's CLI, measure:
@@ -364,7 +364,7 @@ Measurements. They are deferrable, because each one is a task scheduled before t
   - a PATCH with the deploy token is refused;
   - a redeploy of a docker image application re-pulls a moved tag.
 
-  **[ANSWERED 2026-10-16, task 1.6]** VM `t1602`, the private-image application `prod-m4probe` of M4 (`ghcr.io/avvale/aurora-catalyst-test/probe:m4`), tokens created with tinker (`currentTeam` 0) and revoked by id after use. Fixtures `m2-*` in the scratchpad.
+  **[ANSWERED 2026-10-16, task 1.6]** VM `t1602`, the private-image application `prod-m4probe` of M4 (`ghcr.io/aurorajs-ai/catalyst-test/probe:m4`), tokens created with tinker (`currentTeam` 0) and revoked by id after use. Fixtures `m2-*` in the scratchpad.
 
   | Call | `["deploy"]` | `["deploy","read"]` |
   | --- | --- | --- |
@@ -416,12 +416,12 @@ Measurements. They are deferrable, because each one is a task scheduled before t
   - Coolify's pull of a private image uses `/root/.docker/config.json`;
   - Coolify's registry route (`api.php:197`) as an alternative.
 
-  **[ANSWERED 2026-10-16, task 1.6, except the fine-grained token]** VM `t1602`. Private test repository `avvale/aurora-catalyst-test`, branch `scratch/m4`: workflow `m4-probe` built `probe/Dockerfile` (`nginx:1.27-alpine` plus a `revision.txt` holding the commit sha) for `linux/amd64,linux/arm64` with buildx and pushed it with the workflow's `GITHUB_TOKEN` (`packages: write`) as `ghcr.io/avvale/aurora-catalyst-test/probe:m4` and `:<sha>`. The package is private: the VM's anonymous `docker pull` → `unauthorized`, and an anonymous token request to `ghcr.io/token` → `401`. The classic PAT (`read:packages` only) is read from its file inside the command that uses it and reaches the server on stdin only.
+  **[ANSWERED 2026-10-16, task 1.6, except the fine-grained token]** VM `t1602`. Private test repository `aurorajs-ai/catalyst-test`, branch `scratch/m4`: workflow `m4-probe` built `probe/Dockerfile` (`nginx:1.27-alpine` plus a `revision.txt` holding the commit sha) for `linux/amd64,linux/arm64` with buildx and pushed it with the workflow's `GITHUB_TOKEN` (`packages: write`) as `ghcr.io/aurorajs-ai/catalyst-test/probe:m4` and `:<sha>`. The package is private: the VM's anonymous `docker pull` → `unauthorized`, and an anonymous token request to `ghcr.io/token` → `401`. The classic PAT (`read:packages` only) is read from its file inside the command that uses it and reaches the server on stdin only.
   - **`--username`:** `docker login ghcr.io --username <u> --password-stdin` with the classic PAT answers `Login Succeeded`, and a `docker pull` of the private image then succeeds, for `avvale` (the owner in `project.repo`), `carlospalacin` (the PAT's user) and `catalyst-arbitrary-x`. GHCR authenticates the token and ignores the username. The adapter's rule, the lowercased owner of `project.repo`, therefore works. A wrong token with `avvale` → `denied: denied`.
   - **Fine-grained token: not measured** (none available).
   - **Where Coolify's pull reads the credential.** Coolify's host record is `localhost`, `host.docker.internal`, user `root`, port 22. A deployment pulls inside the `coollabsio/coolify-helper:1.0.17` container (`docker exec <helper> bash -c 'docker compose … pull'`), not with the host's `docker` client:
     - with no `/root/.docker/config.json` on the host, the helper starts with only `-v /root/.docker/buildx:/root/.docker/buildx -v /var/run/docker.sock:…`, and the pull fails: `Error error from registry: unauthorized`, "Deployment failed";
-    - after a root login, the helper starts with `-v /root/.docker/config.json:/root/.docker/config.json:ro`, and the same deployment pulls the private image (`Image ghcr.io/avvale/aurora-catalyst-test/probe:m4 Pulled`, status `finished`, container serving the expected revision).
+    - after a root login, the helper starts with `-v /root/.docker/config.json:/root/.docker/config.json:ro`, and the same deployment pulls the private image (`Image ghcr.io/aurorajs-ai/catalyst-test/probe:m4 Pulled`, status `finished`, container serving the expected revision).
     The credential must live in **root's** `/root/.docker/config.json` on the host, with no credential store: the login writes it `0600 root`, `auths: ['ghcr.io']`, `credsStore: None`. Docker warns that the token is stored unencrypted.
   - **The built adapter's registry step** (`CoolifyApplicationAdapter.ensureRegistryCredential`, driven by a scratch script against the built `dist`, user `ubuntu` with sudo):
     - with `CATALYST_GHCR_TOKEN` unset and no stored credential: `sudo -n grep -q "ghcr.io" /root/.docker/config.json` exits 2, and the step throws `192.168.252.20 has no ghcr.io credential. Set CATALYST_GHCR_TOKEN to a classic token with read:packages.`;
@@ -477,7 +477,7 @@ Measurements. They are deferrable, because each one is a task scheduled before t
   - **`StrictModes yes`** (`sshd -T`) accepts the root-owned `.ssh` and `authorized_keys` under the account's `0700` home.
   - **`localhost:8000` from the account** with the firewall active: `ssh … catalyst-deploy@vm frontend` → `deployment … queued`, `status: in_progress`, `status: finished`, exit 0 in 10 s; `backend` → exit 0 in 15 s.
   - **Token never in argv:** during a `backend` deploy, a logging `curl` wrapper placed first on the PATH recorded all 5 invocations (`curl --silent --show-error --max-time 30 --config - --write-out \n%{http_code} http://localhost:8000/api/v1/deploy?uuid=<u>&force=true` and `…/deployments/<uuid>`): 0 matches of the token. A continuous `ps -eo args` sampler (4587 samples, 44 of them showing curl) also found 0 matches.
-  - **[ANSWERED 2026-10-17, task 1.8] From real GitHub-hosted runners**, on the owner's server (`203.0.113.10`, Ubuntu 26.04.1 amd64), provisioned by this change's `provision`. The runs used the product workflow from `catalyst pipeline` (coolify set) in `avvale/aurora-catalyst-test`, through its `deploy-frontend` job: the first run, then reruns of that job.
+  - **[ANSWERED 2026-10-17, task 1.8] From real GitHub-hosted runners**, on the owner's server (`203.0.113.10`, Ubuntu 26.04.1 amd64), provisioned by this change's `provision`. The runs used the product workflow from `catalyst pipeline` (coolify set) in `aurorajs-ai/catalyst-test`, through its `deploy-frontend` job: the first run, then reruns of that job.
     - **`ssh-add -` on `ubuntu-latest`** (`Image: ubuntu-24.04`, provisioner `20261012.601`) accepted the `openssh-key-v1` private half from the secret, read on stdin: `Identity added: (stdin) (catalyst-deploy-prod)`.
     - **Consecutive deploys:** the first run plus 10 consecutive job reruns all succeeded, each with `StrictHostKeyChecking=yes` against `PROD_DEPLOY_SSH_KNOWN_HOSTS`. Each printed `deployment … queued`, `status: in_progress`, `status: finished`. A rerun takes 1 min 40 s to 1 min 57 s (image build, push and deploy).
     - Coolify's queue holds 11 `finished` deployments, and sshd logged 11 `Accepted publickey for catalyst-deploy` from 11 distinct runner addresses (Azure ranges `20.x`, `74.x`, `128.x`, `135.x`).
@@ -507,12 +507,12 @@ Measurements. They are deferrable, because each one is a task scheduled before t
 
 - **Real-server verification (tasks 10.1–10.4) [MEASURED 2026-10-16].**
   - **Setup.**
-    - VM `t1602`, the delivery-1 server already provisioned. The test repository is `avvale/aurora-catalyst-test`.
+    - VM `t1602`, the delivery-1 server already provisioned. The test repository is `aurorajs-ai/catalyst-test`.
     - The CLI was built from this branch, packed (`oclif manifest`, `npm pack --ignore-scripts`) and installed from the tarball into a scratch prefix outside the repository. `catalyst add identity` ran from it without the earlier `typescript` import failure.
     - Project `g10`: `catalyst new g10app`, `catalyst add identity`, `pnpm db:generate --name init`, `catalyst pipeline` (github → coolify), age key, `backend/.sops.yaml` and `backend/.env.prod`, encrypted with `catalyst env encrypt`.
     - `aurora.yaml` declares `prod` with `back.database` (postgresql) and `back.redis: true`, and no domain (case 3). The SSH user is `ubuntu` with passwordless sudo.
     - A mail sink (`axllent/mailpit`) runs on the VM's `coolify` network, because `identity` needs a mailer.
-    - The images were built natively for arm64 with the set's own Dockerfiles. A scratch workflow `g10-images` on `ubuntu-24.04-arm` pushed `ghcr.io/avvale/aurora-catalyst-test/{backend,frontend}:prod` (backend 1 min 28 s, frontend 52 s).
+    - The images were built natively for arm64 with the set's own Dockerfiles. A scratch workflow `g10-images` on `ubuntu-24.04-arm` pushed `ghcr.io/aurorajs-ai/catalyst-test/{backend,frontend}:prod` (backend 1 min 28 s, frontend 52 s).
   - **10.1, first `provision --env prod`** (run with `CATALYST_GHCR_TOKEN` set): exit 0 in 23 s.
     - Server layer: 2 items (`packages: Refresh the package index`, `deploy: Write the deploy authorized_keys`).
     - Application layer: 51 items.
@@ -570,7 +570,7 @@ Measurements. They are deferrable, because each one is a task scheduled before t
     - **AC1, reboot:** after `multipass restart t1602`, SSH answered in 25 s. Backend, frontend, PostgreSQL and Redis were all healthy at 38 s, with no action. The backend log showed `App [main:0] online` and `Nest application successfully started` again, `/api/health` answered 200, and `provision audit` exited 0 with `No drift`.
 - **Public-server run, task 10.5 [PARTIAL 2026-10-17: the backend half is blocked by a scaffold defect].**
   - **Setup.**
-    - The owner's fresh server `203.0.113.10` (Ubuntu 26.04 amd64, root, port 22) and the repository `avvale/aurora-catalyst-test`, whose `main` held a README.
+    - The owner's fresh server `203.0.113.10` (Ubuntu 26.04 amd64, root, port 22) and the repository `aurorajs-ai/catalyst-test`, whose `main` held a README.
     - The CLI was packed from this branch and installed from the tarball. The guide's `npm install -g @aurorajs.dev/catalyst-cli` would install the stale published 2.0.0, so the guide needs the next release.
     - I followed the guide from an empty directory: `catalyst new app`, `catalyst add identity`, `pnpm db:generate --name init`, the age key and `backend/.sops.yaml`, a `backend/.env.prod` holding only the guide's table, the guide's `aurora.yaml` (`back.redis: true`, no domain), `catalyst pipeline` (coolify), `env encrypt`, commit and push, `provision`, the case-3 URLs, `env encrypt`, commit, `provision`, then `catalyst deploy --env prod`.
   - **Scaffold dotfiles:** the scaffold had `.gitignore`, `backend/.gitignore`, `frontend/.gitignore` and `.npmrc`. The first project commit holds all 4.

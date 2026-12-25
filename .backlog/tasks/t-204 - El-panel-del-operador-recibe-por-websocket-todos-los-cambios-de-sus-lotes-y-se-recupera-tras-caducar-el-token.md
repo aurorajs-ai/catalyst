@@ -78,7 +78,7 @@ Revisiones: conformidad con el spec OK; /security-review sin hallazgos; judgment
 
 Fuera de alcance observado en la prueba: el planificador quita la etiqueta del operario aunque el servidor rechace la desasignación por permisos (sin revertir).
 
-PR #331 a main: https://github.com/avvale/aurora-catalyst/pull/331 (incluye 0881488bf, formato del spec del gateway).
+PR #331 a main: https://github.com/aurorajs-ai/catalyst/pull/331 (incluye 0881488bf, formato del spec del gateway).
 
 ## Registro de ejecución
 

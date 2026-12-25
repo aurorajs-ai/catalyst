@@ -68,7 +68,7 @@ Evidencia de los AC (change openspec decouple-bounded-context-registration-from-
 - AC #3: arranque contra la base de desarrollo tras borrar el BC tools y sus 44 permisos: el colector los recrea con los ids del seed; un segundo arranque no cambia nada.
 - AC #4: catalyst add tools (sin preguntas) instala backend y frontend; entrada tools en PACKAGES con halves ['back','front'].
 
-PR: https://github.com/avvale/aurora-catalyst/pull/385
+PR: https://github.com/aurorajs-ai/catalyst/pull/385
 
 ## Registro de ejecución
 

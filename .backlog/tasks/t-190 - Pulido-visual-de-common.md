@@ -13,7 +13,7 @@ labels:
   - 'bc:common'
 dependencies: []
 references:
-  - 'https://github.com/avvale/aurora-catalyst/pull/310'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/310'
 type: chore
 ordinal: 65001
 ---

@@ -80,7 +80,7 @@ Evidencia de los criterios (rama task/T-325, rebasada sobre main):
 - #9 blueprint/tools/manual/es/key-value.md revisado con el dueño y comprobado en /manual y en el panel.
 Puertas: conformidad de spec (10.1), /security-review sin hallazgos (10.2), judgment-day APPROVED y /code-review high con 3 arreglos verificados (10.3). Prettier limpio en el diff; backend/src/@api/graphql.ts ya incumplía en main (generado).
 
-PR: https://github.com/avvale/aurora-catalyst/pull/567
+PR: https://github.com/aurorajs-ai/catalyst/pull/567
 
 ## Registro de ejecución
 

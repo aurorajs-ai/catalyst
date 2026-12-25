@@ -75,7 +75,7 @@ Evidencia de los criterios (commit b915b5b7e):
 Verificación: front 34/34, back aurora-drizzle-schema.spec 64/64, test:packager 289/289, hr:lint-barrels sin violaciones en los ficheros del commit, espejo sin cambios.
 Revisión: judgment-day (1 juez) + /code-review medium; 2 hallazgos verificados y corregidos (autor pegado «John Doejdoe» y plantilla sin test); re-juicio APPROVED.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/403
+PR: https://github.com/aurorajs-ai/catalyst/pull/403
 
 ## Registro de ejecución
 

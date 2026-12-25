@@ -80,7 +80,7 @@ Verificacion. Un juez ciego opus con veredicto doble. Hallazgo BLOCKER verificad
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-19 09:55
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/265
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/265
 ---
 
 created: 2026-09-19 16:02

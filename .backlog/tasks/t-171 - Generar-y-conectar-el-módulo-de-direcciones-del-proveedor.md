@@ -77,7 +77,7 @@ Evidencia de los criterios (rama task/T-171, commits ae69c4b84 y 1c7bea191):
 - DoD2: Prettier pasa en el diff. hr:lint-barrels sin violaciones blocking en lo staged.
 - Revisión: /security-review sin hallazgos; judgment-day con dos jueces más /code-review medium; cinco correcciones verificadas (opciones del embed, test tautológico, ruta propia, documentación, claves i18n de columnas) y re-juicio limpio.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/424
+PR: https://github.com/aurorajs-ai/catalyst/pull/424
 
 ## Registro de ejecución
 

@@ -69,12 +69,12 @@ Evidencia de los criterios de aceptación (rama task/T-404):
 - #2: medido con migrate-openspec-to-v2: SPEC CONFORMITY y verificación final son comprobaciones de integración, permitidas en el último grupo; comentario en presente sobre la regla en openspec/config.yaml. Las reglas post-archive pasan de rules.tasks a operations.archive.guidance (resultado en la tarea de Backlog).
 - #3: packager sin cambios (5.3): el espejo recibe SKILL.md regulares, sin enlaces ni .agents/; test:packager 514/0. Drift check de CI vigila .agents/**.
 - #4: grep de opsx en el árbol: solo exclusiones del diseño (.agents generados, specs principales que cambian al archivar, comentario histórico del handler de hub, etiqueta de prueba path:opsx); 0 'opsx:' en packages/cli/src/templates/monorepo.
-- #5: docs sin /opsx fuera del archivo y de .agents; pnpm verify OK (300 enlaces). PR de docs: https://github.com/avvale/aurora-catalyst-docs/pull/9
+- #5: docs sin /opsx fuera del archivo y de .agents; pnpm verify OK (300 enlaces). PR de docs: https://github.com/aurorajs-ai/catalyst-docs/pull/9
 - #6: REGISTRY.md regenerado con catalyst-update-skill-registry en ambos repos, tras arreglar el generador del índice (enlaces simbólicos) y añadir find -L a la skill.
 - #7: /processes:check → sin cambios; /business-rules:check → sin cambios.
 Verificación: test:backlog 1565/0, test:hooks 223/0, test:contracts 136/0, test:packager 514/0, test:skills-index 22/0, openspec validate 231/0; judgment-day (un juez) + /code-review high → 6 hallazgos verificados y corregidos, ronda 2 aprobada. Prettier OK en packages/cli; hr:lint-barrels sin violaciones en ficheros del diff (las 9 existentes son previas, backend/frontend).
 
-PR de catalyst: https://github.com/avvale/aurora-catalyst/pull/724
+PR de catalyst: https://github.com/aurorajs-ai/catalyst/pull/724
 
 ## Registro de ejecución
 
@@ -87,7 +87,7 @@ PR de catalyst: https://github.com/avvale/aurora-catalyst/pull/724
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #724
 
-Archive: change archivado como 2026-11-16-migrate-openspec-to-v2, specs sincronizadas (PR https://github.com/avvale/aurora-catalyst/pull/725).
+Archive: change archivado como 2026-11-16-migrate-openspec-to-v2, specs sincronizadas (PR https://github.com/aurorajs-ai/catalyst/pull/725).
 Business rules (guía del archive): /business-rules:promote → sin cambios (la propuesta declara None).
 
 Documentación técnica (guía del archive): catalyst-docs-from-spec → sin cambios (las páginas ya quedaron al día en el PR de docs #9; pnpm verify OK).

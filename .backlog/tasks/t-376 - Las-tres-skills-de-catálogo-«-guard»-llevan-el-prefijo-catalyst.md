@@ -66,7 +66,7 @@ Evidencia (commit 76f87eb1e en task/T-376):
 - Pruebas: los 11 scripts de tooling-tests.yml en verde (test:backlog 1565, test:hooks 222, test:skills-index 21...), br:validate y processes:validate OK, test:packager 509/0, cli:test 5070 passing.
 - Prettier: los ficheros tocados (.claude/, docs/, openspec/, scripts/) quedan fuera de los workspaces con Prettier; barrels sin cambio.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/664
+PR: https://github.com/aurorajs-ai/catalyst/pull/664
 
 ## Registro de ejecución
 

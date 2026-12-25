@@ -183,7 +183,7 @@ El reintento parte de esa rama con el trabajo ya commiteado.
 
 created: 2026-09-13 23:21
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/182
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/182
 ---
 
 created: 2026-09-13 23:27

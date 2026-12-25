@@ -74,7 +74,7 @@ Hallazgos aplazados, todos sin incidente detrás y con entrada fabricada a mano,
 - `HAS_ZONE_DESIGNATOR` distingue mayúsculas, así que una `z` minúscula se rechaza aunque V8 la lea como UTC.
 - Formas que `Date.parse` acepta fuera del ancla ISO con ceros (`2026-9-7`, `09/17/2026 18:33:17`, `+002026-09-17T18:33:17`) siguen leyéndose en la zona del servidor. Documentado en el JSDoc del handler.
 - La fila `timestamp` de `TYPE-HANDLERS.md` sigue describiendo un `format()` que ya no existe. Fuera del alcance de esta tarea.
-PR: https://github.com/avvale/aurora-catalyst/pull/253
+PR: https://github.com/aurorajs-ai/catalyst/pull/253
 
 ## Registro de ejecución
 

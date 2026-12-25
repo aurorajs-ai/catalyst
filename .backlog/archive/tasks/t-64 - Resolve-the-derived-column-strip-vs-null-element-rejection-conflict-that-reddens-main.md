@@ -78,7 +78,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-12 SDD interactivo, change reject-client-supplied-derived-account-columns, opcion D (readonly schema-first). AC1: pnpm --filter aurora-back test 2241/2241 (base 2233 + 8 nuevos), cuatro aserciones de descarta pasan a rechaza-con-mensaje, ninguna otra cambia. AC2: design.md D1 enuncia y justifica frente a A/B/C con el analisis de sondeo. AC3: tests con null en by-id y bulk asertan 'dTenants: property is readonly'; medido rojo (4 fallos) al quitar readonly. AC4: core-back 908/908, diff vacio. AC5: /security-review sin hallazgos, 11 caminos. Conformidad spec PASS (hallazgos aplicados); judgment-day APPROVED tras 1 fix + 1 re-jurada. Hallazgo extra cerrado: el bulk-update persistia dPermissions del cliente. Seguimiento generador sin tarea: payload bulk-create, dPermissions any, seccion barrel, JSDoc payload-types.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/158
+PR: https://github.com/aurorajs-ai/catalyst/pull/158
 <!-- SECTION:NOTES:END -->
 
 ## Comments

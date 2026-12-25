@@ -105,7 +105,7 @@ created: 2026-10-31T00:45:00Z
 
 ---
 
-PR abierto: https://github.com/avvale/aurora-catalyst/pull/598
+PR abierto: https://github.com/aurorajs-ai/catalyst/pull/598
 
 ---
 
@@ -113,7 +113,7 @@ created: 2026-10-31T01:11:00Z
 
 ---
 
-PR #598 fusionado. Archivo del change y sincronización de specs: https://github.com/avvale/aurora-catalyst/pull/601
+PR #598 fusionado. Archivo del change y sincronización de specs: https://github.com/aurorajs-ai/catalyst/pull/601
 
 ---
 

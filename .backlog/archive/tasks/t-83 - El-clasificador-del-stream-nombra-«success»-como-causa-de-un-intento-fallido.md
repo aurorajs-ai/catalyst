@@ -91,7 +91,7 @@ Crash sin causa identificable: el stream termina sin evento result a los 3 minut
 
 created: 2026-09-14 11:36
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/193
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/193
 ---
 
 created: 2026-09-14 11:45

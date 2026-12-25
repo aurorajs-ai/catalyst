@@ -19,7 +19,7 @@ dependencies:
 references:
   - T-156
   - packages/cli/src/templates/codegen/partials/form/field-label.eta
-  - 'https://github.com/avvale/aurora-catalyst/pull/506'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/506'
   - 'https://github.com/avvale/aurora-json-schema/pull/14'
 priority: medium
 type: feature

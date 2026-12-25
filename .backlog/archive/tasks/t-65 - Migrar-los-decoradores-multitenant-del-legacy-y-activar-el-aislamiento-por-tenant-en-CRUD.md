@@ -81,7 +81,7 @@ Definición de hecho: tests acotados en verde; Prettier sobre los ficheros de la
 
 Puertas pasadas: conformidad en contexto fresco, /security-review (3 vulnerabilidades cerradas), judgment-day en dos rondas con escalada resuelta por decisión humana.
 
-PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/192
+PR abierta a main: https://github.com/aurorajs-ai/catalyst/pull/192
 
 ## Registro de ejecución
 
@@ -119,5 +119,5 @@ Verificación: `pnpm --filter core-back test` 59 suites y 942 tests; `pnpm cli:t
 
 Puertas: conformidad contra el spec en contexto fresco (6 hallazgos, entre ellos una escritura cruzada en update), `/security-review` (3 vulnerabilidades, dos bloqueantes), y `judgment-day` en dos rondas con jueces a ciegas, que escaló por la premisa de `dTenants` y se resolvió por decisión humana.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/192 (merge `7c3de42b`).
+PR: https://github.com/aurorajs-ai/catalyst/pull/192 (merge `7c3de42b`).
 <!-- SECTION:FINAL_SUMMARY:END -->

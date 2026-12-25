@@ -84,7 +84,7 @@ AC1: pnpm test:contracts en verde (30/30), incluida la nueva suite 'openspec spe
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-13 20:24
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/178
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/178
 ---
 
 created: 2026-09-13 20:41

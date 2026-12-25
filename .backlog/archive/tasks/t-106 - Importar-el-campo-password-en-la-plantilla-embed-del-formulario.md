@@ -77,7 +77,7 @@ Puerta de calidad Medium via directa: judgment-day con un solo juez ciego, cero 
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-17 17:23
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/245
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/245
 ---
 
 created: 2026-09-17 17:45

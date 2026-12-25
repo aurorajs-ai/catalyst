@@ -67,7 +67,7 @@ Evidencia de los criterios (commit 133aa715f, rama task/T-233):
 - #5 business rules (business-partner.md, partner-contact.md, production-order-position.md), blueprint/production-planning/CONTEXT.md y los cuatro specs de openspec/specs/ citan las claves nuevas; fixture br-hr-regression-baseline.txt regenerado.
 Verificación: TDD rojo 28 fallos → verde 112/112 backend, 9/9 frontend, 222/222 hooks; comando de la tarea 103/103 tras el último ajuste. Prettier OK en los ficheros tocados. hr:lint-barrels solo da avisos informativos previos (HR-BARRELS-004). br:validate 0 errores. Juez ciego (judgment-day, un juez): APPROVED, 5/5 criterios presentes, una sugerencia aplicada (posición del import). /code-review medium: sin hallazgos.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/381
+PR: https://github.com/aurorajs-ai/catalyst/pull/381
 
 ## Registro de ejecución
 

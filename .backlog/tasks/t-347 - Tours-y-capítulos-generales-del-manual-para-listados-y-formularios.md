@@ -99,7 +99,7 @@ created: 2026-11-01T09:51:00Z
 
 ---
 
-PR abierto: https://github.com/avvale/aurora-catalyst/pull/604
+PR abierto: https://github.com/aurorajs-ai/catalyst/pull/604
 
 ---
 

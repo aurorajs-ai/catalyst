@@ -83,7 +83,7 @@ Verificación: judgment-day (un juez) + `/code-review medium`; dos hallazgos ver
 
 created: 2026-10-20 20:27
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/503 (rama task/T-240).
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/503 (rama task/T-240).
 ---
 
 created: 2026-10-20 20:46

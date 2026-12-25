@@ -15,8 +15,8 @@ milestone: m-5
 dependencies: []
 references:
   - T-110
-  - 'https://github.com/avvale/aurora-catalyst/pull/242'
-  - 'https://github.com/avvale/aurora-catalyst/pull/250'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/242'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/250'
 modified_files:
   - blueprint/biller/business-rules/device.md
   - blueprint/business-rules-index.json

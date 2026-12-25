@@ -87,7 +87,7 @@ d7c80c797 — Detalle del lote: la fila «Estado» lleva el icono lucideActivity
 
 Cierre de la sesión: tests del Test command 27 ficheros / 311 tests en verde; Prettier --check limpio en los 11 ficheros del frontend; hr:lint-barrels sin violaciones en cada commit; publish.mjs regenerado sin drift (git status limpio). AC #1: cada retoque aceptado tiene su línea con hash en estas notas. Fuente del overlay borrada del navegador (annotate-src).
 
-PR abierto: https://github.com/avvale/aurora-catalyst/pull/704 (18 commits sobre main).
+PR abierto: https://github.com/aurorajs-ai/catalyst/pull/704 (18 commits sobre main).
 
 ## Registro de ejecución
 

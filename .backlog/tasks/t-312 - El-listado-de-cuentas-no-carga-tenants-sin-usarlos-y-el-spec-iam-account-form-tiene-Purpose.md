@@ -15,7 +15,7 @@ labels:
   - 'bc:iam'
 dependencies: []
 references:
-  - 'https://github.com/avvale/aurora-catalyst/pull/519'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/519'
   - T-307
 priority: low
 type: chore

@@ -70,7 +70,7 @@ Evidencia de los criterios de aceptación (rama task/T-382):
 - #6: procesos sin cambios (blueprint/tools/processes.yaml no tiene procesos de buzón ni de almacenamiento); reglas: citas de BR-TOOLS-FILE-STORAGE-001 y BR-TOOLS-MAILBOX-001/004 conservadas, br:validate y br:validate:citations sin errores; las dos reglas nuevas se crean con /business-rules:promote tras /opsx:archive.
 Gates: spec conformity 25/25 escenarios; judgment-day dos jueces APPROVED tras corregir el 500 por proveedor desconocido; tests backend 627 + e2e 26, frontend 291.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/668
+PR: https://github.com/aurorajs-ai/catalyst/pull/668
 
 ## Registro de ejecución
 

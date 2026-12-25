@@ -16,7 +16,7 @@ labels:
 milestone: m-30
 dependencies: []
 references:
-  - https://github.com/avvale/aurora-catalyst/pull/661
+  - https://github.com/aurorajs-ai/catalyst/pull/661
 priority: medium
 type: feature
 ordinal: 247001

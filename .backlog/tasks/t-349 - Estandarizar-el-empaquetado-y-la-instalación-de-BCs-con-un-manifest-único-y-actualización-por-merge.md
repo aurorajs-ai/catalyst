@@ -78,7 +78,7 @@ Evidencia de los criterios de aceptación (rama task/T-349, HEAD 25c8a56be):
 - #7: globex-production-planning adoptado en la rama local chore/adopt-aurora-lockfile (marca 7b1265fbb; backend arranca). acme adoptado también (8c48c5a2c).
 - Verificación: 8.1 conformidad (06004e269, eac87ba68), 8.2 security review sin hallazgos, 8.3 judgment-day APPROVED en la ronda 3 (25c8a56be). Lint del CLI: 0 errores, 128 warnings.
 
-PR #626 abierta a main: https://github.com/avvale/aurora-catalyst/pull/626. Merge de origin/main en cd747448f: se conserva el reparto del sidecar del manual de T-350 (processes.yaml y CONTEXT.md en templates/backend/manual/<bc>/, el render los copia a blueprint/<bc>/); se retira bc-file-sidecars. Revisión con contexto nuevo de la resolución: sin defectos.
+PR #626 abierta a main: https://github.com/aurorajs-ai/catalyst/pull/626. Merge de origin/main en cd747448f: se conserva el reparto del sidecar del manual de T-350 (processes.yaml y CONTEXT.md en templates/backend/manual/<bc>/, el render los copia a blueprint/<bc>/); se retira bc-file-sidecars. Revisión con contexto nuevo de la resolución: sin defectos.
 
 ## Registro de ejecución
 

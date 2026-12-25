@@ -82,7 +82,7 @@ Files to touch:
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-PR https://github.com/avvale/aurora-catalyst/pull/131 — rama `docs/hr-audit-guide`, commit `683707f`.
+PR https://github.com/aurorajs-ai/catalyst/pull/131 — rama `docs/hr-audit-guide`, commit `683707f`.
 
 ## Qué se entregó
 

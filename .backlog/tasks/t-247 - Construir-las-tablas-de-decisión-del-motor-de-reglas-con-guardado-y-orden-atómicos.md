@@ -66,7 +66,7 @@ Evidencia de los criterios (rama task/T-247):
 DoD: unitarios automation 378/378; e2e 116/116; Prettier limpio en el código escrito a mano (los 4 avisos son generados y también fallan en main); hr:lint-barrels sin violaciones.
 Puertas: conformidad con la spec (todo implementado; spec ajustada al 401/403 del guard), /security-review sin hallazgos confirmados, judgment-day APPROVED (dos jueces, solo avisos teóricos).
 
-PR: https://github.com/avvale/aurora-catalyst/pull/416
+PR: https://github.com/aurorajs-ai/catalyst/pull/416
 
 ## Registro de ejecución
 

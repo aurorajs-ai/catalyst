@@ -109,7 +109,7 @@ AC1-2: lanes.json — solo timeoutMinutes local pasa de 30 a 60; el resto (maxTu
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-11 07:27
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/148
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/148
 ---
 
 created: 2026-09-11 09:18

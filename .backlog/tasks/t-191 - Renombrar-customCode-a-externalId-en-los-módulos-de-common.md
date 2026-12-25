@@ -80,7 +80,7 @@ Gates: conformidad en contexto nuevo, 5/5 implementados. judgment-day con dos ju
 
 Fallos que ya estaban en main y no dependen del cambio: aurora-field-schemas.spec.ts espera 5 agregados con propiedad enmascarada y encuentra 7; tsc del backend da 41 errores en test/acceptance por supertest/types; hr:lint-barrels da 55 violaciones HR-BARRELS-004 en otros BC.
 
-PR abierto: https://github.com/avvale/aurora-catalyst/pull/312 (task/T-191 -> main).
+PR abierto: https://github.com/aurorajs-ai/catalyst/pull/312 (task/T-191 -> main).
 
 ## Registro de ejecución
 

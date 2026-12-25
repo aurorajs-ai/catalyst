@@ -81,7 +81,7 @@ Evidencia de los criterios (rama task/T-262):
 
 created: 2026-10-13 16:17
 ---
-PR: https://github.com/avvale/aurora-catalyst/pull/445
+PR: https://github.com/aurorajs-ai/catalyst/pull/445
 ---
 
 created: 2026-10-13 16:37

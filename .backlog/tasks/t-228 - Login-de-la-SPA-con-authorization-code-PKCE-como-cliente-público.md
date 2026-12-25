@@ -85,7 +85,7 @@ Puertas: conformidad de specs, /security-review (2 hallazgos corregidos), judgme
 
 created: 2026-10-02 08:42
 ---
-PR abierto a main: https://github.com/avvale/aurora-catalyst/pull/388 (marcado para revisión humana por tocar packages/cli).
+PR abierto a main: https://github.com/aurorajs-ai/catalyst/pull/388 (marcado para revisión humana por tocar packages/cli).
 ---
 
 created: 2026-10-02 08:57

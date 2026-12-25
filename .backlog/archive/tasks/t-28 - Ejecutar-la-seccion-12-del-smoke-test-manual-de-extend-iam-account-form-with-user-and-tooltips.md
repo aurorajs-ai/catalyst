@@ -109,7 +109,7 @@ PR mergeado: tarea completada.
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Los siete items de la sección 12 quedan ejecutados y marcados con la evidencia observada. No apareció ningún defecto, así que no se creó ninguna tarea de seguimiento.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/176 (rama `task/T-28`).
+PR: https://github.com/aurorajs-ai/catalyst/pull/176 (rama `task/T-28`).
 
 **Lo que cierra el hueco.** El item 12.4 describía el defecto de T-18 y nadie lo había ejecutado. Ahora los siete tienen evidencia concreta en `openspec/changes/extend-iam-account-form-with-user-and-tooltips/tasks.md`, no una marca a ciegas.
 

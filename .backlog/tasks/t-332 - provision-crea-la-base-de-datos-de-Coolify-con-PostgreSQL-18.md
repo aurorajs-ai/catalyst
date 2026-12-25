@@ -62,7 +62,7 @@ Evidencia (2026-10-29):
 - Volumen de PG18: StandalonePostgresql::booted (v4.4.6) monta '/var/lib/postgresql' cuando la versión mayor de la imagen es >= 18 y '/var/lib/postgresql/data' en otro caso, así que el entrypoint de postgres:18 no encuentra el montaje antiguo.
 - DoD: pnpm --dir packages/cli test → 4983 passing, lint 0 errores; ESLint (con Prettier) limpio en los dos ficheros. hr:lint-barrels: 30 hallazgos preexistentes, todos en backend/, ninguno en el diff.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/572
+PR: https://github.com/aurorajs-ai/catalyst/pull/572
 
 ## Registro de ejecución
 

@@ -126,7 +126,7 @@ Ampliaciones aprobadas por el usuario: envío al ERP lee impuestos por id (puert
 Tests: backend 166 ficheros / 2496 tests; frontend purchase-invoice-header 17 / 386. br:validate sin avisos. Espejo del packager regenerado.
 Experimento T-351 (doc-14) — judgment-day (1 juez, veredicto doble): ronda 1 = 2 hallazgos graves verificados (WARNING real: selector vs catálogo vacío sin sociedad; previsualización corría el control sin sociedad, preexistente) + 2 sugerencias verificadas; conformidad 10/10 presente. Ronda 2 = 0 graves, 2 sugerencias (JSDoc y cita de test) corregidas. /code-review medium: 7 hallazgos, 3 coinciden con el juez, resto refutados o fuera de alcance (extracción sin proveedor).
 
-PR: https://github.com/avvale/aurora-catalyst/pull/744
+PR: https://github.com/aurorajs-ai/catalyst/pull/744
 
 ## Registro de ejecución
 

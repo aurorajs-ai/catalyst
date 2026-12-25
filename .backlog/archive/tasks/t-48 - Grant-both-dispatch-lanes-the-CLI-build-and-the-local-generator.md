@@ -13,7 +13,7 @@ labels:
 milestone: m-0
 dependencies: []
 references:
-  - 'https://github.com/avvale/aurora-catalyst/pull/130'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/130'
   - T-44
 modified_files:
   - scripts/backlog/lanes/frontier.settings.json
@@ -89,7 +89,7 @@ Alcance reducido a un solo carril. La implementacion escalo dos contradicciones 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-PR https://github.com/avvale/aurora-catalyst/pull/133, fusionada el 2026-09-10 10:03 UTC, merge commit `a2494d7507389c25f3156b082bc977481e2da289`. Sustituye a la #130, cerrada sin fusionar.
+PR https://github.com/aurorajs-ai/catalyst/pull/133, fusionada el 2026-09-10 10:03 UTC, merge commit `a2494d7507389c25f3156b082bc977481e2da289`. Sustituye a la #130, cerrada sin fusionar.
 
 ## Qué entrega
 

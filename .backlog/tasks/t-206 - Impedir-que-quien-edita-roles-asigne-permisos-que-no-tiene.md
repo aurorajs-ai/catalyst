@@ -14,7 +14,7 @@ labels:
 dependencies: []
 references:
   - T-205
-  - 'https://github.com/avvale/aurora-catalyst/pull/329'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/329'
 priority: high
 type: bug
 ordinal: 81001
@@ -76,7 +76,7 @@ Tests: pnpm --filter aurora-back test src/@app/iam/ → 23 ficheros, 198 tests O
 
 Revisión: dos jueces ciegos + revisión de seguridad, re-juicio acotado + segunda revisión de seguridad. Fuera por decisión del dueño (regla de oro 3, sin incidente): reutilizar ids borrados con filas pivote huérfanas, reset de contraseña por iam.account/user.update, CRUD de pivotes, SQL de tools por REST. Las filas huérfanas de la base de datos de desarrollo se borraron a mano (25 pivote + 5 iam_user).
 
-PR: https://github.com/avvale/aurora-catalyst/pull/330
+PR: https://github.com/aurorajs-ai/catalyst/pull/330
 
 ## Registro de ejecución
 

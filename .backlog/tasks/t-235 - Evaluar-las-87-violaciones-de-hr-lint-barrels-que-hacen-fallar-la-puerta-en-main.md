@@ -60,7 +60,7 @@ La cifra de partida era 335, no 87. La regla no cambió desde T-176; creció el 
 - **AC #3 — generadas.** De los 117: 35 salen de una plantilla `.eta` (30 Drizzle, cubiertos por HR-BARRELS-005; 5 detalle de pivote → T-291) y 82 no salen de ninguna plantilla.
 - **DoD.** `pnpm test:catalog` 136/136; tests de hooks 48/48; production-planning (front) 315/315; `pnpm hr:validate` válido; pre-commit con `hr:lint-barrels` sin violaciones blocking en los ficheros staged; Prettier sin cambios en los ficheros de workspace.
 
-Corrección a la nota anterior: T-290 cubre 24 imports `@api`→`@app` del mismo BC más 1 spec de `@aurora` (25 en total). PR: https://github.com/avvale/aurora-catalyst/pull/475
+Corrección a la nota anterior: T-290 cubre 24 imports `@api`→`@app` del mismo BC más 1 spec de `@aurora` (25 en total). PR: https://github.com/aurorajs-ai/catalyst/pull/475
 
 ## Registro de ejecución
 

@@ -16,7 +16,7 @@ milestone: m-1
 dependencies: []
 references:
   - T-54
-  - 'https://github.com/avvale/aurora-catalyst/pull/169'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/169'
 priority: medium
 type: chore
 ordinal: 56500

@@ -61,7 +61,7 @@ Evidencia de los criterios (2026-10-07):
 - #3: tablas, permisos (migración --custom de purga) y destinations del contexto eliminados; BR-010 derogada (y BR-006 sustituida por BR-011).
 - #4: fixture-rules-engine.registration.ts declara FORWARD (EMAIL_LIST), HOLD (NUMBER), ASSOCIATE_PARTNER (OPTIONS), FAIL y MOVE_TO_STATE.
 DoD: tests acotados 25 ficheros / 247 correctos; e2e 72/72; Prettier limpio salvo graphql.ts y snapshot.json, salida de herramientas ya sin formatear en main; lint de barrels sin violaciones blocking; judgment-day APPROVED.
-PR: https://github.com/avvale/aurora-catalyst/pull/414
+PR: https://github.com/aurorajs-ai/catalyst/pull/414
 
 ## Registro de ejecución
 

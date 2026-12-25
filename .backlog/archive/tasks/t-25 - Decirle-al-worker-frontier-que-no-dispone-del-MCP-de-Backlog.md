@@ -67,5 +67,5 @@ AC #3 — espejo regenerado con `node scripts/packager/monorepo.mjs` (entrada co
 
 Puertas: `pnpm test:backlog` 1094/1094 pass, 0 fail. `pnpm test:packager` 219/219. `pnpm cli:test` 2605 passing, 0 failing, exit 0. Prettier no aplica: ninguno de los 4 ficheros cae bajo un prefijo de PRETTIER_WORKSPACES (`close.ts:793` = core-back, core-front, backend, frontend). Ningun barrel tocado.
 
-Cierre: rama `chore/frontier-addendum-no-mcp`, commit `76f7f230b` (4 ficheros, 56 inserciones, ninguno es un CLAUDE.md), PR https://github.com/avvale/aurora-catalyst/pull/121 a `main`. Drift del espejo reverificado en limpio inmediatamente antes del push.
+Cierre: rama `chore/frontier-addendum-no-mcp`, commit `76f7f230b` (4 ficheros, 56 inserciones, ninguno es un CLAUDE.md), PR https://github.com/aurorajs-ai/catalyst/pull/121 a `main`. Drift del espejo reverificado en limpio inmediatamente antes del push.
 <!-- SECTION:NOTES:END -->

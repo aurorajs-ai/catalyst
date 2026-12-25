@@ -62,7 +62,7 @@ Evidencia de los criterios (rama task/T-139):
 - #3: catálogo filtrado por entityId en `data-access/rules-engine-definition-panel.resolvers.ts` (operadores globales). Tests: panel.page.spec, editor.spec.
 Puertas: conformidad con la spec 6/6 requisitos y 12/12 escenarios; judgment-day APPROVED (arreglo a21a2a60f); 193/193 tests; Prettier y hr:lint-barrels limpios en el diff (los HR-BARRELS-004 informativos son de T-247 y ya están en main).
 
-PR: https://github.com/avvale/aurora-catalyst/pull/421
+PR: https://github.com/aurorajs-ai/catalyst/pull/421
 
 ## Registro de ejecución
 

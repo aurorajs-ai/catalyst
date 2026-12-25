@@ -71,7 +71,7 @@ Verificación: judgment-day (1 juez + re-juicio) APROBADO; `/code-review medium`
 
 Ajeno a la tarea: la suite completa (`pnpm --filter aurora-front test`) no compila en main desde `ae69c4b84` (2026-10-08): `isDuplicateForced` pasó a obligatorio en `aurora.types.ts` y rompe `purchase-invoice-header-supplier-document.view.spec.ts:42`.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/428 (commits `963965b2f` visor + espejo del packager).
+PR: https://github.com/aurorajs-ai/catalyst/pull/428 (commits `963965b2f` visor + espejo del packager).
 
 Presupuesto del bundle (2026-10-09): el check «Scaffold build check» falló con 2,01 MB de bundle inicial (límite 2 MB). Causa medida: el bundle inicial del scaffold llega al barrel `@aurora/components` y arrastraba el visor (+60 kB). Arreglo: el visor sale del barrel, igual que `chart`, y se importa desde `@aurora/components/pdf-viewer` (alias nuevo en tsconfig). Medido en local con catalyst new + add identity: 1,95 MB, igual que main. T-154 debe importar desde ese alias.
 

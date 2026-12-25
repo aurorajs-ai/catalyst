@@ -76,7 +76,7 @@ AC3. pnpm cli test en verde, 3039 passing, eslint sin errores, 76 warnings preex
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-22 12:17
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/279
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/279
 ---
 
 created: 2026-09-22 21:18

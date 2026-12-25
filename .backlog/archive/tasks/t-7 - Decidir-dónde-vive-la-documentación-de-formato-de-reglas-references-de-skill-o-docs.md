@@ -86,7 +86,7 @@ created: 2026-09-10 06:08
 ---
 El bloqueo del comentario #1 es un falso positivo del vigilante. No era un `In Progress` huérfano de un despacho muerto: era una sesión interactiva viva, sin lock ni slot porque nunca pasó por el dispatcher. El `updated_date` llevaba 8.2h parado porque esta sesión escribió en el tablero una sola vez, al empezar.
 
-Trabajo terminado. Rama `docs/rules-format-location`, cinco commits, PR https://github.com/avvale/aurora-catalyst/pull/126.
+Trabajo terminado. Rama `docs/rules-format-location`, cinco commits, PR https://github.com/aurorajs-ai/catalyst/pull/126.
 
 Puertas: `br:validate` 0, `hr:validate` 0, `test:packager` 219/219, `openspec validate --strict` 0, prettier limpio, espejo sin diff al regenerarlo.
 

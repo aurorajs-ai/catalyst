@@ -90,7 +90,7 @@ Puertas: /security-review sin hallazgos; judgment-day con dos jueces, APPROVED e
 
 created: 2026-10-21 10:01
 ---
-PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/511
+PR abierta a main: https://github.com/aurorajs-ai/catalyst/pull/511
 ---
 
 created: 2026-10-21 11:05

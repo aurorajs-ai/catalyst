@@ -89,7 +89,7 @@ Observaciones fuera de alcance, no actuadas en T-55 (no estan en 'Files to touch
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-11 06:18
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/146
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/146
 ---
 
 created: 2026-09-11 07:15

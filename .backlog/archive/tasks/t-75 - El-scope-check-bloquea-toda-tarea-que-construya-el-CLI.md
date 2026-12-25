@@ -83,7 +83,7 @@ Fix en classifyChangedPaths (close.ts): nueva excepción CLI_DIST_TEMPLATES_PREF
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-13 23:05
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/181
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/181
 ---
 
 created: 2026-09-13 23:17

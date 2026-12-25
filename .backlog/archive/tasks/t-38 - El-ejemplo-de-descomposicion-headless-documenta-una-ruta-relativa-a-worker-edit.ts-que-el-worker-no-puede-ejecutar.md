@@ -61,7 +61,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-11 lote task/T-34: SKILL.md usa <mainCheckoutPath>/scripts/backlog/worker-edit.ts con nota de que el dispatcher liga la ruta real por lanzamiento ({{WORKER_EDIT_COMMAND}}); grep sin restos de la forma relativa.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
+PR: https://github.com/aurorajs-ai/catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

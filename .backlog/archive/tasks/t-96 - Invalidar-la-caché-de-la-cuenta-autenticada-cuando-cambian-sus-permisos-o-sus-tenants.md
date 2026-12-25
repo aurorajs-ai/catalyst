@@ -96,7 +96,7 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 
 created: 2026-09-16 06:05
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/230
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/230
 ---
 
 created: 2026-09-16 06:30

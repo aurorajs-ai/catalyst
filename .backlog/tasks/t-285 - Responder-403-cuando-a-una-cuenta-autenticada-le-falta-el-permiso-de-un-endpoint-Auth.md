@@ -67,7 +67,7 @@ Evidencia de los criterios (rama task/T-285, commits e468dde36 y 42f7dea9d):
 - Revisión: judgment-day con dos jueces + revisión de calidad; 5 hallazgos verificados corregidos (test guard-vs-manejador, tres specs vivas, BR-AUTOMATION-RULES-ENGINE-016, assert del Reflector, comentarios); re-juicio con 2 defectos menores corregidos. JUDGMENT: APPROVED.
 - Espejo regenerado con `publish.mjs`; `test:packager` 334/334 y `cli:test` 3689 en verde.
 
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/464
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/464
 
 ## Registro de ejecución
 

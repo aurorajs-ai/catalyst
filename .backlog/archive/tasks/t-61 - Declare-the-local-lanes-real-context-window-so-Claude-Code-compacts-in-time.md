@@ -95,7 +95,7 @@ AC1: scripts/backlog/lanes/local.settings.json declara "CLAUDE_CODE_MAX_CONTEXT_
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-11 09:49
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/150
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/150
 ---
 
 created: 2026-09-11 10:43

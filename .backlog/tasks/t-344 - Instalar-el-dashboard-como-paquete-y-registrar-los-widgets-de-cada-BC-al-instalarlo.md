@@ -17,7 +17,7 @@ dependencies:
   - T-338.1
 references:
   - T-320
-  - https://github.com/avvale/aurora-catalyst/pull/586
+  - https://github.com/aurorajs-ai/catalyst/pull/586
   - packages/cli/src/generator/packages/installers/front/reporting.ts
   - >-
     packages/cli/src/templates/frontend/application/src/app/aurora-widget.providers.ts
@@ -81,7 +81,7 @@ Evidencia de los criterios (rama task/T-344, cambio OpenSpec install-dashboard-p
 - #6: comentario de installers/front/reporting.ts reescrito.
 Verificación: CLI 5128 passing; test:packager 448/448; espejo idempotente; conformidad de spec sin defectos; security-review sin hallazgos; judgment-day APPROVED (2 jueces + re-juicio); code-review high: 4 hallazgos corregidos.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/597
+PR: https://github.com/aurorajs-ai/catalyst/pull/597
 
 ## Registro de ejecución
 

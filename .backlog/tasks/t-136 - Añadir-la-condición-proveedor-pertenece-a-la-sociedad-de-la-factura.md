@@ -71,7 +71,7 @@ Evidencia: backend/src/@app/business-partner-portal/shared/services/business-par
 <!-- COMMENTS:BEGIN -->
 created: 2026-10-01 16:32
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/382
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/382
 ---
 
 created: 2026-10-01 18:51

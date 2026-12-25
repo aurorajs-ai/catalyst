@@ -108,7 +108,7 @@ Respuesta al bloqueo (2026-09-25): el intento 1 agotó los 120 turnos con el tra
 
 created: 2026-09-25 08:39
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/321
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/321
 ---
 
 created: 2026-09-25 09:22

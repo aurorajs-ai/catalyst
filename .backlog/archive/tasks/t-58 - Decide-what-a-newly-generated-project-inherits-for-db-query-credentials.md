@@ -15,7 +15,7 @@ labels:
 dependencies: []
 references:
   - T-9
-  - 'https://github.com/avvale/aurora-catalyst/pull/174'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/174'
 priority: medium
 type: enhancement
 ordinal: 46500

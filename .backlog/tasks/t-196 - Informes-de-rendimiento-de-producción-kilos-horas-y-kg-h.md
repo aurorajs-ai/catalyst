@@ -79,7 +79,7 @@ Evidencias de los criterios de aceptación (rama task/T-196):
 Ampliación acordada con el responsable (opción A): la exportación CSV/Excel escribe las columnas numéricas como número (sin comillas, 3 decimales como máximo, coma decimal, sin separador de miles), documentada en BR-REPORT-015.
 Revisiones: /security-review sin hallazgos; dos jueces más /code-review medium sobre el cubo; un juez más /code-review medium sobre la exportación; todos los hallazgos verificados están corregidos y la segunda revisión de cada parte queda aprobada.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/341
+PR: https://github.com/aurorajs-ai/catalyst/pull/341
 
 ## Registro de ejecución
 

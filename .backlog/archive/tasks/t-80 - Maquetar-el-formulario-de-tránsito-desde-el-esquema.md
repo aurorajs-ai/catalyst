@@ -116,7 +116,7 @@ git status tras la regeneración: solo transit.aurora.yaml, es/en.json, transit-
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-14 11:02
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/190
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/190
 ---
 
 created: 2026-09-14 11:14

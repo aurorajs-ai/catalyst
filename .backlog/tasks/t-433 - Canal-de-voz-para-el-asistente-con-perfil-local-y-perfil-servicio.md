@@ -70,7 +70,7 @@ Cierre de la tarea madre (2026-11-23). PRs #759 (T-433.1) y #761 (T-433.2) fusio
 
 Business rules promovidas (commit 9dfd1a1a6, archivo 2026-11-23-add-assistant-voice-channel): BR-TOOLS-ASSISTANT-USAGE-007 (oferta y vida de la sesión de voz), BR-TOOLS-ASSISTANT-USAGE-008 (la transcripción se pregunta por el camino escrito), BR-TOOLS-ASSISTANT-USAGE-009 (solo se pronuncia un turno guardado de la cuenta del token). Las tres en active/blocking.
 
-AC #8: documentación técnica actualizada con catalyst-docs-from-spec (modo A, archivo 2026-11-23-add-assistant-voice-channel) — PR de docs avvale/aurora-catalyst-docs#15: concepto «assistant-voice-channel» y guía «enable-voice-in-the-assistant» (EN y ES); pnpm build y check:links pasan. Citas @rule de BR-TOOLS-ASSISTANT-USAGE-007/008/009 añadidas en el commit 3c8449785.
+AC #8: documentación técnica actualizada con catalyst-docs-from-spec (modo A, archivo 2026-11-23-add-assistant-voice-channel) — PR de docs aurorajs-ai/catalyst-docs#15: concepto «assistant-voice-channel» y guía «enable-voice-in-the-assistant» (EN y ES); pnpm build y check:links pasan. Citas @rule de BR-TOOLS-ASSISTANT-USAGE-007/008/009 añadidas en el commit 3c8449785.
 
 ## Registro de ejecución
 

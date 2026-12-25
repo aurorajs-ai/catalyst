@@ -93,7 +93,7 @@ Desbloqueada. Causa: yo mismo le puse un Test command con `&&` para encadenar la
 
 created: 2026-09-15 22:49
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/222
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/222
 ---
 
 created: 2026-09-15 22:54

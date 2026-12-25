@@ -80,7 +80,7 @@ Decisiones:
 - Reporting se empaqueta en T-262.
 - identity exige `MAILER_ENABLED=true` (el banner de identity ya lo dice).
 
-PR: https://github.com/avvale/aurora-catalyst/pull/443
+PR: https://github.com/aurorajs-ai/catalyst/pull/443
 <!-- SECTION:NOTES:END -->
 
 ## Comments

@@ -14,8 +14,8 @@ milestone: m-10
 dependencies: []
 references:
   - T-103
-  - 'https://github.com/avvale/aurora-catalyst/pull/241'
-  - 'https://github.com/avvale/aurora-catalyst/pull/242'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/241'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/242'
 priority: medium
 type: chore
 ordinal: 101500
@@ -110,7 +110,7 @@ Alcance: dos plantillas .eta, 9 formularios generados vivos con 18 sitios de sie
 
 Verificacion: pnpm cli:test 2907 passing, pnpm front:build exit 0, pnpm front:test 1959 tests, pnpm test:packager 225/225, prettier limpio, br:validate sin errores. Puertas: conformidad de spec CONFORMS, judgment-day con dos jueces mas re-judicatura, y code-review high. Este ultimo caza el fallo mas serio: el espejo del CLI regenerado antes de br:generate habria tumbado la puerta de deriva en CI.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/242
+PR: https://github.com/aurorajs-ai/catalyst/pull/242
 
 Dos pendientes deliberados, cada uno con su tarea: medir si toWireDateTime tambien sobra, y auditar nueve punteros rotos de blueprint/biller/business-rules/device.md.
 <!-- SECTION:FINAL_SUMMARY:END -->

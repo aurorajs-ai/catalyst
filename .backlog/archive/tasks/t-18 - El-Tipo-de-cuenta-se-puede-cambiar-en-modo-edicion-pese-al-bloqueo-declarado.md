@@ -310,7 +310,7 @@ Alcance ampliado el 2026-09-09, con la tarea todavia en To Do (seccion 11 de cat
 author: orchestrator
 created: 2026-09-09 12:26
 ---
-PR #119 abierto contra main: https://github.com/avvale/aurora-catalyst/pull/119
+PR #119 abierto contra main: https://github.com/aurorajs-ai/catalyst/pull/119
 Commit de2db2e62 en la rama fix/iam-account-type-immutable.
 
 La tarea NO se cierra todavia. Queda abierto el criterio #6 y por tanto la DoD #3.

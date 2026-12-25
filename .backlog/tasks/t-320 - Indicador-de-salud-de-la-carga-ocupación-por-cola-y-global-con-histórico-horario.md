@@ -68,7 +68,7 @@ Evidencia de los criterios de aceptación (rama task/T-320, cambio OpenSpec add-
 - #5: decisión D9 en `openspec/changes/add-queue-load-health-indicator/design.md:283`.
 Puertas: tests acotados en verde (backend 150 + e2e 9; frontend 81 + 129), Prettier y lint de barrels sin hallazgos de la rama, conformidad (opus) y /security-review sin hallazgos, judgment-day APPROVED en la ronda 1.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/586
+PR: https://github.com/aurorajs-ai/catalyst/pull/586
 
 ## Registro de ejecución
 

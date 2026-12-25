@@ -80,7 +80,7 @@ AC1: nuevo test frontend/src/@aurora/components/data-table/cells/enum-cell.compo
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-27 17:59
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/335
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/335
 ---
 
 created: 2026-09-27 20:02

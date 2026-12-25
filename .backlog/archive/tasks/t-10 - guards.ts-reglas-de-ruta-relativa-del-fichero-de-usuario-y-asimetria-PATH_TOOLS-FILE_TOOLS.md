@@ -133,7 +133,7 @@ Respuesta al needs-guidance del 2026-09-09: el bloqueo era real cuando se report
 
 created: 2026-09-11 10:11
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/151
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/151
 ---
 
 created: 2026-09-11 10:43

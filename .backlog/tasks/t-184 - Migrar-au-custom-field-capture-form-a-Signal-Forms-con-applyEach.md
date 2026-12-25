@@ -82,7 +82,7 @@ Evidencia de los criterios de aceptación (rama task/T-184, cambio OpenSpec migr
 Verificación: conformidad con la spec en contexto limpio, judgment-day con dos jueces más rejuicio (APPROVED), /code-review high con 4 hallazgos verificados y corregidos, rejuicio limpio. Tests: frontend 48/48, CLI 3310. El <fieldset [disabled]> se retiró tras medir en la app que disabled() basta para los 5 tipos de control.
 Datos de prueba en la base de desarrollo compartida (prefijo T184, pendientes de borrar): grupo dfba8255-5b00-473d-b467-ebb65740beec, 5 definiciones, 4 opciones, padre 99fc3fbd-9e12-47fb-9919-93cc89132adc, hijo 4c56be49-31c4-4cdb-bd4f-dab4269e0d0a.
 
-PR abierto: https://github.com/avvale/aurora-catalyst/pull/293
+PR abierto: https://github.com/aurorajs-ai/catalyst/pull/293
 
 ## Registro de ejecución
 

@@ -16,7 +16,7 @@ milestone: m-0
 dependencies: []
 references:
   - T-15
-  - 'https://github.com/avvale/aurora-catalyst/pull/123'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/123'
 priority: medium
 type: bug
 ordinal: 72500
@@ -70,7 +70,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-11 lote task/T-34: AC1 task-view.ts headerValueLine -> [^\S\n]* y valor vacio = null (test 'reads an empty Test command value as undeclared'); AC2 guard 1 bloquea con missing-test-command y el aviso cubre 'o la deja vacia' (guards.ts ~897); AC3 task-view.test.ts 62/62, test:backlog 1349/1349. Mismo defecto corregido en los 5 parsers hermanos (Status/Priority/Labels/Created/Updated). Prettier/barrels: no aplica a scripts/.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
+PR: https://github.com/aurorajs-ai/catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
 
 ## Comments

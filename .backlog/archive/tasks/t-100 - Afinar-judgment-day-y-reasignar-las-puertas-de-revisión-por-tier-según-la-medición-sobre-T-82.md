@@ -14,7 +14,7 @@ labels:
   - 'bc:harness'
 dependencies: []
 references:
-  - 'https://github.com/avvale/aurora-catalyst/pull/221'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/221'
 priority: medium
 type: enhancement
 ordinal: 99500

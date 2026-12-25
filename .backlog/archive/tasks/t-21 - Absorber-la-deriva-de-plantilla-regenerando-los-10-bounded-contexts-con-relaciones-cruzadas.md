@@ -18,7 +18,7 @@ dependencies:
   - T-63
 references:
   - openspec/changes/generate-cross-bc-drizzle-relations
-  - 'https://github.com/avvale/aurora-catalyst/pull/173'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/173'
 documentation:
   - >-
     .backlog/archive/docs/T-21/doc-2 -
@@ -168,7 +168,7 @@ Espejo del packager regenerado antes del push (`node scripts/packager/publish.mj
 
 `hr:lint-barrels` re-medido sobre el rango final `3d46e56fe..ff622f111` (321 `.ts` de 356 ficheros, 0 borrados): EXIT 0, 0 hallazgos manuales, 95 informativos `[generado]` — mismas cifras que en el rango anterior.
 
-Push: `origin/task/T-21` = `ff622f111`. PR **#173** → `main`, abierta (no borrador), en español: https://github.com/avvale/aurora-catalyst/pull/173 — 356 ficheros, +2154/−1659, `mergeable: MERGEABLE`, `mergeStateStatus: UNSTABLE` (4 checks de CI en ejecución en el momento de abrirla). Cuerpo publicado: traducción al español del borrador, con las SHA, las cifras del diff y los enlaces de los documentos actualizados a la cabeza final; se corrigió la afirmación de que los ledgers formaban parte del diff (ya están en `main`).
+Push: `origin/task/T-21` = `ff622f111`. PR **#173** → `main`, abierta (no borrador), en español: https://github.com/aurorajs-ai/catalyst/pull/173 — 356 ficheros, +2154/−1659, `mergeable: MERGEABLE`, `mergeStateStatus: UNSTABLE` (4 checks de CI en ejecución en el momento de abrirla). Cuerpo publicado: traducción al español del borrador, con las SHA, las cifras del diff y los enlaces de los documentos actualizados a la cabeza final; se corrigió la afirmación de que los ledgers formaban parte del diff (ya están en `main`).
 
 DoD #4 marcado. La tarea sigue `In Progress`: el merge de la PR es del humano. Seguimiento: `task/T-22` debe integrar `ff622f111` o `main` tras la fusión.
 <!-- SECTION:NOTES:END -->

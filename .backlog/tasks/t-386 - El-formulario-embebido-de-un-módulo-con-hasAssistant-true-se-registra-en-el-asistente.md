@@ -62,7 +62,7 @@ Evidencia (2026-11-11):
 - pnpm cli:test: 5155 passing; lint del CLI sin errores.
 - Juez ciego (judgment-day, 1 juez) + /code-review medium: hallazgo verificado y corregido (test de exclusión de la FK era tautológico). Registro de un solo hueco en AssistedFormService: sin incidente, sin acción.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/687
+PR: https://github.com/aurorajs-ai/catalyst/pull/687
 
 ## Registro de ejecución
 

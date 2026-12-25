@@ -16,7 +16,7 @@ dependencies:
   - T-179
 references:
   - T-184
-  - 'https://github.com/avvale/aurora-catalyst/pull/293'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/293'
 priority: medium
 type: feature
 ordinal: 61001

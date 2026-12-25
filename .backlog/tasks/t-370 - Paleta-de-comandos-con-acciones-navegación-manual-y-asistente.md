@@ -89,7 +89,7 @@ Files to touch:
 - #11 tools: procesos sin cambios (`tools.set-up-custom-field` no cambia de recorrido); reglas actualizadas BR-TOOLS-ASSISTANT-USAGE-002 (referencias Implementa/Tests al ejecutor de @aurora).
 - DoD: 34 comandos del CI en local en verde tras fusionar origin/main (builds, cli:test, test:*, core-back/core-front, specs acotados); hr:lint-barrels sin violaciones en el commit; espejo del packager sin drift. scaffold-build-check queda para el CI de la PR.
 
-2026-11-07 — PR abierta: https://github.com/avvale/aurora-catalyst/pull/657
+2026-11-07 — PR abierta: https://github.com/aurorajs-ai/catalyst/pull/657
 
 ## Registro de ejecución
 

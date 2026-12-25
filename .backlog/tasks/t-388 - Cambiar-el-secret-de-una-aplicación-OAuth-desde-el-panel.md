@@ -13,7 +13,7 @@ labels:
   - bc:o-auth
 dependencies: []
 references:
-  - https://github.com/avvale/aurora-catalyst/pull/686
+  - https://github.com/aurorajs-ai/catalyst/pull/686
 priority: medium
 type: bug
 ordinal: 260001
@@ -69,7 +69,7 @@ Evidencia de los criterios (rama task/T-388, commits b4e76ab96 y b60e12bd5):
 - Verificación: judgment-day aprobado (1 juez + re-juicio del delta); /code-review medium: 2 hallazgos verificados y corregidos (layout declarado en el YAML, comentario fusionado). pnpm cli:test: 5157 passing, lint 0 errores. tsc del frontend limpio.
 - Fuera de alcance: retirar isMaster va en T-389.
 
-PR: avvale/aurora-catalyst#688
+PR: aurorajs-ai/catalyst#688
 
 ## Registro de ejecución
 

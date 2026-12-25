@@ -66,7 +66,7 @@ Evidencia de los criterios de aceptación (cambio OpenSpec add-configurable-stat
 
 Puertas: conformidad con la spec (0 ausentes tras corregir F1 bypass de rol por REST y F2 createOnly), /security-review sin hallazgos altos ni medios, judgment-day APPROVED (1 corrección: mensaje traducido por modo con nombres de estado). Suite unitaria 2616 verdes + 1 fallo preexistente en main (masked aggregates); e2e 14/14 contra la BD de desarrollo. Hueco del generador registrado como T-221.
 
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/356 (task/T-133 -> main). DoD #1 sin marcar: el comando declarado sale en rojo solo por el fallo preexistente en main «exactly five aggregates declare a masked property».
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/356 (task/T-133 -> main). DoD #1 sin marcar: el comando declarado sale en rojo solo por el fallo preexistente en main «exactly five aggregates declare a masked property».
 
 ## Registro de ejecución
 

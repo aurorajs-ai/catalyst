@@ -79,7 +79,7 @@ Evidencia de los criterios (rama task/T-141):
 - #7 Aviso INVOICE_IN_REVIEW tras el commit al entrar en REVIEW, salvo BLOCKED_WITHOUT_SUPPLIER y DUPLICATE (backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-entered.service.ts).
 Verificación: 66 tests unitarios del módulo, e2e 8/8, 39 tests de front, ng build, espejo del packager (264 tests). Revisión de seguridad sin hallazgos; judgment-day con dos jueces APPROVED tras corregir el reenvío de la cuenta en create.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/383 (rama task/T-141).
+PR: https://github.com/aurorajs-ai/catalyst/pull/383 (rama task/T-141).
 
 ## Registro de ejecución
 

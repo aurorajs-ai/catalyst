@@ -59,7 +59,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-11 lote task/T-34: frontier.settings.json anade Bash(pnpm db:generate), Bash(pnpm db:generate *), Bash(pnpm db:check), Bash(pnpm db:check *); launch.test.ts FRONTIER_ALLOW espeja el JSON (164/164); db:migrate ausente de toda lista; README bloque 'As shipped' actualizado.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
+PR: https://github.com/aurorajs-ai/catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

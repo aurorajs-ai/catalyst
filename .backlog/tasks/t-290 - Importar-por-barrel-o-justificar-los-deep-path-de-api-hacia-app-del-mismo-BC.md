@@ -65,7 +65,7 @@ Evidencia (2026-10-18, rama task/T-290, commit a1dbc93ee):
 - Suite completa del backend: 5625 en verde; 1 fallo previo en main y ajeno (aurora-field-schemas.spec.ts espera 98 agregados y hay 102).
 - Revisión: judgment-day (juez único + 2 re-juicios) y /code-review medium; hallazgos verificados y corregidos.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/477
+PR: https://github.com/aurorajs-ai/catalyst/pull/477
 
 ## Registro de ejecución
 

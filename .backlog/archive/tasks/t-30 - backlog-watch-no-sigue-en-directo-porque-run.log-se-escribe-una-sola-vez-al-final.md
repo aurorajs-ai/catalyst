@@ -123,7 +123,7 @@ Liberada. La causa del bloqueo caduco: T-31 (Done) movio scripts/backlog/ de la 
 
 created: 2026-09-11 09:39
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/149
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/149
 ---
 
 created: 2026-09-11 09:47

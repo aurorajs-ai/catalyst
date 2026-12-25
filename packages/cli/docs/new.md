@@ -49,4 +49,4 @@ EXAMPLES
   $ catalyst new my-project --mobile com.example.myproject --mobile-name "My Project"
 ```
 
-_See code: [src/commands/new/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/new/index.ts)_
+_See code: [src/commands/new/index.ts](https://github.com/aurorajs-ai/catalyst/blob/main/packages/cli/src/commands/new/index.ts)_

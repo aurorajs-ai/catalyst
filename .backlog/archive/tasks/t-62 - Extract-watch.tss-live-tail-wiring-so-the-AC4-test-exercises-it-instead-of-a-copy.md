@@ -94,7 +94,7 @@ Extraída tailAttemptStream(streamPath, lockExists, out, onExit?, schedulePoll?)
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-11 11:17
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/152
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/152
 ---
 
 created: 2026-09-11 11:58

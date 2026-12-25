@@ -86,7 +86,7 @@ Pruebas: back automation+bridges+BPP 2376/2376, front automation 248/248 (+pági
 <!-- COMMENTS:BEGIN -->
 created: 2026-10-20 15:44
 ---
-PR #495 abierta contra main (https://github.com/avvale/aurora-catalyst/pull/495). Cambio OpenSpec archivado en openspec/changes/archive/2026-10-20-add-rules-engine-stop-processing-flag; reglas promovidas (BR-AUTOMATION-RULES-ENGINE-001 derogada; 027 y 028 nuevas).
+PR #495 abierta contra main (https://github.com/aurorajs-ai/catalyst/pull/495). Cambio OpenSpec archivado en openspec/changes/archive/2026-10-20-add-rules-engine-stop-processing-flag; reglas promovidas (BR-AUTOMATION-RULES-ENGINE-001 derogada; 027 y 028 nuevas).
 ---
 
 created: 2026-10-20 16:31

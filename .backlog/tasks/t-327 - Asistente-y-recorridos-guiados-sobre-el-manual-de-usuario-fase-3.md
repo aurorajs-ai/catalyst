@@ -69,7 +69,7 @@ Evidencia de los criterios (rama task/T-327):
 Desviaciones aprobadas: API genérica de listas de meta en lugar de iamUpdateMeTourState; recorridos escritos en el canal del manual (YAML por idioma); primer recorrido en tools/key-value porque iam no tiene manual.
 Pendiente fuera de la tarea: actualizar el texto de BR-IAM-ACCOUNT-009 con /business-rules:promote tras el archivo del cambio.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/583
+PR: https://github.com/aurorajs-ai/catalyst/pull/583
 
 ## Registro de ejecución
 

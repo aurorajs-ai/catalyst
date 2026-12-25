@@ -186,7 +186,7 @@ Evidencia: pnpm cli:test → 5164 passing; posttest oxlint --type-aware --disabl
 - AC 8: sin cambios. No existe blueprint/cli/ (ni processes.yaml ni business-rules) y no hay reglas BR-CLI en blueprint/business-rules-index.json.
 - DoD 2: Prettier aplicado al fichero nuevo .oxlintrc.json; el CLI no instala Prettier y 429 de 516 ficheros .ts ya no lo cumplían, así que no se reformatean. pnpm hr:lint-barrels: 38 hallazgos previos, todos en frontend/, 0 en packages/cli.
 - Revisión: juez ciego judgment-day + /code-review medium. Verificados y corregidos: lint sobre . (ESLint cubría bin/ y scripts/) y unrs-resolver fuera de allowBuilds. Segunda ronda: aprobado. pnpm cli:test final: 5164 passing, oxlint 0 errores.
-- PR: https://github.com/avvale/aurora-catalyst/pull/715
+- PR: https://github.com/aurorajs-ai/catalyst/pull/715
 
 ## Registro de ejecución
 

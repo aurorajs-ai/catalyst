@@ -66,7 +66,7 @@ Evidencia de los criterios (rama task/T-143, commit f0918d7b2):
 - Revisión: judgment-day (2 jueces, 2 rondas) APROBADO; /security-review sin hallazgos; /code-review medium filtrado por YAGNI.
 - Seguimiento (sin incidente): la guarda de DUPLICATE está repetida en los handlers transition y force-duplicate; podría extraerse junto a `businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable`. Fuera de alcance: botón «Forzar» y campo en el frontend.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/413
+PR: https://github.com/aurorajs-ai/catalyst/pull/413
 
 ## Registro de ejecución
 

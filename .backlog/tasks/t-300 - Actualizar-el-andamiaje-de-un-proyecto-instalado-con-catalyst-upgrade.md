@@ -14,7 +14,7 @@ labels:
 milestone: m-28
 dependencies: []
 references:
-  - 'https://github.com/avvale/aurora-catalyst/pull/488'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/488'
 priority: medium
 type: feature
 ordinal: 171001

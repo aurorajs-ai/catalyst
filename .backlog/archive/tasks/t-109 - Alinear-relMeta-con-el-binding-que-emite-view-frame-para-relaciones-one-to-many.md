@@ -87,7 +87,7 @@ AC3: en blueprint toda relacion one-to-many con widget usa grid-elements-manager
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-17 18:45
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/246
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/246
 ---
 
 created: 2026-09-17 20:32

@@ -139,7 +139,7 @@ Binding `stateMachines: { field, readStateId, writeStateId }[]`; `MOVE_TO_STATE`
 - Comprobación de requisitos de dominio (doc-14): todos documentados en reglas; las contradicciones que encontró entran en la ronda 1.
 - e2e: el primer lanzamiento desde el worktree falló en 5 casos de `MOVE_TO_STATE` (el e2e enviaba `stateCode` sin campo); corregido en `20fefa3d4`; segundo lanzamiento 141/141.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/660. Métricas doc-14: judgment-day ronda 1 = 3 hallazgos graves verificados; ronda 2 = 0 graves (3 detalles de documentación).
+PR: https://github.com/aurorajs-ai/catalyst/pull/660. Métricas doc-14: judgment-day ronda 1 = 3 hallazgos graves verificados; ronda 2 = 0 graves (3 detalles de documentación).
 
 ## Registro de ejecución
 

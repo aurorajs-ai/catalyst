@@ -89,7 +89,7 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-PR #125 → https://github.com/avvale/aurora-catalyst/pull/125 (rama `feat/dispatcher-forbidden-paths-split`, commit 2a1f9bfae).
+PR #125 → https://github.com/aurorajs-ai/catalyst/pull/125 (rama `feat/dispatcher-forbidden-paths-split`, commit 2a1f9bfae).
 
 Ejecutada en sesion interactiva sobre un worktree, no despachada: la tarea toca `scripts/backlog/`, que es justo la trampa que cierra.
 

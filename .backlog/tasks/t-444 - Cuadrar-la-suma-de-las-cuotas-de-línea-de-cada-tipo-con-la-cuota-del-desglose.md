@@ -109,7 +109,7 @@ Evidencia de los criterios (2026-11-23):
 Verificación: backend 2851 tests, frontend 552 tests, tsc limpio en los dos stacks.
 judgment-day: ronda 1 con dos jueces, 1 hallazgo grave verificado (proveedores que redondean por línea, Robleda) y 2 avisos reales verificados (tests que no podían fallar); ronda 2 con un juez: todo resuelto, 3 sugerencias corregidas.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/766
+PR: https://github.com/aurorajs-ai/catalyst/pull/766
 
 ## Registro de ejecución
 

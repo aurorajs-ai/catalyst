@@ -102,7 +102,7 @@ Evidencia de los criterios (2026-10-05, rama task/T-147):
 #7 completion.service.ts:78 Promise.allSettled; event.ts:22 decorador con suppressErrors: false.
 DoD: tests acotados 26 ficheros / 365 tests en verde; prettier aplicado; hr:lint-barrels sin bloqueos (HR-BARRELS-004 consultivo, a propósito por ciclo de barrel). Revisión: 2 jueces + /code-review medium; hallazgos 1, 2 y 6 corregidos, 5 refutado, 3 y 4 decididos por el dueño; re-juicio APPROVED (un hallazgo teórico: oyentes once/onAny).
 
-PR #404 abierto a main: https://github.com/avvale/aurora-catalyst/pull/404
+PR #404 abierto a main: https://github.com/aurorajs-ai/catalyst/pull/404
 
 ## Registro de ejecución
 

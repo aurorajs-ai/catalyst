@@ -68,7 +68,7 @@ Evidencia de los criterios:
 - #5: copias de packages/cli idénticas (cmp); node scripts/packager/publish.mjs sin drift.
 Verificación: judgment-day (1 juez, 4 rondas: sentinel de «Sin sala» escrito en la caja, test que lo ocultaba, Enter sobre «Sin sala», botón de borrar pequeño — todo resuelto) + /code-review medium. Frontend: 49 tests del panel en verde; tsc limpio; Prettier limpio en los ficheros tocados.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/705
+PR: https://github.com/aurorajs-ai/catalyst/pull/705
 
 ## Registro de ejecución
 

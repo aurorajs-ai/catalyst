@@ -841,5 +841,5 @@
   premise, not a defect of this diff, and the human decided to withdraw activation. See design D11.
 - **14.1** — T-65's four current criteria ticked with evidence in the task's notes; the original
   criterion 3 moved to T-82 with commit `b2c6bc081`.
-- **14.2** — PR https://github.com/avvale/aurora-catalyst/pull/192, merged as `7c3de42b`.
+- **14.2** — PR https://github.com/aurorajs-ai/catalyst/pull/192, merged as `7c3de42b`.
 - **14.3** — no business rule promoted, as this task states. `### Nuevas` is `None`.

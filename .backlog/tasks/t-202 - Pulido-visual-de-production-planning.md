@@ -60,7 +60,7 @@ e3abdd876 — production-dashboard: en móvil el contenedor pierde su relleno la
 
 4d9a40945 — event-list: tabular-nums en el contador en vivo y la duración; font-mono resuelve a la fuente del sistema y el reloj oscilaba.
 
-PR #328 a main: https://github.com/avvale/aurora-catalyst/pull/328. Tests acotados 20 ficheros / 221 en verde; prettier y hr:lint-barrels limpios. Overlay retirado del navegador (annotate-src borrado).
+PR #328 a main: https://github.com/aurorajs-ai/catalyst/pull/328. Tests acotados 20 ficheros / 221 en verde; prettier y hr:lint-barrels limpios. Overlay retirado del navegador (annotate-src borrado).
 
 ## Registro de ejecución
 

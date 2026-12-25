@@ -63,7 +63,7 @@ Evidencia de los criterios (handler = business-partner-portal-upload-files-suppl
 - #5 business-partner-portal-supplier-document.graphql (legalEntityId: ID en el input del tenant), @api/graphql.ts y frontend/src/app/aurora.types.ts regenerados.
 Verificación: pnpm --filter aurora-back test business-partner-portal/supplier-document = 23 ficheros, 238 tests en verde; Prettier y hr:lint-barrels limpios en el diff; br:validate 0 avisos; /security-review sin hallazgos; judgment-day con dos jueces (5/5 criterios presentes) y re-juicio aprobado.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/494
+PR: https://github.com/aurorajs-ai/catalyst/pull/494
 
 ## Registro de ejecución
 

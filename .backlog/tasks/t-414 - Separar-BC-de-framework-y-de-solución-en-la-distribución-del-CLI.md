@@ -101,7 +101,7 @@ Corrección (2026-11-22): el ERR_REQUIRE_ESM de pnpm --dir packages/cli test NO 
 
 Archivo (2026-11-22): cambio archivado en openspec/changes/archive/2026-11-22-separate-framework-and-solution-distribution/; specs sincronizadas (validate 221/221). business-rules:promote: sin cambios (la propuesta no deroga, extiende ni crea reglas; las 25 BR-PROD-* salen con su BC y siguen activas en Globex).
 
-Documentación técnica (2026-11-22): actualizada con catalyst-docs-from-spec (modo A) — avvale/aurora-catalyst-docs#12 (installable-packages, install-and-upgrade-packages, package-manifest; en+es). Pendiente fuera de la PR: reference/cli-commands/add mostrará --from tras la próxima release del CLI y pnpm sync.
+Documentación técnica (2026-11-22): actualizada con catalyst-docs-from-spec (modo A) — aurorajs-ai/catalyst-docs#12 (installable-packages, install-and-upgrade-packages, package-manifest; en+es). Pendiente fuera de la PR: reference/cli-commands/add mostrará --from tras la próxima release del CLI y pnpm sync.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

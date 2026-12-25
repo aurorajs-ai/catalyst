@@ -73,7 +73,7 @@ Cambio en el generador (packages/cli, revisión humana): getDefaultValue entreco
 
 Revisión: dos jueces judgment-day y /code-review medium; dos hallazgos verificados y corregidos (default numérico en el formulario, clave i18n Contacts sobrante), re-juicio limpio.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/343
+PR: https://github.com/aurorajs-ai/catalyst/pull/343
 
 ## Registro de ejecución
 

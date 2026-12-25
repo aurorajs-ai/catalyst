@@ -85,7 +85,7 @@ Proceso: cambiado el modo de desarrollo a Framework (el bug vive en el generador
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-14 21:47
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/205
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/205
 ---
 
 created: 2026-09-14 21:56

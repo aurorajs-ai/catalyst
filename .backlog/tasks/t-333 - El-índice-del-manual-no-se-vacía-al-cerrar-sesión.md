@@ -14,7 +14,7 @@ labels:
 milestone: m-30
 dependencies: []
 references:
-  - https://github.com/avvale/aurora-catalyst/pull/567
+  - https://github.com/aurorajs-ai/catalyst/pull/567
 priority: low
 type: bug
 ordinal: 2000
@@ -74,7 +74,7 @@ created: 2026-10-29T11:09:00Z
 
 ---
 
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/568
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/568
 
 ---
 

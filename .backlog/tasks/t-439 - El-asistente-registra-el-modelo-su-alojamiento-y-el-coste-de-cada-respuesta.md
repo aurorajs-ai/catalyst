@@ -73,14 +73,14 @@ Evidencia de los criterios (commit c87b27191, rama task/T-439):
 - #2: columnas y campos de detalle Modelo, Alojamiento y Coste estimado (assistant-conversation.columns.ts, formulario, data-access graphql, i18n en/es). Solo comprobado con el build; no abierto en el navegador.
 - #3: procesos con /processes:check — sin cambios; reglas con /business-rules:check — sin cambios (ninguna regla activa cubre modelo, alojamiento ni coste; BR-TOOLS-ASSISTANT-USAGE-001 sigue cumpliéndose).
 - #4: actualizado tools.assistant-conversation (en, es): tres columnas nuevas y cómo comparar modelos; manual:compile OK.
-- #5: actualizada https://github.com/avvale/aurora-catalyst-docs/pull/16 (concepto guided-actions «Access and cost» y guía de voz, perfil local).
+- #5: actualizada https://github.com/aurorajs-ai/catalyst-docs/pull/16 (concepto guided-actions «Access and cost» y guía de voz, perfil local).
 - #6: el alojamiento sale solo de la tabla (tools-assistant-model-cost.function.ts); ningún adaptador lo fija.
 - #7: coste = tokens × precio / 1e6; modelo ausente o entrada mal formada da alojamiento y coste NULL, nunca 0 (14 tests de la función + tests del handler).
 - #8: una sola clave OBJECT tools.assistant.models sembrada en tools.seed.ts con TOOLS_KEY_VALUE_SEEDER: claude-haiku-5-5 HOSTED 0.10/0.50 y qwen/qwen3.8-27b, google/gemma-4-e4b, qwen/qwen3.6-35b-a3b, google/gemma-4-26b-a4b-qat SELF_HOSTED a 0. Sin módulo ni YAML nuevos.
 Verificación: tests de tools 979/979; backend completo 8584 pass, 2 skipped; back build, br:validate, test:manual, test:contracts, test:esm-specifiers, test:boundary, test:packager (502), test:processes, test:catalog, cli:build, cli:test y db:check OK; hr:lint-barrels sin violaciones en los ficheros del cambio.
 judgment-day: dos jueces (hay migración). Ronda 1: 1 WARNING verificado (la tabla se leía después de cobrar y un JSON roto perdía la respuesta), corregido leyéndola antes de llamar al modelo, sin try/catch; 1 WARNING refutado midiendo la base (Anthropic devuelve claude-haiku-5-5 sin fecha, 18 lecturas reales). Re-juicio: APPROVED. /code-review medium: 6 hallazgos, 0 aplicados (1 refutado por la misma medición, 5 sin incidente).
 
-PR: https://github.com/avvale/aurora-catalyst/pull/768 (docs: https://github.com/avvale/aurora-catalyst-docs/pull/16).
+PR: https://github.com/aurorajs-ai/catalyst/pull/768 (docs: https://github.com/aurorajs-ai/catalyst-docs/pull/16).
 
 ## Registro de ejecución
 

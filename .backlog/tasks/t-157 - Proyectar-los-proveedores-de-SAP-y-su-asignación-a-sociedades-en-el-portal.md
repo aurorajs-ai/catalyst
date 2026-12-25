@@ -99,7 +99,7 @@ Corrección del juicio (005fde1d5): una XXDEFAULT nueva que no se puede proyecta
 En INFO, sin incidente: el update de un proveedor sin cambios emite `updated` igualmente (solo en la ventana de solape o en una recarga completa) y la carrera teórica entre el camino de eventos y el sondeo.
 Puertas: 89 ficheros y 1.133 tests (business-partner-portal + sap-integration); Prettier limpio en el diff (graphql.ts ya venía sin formato de main); barrels sin avisos en la rama; espejo sincronizado; test:packager 304/304; cli:test 3.614 en verde.
 
-PR #430 abierto contra main (https://github.com/avvale/aurora-catalyst/pull/430). Tras el rebase sobre main, la retirada de partner es el commit e924e7fea (antes caa8d4c6c).
+PR #430 abierto contra main (https://github.com/aurorajs-ai/catalyst/pull/430). Tras el rebase sobre main, la retirada de partner es el commit e924e7fea (antes caa8d4c6c).
 
 ## Registro de ejecución
 

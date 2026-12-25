@@ -78,7 +78,7 @@ Files to touch:
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-PR https://github.com/avvale/aurora-catalyst/pull/134, fusionada el 2026-09-10 13:24 UTC, merge commit `32005c06dfcaa7e03a29a1b55184873ee8d1c1c8`.
+PR https://github.com/aurorajs-ai/catalyst/pull/134, fusionada el 2026-09-10 13:24 UTC, merge commit `32005c06dfcaa7e03a29a1b55184873ee8d1c1c8`.
 
 ## Qué entrega
 

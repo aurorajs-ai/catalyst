@@ -150,7 +150,7 @@ Evidencia de los criterios (2026-10-24). Rutas de backend relativas a backend/sr
 - #16: blueprint/acme/CONTEXT.md, PRD del portal, blueprint/business-partner-portal/CONTEXT.md y business-rules/purchase-invoice-header.md (18 reglas derogadas con sucesora, nuevas -038 a -058; pnpm br:validate exit 0).
 - #17 queda abierto: se hace tras el merge. Método medido en la copia _e2e: borrar la máquina de la factura para que el arranque la cree desde la configuración inicial; después, roles de las cuatro transiciones manuales de Reprocesar y permiso purchaseInvoiceHeader.reprocess.
 
-DoD (2026-10-24): Prettier sin avisos en los ficheros escritos a mano (los snapshot.json de drizzle y src/@api/graphql.ts son generados y tampoco pasan en main); hr:lint-barrels sin violaciones bloqueantes, los 5 avisos nuevos son HR-BARRELS-005 informativos en el módulo generado. PR: https://github.com/avvale/aurora-catalyst/pull/527
+DoD (2026-10-24): Prettier sin avisos en los ficheros escritos a mano (los snapshot.json de drizzle y src/@api/graphql.ts son generados y tampoco pasan en main); hr:lint-barrels sin violaciones bloqueantes, los 5 avisos nuevos son HR-BARRELS-005 informativos en el módulo generado. PR: https://github.com/aurorajs-ai/catalyst/pull/527
 
 ## Registro de ejecución
 

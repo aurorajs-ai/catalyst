@@ -78,7 +78,7 @@ Files to touch:
 #5 la línea no tiene flag de suplido; el suplido es un impuesto de categoría PASS_THROUGH (CONTEXT.md: fuera de la base imponible, suma al total). Sin lógica de totales (T-148).
 Verificación: juez ciego conformidad 5/5, dos hallazgos corregidos; /code-review medium sin hallazgos; tests de @config/drizzle y business-partner-portal: 1 fallo heredado de main (agregados enmascarados, satélites fixture de T-163); ng build OK; test:packager 264/264.
 
-PR #358: https://github.com/avvale/aurora-catalyst/pull/358. DoD #1 sin marcar: el comando de test declarado no encuentra ficheros (los módulos generados no tienen specs); las suites relacionadas pasan salvo el fallo heredado de main.
+PR #358: https://github.com/aurorajs-ai/catalyst/pull/358. DoD #1 sin marcar: el comando de test declarado no encuentra ficheros (los módulos generados no tienen specs); las suites relacionadas pasan salvo el fallo heredado de main.
 
 ## Registro de ejecución
 

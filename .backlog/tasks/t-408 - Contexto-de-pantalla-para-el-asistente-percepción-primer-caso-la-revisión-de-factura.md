@@ -113,7 +113,7 @@ Evidencia de los criterios #1-#8 (SPEC CONFORMITY 10.1 + judgment-day aprobado):
 - #7 constructores de purchase-invoice-review-context.derive.ts leen invoice().state/issues, flowActionsOf, view(), reviewWarningText, breakdownTaxText, lineTaxText y REVIEW_ACTION_LABEL_KEYS, compartidos con la pantalla.
 - #8 rows: recuento + solo filas con avisos, etiquetas traducidas en el frontend; prueba manual (2026/000004).
 
-PR abierta: #727 (avvale/aurora-catalyst), con la ronda de judgment-day en aff00b1dc.
+PR abierta: #727 (aurorajs-ai/catalyst), con la ronda de judgment-day en aff00b1dc.
 
 Cierre del change (2026-11-16): PR #727 fusionada. Archivado como 2026-11-16-add-assistant-screen-context, con specs sincronizadas (+11 requisitos, ~4 modificados; specs nuevas screen-context y tools-assistant-screen-context). /business-rules:promote: 10 mantiene sin cambios; regla nueva BR-TOOLS-ASSISTANT-USAGE-006 (active, blocking) con cuerpo completo; br:validate 0 errores. Commit a29110c7f.
 

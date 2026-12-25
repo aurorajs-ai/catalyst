@@ -14,7 +14,7 @@ labels:
 milestone: m-30
 dependencies: []
 references:
-  - https://github.com/avvale/aurora-catalyst/pull/580
+  - https://github.com/aurorajs-ai/catalyst/pull/580
 documentation:
   - openspec/changes/add-in-app-user-manual/proposal.md
   - openspec/changes/add-in-app-user-manual/design.md
@@ -77,7 +77,7 @@ Evidencia de los criterios (rama task/T-340, commits 0bf3a6d05, 8a00801a8, 353ad
 Pruebas: pnpm test:manual 42/42. Revisión de seguridad sin hallazgos; judgment-day APPROVED (1 hallazgo verificado y arreglado: base temporal huérfana); /code-review high: Redis compartido arreglado, rebuild de backend/dist documentado como requisito.
 Pendiente sin código (sin incidente): vídeos de otros idiomas — el frontend ignora el locale del navegador y el MP4 no lleva idioma en la ruta; se resuelve con el primer manual en otro idioma.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/582
+PR: https://github.com/aurorajs-ai/catalyst/pull/582
 
 ## Registro de ejecución
 

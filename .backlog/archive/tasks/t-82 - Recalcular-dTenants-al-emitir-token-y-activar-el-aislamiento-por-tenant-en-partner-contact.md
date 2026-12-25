@@ -228,7 +228,7 @@ Verificacion adicional que el comando declarado no cubre: `tsc --noEmit` sale 0,
 author: orquestador
 created: 2026-09-15 23:16
 ---
-PR #223 abierta contra main: https://github.com/avvale/aurora-catalyst/pull/223
+PR #223 abierta contra main: https://github.com/aurorajs-ai/catalyst/pull/223
 
 La tarea se queda en In Progress a proposito. El reconciliador la mueve a Done cuando la PR se mergee; marcarla a mano aqui provocaria el mismo conflicto de rama fantasma que ya documenta el tablero.
 

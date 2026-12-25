@@ -15,8 +15,8 @@ dependencies: []
 references:
   - openspec/changes/generate-cross-bc-drizzle-relations
   - .backlog/archive/docs/T-4/PRD-RELACIONES-CRUZADAS.md
-  - 'https://github.com/avvale/aurora-catalyst/pull/175'
-  - 'https://github.com/avvale/aurora-catalyst/pull/177'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/175'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/177'
 priority: medium
 type: enhancement
 ordinal: 59500
@@ -111,7 +111,7 @@ Re-contrato 2026-09-13 (autorización delegada del supervisor, no consentimiento
 
 Vuelve a In Progress tras enmendar solo `Files to touch` (ver descripcion). Base local: task/T-21 en 10ecee3f0 (verificado: 0c3296b86 es ancestro; el unico commit nuevo anade 4 documentos del tablero, sin codigo). Rama task/T-22 en worktree propio; sin push ni PR hasta coordinar la base final tras T-21.
 
-2026-09-13 — Cambio implementado, revisado y publicado. PR #175 → `main`: https://github.com/avvale/aurora-catalyst/pull/175 (cabeza `e50400d1ad39f7a0660a30428475dc14d138b704`, base `main` `79dcda00a`, 32 ficheros, +1473/−31).
+2026-09-13 — Cambio implementado, revisado y publicado. PR #175 → `main`: https://github.com/aurorajs-ai/catalyst/pull/175 (cabeza `e50400d1ad39f7a0660a30428475dc14d138b704`, base `main` `79dcda00a`, 32 ficheros, +1473/−31).
 
 **Rescate.** La sesión anterior dejó las secciones 1 y 2 de `tasks.md` implementadas pero SIN commitear en el worktree (la función, su spec y los cuatro handlers). Se commitearon primero (`d2151589c`) y después se integró `main`; sin eso, el trabajo moría con el worktree.
 
@@ -135,7 +135,7 @@ La tarea sigue `In Progress`: el merge de la PR es del humano.
 
 2026-09-13 — Cierre del ciclo SDD. PR #175 fusionada (commit `8e794d640`); el reconciliador puso la tarea en `Done` y el worktree se retiró a mano (el barrido no lo toca).
 
-`/opsx:archive` ejecutado en un worktree propio sobre `docs/archive-close-hub-accounts-query-oracle` — PR **#177**: https://github.com/avvale/aurora-catalyst/pull/177 (6 ficheros, +45, `MERGEABLE/CLEAN`). Sincroniza el requisito y sus 8 escenarios al spec principal `openspec/specs/hub-app-registry/spec.md` (7 → 8 requisitos), colocado junto a «Query registered applications», y mueve el cambio a `openspec/changes/archive/2026-09-13-close-hub-accounts-query-oracle/`.
+`/opsx:archive` ejecutado en un worktree propio sobre `docs/archive-close-hub-accounts-query-oracle` — PR **#177**: https://github.com/aurorajs-ai/catalyst/pull/177 (6 ficheros, +45, `MERGEABLE/CLEAN`). Sincroniza el requisito y sus 8 escenarios al spec principal `openspec/specs/hub-app-registry/spec.md` (7 → 8 requisitos), colocado junto a «Query registered applications», y mueve el cambio a `openspec/changes/archive/2026-09-13-close-hub-accounts-query-oracle/`.
 
 Verificado antes de archivar: artefactos los cuatro `done`, `isComplete: true`; 11/11 tareas; los 8 escenarios del delta presentes literalmente en el spec principal; `openspec validate change/close-hub-accounts-query-oracle` ✓.
 

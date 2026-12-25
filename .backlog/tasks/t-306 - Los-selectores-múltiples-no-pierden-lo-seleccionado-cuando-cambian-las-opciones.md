@@ -92,7 +92,7 @@ DoD: 317 tests de componentes, helper e IAM account; 728 con los consumidores; p
 
 created: 2026-10-22 09:02
 ---
-PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/514 (rama task/T-306, commit e85657936).
+PR abierta a main: https://github.com/aurorajs-ai/catalyst/pull/514 (rama task/T-306, commit e85657936).
 ---
 
 created: 2026-10-22 10:54

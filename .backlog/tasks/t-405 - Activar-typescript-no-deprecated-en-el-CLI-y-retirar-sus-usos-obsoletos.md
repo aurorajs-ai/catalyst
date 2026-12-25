@@ -66,7 +66,7 @@ Files to touch:
 - AC 6: sin cambios. No existe blueprint/cli/ ni reglas BR-CLI en el índice.
 - DoD 2: barrels lint sin hallazgos en packages/cli; el CLI no instala Prettier (mismo criterio que T-403).
 - Revisión: /security-review sin hallazgos. Juez ciego + /code-review medium: 1 hallazgo verificado (JWT a mano perdía private_key_id, project_id, quota_project_id y universe_domain), corregido con JWT.fromJSON y un test que falló primero. Segunda ronda aprobada; queda como INFO que fromJSON solo comprueba que client_email y private_key existan, no que sean texto.
-- PR: https://github.com/avvale/aurora-catalyst/pull/718
+- PR: https://github.com/aurorajs-ai/catalyst/pull/718
 
 ## Registro de ejecución
 

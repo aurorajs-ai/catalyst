@@ -76,7 +76,7 @@ Files to touch:
 
 Gates: spec conformity (fresh), /security-review sin hallazgos, judgment-day dos jueces APPROVED tras 1 ronda de fix, /code-review high (2 hallazgos corregidos). hr:lint-barrels: 37 violaciones, las mismas que en main.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/679 (rama task/T-378, commit da64a7f52).
+PR: https://github.com/aurorajs-ai/catalyst/pull/679 (rama task/T-378, commit da64a7f52).
 
 ## Registro de ejecución
 

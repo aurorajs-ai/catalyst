@@ -80,7 +80,7 @@ Evidencia (2026-09-13, rama task/T-19, base a5f144971):
 - Fuera de alcance, sin arreglar ni ocultar: la variante que revisa shared/ y @api/** da 20 hallazgos (16 DTO generados en @api/**/dto + 4 manuales).
 - pnpm test:catalog 112/112; hr:validate exit 0; audit exit 2 igual que la base (sin avisos nuevos; HR-BRIDGES-001 sale de zombis); inject-prompt-context.test.ts 33/33; Prettier OK en backend/eslint.config.mjs; hr:lint-barrels no aplica (diff sin .ts gobernados); espejo: 5 rutas idénticas salvo generatedAt, monorepo-mirror-artifacts.test.mjs 25/25.
 
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/172 (commit 7cd99eb74). La tarea sigue In Progress hasta el merge; el merge y la limpieza del worktree quedan pendientes de confirmación humana.
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/172 (commit 7cd99eb74). La tarea sigue In Progress hasta el merge; el merge y la limpieza del worktree quedan pendientes de confirmación humana.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

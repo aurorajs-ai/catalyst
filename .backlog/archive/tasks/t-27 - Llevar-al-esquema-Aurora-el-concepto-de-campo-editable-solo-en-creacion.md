@@ -15,7 +15,7 @@ labels:
 milestone: m-2
 dependencies: []
 references:
-  - 'https://github.com/avvale/aurora-catalyst/pull/191'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/191'
 priority: low
 type: enhancement
 ordinal: 68500
@@ -182,7 +182,7 @@ Ruido de búsqueda que justifica el rename: 705 declaraciones del modificador `r
 
 **Version publicada:** `@aurorajs.dev/core-back@2.4.0` ya se publico desde main (commit `1ff0c7be5`) sin esta funcionalidad, y npm no permite republicar. La funcionalidad sale como `core-back@2.5.0`; publicarla es un paso de release del usuario.
 
-PR abierta: avvale/aurora-catalyst#191 (rama task/T-27). La tarea queda en In Progress hasta el merge: el barrido de PRs mergeadas del reconciliador la cierra por el nombre de la rama. No marcar Done a mano.
+PR abierta: aurorajs-ai/catalyst#191 (rama task/T-27). La tarea queda en In Progress hasta el merge: el barrido de PRs mergeadas del reconciliador la cierra por el nombre de la rama. No marcar Done a mano.
 
 ## Registro de ejecución
 

@@ -98,7 +98,7 @@ Notas de método:
   posteriores, filtradas por `mergedAt` posterior a la PR propia y por coincidencia literal del id
   (con límite de palabra) en título o cuerpo — la búsqueda de GitHub no es de subcadena exacta y
   produce falsos positivos (medido: "T-55" devolvió el PR #181, que no menciona "T-55" en ningún
-  lugar del cuerpo). Repo: `avvale/aurora-catalyst`.
+  lugar del cuerpo). Repo: `aurorajs-ai/catalyst`.
 - Un PR posterior cuenta como arreglo solo cuando corrige algo que la propia tarea entregó (un
   defecto en su código, un workaround que retira, un test tautológico que sustituye) — nunca cuando
   solo la usa de referencia, precedente o medición para un cambio de infraestructura no relacionado.

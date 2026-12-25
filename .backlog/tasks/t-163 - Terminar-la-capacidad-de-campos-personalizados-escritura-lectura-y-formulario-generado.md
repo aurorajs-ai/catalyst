@@ -100,7 +100,7 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 
 created: 2026-09-22 21:13
 ---
-PR abierto a main: https://github.com/avvale/aurora-catalyst/pull/280 (rama task/T-163). El estado Blocked lo puso el vigilante de In Progress huerfanos mientras la sesion interactiva seguia viva; se devuelve a In Progress hasta el merge.
+PR abierto a main: https://github.com/aurorajs-ai/catalyst/pull/280 (rama task/T-163). El estado Blocked lo puso el vigilante de In Progress huerfanos mientras la sesion interactiva seguia viva; se devuelve a In Progress hasta el merge.
 ---
 
 created: 2026-09-23 07:08

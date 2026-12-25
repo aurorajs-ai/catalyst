@@ -38,6 +38,6 @@
 
 ## 8. Cierre
 
-- [x] 8.0 Commits por unidad (schema+regen+migración / UI frontend / guard backend / openspec) + PR a main: https://github.com/avvale/aurora-catalyst/pull/12
+- [x] 8.0 Commits por unidad (schema+regen+migración / UI frontend / guard backend / openspec) + PR a main: https://github.com/aurorajs-ai/catalyst/pull/12
 - [x] 8.1 (post-merge) `/opsx:archive` del change. — PR #12 MERGED a `main` (2026-07-10 17:12 UTC); archive ejecutado.
 - [ ] 8.2 (post-archive) `/business-rules:promote` para cristalizar la nueva regla 1:1 documento↔factura (`business-partner-portal/supplier-document`).

@@ -17,9 +17,9 @@ milestone: m-34
 dependencies: []
 references:
   - T-433.2
-  - https://github.com/avvale/aurora-catalyst/pull/769
-  - https://github.com/avvale/aurora-catalyst/pull/770
-  - https://github.com/avvale/aurora-catalyst-docs/pull/17
+  - https://github.com/aurorajs-ai/catalyst/pull/769
+  - https://github.com/aurorajs-ai/catalyst/pull/770
+  - https://github.com/aurorajs-ai/catalyst-docs/pull/17
 priority: medium
 type: feature
 ordinal: 315001

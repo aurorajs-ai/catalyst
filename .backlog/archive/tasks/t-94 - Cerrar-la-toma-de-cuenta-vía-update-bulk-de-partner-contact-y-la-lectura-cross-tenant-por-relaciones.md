@@ -171,7 +171,7 @@ Estado final medido: backend compila; unitarias 2577 de 2577; aceptación de bus
 
 PENDIENTE TRAS EL MERGE: archivar el cambio de OpenSpec y ejecutar business-rules promote; la acción extiende de BR-BPP-005 exige añadir a mano a la fila 9 las cuatro propiedades y la clave provisioningOwnedPropertyBulkNotAllowed.
 
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/239, rama task/T-94. El espejo del packager se regeneró antes del push y no produjo cambios.
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/239, rama task/T-94. El espejo del packager se regeneró antes del push y no produjo cambios.
 
 ## Registro de ejecución
 

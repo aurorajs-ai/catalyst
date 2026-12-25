@@ -59,7 +59,7 @@ Evidencia de los criterios (commit ef1ddf410):
 - #3: openHelp(chapterId) no cambia de comportamiento; los botones de key-value-list, key-value-detail y account-list siguen igual. Tests: manual-help.service.spec.ts y manual-help-panel.component.spec.ts.
 Tests acotados: 13 ficheros, 113 tests en verde. judgment-day: 3 rondas, APPROVED.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/579
+PR: https://github.com/aurorajs-ai/catalyst/pull/579
 
 ## Registro de ejecución
 

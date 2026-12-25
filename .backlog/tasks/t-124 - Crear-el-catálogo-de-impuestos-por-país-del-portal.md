@@ -80,7 +80,7 @@ Files to touch:
 Test command cambiado a aurora-drizzle-schema (42/42): el anterior, business-partner-portal/tax, no encuentra ningún spec porque los módulos son código generado sin lógica propia.
 Revisión: judgment-day con dos jueces en dos rondas (hallazgos verificados y corregidos, re-juicio aprobado) y /code-review medium sin errores de corrección. Espejo del packager regenerado; pnpm test:packager 264/264.
 
-PR abierto: https://github.com/avvale/aurora-catalyst/pull/339
+PR abierto: https://github.com/aurorajs-ai/catalyst/pull/339
 
 2026-09-28, decisión posterior del propietario: la deducibilidad del IVA no se modela en el portal, ni en el desglose (T-127) ni en la cabecera (T-125). La factura del proveedor no la indica; la decide la contabilidad en SAP. Anula la nota anterior que la llevaba al desglose.
 
@@ -95,7 +95,7 @@ PR abierto: https://github.com/avvale/aurora-catalyst/pull/339
 Verificación: arranque desde el worktree (migración y seed sin errores, 25 permisos fiscal.* sin duplicados), panel revisado por el propietario, tsc backend filtrado y frontend sin errores, conformidad con la spec, /security-review sin hallazgos, judgment-day con dos jueces APPROVED, pnpm test:packager 264/264.
 Hallazgo durante la prueba: el tipo decimal es asimétrico entre lectura y escritura en todo el framework, registrado como T-212.
 
-PR abierto: https://github.com/avvale/aurora-catalyst/pull/340 (sustituye al #339, cerrado).
+PR abierto: https://github.com/aurorajs-ai/catalyst/pull/340 (sustituye al #339, cerrado).
 
 ## Registro de ejecución
 

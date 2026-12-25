@@ -82,7 +82,7 @@ Fuente: binario de Claude Code 2.1.303 (`~/.local/share/claude/versions/2.1.303`
 - `diff` de los dos ficheros contra la plantilla del CLI: iguales.
 - Prettier `--check` sobre los 4 ficheros: exit 0. `pnpm hr:lint-barrels`: exit 2 por avisos previos en `backend/`; 0 avisos en el diff.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/483 (rama `task/T-294`, commit 279469608).
+PR: https://github.com/aurorajs-ai/catalyst/pull/483 (rama `task/T-294`, commit 279469608).
 
 ## Registro de ejecución
 

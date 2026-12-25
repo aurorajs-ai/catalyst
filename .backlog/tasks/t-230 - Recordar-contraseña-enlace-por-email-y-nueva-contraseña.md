@@ -60,7 +60,7 @@ Evidencia de los criterios (rama task/T-230, change archivado 2026-10-04-add-iam
 - CA5: pantallas /auth/forgot-password y /auth/reset-password/:token, enlazadas desde el login. 57 tests de front en verde, build OK.
 Puertas: conformidad con la spec OK, /security-review sin hallazgos, judgment-day APPROVED.
 
-PR: https://github.com/avvale/aurora-catalyst/pull/394
+PR: https://github.com/aurorajs-ai/catalyst/pull/394
 
 ## Registro de ejecución
 

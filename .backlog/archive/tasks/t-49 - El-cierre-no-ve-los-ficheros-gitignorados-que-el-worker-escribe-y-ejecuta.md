@@ -85,7 +85,7 @@ collectChangedFiles (close.ts:343-402) ahora añade un tercer git status --ignor
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-10 20:50
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/138
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/138
 ---
 
 created: 2026-09-10 20:58

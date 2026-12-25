@@ -15,7 +15,7 @@ milestone: m-21
 dependencies:
   - T-428
 references:
-  - https://github.com/avvale/aurora-catalyst/pull/749
+  - https://github.com/aurorajs-ai/catalyst/pull/749
 priority: medium
 type: enhancement
 ordinal: 301001

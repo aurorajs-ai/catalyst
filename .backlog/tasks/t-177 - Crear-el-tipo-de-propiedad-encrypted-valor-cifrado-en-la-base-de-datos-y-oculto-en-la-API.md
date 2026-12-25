@@ -77,7 +77,7 @@ Files to touch:
 - #7: .claude/skills/catalyst-schema/types-reference.md y SKILL.md, backend/.claude/skills/catalyst-field-schema/ (referencia y recuento de handlers), REGISTRY.md regenerado, espejo del andamiaje regenerado (pnpm test:packager 257/257).
 - #8: /security-review en contexto fresco: sin hallazgos. judgment-day con dos jueces: APROBADO tras una ronda (BLOCKER de compilación TS4111, aviso del asterisco en edición y el payload duplicado, arreglados). /code-review high: sin hallazgos.
 
-Criterio 6: queda sin marcar por decisión del propietario (2026-09-21). La gramática ya admite encrypted (avvale/aurora-json-schema#5, en main); la publicación en SchemaStore pasa a T-178. PR a main: https://github.com/avvale/aurora-catalyst/pull/273
+Criterio 6: queda sin marcar por decisión del propietario (2026-09-21). La gramática ya admite encrypted (avvale/aurora-json-schema#5, en main); la publicación en SchemaStore pasa a T-178. PR a main: https://github.com/aurorajs-ai/catalyst/pull/273
 
 ## Registro de ejecución
 

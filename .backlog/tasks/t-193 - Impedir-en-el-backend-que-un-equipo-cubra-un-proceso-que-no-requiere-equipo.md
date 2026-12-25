@@ -14,8 +14,8 @@ labels:
 milestone: m-24
 dependencies: []
 references:
-  - 'https://github.com/avvale/aurora-catalyst/pull/314'
-  - 'https://github.com/avvale/aurora-catalyst/pull/338'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/314'
+  - 'https://github.com/aurorajs-ai/catalyst/pull/338'
 documentation:
   - PRD de planificación de producción
 priority: low

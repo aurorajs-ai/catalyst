@@ -101,7 +101,7 @@ Respuesta al bloqueo: el worker no murió. Su test en rojo pone en el PATH un gi
 
 created: 2026-09-15 21:17
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/219
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/219
 ---
 
 created: 2026-09-15 21:44

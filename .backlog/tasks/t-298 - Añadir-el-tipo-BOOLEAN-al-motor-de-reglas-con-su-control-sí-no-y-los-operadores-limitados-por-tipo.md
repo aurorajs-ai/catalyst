@@ -93,7 +93,7 @@ Alcance restaurado el 2026-10-20: T-277 ya está en main (PR #486), así que la 
 
 created: 2026-10-20 12:52
 ---
-PR #492 abierta contra main (https://github.com/avvale/aurora-catalyst/pull/492). Cambio OpenSpec archivado en openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type; reglas promovidas (024, 025, 026 y BPP-034).
+PR #492 abierta contra main (https://github.com/aurorajs-ai/catalyst/pull/492). Cambio OpenSpec archivado en openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type; reglas promovidas (024, 025, 026 y BPP-034).
 ---
 
 created: 2026-10-20 13:21

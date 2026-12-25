@@ -92,7 +92,7 @@ AC1: dispatch.ts:1075-1082 — evaluateMechanicalCheckResult marca outcome.advis
 <!-- COMMENTS:BEGIN -->
 created: 2026-09-10 22:00
 ---
-PR abierta: https://github.com/avvale/aurora-catalyst/pull/142
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/142
 ---
 
 created: 2026-09-10 22:10
