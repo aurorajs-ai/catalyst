@@ -233,7 +233,7 @@ is the one hand-decorated exception, above):
 | ------------------------ | -------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `reporting`              | `report`             | `tenantId`, nullable                   | Yes — `backend/src/@app/reporting/report/infrastructure/drizzle/reporting-drizzle-report.schema.ts:34` (`uuid('tenant_id')`, nullable) |
 | `business-partner-portal` | `business-partner`   | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.schema.ts:20` (`uuid('tenant_id').notNull()`) |
-| `business-partner-portal` | `supplier-document`  | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema.ts:26` (`uuid('tenant_id').notNull()`) |
+| `business-partner-portal` | `supplier-document`  | `tenantId`, nullable                   | Yes — `backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema.ts:27` (`uuid('tenant_id')`, nullable) |
 | `business-partner-portal` | `partner-address`    | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/partner-address/infrastructure/drizzle/business-partner-portal-drizzle-partner-address.schema.ts:24` (`uuid('tenant_id').notNull()`) |
 
 Except for `supplier-document`'s four hand-placed reads, a schema in this second table is not
