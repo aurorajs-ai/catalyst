@@ -3,11 +3,11 @@ id: T-532
 title: >-
   Retirar las cinco APIs de tenant de partner-address y dejar en verde el lint
   del backend
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-26T17:44:08Z'
-updated_date: '2026-12-26T17:56:11Z'
+updated_date: '2026-12-26T18:40:53Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -89,3 +89,15 @@ Evidencia de los criterios:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #36
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-26T18:40:53Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
