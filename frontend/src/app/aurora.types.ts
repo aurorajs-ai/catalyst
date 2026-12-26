@@ -5670,7 +5670,6 @@ export type Mutation = {
   businessPartnerPortalCreateLegalEntityContact?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalCreateLegalEntityExtractionField?: Maybe<BusinessPartnerPortalLegalEntityExtractionField>;
   businessPartnerPortalCreatePartnerAddress?: Maybe<BusinessPartnerPortalPartnerAddress>;
-  businessPartnerPortalCreatePartnerAddressTenant: Scalars['Boolean']['output'];
   businessPartnerPortalCreatePartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalCreatePartnerExtractionField?: Maybe<BusinessPartnerPortalPartnerExtractionField>;
   businessPartnerPortalCreatePartnerPaymentMethod?: Maybe<BusinessPartnerPortalPartnerPaymentMethod>;
@@ -5682,7 +5681,6 @@ export type Mutation = {
   businessPartnerPortalDeleteBusinessPartnersLegalEntities: Array<
     Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>
   >;
-  businessPartnerPortalDeleteByIdPartnerAddressTenant: Scalars['Boolean']['output'];
   businessPartnerPortalDeleteExtractionTemplateFieldById?: Maybe<BusinessPartnerPortalExtractionTemplateField>;
   businessPartnerPortalDeleteLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalDeleteLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
@@ -5708,7 +5706,6 @@ export type Mutation = {
   businessPartnerPortalUpdateBusinessPartnersLegalEntities: Array<
     Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>
   >;
-  businessPartnerPortalUpdateByIdPartnerAddressTenant: Scalars['Boolean']['output'];
   businessPartnerPortalUpdateExtractionFieldById?: Maybe<BusinessPartnerPortalExtractionField>;
   businessPartnerPortalUpdateExtractionTemplateFieldById?: Maybe<BusinessPartnerPortalExtractionTemplateField>;
   businessPartnerPortalUpdateExtractionTemplateFields: Array<
@@ -6165,11 +6162,6 @@ export type MutationBusinessPartnerPortalCreatePartnerAddressArgs = {
   payload: BusinessPartnerPortalCreatePartnerAddressInput;
 };
 
-export type MutationBusinessPartnerPortalCreatePartnerAddressTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput;
-};
-
 export type MutationBusinessPartnerPortalCreatePartnerContactArgs = {
   payload: BusinessPartnerPortalCreatePartnerContactInput;
 };
@@ -6208,11 +6200,6 @@ export type MutationBusinessPartnerPortalDeleteBusinessPartnerLegalEntityByIdArg
 export type MutationBusinessPartnerPortalDeleteBusinessPartnersLegalEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationBusinessPartnerPortalDeleteByIdPartnerAddressTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput;
 };
 
 export type MutationBusinessPartnerPortalDeleteExtractionTemplateFieldByIdArgs = {
@@ -6324,11 +6311,6 @@ export type MutationBusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesArgs
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesInput;
   query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationBusinessPartnerPortalUpdateByIdPartnerAddressTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput;
 };
 
 export type MutationBusinessPartnerPortalUpdateExtractionFieldByIdArgs = {
@@ -8415,9 +8397,6 @@ export type Query = {
   businessPartnerPortalFindBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalFindBusinessPartnerLegalEntity?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
   businessPartnerPortalFindBusinessPartnerLegalEntityById?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
-  businessPartnerPortalFindByIdPartnerAddressTenant: Array<
-    Maybe<BusinessPartnerPortalPartnerAddress>
-  >;
   businessPartnerPortalFindByIdSupplierDocumentTenant?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalFindExtractionField?: Maybe<BusinessPartnerPortalExtractionField>;
   businessPartnerPortalFindExtractionFieldById?: Maybe<BusinessPartnerPortalExtractionField>;
@@ -8499,9 +8478,6 @@ export type Query = {
   businessPartnerPortalPaginateLegalEntities: Pagination;
   businessPartnerPortalPaginateLegalEntityContacts: Pagination;
   businessPartnerPortalPaginateLegalEntityExtractionFields: Pagination;
-  businessPartnerPortalPaginatePartnerAddressTenant: Array<
-    Maybe<BusinessPartnerPortalPartnerAddress>
-  >;
   businessPartnerPortalPaginatePartnerAddresses: Pagination;
   businessPartnerPortalPaginatePartnerContacts: Pagination;
   businessPartnerPortalPaginatePartnerExtractionFields: Pagination;
@@ -9248,11 +9224,6 @@ export type QueryBusinessPartnerPortalFindBusinessPartnerLegalEntityByIdArgs = {
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryBusinessPartnerPortalFindByIdPartnerAddressTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryBusinessPartnerPortalFindByIdSupplierDocumentTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -9539,11 +9510,6 @@ export type QueryBusinessPartnerPortalPaginateLegalEntityContactsArgs = {
 };
 
 export type QueryBusinessPartnerPortalPaginateLegalEntityExtractionFieldsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryBusinessPartnerPortalPaginatePartnerAddressTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };

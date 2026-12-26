@@ -5335,18 +5335,6 @@ export interface IQuery {
     query?: Nullable<QueryStatementInput>,
     constraint?: Nullable<QueryStatementInput>,
   ): Pagination | Promise<Pagination>;
-  businessPartnerPortalPaginatePartnerAddressTenant(
-    query?: Nullable<QueryStatementInput>,
-    constraint?: Nullable<QueryStatementInput>,
-  ):
-    | Nullable<BusinessPartnerPortalPartnerAddress>[]
-    | Promise<Nullable<BusinessPartnerPortalPartnerAddress>[]>;
-  businessPartnerPortalFindByIdPartnerAddressTenant(
-    query?: Nullable<QueryStatementInput>,
-    constraint?: Nullable<QueryStatementInput>,
-  ):
-    | Nullable<BusinessPartnerPortalPartnerAddress>[]
-    | Promise<Nullable<BusinessPartnerPortalPartnerAddress>[]>;
   businessPartnerPortalFindPartnerContact(
     query?: Nullable<QueryStatementInput>,
     constraint?: Nullable<QueryStatementInput>,
@@ -7001,18 +6989,6 @@ export interface IMutation {
   ):
     | Nullable<BusinessPartnerPortalPartnerAddress>
     | Promise<Nullable<BusinessPartnerPortalPartnerAddress>>;
-  businessPartnerPortalCreatePartnerAddressTenant(
-    payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput,
-    constraint?: Nullable<QueryStatementInput>,
-  ): boolean | Promise<boolean>;
-  businessPartnerPortalUpdateByIdPartnerAddressTenant(
-    payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput,
-    constraint?: Nullable<QueryStatementInput>,
-  ): boolean | Promise<boolean>;
-  businessPartnerPortalDeleteByIdPartnerAddressTenant(
-    payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput,
-    constraint?: Nullable<QueryStatementInput>,
-  ): boolean | Promise<boolean>;
   businessPartnerPortalCreatePartnerContact(
     payload: BusinessPartnerPortalCreatePartnerContactInput,
   ):
