@@ -16,14 +16,14 @@ TDD is active. Runner: `pnpm --filter aurora-back test src/@bridges/auditing/ sr
 - [x] 2.2 Edit in place BR-AUDITING-DATA-CHANGE-004, BR-AUDITING-DATA-CHANGE-005 and BR-AUDITING-HTTP-COMMUNICATION-005 (names, keywords, parser paths and line numbers, `last_updated`), then run `pnpm br:generate`. Verify `pnpm br:check` passes [AC#2, AC#5]
 - [x] 2.3 Replace the old names in `blueprint/auditing/CONTEXT.md` and in the `catalyst-tools` skill, and regenerate `.claude/skills/REGISTRY.md` with `catalyst-update-skill-registry`. Verify `git grep -w` finds no old name in them [AC#2]
 - [x] 2.4 Add the BREAKING entry to `packages/cli/CHANGELOG.md`: rename both keys, with their value, in the `.env` of every environment, in the same deployment; an old key with `false` has no effect. Verify by reading the entry against [AC#4]
-- [ ] 2.5 Regenerate the CLI mirror with `node scripts/packager/publish.mjs`. Verify `pnpm test:packager` passes and the mirror holds no old name [AC#2, AC#3]
+- [x] 2.5 Regenerate the CLI mirror with `node scripts/packager/publish.mjs`. Verify `pnpm test:packager` passes and the mirror holds no old name [AC#2, AC#3]
 
 ## 3. Verification
 
-- [ ] 3.1 SPEC CONFORMITY, in fresh context with a read-only verifier: classify every requirement and scenario of the two spec deltas as implemented, partial or missing, with file:line and test evidence
-- [ ] 3.2 `/security-review` over the diff, in fresh context: the change touches the configuration that disables an audit log. Fix confirmed findings
-- [ ] 3.3 FINAL verification, in fresh context: one blind judge (`judgment-day`, single-judge mode) with the acceptance criteria of T-531 as checklist. Fix verified findings
-- [ ] 3.4 Run `/processes:check` and `/business-rules:check`, and review the manual of `auditing` with `catalyst-user-manual`. Record each outcome in T-531 [AC#5, AC#7]
+- [x] 3.1 SPEC CONFORMITY, in fresh context with a read-only verifier: classify every requirement and scenario of the two spec deltas as implemented, partial or missing, with file:line and test evidence
+- [x] 3.2 `/security-review` over the diff, in fresh context: the change touches the configuration that disables an audit log. Fix confirmed findings
+- [x] 3.3 FINAL verification, in fresh context: one blind judge (`judgment-day`, single-judge mode) with the acceptance criteria of T-531 as checklist. Fix verified findings
+- [x] 3.4 Run `/processes:check` and `/business-rules:check`, and review the manual of `auditing` with `catalyst-user-manual`. Record each outcome in T-531 [AC#5, AC#7]
 
 ## Workflow follow-up
 

@@ -338,7 +338,7 @@ El backend lee `AUDITING_DATA_CHANGE_ENABLED` una sola vez al arrancar: ausente 
 
 - `backend/src/@bridges/auditing/data-change/adapters/auditing-data-change-enabled.function.ts:8` — `parseAuditingDataChangeEnabled`: ausente o `'true'` → activa; `'false'` → desactivada; otro valor lanza `AUDITING_DATA_CHANGE_ENABLED must be 'true' or 'false', got '<valor>'`.
 - `backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts:14` — `createAuditingWriter`: decide una vez, al arrancar, qué escritor reciben los repositorios (`:15` lee la variable); con `false` escribe un único aviso (`:17-19`) y enlaza el adaptador vacío (`:20`).
-- `backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts:23` — proveedor de `AuditingWriter` por fábrica; `backend/src/@bridges/bridges.module.ts:139` lo registra.
+- `backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts:23` — proveedor de `AuditingWriter` por fábrica; `backend/src/@bridges/bridges.module.ts:148` lo registra.
 - `backend/src/@bridges/auditing/data-change/adapters/auditing-data-change-writer-disabled.adapter.ts:9` — adaptador vacío: `write` no hace nada.
 - `backend/src/@app/auditing/data-change/shared/services/auditing-data-change-retention.service.ts:56` — la purga no depende del escritor, así que sigue activa con la auditoría desactivada.
 
