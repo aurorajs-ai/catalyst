@@ -48,6 +48,13 @@ export const toolsNavigation: NavItem[] = [
         permission: 'tools.fileStorage.access',
       },
       {
+        title: 'Agents',
+        translation: 'navigation.Agents',
+        url: '/tools/agent',
+        icon: 'lucideBrainCircuit',
+        permission: 'tools.agent.access',
+      },
+      {
         title: 'CustomFields',
         translation: 'navigation.CustomFields',
         url: '/tools/custom-field',
@@ -113,13 +120,6 @@ export const toolsNavigation: NavItem[] = [
             permission: 'tools.assistantConversation.access',
           },
         ],
-      },
-      {
-        title: 'Agents',
-        translation: 'navigation.Agents',
-        url: '/tools/agent',
-        icon: 'lucideBot',
-        permission: 'tools.agent.access',
       },
     ],
   },

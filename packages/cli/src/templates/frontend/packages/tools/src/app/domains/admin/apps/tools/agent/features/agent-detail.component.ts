@@ -13,7 +13,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowLeft, lucideBot } from '@ng-icons/lucide';
+import { lucideArrowLeft, lucideBrainCircuit } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -57,7 +57,10 @@ import { AgentFormComponent } from './agent-form.component';
     AgentUsageComponent,
     AgentVersionsComponent,
   ],
-  providers: [provideIcons({ lucideArrowLeft, lucideBot }), provideTranslocoScope('tools')],
+  providers: [
+    provideIcons({ lucideArrowLeft, lucideBrainCircuit }),
+    provideTranslocoScope('tools'),
+  ],
   host: { class: 'block' },
   template: `
     <div
@@ -72,7 +75,7 @@ import { AgentFormComponent } from './agent-form.component';
         <div>
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
-              name="lucideBot"
+              name="lucideBrainCircuit"
               class="text-[1em]"
             />
             {{ agent()?.code }}

@@ -4,7 +4,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { CurrentAccountService } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBot, lucideX } from '@ng-icons/lucide';
+import { lucideBrainCircuit, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -34,7 +34,7 @@ import {
     HlmSwitchImports,
     HlmTableImports,
   ],
-  providers: [provideTranslocoScope('tools'), provideIcons({ lucideBot, lucideX })],
+  providers: [provideTranslocoScope('tools'), provideIcons({ lucideBrainCircuit, lucideX })],
   host: { class: 'block' },
   template: `
     <div
@@ -120,7 +120,7 @@ import {
                               size="sm"
                               (click)="review(correction, status.AGENT_ERROR)"
                             >
-                              <ng-icon name="lucideBot" />
+                              <ng-icon name="lucideBrainCircuit" />
                               {{ t('tools.agent.MarkAgentError') }}
                             </button>
                             <button
