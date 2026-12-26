@@ -6,14 +6,8 @@ import { type TypedDocumentNode } from '@apollo/client/core';
 import {
   type BusinessPartnerPortalCreatePartnerAddressMutation,
   type BusinessPartnerPortalCreatePartnerAddressMutationVariables,
-  type BusinessPartnerPortalCreatePartnerAddressTenantMutation,
-  type BusinessPartnerPortalCreatePartnerAddressTenantMutationVariables,
-  type BusinessPartnerPortalDeleteByIdPartnerAddressTenantMutation,
-  type BusinessPartnerPortalDeleteByIdPartnerAddressTenantMutationVariables,
   type BusinessPartnerPortalDeletePartnerAddressByIdMutation,
   type BusinessPartnerPortalDeletePartnerAddressByIdMutationVariables,
-  type BusinessPartnerPortalFindByIdPartnerAddressTenantQuery,
-  type BusinessPartnerPortalFindByIdPartnerAddressTenantQueryVariables,
   type BusinessPartnerPortalFindPartnerAddressByIdQuery,
   type BusinessPartnerPortalFindPartnerAddressByIdQueryVariables,
   type BusinessPartnerPortalFindPartnerAddressQuery,
@@ -22,11 +16,7 @@ import {
   type BusinessPartnerPortalGetPartnerAddressesQueryVariables,
   type BusinessPartnerPortalPaginatePartnerAddressesQuery,
   type BusinessPartnerPortalPaginatePartnerAddressesQueryVariables,
-  type BusinessPartnerPortalPaginatePartnerAddressTenantQuery,
-  type BusinessPartnerPortalPaginatePartnerAddressTenantQueryVariables,
   type BusinessPartnerPortalPartnerAddressFieldsFragment,
-  type BusinessPartnerPortalUpdateByIdPartnerAddressTenantMutation,
-  type BusinessPartnerPortalUpdateByIdPartnerAddressTenantMutationVariables,
   type BusinessPartnerPortalUpdatePartnerAddressByIdMutation,
   type BusinessPartnerPortalUpdatePartnerAddressByIdMutationVariables,
 } from '@src/src/app/aurora.types';
@@ -249,68 +239,4 @@ export const deleteByIdMutation: TypedDocumentNode<
     }
   }
   ${businessPartnerPortalPartnerAddressFields}
-`;
-
-// Queries additionalApis
-export const paginatePartnerAddressTenantQuery: TypedDocumentNode<
-  BusinessPartnerPortalPaginatePartnerAddressTenantQuery,
-  BusinessPartnerPortalPaginatePartnerAddressTenantQueryVariables
-> = gql`
-  query BusinessPartnerPortalPaginatePartnerAddressTenant(
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalPaginatePartnerAddressTenant(query: $query, constraint: $constraint) {
-      ...BusinessPartnerPortalPartnerAddressFields
-    }
-  }
-  ${businessPartnerPortalPartnerAddressFields}
-`;
-export const findByIdPartnerAddressTenantQuery: TypedDocumentNode<
-  BusinessPartnerPortalFindByIdPartnerAddressTenantQuery,
-  BusinessPartnerPortalFindByIdPartnerAddressTenantQueryVariables
-> = gql`
-  query BusinessPartnerPortalFindByIdPartnerAddressTenant(
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalFindByIdPartnerAddressTenant(query: $query, constraint: $constraint) {
-      ...BusinessPartnerPortalPartnerAddressFields
-    }
-  }
-  ${businessPartnerPortalPartnerAddressFields}
-`;
-// Mutation additionalApis
-export const createPartnerAddressTenantMutation: TypedDocumentNode<
-  BusinessPartnerPortalCreatePartnerAddressTenantMutation,
-  BusinessPartnerPortalCreatePartnerAddressTenantMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalCreatePartnerAddressTenant(
-    $payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalCreatePartnerAddressTenant(payload: $payload, constraint: $constraint)
-  }
-`;
-export const updateByIdPartnerAddressTenantMutation: TypedDocumentNode<
-  BusinessPartnerPortalUpdateByIdPartnerAddressTenantMutation,
-  BusinessPartnerPortalUpdateByIdPartnerAddressTenantMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalUpdateByIdPartnerAddressTenant(
-    $payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalUpdateByIdPartnerAddressTenant(payload: $payload, constraint: $constraint)
-  }
-`;
-export const deleteByIdPartnerAddressTenantMutation: TypedDocumentNode<
-  BusinessPartnerPortalDeleteByIdPartnerAddressTenantMutation,
-  BusinessPartnerPortalDeleteByIdPartnerAddressTenantMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalDeleteByIdPartnerAddressTenant(
-    $payload: BusinessPartnerPortalUpdatePartnerAddressByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalDeleteByIdPartnerAddressTenant(payload: $payload, constraint: $constraint)
-  }
 `;

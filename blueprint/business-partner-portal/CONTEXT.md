@@ -105,8 +105,8 @@ documento describe un comportamiento cubierto por una regla, cita su id y no lo 
   sincronizacion del perfil: BR-BPP-001, BR-BPP-002, BR-BPP-003, BR-BPP-004, BR-BPP-005 y BR-BPP-006.
 - `partner-contact.accountId` es unico (indice) y apunta a `iam/account`.
 - API con alcance de tenant (portal del proveedor): el YAML declara `tenant/*` para `supplier-document`
-  (paginate, find-by-id, upload-files; BR-BPP-SUPPLIER-DOCUMENT-011 y -021) y para `partner-address`
-  (paginate, find-by-id, create, update-by-id, delete-by-id). Ningun modulo de factura declara API de tenant.
+  (paginate, find-by-id, upload-files; BR-BPP-SUPPLIER-DOCUMENT-011 y -021). Ningun otro modulo declara
+  API de tenant. Los endpoints estandar de `partner-address` son de back office y no filtran por tenant.
 
 ## Invoice Workflow
 
@@ -1051,7 +1051,7 @@ Lo que un modulo excluye de REST, GraphQL o UI se lee en su YAML.
 - OAuth habilitado en todos los modulos (`hasOAuth: true`)
 - Auditing habilitado (`auditing.isActive: true`) salvo en `purchase-invoice-trace`
 - Sin multi-tenancy (`hasTenant: false`) salvo en `partner-contact` (`hasTenant: true`); `partner-address`
-  y `supplier-document` llevan `tenantId` como columna propia y declaran API de tenant
+  y `supplier-document` llevan `tenantId` como columna propia, y solo `supplier-document` declara API de tenant
 
 ### Varchar Lengths (Byte-Optimized)
 

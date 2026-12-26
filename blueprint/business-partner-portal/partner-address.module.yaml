@@ -221,22 +221,6 @@ aggregateProperties:
     nullable: true
     description: |
       Soft delete timestamp. NULL indicates an active address. When set, the address is hidden from normal queries but preserved for audit purposes and historical shipping/billing records. Deleted addresses cannot be used in new transactions but existing order and invoice history remains accessible. Used for compliance with data retention policies while maintaining referential integrity.
-additionalApis:
-  - path: business-partner-portal/partner-address/tenant/paginate
-    resolverType: query
-    httpMethod: post
-  - path: business-partner-portal/partner-address/tenant/find-by-id
-    resolverType: query
-    httpMethod: post
-  - path: business-partner-portal/partner-address/tenant/create
-    resolverType: mutation
-    httpMethod: post
-  - path: business-partner-portal/partner-address/tenant/update-by-id
-    resolverType: mutation
-    httpMethod: put
-  - path: business-partner-portal/partner-address/tenant/delete-by-id
-    resolverType: mutation
-    httpMethod: delete
 excludedOperations:
   - count
   - createBatch
@@ -248,14 +232,3 @@ excludedOperations:
   - update
   - updateAndIncrement
   - upsert
-excludedFiles:
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-create-partner-address-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-create-partner-address-tenant.handler.ts
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-update-by-id-partner-address-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-update-by-id-partner-address-tenant.handler.ts
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-delete-by-id-partner-address-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-delete-by-id-partner-address-tenant.handler.ts
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-find-by-id-partner-address-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-find-by-id-partner-address-tenant.handler.ts
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-paginate-partner-address-tenant.handler.spec.ts
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-paginate-partner-address-tenant.handler.ts

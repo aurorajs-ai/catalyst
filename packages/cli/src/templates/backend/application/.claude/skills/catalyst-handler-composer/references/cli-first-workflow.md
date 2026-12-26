@@ -107,8 +107,8 @@ hand-written file that must not be overwritten.
 
 ```yaml
 excludedFiles:
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-create-partner-address-tenant.handler.ts
-  - backend/src/@api/business-partner-portal/partner-address/handlers/business-partner-portal-update-by-id-partner-address-tenant.handler.ts
+  - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts
+  - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-form.component.ts
 ```
 
 To include a previously-excluded file: remove its path from `excludedFiles` and run
