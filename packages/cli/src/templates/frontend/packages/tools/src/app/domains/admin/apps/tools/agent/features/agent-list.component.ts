@@ -32,7 +32,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBot } from '@ng-icons/lucide';
+import { lucideBrainCircuit } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type ToolsAgent } from '@src/src/app/aurora.types';
 import { getAgentStandaloneColumns } from '../agent.columns';
@@ -52,7 +52,7 @@ import { AgentListActionsCell } from './agent-list-actions-cell.component';
     TableSearch,
     HlmButtonImports,
   ],
-  providers: [provideIcons({ lucideBot }), provideTranslocoScope('tools')],
+  providers: [provideIcons({ lucideBrainCircuit }), provideTranslocoScope('tools')],
   host: { class: 'block' },
   template: `
     <div
@@ -66,7 +66,7 @@ import { AgentListActionsCell } from './agent-list-actions-cell.component';
         <div>
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
-              name="lucideBot"
+              name="lucideBrainCircuit"
               class="text-[1em]"
             />
             {{ t('tools.agent.Title') }}
