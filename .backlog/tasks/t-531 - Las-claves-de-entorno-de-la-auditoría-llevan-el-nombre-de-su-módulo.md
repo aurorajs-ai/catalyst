@@ -1,9 +1,11 @@
 ---
 id: T-531
 title: Las claves de entorno de la auditoría llevan el nombre de su módulo
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-26T16:58:33Z'
+updated_date: '2026-12-26T17:04:51Z'
 labels:
   - tier:medium
   - lane:frontier
