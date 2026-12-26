@@ -1,11 +1,11 @@
 ---
 id: T-531
 title: Las claves de entorno de la auditoría llevan el nombre de su módulo
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-26T16:58:33Z'
-updated_date: '2026-12-26T17:22:55Z'
+updated_date: '2026-12-26T17:40:47Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -101,3 +101,15 @@ Cambio OpenSpec: `2026-12-26-rename-auditing-env-switches`, archivado en el mism
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #35
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-26T17:40:47Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
