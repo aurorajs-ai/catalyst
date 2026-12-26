@@ -7,8 +7,9 @@ import { HttpService } from '@nestjs/axios';
 import axios from 'axios';
 
 /**
- * Bound when `HTTP_MONITORING_ENABLED=false`: plain clients that make the real call and record
- * nothing. Declarations are still validated, so a typo does not wait for the switch to be turned on.
+ * Bound when `AUDITING_HTTP_COMMUNICATION_ENABLED=false`: plain clients that make the real call and
+ * record nothing. Declarations are still validated, so a typo does not wait for the switch to be
+ * turned on.
  */
 export class AuditingHttpMonitorDisabledAdapter implements HttpMonitor {
   createHttpService(declaration: HttpMonitorDeclaration): HttpService {

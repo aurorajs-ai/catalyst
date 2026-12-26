@@ -3,7 +3,7 @@ bounded_contexts:
   - auditing
 aggregates:
   - auditing/data-change
-last_updated: 2026-12-17
+last_updated: 2026-12-26
 keywords:
   - auditoría de datos
   - data change auditing
@@ -17,7 +17,7 @@ keywords:
   - retention purge
   - registro inmutable
   - immutable audit log
-  - AUDITING_ENABLED
+  - AUDITING_DATA_CHANGE_ENABLED
   - impersonación
   - impersonation
 paths:
@@ -117,7 +117,7 @@ Toda escritura de una entidad cuyo YAML declara `auditing.isActive: true` insert
 ### Reglas relacionadas
 
 - **BR-AUDITING-DATA-CHANGE-002** — qué valores de las columnas llegan al registro.
-- **BR-AUDITING-DATA-CHANGE-005** — con `AUDITING_ENABLED=false` el escritor no inserta registros.
+- **BR-AUDITING-DATA-CHANGE-005** — con `AUDITING_DATA_CHANGE_ENABLED=false` el escritor no inserta registros.
 
 ---
 
@@ -269,7 +269,7 @@ Una vez al día se borran definitivamente los registros cuya fecha de creación 
 | 6  | Valor `0`, negativo, no entero, `NaN` o infinito                                         | No se borra nada; aviso que nombra la clave                                                     |
 | 7  | Primer arranque sin la clave                                                             | Se crea con tipo `NUMBER` y valor `365`                                                         |
 | 8  | Reinicio con la clave modificada por un operador                                         | El valor del operador se conserva                                                               |
-| 9  | `AUDITING_ENABLED=false`                                                                 | La purga se ejecuta igual (BR-AUDITING-DATA-CHANGE-005)                                         |
+| 9  | `AUDITING_DATA_CHANGE_ENABLED=false`                                                                 | La purga se ejecuta igual (BR-AUDITING-DATA-CHANGE-005)                                         |
 | 10 | Borrado                                                                                  | Definitivo, en la base de datos, sin cargar las filas en la aplicación                          |
 
 ### Implementa
@@ -304,55 +304,55 @@ Una vez al día se borran definitivamente los registros cuya fecha de creación 
 
 ---
 
-## BR-AUDITING-DATA-CHANGE-005 — La auditoría solo se desactiva desde el servidor con `AUDITING_ENABLED=false`, leída al arrancar: ningún repositorio escribe registros, el arranque lo indica en el log y la purga por retención sigue ejecutándose; ningún administrador de la aplicación puede desactivarla
+## BR-AUDITING-DATA-CHANGE-005 — La auditoría solo se desactiva desde el servidor con `AUDITING_DATA_CHANGE_ENABLED=false`, leída al arrancar: ningún repositorio escribe registros, el arranque lo indica en el log y la purga por retención sigue ejecutándose; ningún administrador de la aplicación puede desactivarla
 
 | Campo      | Valor                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------ |
 | Estado     | `active`                                                                                         |
 | Severidad  | `blocking`                                                                                       |
 | Origen     | `openspec/changes/archive/2026-12-17-add-transactional-data-auditing/proposal.md`                |
-| Trigger en | arranque del backend — variable de entorno `AUDITING_ENABLED`                                    |
+| Trigger en | arranque del backend — variable de entorno `AUDITING_DATA_CHANGE_ENABLED`                                    |
 | Efecto en  | auditing/data-change — el escritor que reciben todos los repositorios auditados                  |
 
 Severidad `blocking`: una auditoría que se apaga en silencio por un valor mal escrito, o desde una pantalla, deja un hueco en la traza sin que nadie lo vea.
 
 ### Enunciado
 
-El backend lee `AUDITING_ENABLED` una sola vez al arrancar: ausente o `true` activa la auditoría; `false` la desactiva y escribe una única línea de aviso en el log de arranque; cualquier otro valor aborta el arranque con un error que nombra la variable y el valor. Desactivada, las escrituras de las entidades auditadas se completan pero ningún repositorio guarda registros, y la purga por retención sigue ejecutándose. Ningún ajuste en tiempo de ejecución (por ejemplo una clave de key-value) puede desactivarla.
+El backend lee `AUDITING_DATA_CHANGE_ENABLED` una sola vez al arrancar: ausente o `true` activa la auditoría; `false` la desactiva y escribe una única línea de aviso en el log de arranque; cualquier otro valor aborta el arranque con un error que nombra la variable y el valor. Desactivada, las escrituras de las entidades auditadas se completan pero ningún repositorio guarda registros, y la purga por retención sigue ejecutándose. Ningún ajuste en tiempo de ejecución (por ejemplo una clave de key-value) puede desactivarla.
 
 ### Casos exhaustivos
 
 | #  | Situación                                                          | Resultado                                                                                        |
 | -- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| 1  | `AUDITING_ENABLED` ausente                                         | Auditoría activa: se escribe un registro por cada escritura auditada                             |
-| 2  | `AUDITING_ENABLED=true`                                            | Auditoría activa                                                                                 |
-| 3  | `AUDITING_ENABLED=false`                                           | Se enlaza el escritor vacío; alta, modificación y borrado de entidades auditadas no dejan registro |
-| 4  | `AUDITING_ENABLED=false` en el arranque                            | El log de arranque contiene exactamente un aviso que lo indica                                   |
-| 5  | `AUDITING_ENABLED` con cualquier otro valor (`yes`, vacío, `TRUE`, `1`) | El arranque falla con un error que nombra `AUDITING_ENABLED` y el valor                     |
-| 6  | `AUDITING_ENABLED=false` con registros caducados                   | La purga por retención sigue borrándolos                                                         |
-| 7  | `AUDITING_ENABLED=false`                                           | Las declaraciones `auditing.isActive` de los YAML no cambian; solo deja de persistirse el registro |
+| 1  | `AUDITING_DATA_CHANGE_ENABLED` ausente                                         | Auditoría activa: se escribe un registro por cada escritura auditada                             |
+| 2  | `AUDITING_DATA_CHANGE_ENABLED=true`                                            | Auditoría activa                                                                                 |
+| 3  | `AUDITING_DATA_CHANGE_ENABLED=false`                                           | Se enlaza el escritor vacío; alta, modificación y borrado de entidades auditadas no dejan registro |
+| 4  | `AUDITING_DATA_CHANGE_ENABLED=false` en el arranque                            | El log de arranque contiene exactamente un aviso que lo indica                                   |
+| 5  | `AUDITING_DATA_CHANGE_ENABLED` con cualquier otro valor (`yes`, vacío, `TRUE`, `1`) | El arranque falla con un error que nombra `AUDITING_DATA_CHANGE_ENABLED` y el valor                     |
+| 6  | `AUDITING_DATA_CHANGE_ENABLED=false` con registros caducados                   | La purga por retención sigue borrándolos                                                         |
+| 7  | `AUDITING_DATA_CHANGE_ENABLED=false`                                           | Las declaraciones `auditing.isActive` de los YAML no cambian; solo deja de persistirse el registro |
 | 8  | Un administrador intenta desactivar la auditoría desde la aplicación (API, key-value) | No existe esa vía: el único lector del interruptor es el arranque del backend            |
-| 9  | Cambio de `AUDITING_ENABLED` con el backend en marcha              | No tiene efecto hasta el siguiente arranque                                                      |
+| 9  | Cambio de `AUDITING_DATA_CHANGE_ENABLED` con el backend en marcha              | No tiene efecto hasta el siguiente arranque                                                      |
 
 ### Implementa
 
-- `backend/src/@bridges/auditing/data-change/adapters/auditing-enabled.function.ts:5` — `parseAuditingEnabled`: ausente o `'true'` → activa; `'false'` → desactivada; otro valor lanza `AUDITING_ENABLED must be 'true' or 'false', got '<valor>'`.
-- `backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts:10` — `createAuditingWriter`: decide una vez, al arrancar, qué escritor reciben los repositorios (`:11` lee la variable); con `false` escribe un único aviso (`:13-15`) y enlaza el adaptador vacío (`:16`).
-- `backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts:19` — proveedor de `AuditingWriter` por fábrica; `backend/src/@bridges/bridges.module.ts:139` lo registra.
-- `backend/src/@bridges/auditing/data-change/adapters/auditing-data-change-writer-disabled.adapter.ts:6` — adaptador vacío: `write` no hace nada.
+- `backend/src/@bridges/auditing/data-change/adapters/auditing-data-change-enabled.function.ts:8` — `parseAuditingDataChangeEnabled`: ausente o `'true'` → activa; `'false'` → desactivada; otro valor lanza `AUDITING_DATA_CHANGE_ENABLED must be 'true' or 'false', got '<valor>'`.
+- `backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts:14` — `createAuditingWriter`: decide una vez, al arrancar, qué escritor reciben los repositorios (`:15` lee la variable); con `false` escribe un único aviso (`:17-19`) y enlaza el adaptador vacío (`:20`).
+- `backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts:23` — proveedor de `AuditingWriter` por fábrica; `backend/src/@bridges/bridges.module.ts:148` lo registra.
+- `backend/src/@bridges/auditing/data-change/adapters/auditing-data-change-writer-disabled.adapter.ts:9` — adaptador vacío: `write` no hace nada.
 - `backend/src/@app/auditing/data-change/shared/services/auditing-data-change-retention.service.ts:56` — la purga no depende del escritor, así que sigue activa con la auditoría desactivada.
 
 ### Tests
 
-- `backend/src/@bridges/auditing/data-change/adapters/auditing-enabled.function.spec.ts:'maps %s to %s'`
-- `backend/src/@bridges/auditing/data-change/adapters/auditing-enabled.function.spec.ts:'throws naming the variable and the value for %j'`
+- `backend/src/@bridges/auditing/data-change/adapters/auditing-data-change-enabled.function.spec.ts:'maps %s to %s'`
+- `backend/src/@bridges/auditing/data-change/adapters/auditing-data-change-enabled.function.spec.ts:'throws naming the variable and the value for %j'`
 - `backend/src/@bridges/providers/auditing-data-change-writer.bridge.spec.ts:'binds the disabled adapter and logs exactly one warning when the variable is false'`
 - `backend/src/@bridges/providers/auditing-data-change-writer.bridge.spec.ts:'fails the boot on an invalid value'`
 - `backend/test/acceptance/auditing/data-change-disabled.e2e-spec.ts:'lets create, update and delete of an audited entity succeed and leaves no record'`
 - `backend/test/acceptance/auditing/data-change-disabled.e2e-spec.ts:'still purges the expired records'`
 - `backend/test/acceptance/auditing/data-change-disabled.e2e-spec.ts:'records the same lifecycle, attributed to the account'` (control con la variable en `true`)
 
-Los casos 8 y 9 se derivan de que `AUDITING_ENABLED` solo se lee en `auditing-data-change-writer.bridge.ts:11` (búsqueda en `backend/src` y `packages/core-back/src`); ningún test los comprueba de forma directa.
+Los casos 8 y 9 se derivan de que `AUDITING_DATA_CHANGE_ENABLED` solo se lee en `auditing-data-change-writer.bridge.ts:15` (búsqueda en `backend/src` y `packages/core-back/src`); ningún test los comprueba de forma directa.
 
 ### Reglas relacionadas
 

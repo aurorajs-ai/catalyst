@@ -5,7 +5,7 @@
  * Boots the real `AppModule`, takes the monitor bound to `AUDITING_HTTP_MONITOR` and calls a local
  * `node:http` server through a monitored `HttpService` and a monitored `fetch`, both of system
  * `fixture`, inside a business-key scope under an authenticated request context. A second app booted
- * with `HTTP_MONITORING_ENABLED=false` makes the same calls and writes nothing.
+ * with `AUDITING_HTTP_COMMUNICATION_ENABLED=false` makes the same calls and writes nothing.
  *
  * FIXTURE ISOLATION. Every record carries the run's correlation id and is removed in `afterAll`.
  */
@@ -197,12 +197,12 @@ describe('HTTP monitor (e2e)', () => {
     });
   });
 
-  describe('HTTP_MONITORING_ENABLED=false', () => {
+  describe('AUDITING_HTTP_COMMUNICATION_ENABLED=false', () => {
     let e2e: AuditingE2eApp;
     const correlationId = `e2e-http-monitor-off-${randomUUID()}`;
 
     beforeAll(async () => {
-      e2e = await bootAuditingApp({ HTTP_MONITORING_ENABLED: 'false' });
+      e2e = await bootAuditingApp({ AUDITING_HTTP_COMMUNICATION_ENABLED: 'false' });
     }, 60_000);
 
     afterAll(async () => {

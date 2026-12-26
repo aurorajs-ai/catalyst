@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING: the two auditing switches carry the name of their module.** In the `tools` package,
+  `AUDITING_ENABLED` becomes `AUDITING_DATA_CHANGE_ENABLED` and `HTTP_MONITORING_ENABLED` becomes
+  `AUDITING_HTTP_COMMUNICATION_ENABLED`. Their behavior does not change, and the backend does not read
+  the old names. **An old key with `false` has no effect any more: its log starts to record again, with
+  no error and no warning.** To migrate, rename both keys in the `.env` of every environment
+  (`.env.<env>.enc` included), keep their value, and ship the rename in the same deployment as the new
+  code. In the local `.env`, rename them before `catalyst upgrade`: the command writes a missing key
+  with `true` and leaves the old one in place. A major version bump is required.
+
 - **BREAKING: the web application holds no token.** With `identity`, the backend keeps the tokens in a
   server-side session and the browser holds one `HttpOnly` cookie. `OAUTH_APPLICATION_CODE`,
   `OAUTH_APPLICATION_SECRET` and `APP_CORS_ORIGIN` are required, the frontend and its backend must be same-site, `aurora` is a

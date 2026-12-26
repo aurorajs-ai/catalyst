@@ -3,7 +3,7 @@ bounded_contexts:
   - auditing
 aggregates:
   - auditing/http-communication
-last_updated: 2026-12-19
+last_updated: 2026-12-26
 keywords:
   - monitorización HTTP
   - HTTP monitoring
@@ -19,7 +19,7 @@ keywords:
   - masked field
   - retención
   - retention purge
-  - HTTP_MONITORING_ENABLED
+  - AUDITING_HTTP_COMMUNICATION_ENABLED
 paths:
   - blueprint/auditing/http-communication.module.yaml
   - backend/src/@aurora/modules/http-monitor/**
@@ -271,48 +271,48 @@ El módulo `auditing/http-communication` solo expone lecturas (buscar por id, bu
 
 ---
 
-## BR-AUDITING-HTTP-COMMUNICATION-005 — La monitorización solo se desactiva desde el servidor con `HTTP_MONITORING_ENABLED=false`, leída al arrancar: las llamadas se hacen igual y no se registra ninguna; la purga sigue ejecutándose
+## BR-AUDITING-HTTP-COMMUNICATION-005 — La monitorización solo se desactiva desde el servidor con `AUDITING_HTTP_COMMUNICATION_ENABLED=false`, leída al arrancar: las llamadas se hacen igual y no se registra ninguna; la purga sigue ejecutándose
 
 | Campo      | Valor                                                                                                |
 | ---------- | ---------------------------------------------------------------------------------------------------- |
 | Estado     | `active`                                                                                             |
 | Severidad  | `blocking`                                                                                           |
 | Origen     | `openspec/changes/archive/2026-12-19-add-http-communication-monitoring/proposal.md`                  |
-| Trigger en | arranque del backend (variable de entorno `HTTP_MONITORING_ENABLED`)                                 |
+| Trigger en | arranque del backend (variable de entorno `AUDITING_HTTP_COMMUNICATION_ENABLED`)                                 |
 | Efecto en  | auditing/http-communication — adaptador enlazado a `AUDITING_HTTP_MONITOR`                           |
 
 Severidad `blocking`: una monitorización que se apaga en silencio por un valor mal escrito, o desde una pantalla, deja un hueco en la traza sin que nadie lo vea; por eso un valor desconocido aborta el arranque en vez de interpretarse.
 
 ### Enunciado
 
-El backend lee `HTTP_MONITORING_ENABLED` una sola vez al arrancar: ausente o `true` activa el registro, `false` lo desactiva y deja un aviso en el arranque, y cualquier otro valor aborta el arranque nombrando la variable y el valor. Con la monitorización desactivada los clientes monitorizados siguen haciendo la llamada real y no escriben nada; el interruptor no afecta a la auditoría de cambios ni a la purga por retención, que sigue borrando lo ya escrito.
+El backend lee `AUDITING_HTTP_COMMUNICATION_ENABLED` una sola vez al arrancar: ausente o `true` activa el registro, `false` lo desactiva y deja un aviso en el arranque, y cualquier otro valor aborta el arranque nombrando la variable y el valor. Con la monitorización desactivada los clientes monitorizados siguen haciendo la llamada real y no escriben nada; el interruptor no afecta a la auditoría de cambios ni a la purga por retención, que sigue borrando lo ya escrito.
 
 ### Casos exhaustivos
 
 | #  | Situación                                                                                                       | Resultado                                                                                                                                             |
 | -- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1  | Variable ausente o `true`                                                                                       | Se enlaza el adaptador que registra                                                                                                                   |
-| 2  | Variable `false`                                                                                                | Se enlaza el adaptador desactivado y se registra un aviso: `HTTP monitoring is disabled by HTTP_MONITORING_ENABLED=false: no communication record is written` |
-| 3  | Variable con cualquier otro valor (`yes`, vacía, `TRUE`, `1`)                                                   | El arranque falla con un error que nombra `HTTP_MONITORING_ENABLED` y el valor recibido                                                                |
+| 2  | Variable `false`                                                                                                | Se enlaza el adaptador desactivado y se registra un aviso: `HTTP monitoring is disabled by AUDITING_HTTP_COMMUNICATION_ENABLED=false: no communication record is written` |
+| 3  | Variable con cualquier otro valor (`yes`, vacía, `TRUE`, `1`)                                                   | El arranque falla con un error que nombra `AUDITING_HTTP_COMMUNICATION_ENABLED` y el valor recibido                                                                |
 | 4  | Monitorización desactivada y una integración hace una llamada                                                   | La llamada real se hace con un `HttpService` o `fetch` planos y devuelve su resultado normal; no se escribe ninguna fila                               |
 | 5  | Monitorización desactivada y `withBusinessKey(clave, fn)`                                                       | Solo ejecuta `fn` y devuelve su resultado                                                                                                             |
 | 6  | Monitorización desactivada y una declaración inválida                                                           | Sigue lanzando el error al crear el cliente, para que un fallo de escritura no espere a que se active                                                  |
 | 7  | Cambio del valor de la variable con la aplicación en marcha                                                     | No tiene efecto: la decisión se toma una vez, al construir el proveedor; no hay pantalla ni API para cambiarla                                         |
 | 8  | Monitorización desactivada y llega la hora de la purga                                                          | La purga corre igual y borra las filas caducadas escritas antes del apagado                                                                            |
-| 9  | Monitorización desactivada y `AUDITING_ENABLED` ausente                                                         | La auditoría de cambios (data-change) sigue escribiendo: la variable no interviene en ella                                                             |
+| 9  | Monitorización desactivada y `AUDITING_DATA_CHANGE_ENABLED` ausente                                                         | La auditoría de cambios (data-change) sigue escribiendo: la variable no interviene en ella                                                             |
 
 ### Implementa
 
-- `backend/src/@bridges/auditing/http-communication/adapters/http-monitoring-enabled.function.ts:5` — `parseHttpMonitoringEnabled`: `undefined` o `'true'` es verdadero, `'false'` es falso, otro valor lanza.
-- `backend/src/@bridges/providers/auditing-http-monitor.bridge.ts:10` — `createAuditingHttpMonitor`: elige el adaptador una vez, con el aviso de arranque; `auditingHttpMonitorBridge` (línea 19) lo enlaza a `AUDITING_HTTP_MONITOR`.
-- `backend/src/@bridges/auditing/http-communication/adapters/auditing-http-monitor-disabled.adapter.ts:13` — adaptador desactivado: valida la declaración, hace la llamada real y no registra.
+- `backend/src/@bridges/auditing/http-communication/adapters/auditing-http-communication-enabled.function.ts:8` — `parseAuditingHttpCommunicationEnabled`: `undefined` o `'true'` es verdadero, `'false'` es falso, otro valor lanza.
+- `backend/src/@bridges/providers/auditing-http-monitor.bridge.ts:14` — `createAuditingHttpMonitor`: elige el adaptador una vez, con el aviso de arranque; `auditingHttpMonitorBridge` (línea 24) lo enlaza a `AUDITING_HTTP_MONITOR`.
+- `backend/src/@bridges/auditing/http-communication/adapters/auditing-http-monitor-disabled.adapter.ts:14` — adaptador desactivado: valida la declaración, hace la llamada real y no registra.
 - `backend/src/@app/auditing/http-communication/shared/services/auditing-http-communication-retention.service.ts:19` — la purga no depende del monitor y corre con el interruptor apagado.
 
 ### Tests
 
-- `backend/src/@bridges/auditing/http-communication/adapters/http-monitoring-enabled.function.spec.ts` — `maps %s to %s`; `throws naming the variable and the value for %j`.
+- `backend/src/@bridges/auditing/http-communication/adapters/auditing-http-communication-enabled.function.spec.ts` — `maps %s to %s`; `throws naming the variable and the value for %j`.
 - `backend/src/@bridges/providers/auditing-http-monitor.bridge.spec.ts` — `binds the recording adapter when the variable is %s`; `binds the disabled adapter and logs exactly one warning when the variable is false`; `fails the boot on an invalid value`.
 - `backend/src/@bridges/auditing/http-communication/adapters/auditing-http-monitor-disabled.adapter.spec.ts` — `createHttpService returns a plain HttpService that makes the real call`; `createFetch performs the real fetch`; `withBusinessKey just runs the function`; `still validates declarations, so a typo does not wait for the switch to be turned on`.
-- `backend/test/acceptance/auditing/http-communication-monitor.e2e-spec.ts` — `makes the real calls and writes no record` (describe `HTTP_MONITORING_ENABLED=false`).
-- `backend/test/acceptance/auditing/http-communication-retention.e2e-spec.ts` — `describe.each` con `HTTP_MONITORING_ENABLED=false`: `purges the records older than the retention and keeps the newer ones` (caso 8).
-- Sin test directo: el caso 9 (independencia de `AUDITING_ENABLED`) se deduce del código; ningún test arranca con ambas variables combinadas.
+- `backend/test/acceptance/auditing/http-communication-monitor.e2e-spec.ts` — `makes the real calls and writes no record` (describe `AUDITING_HTTP_COMMUNICATION_ENABLED=false`).
+- `backend/test/acceptance/auditing/http-communication-retention.e2e-spec.ts` — `describe.each` con `AUDITING_HTTP_COMMUNICATION_ENABLED=false`: `purges the records older than the retention and keeps the newer ones` (caso 8).
+- `backend/src/@bridges/providers/auditing-data-change-writer.bridge.spec.ts` — `stays on the real adapter when only HTTP monitoring is switched off` (caso 9); `backend/src/@bridges/providers/auditing-http-monitor.bridge.spec.ts` — `stays on the recording adapter when only data-change auditing is switched off` (la independencia inversa).

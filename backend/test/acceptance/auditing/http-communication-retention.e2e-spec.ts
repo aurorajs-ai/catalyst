@@ -4,7 +4,7 @@
  *
  * Boots the real `AppModule` and proves: `auditing.httpCommunication.retentionDays` is seeded as
  * NUMBER 30 and keeps an operator value across a reboot of its seeder; the purge deletes the records
- * older than the retention and only those, also with `HTTP_MONITORING_ENABLED=false`.
+ * older than the retention and only those, also with `AUDITING_HTTP_COMMUNICATION_ENABLED=false`.
  *
  * FIXTURE ISOLATION. The suite owns the records it inserts (marked by a per-run correlation id) and
  * removes them in `afterAll`. The purge deletes EVERY record older than the retention, so the
@@ -26,7 +26,7 @@ const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS);
 
 describe.each([
   ['the default switch', {}],
-  ['HTTP_MONITORING_ENABLED=false', { HTTP_MONITORING_ENABLED: 'false' }],
+  ['AUDITING_HTTP_COMMUNICATION_ENABLED=false', { AUDITING_HTTP_COMMUNICATION_ENABLED: 'false' }],
 ])('auditing http-communication — retention with %s (e2e)', (_label, env) => {
   let e2e: AuditingE2eApp;
   const correlationId = `e2e-http-retention-${randomUUID()}`;
