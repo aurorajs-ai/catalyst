@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Los 9 módulos CRUD del bounded context `business-partner-portal` (portal de proveedores: partners, contactos, facturas de compra/venta, modos de pago/cobro y documentos de proveedor) generados y operativos en backend (NestJS/Drizzle) y frontend (Angular), migrados desde el repo legacy `aurora` en la fase 1 de 3. Los esquemas de `blueprint/business-partner-portal/` son la fuente de verdad (conciliados con legacy, incluido el estado `VALIDATED` de supplier-document); `partner-address` queda explícitamente fuera de esta fase (bloqueado por la migración del BC `common`); la lógica custom (aprovisionamiento IAM y flujo documental de supplier-document) llega en los follow-ups `add-bpp-iam-provisioning` y `add-bpp-supplier-document-flow`.
+Los 9 módulos CRUD del bounded context `business-partner-portal` (portal de proveedores: partners, contactos, facturas de compra/venta, modos de pago/cobro y documentos de proveedor) generados y operativos en backend (NestJS/Drizzle) y frontend (Angular), migrados desde el repo legacy `aurora` en la fase 1 de 3. Los esquemas de `blueprint/business-partner-portal/` son la fuente de verdad (conciliados con legacy, incluido el estado `VALIDATED` de supplier-document); `partner-address` se generó después de esa fase; la lógica custom (aprovisionamiento IAM y flujo documental de supplier-document) llega en los follow-ups `add-bpp-iam-provisioning` y `add-bpp-supplier-document-flow`.
 
 ## Requirements
 
@@ -12,13 +12,6 @@ El esquema `blueprint/business-partner-portal/supplier-document.module.yaml` SHA
 #### Scenario: El enum generado contiene VALIDATED y no VALIDATING
 - **WHEN** se genera el módulo `supplier-document` y se compila el backend
 - **THEN** el tipo/enum de `status` emitido (backend y tipos GraphQL) contiene `VALIDATED` y no contiene `VALIDATING`
-
-### Requirement: Exclusión de partner-address en fase 1
-El esquema `blueprint/business-partner-portal/business-partner.module.yaml` SHALL NOT declarar el campo `addresses` (relación 1:N con `BusinessPartnerPortalPartnerAddress`), y el módulo `partner-address` SHALL NOT generarse en esta fase; su migración queda bloqueada por la del BC `common` (fase 2).
-
-#### Scenario: El detalle de business-partner no referencia partner-address
-- **WHEN** se generan los módulos del BC
-- **THEN** ningún artefacto generado (DTOs, GraphQL, modelo, detail del frontend) referencia `partner-address`, y no existe `backend/src/@app/business-partner-portal/partner-address/`
 
 ### Requirement: Módulos backend generados para los 9 aggregates
 El backend SHALL exponer las operaciones CRUD estándar del generador (GraphQL y REST, con guardas `@Auth` por permiso) para `business-partner`, `partner-contact`, `payment-method`, `partner-payment-method`, `purchase-invoice-header`, `purchase-invoice-position` y `supplier-document`, registrados en el wiring estándar del BC (per HR-MODULES-001, sin módulos paralelos).
@@ -128,3 +121,14 @@ El BC SHALL sembrar los permisos `businessPartnerPortal.tenantSupplierDocument.g
 #### Scenario: La subida tenant exige el permiso tenant de creación
 - **WHEN** una cuenta que tiene `businessPartnerPortal.supplierDocument.update` pero no `businessPartnerPortal.tenantSupplierDocument.create` invoca `tenant/upload-files`
 - **THEN** la petición se rechaza por falta de permiso
+
+### Requirement: Operaciones expuestas por partner-address
+El módulo `partner-address` SHALL exponer solo sus operaciones estándar (paginate, get, find, find-by-id, create, update-by-id y delete-by-id), en GraphQL y en REST, guardadas por los permisos `businessPartnerPortal.partnerAddress.*`. El módulo SHALL NOT exponer variantes con alcance de tenant mientras no exista un flujo del portal del proveedor que las implemente.
+
+#### Scenario: Las operaciones estándar siguen disponibles
+- **WHEN** un usuario con los permisos de `partner-address` crea, edita, consulta o borra una dirección desde la ficha del proveedor
+- **THEN** la operación estándar correspondiente persiste o devuelve los datos de la dirección
+
+#### Scenario: Las variantes de tenant no existen
+- **WHEN** se inspeccionan el esquema GraphQL y las rutas REST del módulo `partner-address`
+- **THEN** no existe ninguna operación `businessPartnerPortal*PartnerAddressTenant` ni ninguna ruta `business-partner-portal/partner-address/tenant/*`
