@@ -14,7 +14,6 @@ import { BusinessPartnerPortalPurchaseInvoiceProcessingService } from './busines
 describe('BusinessPartnerPortalPurchaseInvoiceProcessingService', () => {
   const INVOICE_ID = 'inv-1';
   const outcome = { invoiceId: INVOICE_ID, marker: 'identification-outcome' };
-  const none = { set: [], clear: [] as string[] };
 
   const stateMover = { moveToIfIn: vi.fn(), moveTo: vi.fn() };
   const findInvoiceService = { main: vi.fn() };

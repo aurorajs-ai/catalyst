@@ -324,7 +324,7 @@ describe('BusinessPartnerPortalExtractionFieldCustomReconcilerService', () => {
   });
 
   it('writes nothing when the rows already match, keeping any context', async () => {
-    const { service, create, remove, db } = await build(
+    const { service, create, remove } = await build(
       {
         [HEADER_ENTITY_TYPE]: [definition('costCenter')],
         [POSITION_ENTITY_TYPE]: [definition('batch')],
