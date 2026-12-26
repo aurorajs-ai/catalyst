@@ -1,0 +1,73 @@
+---
+id: T-531
+title: Las claves de entorno de la auditoría llevan el nombre de su módulo
+status: To Do
+assignee: []
+created_date: '2026-12-26T16:58:33Z'
+labels:
+  - tier:medium
+  - lane:frontier
+  - path:sdd
+  - mode:supervised
+  - bc:auditing
+milestone: m-35
+dependencies: []
+references:
+  - T-459
+  - T-460
+priority: medium
+type: enhancement
+ordinal: 403001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: `AUDITING_ENABLED` parece el interruptor de toda la auditoría, pero solo desactiva el registro de cambios de datos. `HTTP_MONITORING_ENABLED` no indica que pertenece a la auditoría. Quien configura un entorno puede creer que ha desactivado los dos registros.
+
+Evidencia: el monitor HTTP solo lee `HTTP_MONITORING_ENABLED` (`backend/src/@bridges/providers/auditing-http-monitor.bridge.ts:11`), así que con `AUDITING_ENABLED=false` las llamadas HTTP se registran igual.
+
+Decisión del propietario (2026-12-26): `AUDITING_ENABLED` pasa a `AUDITING_DATA_CHANGE_ENABLED` y `HTTP_MONITORING_ENABLED` pasa a `AUDITING_HTTP_COMMUNICATION_ENABLED`, los nombres de los dos módulos de `auditing`. Se descarta `AUDITING_DATABASE_ENABLED`: los dos registros se guardan en la base de datos.
+
+Riesgo: la clave ausente activa el registro, y `catalyst upgrade` añade las claves nuevas con `true` al `.env` local. Un entorno que conserve la clave antigua con `false` vuelve a registrar sin ningún error. Las claves ya están publicadas en el CLI, así que el cambio exige versión mayor.
+
+Hecho cuando: el backend solo lee las claves nuevas y el CHANGELOG del CLI explica cómo migrar cada entorno.
+
+Test command: pnpm --filter aurora-back test src/@bridges/auditing/ src/@bridges/providers/auditing
+
+Files to touch:
+- backend/src/@bridges/auditing/
+- backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts
+- backend/src/@bridges/providers/auditing-http-monitor.bridge.ts
+- backend/src/@app/auditing/data-change/shared/services/auditing-data-change-retention.service.ts
+- backend/src/@app/auditing/http-communication/shared/services/auditing-http-communication-retention.service.ts
+- backend/test/acceptance/auditing/
+- backend/.claude/skills/catalyst-tools/SKILL.md
+- .claude/skills/REGISTRY.md
+- blueprint/packages/tools.yaml
+- blueprint/auditing/
+- blueprint/business-rules-index.json
+- docs/business-rules/INDEX.md
+- openspec/specs/auditing-http-communication/spec.md
+- openspec/specs/data-change-audit-log/spec.md
+- packages/cli/CHANGELOG.md
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 El backend lee AUDITING_DATA_CHANGE_ENABLED y AUDITING_HTTP_COMMUNICATION_ENABLED una vez al arrancar, con el comportamiento actual: ausente o true registra, false desactiva con un aviso en el log, y otro valor aborta el arranque con un error que nombra la clave nueva
+- [ ] #2 Los nombres AUDITING_ENABLED y HTTP_MONITORING_ENABLED no aparecen en código, tests, plantillas del CLI, reglas, especificaciones ni skills, y el backend no los lee como alias; solo quedan en el CHANGELOG y en los cambios archivados
+- [ ] #3 El manifiesto del paquete tools declara las dos claves nuevas con el valor true en lugar de las antiguas
+- [ ] #4 El CHANGELOG del CLI tiene una entrada BREAKING que indica renombrar las dos claves en el .env de cada entorno, con su valor, en el mismo despliegue, y avisa de que una clave antigua con false deja de tener efecto
+- [ ] #5 Procesos y reglas de negocio de auditing revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #6 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #7 Manual de auditing revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
