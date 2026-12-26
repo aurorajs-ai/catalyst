@@ -17,8 +17,9 @@ const KEY_RETENTION_DAYS = 'auditing.httpCommunication.retentionDays';
 export const HTTP_COMMUNICATION_RETENTION_LOCK_ID = 417692062;
 
 /**
- * Daily purge of the HTTP communication log. Runs even with `HTTP_MONITORING_ENABLED=false`: the
- * purge never depends on the monitor, so records written before the switch are still removed.
+ * Daily purge of the HTTP communication log. Runs even with
+ * `AUDITING_HTTP_COMMUNICATION_ENABLED=false`: the purge never depends on the monitor, so records
+ * written before the switch are still removed.
  */
 @Injectable()
 export class AuditingHttpCommunicationRetentionService {

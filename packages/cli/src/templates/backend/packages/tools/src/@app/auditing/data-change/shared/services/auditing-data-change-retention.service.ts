@@ -21,8 +21,8 @@ export const DATA_CHANGE_RETENTION_LOCK_ID = 417692061;
 
 /**
  * Daily purge of the data-change audit log. The repository's `delete` is not used: it returns the
- * deleted rows, which would load the whole expired backlog. `AUDITING_ENABLED=false` does not stop
- * it: the purge never depends on the writer.
+ * deleted rows, which would load the whole expired backlog. `AUDITING_DATA_CHANGE_ENABLED=false`
+ * does not stop it: the purge never depends on the writer.
  */
 @Injectable()
 export class AuditingDataChangeRetentionService {

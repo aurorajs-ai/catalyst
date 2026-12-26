@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T18:06:59.296Z",
+  "generatedAt": "2026-12-26T17:12:22.811Z",
   "totalFiles": 47,
   "totalRules": 413,
   "activeRules": 273,
@@ -38,13 +38,13 @@
         "retention purge",
         "registro inmutable",
         "immutable audit log",
-        "AUDITING_ENABLED",
+        "AUDITING_DATA_CHANGE_ENABLED",
         "impersonación",
         "impersonation"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-17"
+      "last_updated": "2026-12-26"
     },
     "BR-AUDITING-DATA-CHANGE-002": {
       "id": "BR-AUDITING-DATA-CHANGE-002",
@@ -78,13 +78,13 @@
         "retention purge",
         "registro inmutable",
         "immutable audit log",
-        "AUDITING_ENABLED",
+        "AUDITING_DATA_CHANGE_ENABLED",
         "impersonación",
         "impersonation"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-17"
+      "last_updated": "2026-12-26"
     },
     "BR-AUDITING-DATA-CHANGE-003": {
       "id": "BR-AUDITING-DATA-CHANGE-003",
@@ -118,13 +118,13 @@
         "retention purge",
         "registro inmutable",
         "immutable audit log",
-        "AUDITING_ENABLED",
+        "AUDITING_DATA_CHANGE_ENABLED",
         "impersonación",
         "impersonation"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-17"
+      "last_updated": "2026-12-26"
     },
     "BR-AUDITING-DATA-CHANGE-004": {
       "id": "BR-AUDITING-DATA-CHANGE-004",
@@ -158,17 +158,17 @@
         "retention purge",
         "registro inmutable",
         "immutable audit log",
-        "AUDITING_ENABLED",
+        "AUDITING_DATA_CHANGE_ENABLED",
         "impersonación",
         "impersonation"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-17"
+      "last_updated": "2026-12-26"
     },
     "BR-AUDITING-DATA-CHANGE-005": {
       "id": "BR-AUDITING-DATA-CHANGE-005",
-      "title": "La auditoría solo se desactiva desde el servidor con `AUDITING_ENABLED=false`, leída al arrancar: ningún repositorio escribe registros, el arranque lo indica en el log y la purga por retención sigue ejecutándose; ningún administrador de la aplicación puede desactivarla",
+      "title": "La auditoría solo se desactiva desde el servidor con `AUDITING_DATA_CHANGE_ENABLED=false`, leída al arrancar: ningún repositorio escribe registros, el arranque lo indica en el log y la purga por retención sigue ejecutándose; ningún administrador de la aplicación puede desactivarla",
       "filePath": "blueprint/auditing/business-rules/data-change.md",
       "bounded_contexts": [
         "auditing"
@@ -198,13 +198,13 @@
         "retention purge",
         "registro inmutable",
         "immutable audit log",
-        "AUDITING_ENABLED",
+        "AUDITING_DATA_CHANGE_ENABLED",
         "impersonación",
         "impersonation"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-17"
+      "last_updated": "2026-12-26"
     },
     "BR-AUDITING-HTTP-COMMUNICATION-001": {
       "id": "BR-AUDITING-HTTP-COMMUNICATION-001",
@@ -241,11 +241,11 @@
         "masked field",
         "retención",
         "retention purge",
-        "HTTP_MONITORING_ENABLED"
+        "AUDITING_HTTP_COMMUNICATION_ENABLED"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-19"
+      "last_updated": "2026-12-26"
     },
     "BR-AUDITING-HTTP-COMMUNICATION-002": {
       "id": "BR-AUDITING-HTTP-COMMUNICATION-002",
@@ -282,11 +282,11 @@
         "masked field",
         "retención",
         "retention purge",
-        "HTTP_MONITORING_ENABLED"
+        "AUDITING_HTTP_COMMUNICATION_ENABLED"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-19"
+      "last_updated": "2026-12-26"
     },
     "BR-AUDITING-HTTP-COMMUNICATION-003": {
       "id": "BR-AUDITING-HTTP-COMMUNICATION-003",
@@ -323,11 +323,11 @@
         "masked field",
         "retención",
         "retention purge",
-        "HTTP_MONITORING_ENABLED"
+        "AUDITING_HTTP_COMMUNICATION_ENABLED"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-19"
+      "last_updated": "2026-12-26"
     },
     "BR-AUDITING-HTTP-COMMUNICATION-004": {
       "id": "BR-AUDITING-HTTP-COMMUNICATION-004",
@@ -364,15 +364,15 @@
         "masked field",
         "retención",
         "retention purge",
-        "HTTP_MONITORING_ENABLED"
+        "AUDITING_HTTP_COMMUNICATION_ENABLED"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-19"
+      "last_updated": "2026-12-26"
     },
     "BR-AUDITING-HTTP-COMMUNICATION-005": {
       "id": "BR-AUDITING-HTTP-COMMUNICATION-005",
-      "title": "La monitorización solo se desactiva desde el servidor con `HTTP_MONITORING_ENABLED=false`, leída al arrancar: las llamadas se hacen igual y no se registra ninguna; la purga sigue ejecutándose",
+      "title": "La monitorización solo se desactiva desde el servidor con `AUDITING_HTTP_COMMUNICATION_ENABLED=false`, leída al arrancar: las llamadas se hacen igual y no se registra ninguna; la purga sigue ejecutándose",
       "filePath": "blueprint/auditing/business-rules/http-communication.md",
       "bounded_contexts": [
         "auditing"
@@ -405,11 +405,11 @@
         "masked field",
         "retención",
         "retention purge",
-        "HTTP_MONITORING_ENABLED"
+        "AUDITING_HTTP_COMMUNICATION_ENABLED"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-12-19"
+      "last_updated": "2026-12-26"
     },
     "BR-AUTOMATION-RULES-ENGINE-004": {
       "id": "BR-AUTOMATION-RULES-ENGINE-004",
@@ -22920,7 +22920,7 @@
       "BR-AUDITING-DATA-CHANGE-004",
       "BR-AUDITING-DATA-CHANGE-005"
     ],
-    "auditing_enabled": [
+    "auditing_data_change_enabled": [
       "BR-AUDITING-DATA-CHANGE-001",
       "BR-AUDITING-DATA-CHANGE-002",
       "BR-AUDITING-DATA-CHANGE-003",
@@ -23023,7 +23023,7 @@
       "BR-AUDITING-HTTP-COMMUNICATION-004",
       "BR-AUDITING-HTTP-COMMUNICATION-005"
     ],
-    "http_monitoring_enabled": [
+    "auditing_http_communication_enabled": [
       "BR-AUDITING-HTTP-COMMUNICATION-001",
       "BR-AUDITING-HTTP-COMMUNICATION-002",
       "BR-AUDITING-HTTP-COMMUNICATION-003",

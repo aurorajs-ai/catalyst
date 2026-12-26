@@ -38,7 +38,7 @@ description: >
   `CustomFieldCatalogService`, or when a backend handler must WRITE OR READ custom-field values of
   another bounded context's entity (e.g. filling fields after OCR), or when an integration must
   LEAVE A TRAIL OF ITS OUTBOUND HTTP CALLS: `AUDITING_HTTP_MONITOR`, `createHttpService`,
-  `createFetch`, `withBusinessKey`, `HttpMonitorDeclaration`, `HTTP_MONITORING_ENABLED`,
+  `createFetch`, `withBusinessKey`, `HttpMonitorDeclaration`, `AUDITING_HTTP_COMMUNICATION_ENABLED`,
   `AuditingHttpCommunication`, `auditing.httpCommunication.*`. Does NOT cover the webhook
   module (not yet implemented), the state machine and rules engine of the `automation` BC
   (`catalyst-automation`), nor replace `catalyst-cross-bounded-context-ports` for the wiring
@@ -833,9 +833,9 @@ await monitor.withBusinessKey(shipmentKey, () => this.push(shipment)); // key 1.
   records with a warning, and a SIGTERM before the flush loses the buffer.
 - **Never mutate `response.data` of a monitored `HttpService` in place**: the axios capture runs in
   `setImmediate`, after your code, so the record would show your mutation instead of the wire payload.
-- **Switch**: `HTTP_MONITORING_ENABLED` (absent or `true` records; `false` binds a no-record adapter;
-  anything else aborts the boot). Retention: key-value `auditing.httpCommunication.retentionDays`
-  (default 30), purged daily.
+- **Switch**: `AUDITING_HTTP_COMMUNICATION_ENABLED` (absent or `true` records; `false` binds a
+  no-record adapter; anything else aborts the boot). Retention: key-value
+  `auditing.httpCommunication.retentionDays` (default 30), purged daily.
 - Reads need `auditing.httpCommunication.get`; the screens are read-only (`rowId` desc, search by
   business key, filter by system).
 

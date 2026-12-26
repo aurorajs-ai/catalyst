@@ -34,7 +34,7 @@ export interface AuditingE2eApp {
 /**
  * Boots the real `AppModule` with a local-provider strategy and an ephemeral RSA keypair of its own,
  * never the dev environment's `.keys/`. `env` is applied before the testing module compiles (e.g.
- * `AUDITING_ENABLED`) and removed on `close`.
+ * `AUDITING_DATA_CHANGE_ENABLED`) and removed on `close`.
  */
 export async function bootAuditingApp(env: Record<string, string> = {}): Promise<AuditingE2eApp> {
   const applied = { OAUTH_STRATEGY: 'local-provider', ...env };

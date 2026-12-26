@@ -1,5 +1,5 @@
 /**
- * E2E — the global switch `AUDITING_ENABLED` (change `add-transactional-data-auditing`, task 8.5,
+ * E2E — the global switch `AUDITING_DATA_CHANGE_ENABLED` (change `add-transactional-data-auditing`, task 8.5,
  * design D15).
  *
  * Boots the real `AppModule` twice, the variable set before the testing module compiles. With
@@ -30,7 +30,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const ROLE_PERMISSIONS = ['iam.role.create', 'iam.role.update', 'iam.role.delete'];
 
-describe('auditing data-change — AUDITING_ENABLED (e2e)', () => {
+describe('auditing data-change — AUDITING_DATA_CHANGE_ENABLED (e2e)', () => {
   const records = async (db: AuditingE2eApp['db'], roleId: string) => {
     const { rows } = await db.execute<{ event: string; actor_kind: string | null }>(
       sql`SELECT event, actor_kind FROM auditing_data_change WHERE model_name = 'IamRole' AND auditable_id = ${roleId} ORDER BY row_id`,
@@ -83,11 +83,11 @@ describe('auditing data-change — AUDITING_ENABLED (e2e)', () => {
     expect(await roleRows(e2e.db, roleId)).toHaveLength(0);
   };
 
-  describe('AUDITING_ENABLED=false', () => {
+  describe('AUDITING_DATA_CHANGE_ENABLED=false', () => {
     let e2e: AuditingE2eApp;
 
     beforeAll(async () => {
-      e2e = await bootAuditingApp({ AUDITING_ENABLED: 'false' });
+      e2e = await bootAuditingApp({ AUDITING_DATA_CHANGE_ENABLED: 'false' });
       await insertAccount(e2e.db, OFF_ACCOUNT_ID, 'off', ROLE_PERMISSIONS);
     }, 60_000);
 
@@ -124,11 +124,11 @@ describe('auditing data-change — AUDITING_ENABLED (e2e)', () => {
     });
   });
 
-  describe('AUDITING_ENABLED=true (control)', () => {
+  describe('AUDITING_DATA_CHANGE_ENABLED=true (control)', () => {
     let e2e: AuditingE2eApp;
 
     beforeAll(async () => {
-      e2e = await bootAuditingApp({ AUDITING_ENABLED: 'true' });
+      e2e = await bootAuditingApp({ AUDITING_DATA_CHANGE_ENABLED: 'true' });
       await insertAccount(e2e.db, ON_ACCOUNT_ID, 'on', ROLE_PERMISSIONS);
     }, 60_000);
 
