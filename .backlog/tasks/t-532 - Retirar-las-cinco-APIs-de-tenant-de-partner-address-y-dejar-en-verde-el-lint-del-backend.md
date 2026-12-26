@@ -7,6 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-26T17:44:08Z'
+updated_date: '2026-12-26T17:56:11Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -47,18 +48,44 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Las cinco APIs de tenant de partner-address no existen en el YAML, en el esquema GraphQL, en los controladores REST ni en los documentos del frontend
-- [ ] #2 Los endpoints estándar de partner-address y la pestaña de direcciones de la ficha del proveedor siguen igual
-- [ ] #3 pnpm back:lint sale con código 0
-- [ ] #4 CONTEXT.md de business-partner-portal deja de declarar la API de tenant de partner-address
-- [ ] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 Las cinco APIs de tenant de partner-address no existen en el YAML, en el esquema GraphQL, en los controladores REST ni en los documentos del frontend
+- [x] #2 Los endpoints estándar de partner-address y la pestaña de direcciones de la ficha del proveedor siguen igual
+- [x] #3 pnpm back:lint sale con código 0
+- [x] #4 CONTEXT.md de business-partner-portal deja de declarar la API de tenant de partner-address
+- [x] #5 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #6 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios:
+- Criterio 1: git grep de PartnerAddressTenant, partner-address-tenant y partner-address/tenant solo devuelve el lock del generador (se limpia en la siguiente regeneración) y cambios de OpenSpec.
+- Criterio 2: las siete operaciones estándar siguen conectadas en el esquema, los controladores, los resolvers y el documento del frontend; ningún fichero de la pestaña de direcciones ni de permisos está en el diff. Comprobado por lectura, no en la aplicación en marcha.
+- Criterio 3: pnpm back:lint sale con código 0 y 0 errores.
+- Criterio 4: CONTEXT.md declara API de tenant solo para supplier-document.
+- Criterio 5: procesos sin cambios; reglas de negocio sin cambios.
+- Criterio 6: manual sin cambios; ninguna pantalla usa las APIs retiradas.
+- Tests: 171 ficheros y 2673 tests de business-partner-portal en verde; tsc del backend y build del frontend correctos.
+- Documentación técnica (catalyst-docs-from-spec): sin cambios; del harness solo cambia un ejemplo de rutas en una skill.
+- Cambio de OpenSpec: 2026-12-26-retire-partner-address-tenant-apis, archivado.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — retirar APIs publicadas es una decisión del dueño
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #36
+<!-- SECTION:NOTES:END -->
