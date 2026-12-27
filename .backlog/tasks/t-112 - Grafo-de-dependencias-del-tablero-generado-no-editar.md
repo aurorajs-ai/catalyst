@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-27T10:26:20Z'
+updated_date: '2026-12-27T10:56:24Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -42,4 +42,5 @@ LISTAS — sin dependencias abiertas
   T-533 [To Do] - Catalyst funciona con Backlog.md 2.1.0
 EN ESPERA
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
+  T-534 [To Do] - Las decisiones del equipo se tienen en cuenta al crear tareas  espera a: T-533
 <!-- SECTION:DESCRIPTION:END -->
