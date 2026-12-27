@@ -18,8 +18,8 @@ export const TASK_STATUS = {
   DONE: 'Done',
   BLOCKED: 'Blocked',
   /**
-   * Not a board column: what the PARSER reports when `task view --plain` carries no status line, or
-   * one this dispatcher does not recognise. It exists so an unreadable status can never be mistaken
+   * Not a board column: what the PARSER reports for a task that could not be read, or whose
+   * status this dispatcher does not recognise. It exists so an unreadable status can never be mistaken
    * for a real one — `To Do` is a cancellation trigger for the maintenance sweep, so defaulting to
    * it turned a parse failure into a killed worker. Every consumer treats it as "do nothing"; the
    * dispatcher never WRITES it.
@@ -154,18 +154,18 @@ export interface Task {
   parentId?: string;
   priority: number;
   /**
-   * Epoch ms of the task's CREATION (`Created:` in `task view --plain`) — the available proxy for
+   * Epoch ms of the task's CREATION (`createdAt` in `task view --json`) — the available proxy for
    * queue age, since the CLI records no "entered Queued" timestamp. It is the tie-breaker after
    * priority, so a task re-queued after a block keeps its original place in the line.
    */
   createdAt: number;
   /**
-   * Epoch ms of the task's LAST EDIT (`Updated:` in `task view --plain`) — what the maintenance
+   * Epoch ms of the task's LAST EDIT (`updatedAt` in `task view --json`) — what the maintenance
    * sweep's orphan-`In Progress` check (`maintenance.ts`, T-8 point 10) ages against. It is the
    * ONLY signal that tells an orphan (a task set to `In Progress` by hand, then abandoned) apart
    * from a live interactive session: both leave no lock, no slot and no attempt directory behind,
    * but a live session refreshes this field every time it writes notes or a plan, while an
-   * abandoned one does not. Falls back to `createdAt` when the view carried no `Updated:` line
+   * abandoned one does not. Falls back to `createdAt` when the CLI reports none
    * (T-8 defect 4) — a task never edited since creation has no timestamp more recent than its own
    * creation to report, and `0` there would read as INFINITELY old to the orphan age check above,
    * blocking a fresh, correctly-triaged task on its very first pass.

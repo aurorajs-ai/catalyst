@@ -335,7 +335,7 @@ reconciler.
 
 **The graph workflow is the holder's only writer.** `.github/workflows/backlog-graph.yml` runs
 `pnpm backlog:graph --write` on every push to `main` that changes `.backlog/tasks/**`, in one
-`concurrency` group that queues runs without cancelling the one in progress, with `backlog.md@1.57.4`
+`concurrency` group that queues runs without cancelling the one in progress, with `backlog.md@2.1.0`
 pinned in the workflow. It commits only the holder's file (`chore(backlog): refresh dependency
 graph`) and pushes it with the job's own `GITHUB_TOKEN`, which by GitHub's documentation starts no
 further workflow run; before pushing it rebases onto the latest `main`, at most 3 attempts. A run that
@@ -588,11 +588,10 @@ the raw facts `maintenance.ts` gathers: the task's own `attempts` count, each at
 stream outcome (`render.ts`'s `classifyStreamOutcome`, read back from `stream.jsonl` via
 `MaintenanceFs.attemptStreamOutcome`), each attempt's `review.md` verdict (`reviewer.ts`'s
 `parseReviewerVerdict`, read back via `MaintenanceFs.attemptReviewVerdict` — reused, never
-reimplemented), and the task's current notes, scoped to the notes SECTION alone
-(`task-view.ts`'s `notesRegion`, via `MaintenanceBacklog.readNotes`) — a description, an AC or a
+reimplemented), and the task's current notes alone (via `MaintenanceBacklog.readNotes`) — a description, an AC or a
 comment can legitimately contain text that reads like the heading, and only the notes section is
 this task's own write surface. The `## Registro de ejecución` heading, matched as a WHOLE LINE inside
-that scoped text (`close.ts`'s `hasExecutionRecordBlock`), is the §12.3 sentinel that stops a second
+the notes (`close.ts`'s `hasExecutionRecordBlock`), is the §12.3 sentinel that stops a second
 pass from duplicating the block, rather than a separate marker file.
 
 Three fields lean on that data rather than a guess:
@@ -682,7 +681,8 @@ pass. A callback with no sentinel (a human moving a task) is unaffected.
 
 One command installs one `launchd` agent per repository. Run it from the repository's main checkout,
 in a shell where the active Node is the one the dispatcher must use and where `npx`, `pnpm`,
-`backlog`, `claude`, `gh`, `openspec` and `catalyst` are on the PATH:
+`backlog`, `claude`, `gh`, `openspec` and `catalyst` are on the PATH. `backlog` must be Backlog.md 2.1
+or later: the dispatcher refuses the output of an older one, so every pass would dispatch nothing.
 
 ```sh
 pnpm backlog:daemon install --assignee @ana   # validate, write the identity, install and load

@@ -13,11 +13,6 @@
  * only — a `lane:frontier` task keeps the minimal "trabajemos <id>" entry prompt (spec:
  * "Headless orchestrator entry"), which this module has no part in.
  */
-import {
-  ACCEPTANCE_CRITERIA_HEADING,
-  DEFINITION_OF_DONE_HEADING,
-  parseChecklistItems,
-} from './task-view.js';
 import { TASK_STATUS, TIER, type Board, type Task } from './types.js';
 import { workerEditCommand } from './worker-edit.js';
 
@@ -157,69 +152,6 @@ export function extractDelegationContract(skillMdText: string): string {
     throw new Error('extractDelegationContract: no fenced code block found under section 3');
   }
   return fenceMatch[1].replace(/\n$/, '');
-}
-
-// ── Envelope extraction from `backlog task view --plain` text ─────────────────
-//
-// `Task` (types.ts) has no structured `acceptanceCriteria`/`dod` fields — both only exist today as
-// `backlog task create --ac/--dod` checklist items. The `--plain` checklist format itself is owned
-// by `task-view.ts` (one parser for one format, `parseTestCommand` included); the two readers below
-// just drop the checked state, which an executor prompt has no use for.
-
-/** Extracts `--ac`-created acceptance criteria from `backlog task view --plain` output. */
-export function parseAcceptanceCriteria(taskText: string): string[] {
-  return parseChecklistItems(taskText, ACCEPTANCE_CRITERIA_HEADING).map((item) => item.text);
-}
-
-/**
- * The same criteria WITH their `#N`, for the operating envelope. The reviewer only needs the texts
- * (it judges, it does not tick); the executor needs the index, because that is the argument
- * `backlog task edit --check-ac` takes.
- */
-export function parseIndexedAcceptanceCriteria(
-  taskText: string,
-): { index: number; text: string }[] {
-  return parseChecklistItems(taskText, ACCEPTANCE_CRITERIA_HEADING).map((item) => ({
-    index: item.index,
-    text: item.text,
-  }));
-}
-
-/** Extracts `--dod`-created Definition of Done items from `backlog task view --plain` output. */
-export function parseDefinitionOfDone(taskText: string): string[] {
-  return parseChecklistItems(taskText, DEFINITION_OF_DONE_HEADING).map((item) => item.text);
-}
-
-const COMMENTS_HEADING = /^Comments:\s*\n-+\s*\n/m;
-const COMMENT_ENTRY_HEADING = /^#\d+ - .+\(UTC\)$/m;
-/** Any other `--plain` section heading (`Implementation Notes:` + its dashed underline). */
-const NEXT_SECTION_HEADING = /\n[A-Z][^\n:]*:\n-{5,}\n/;
-
-/**
- * Extracts the most recent comment's body from `backlog task view --plain` output's "Comments:"
- * section — the retry path's source for "the prior `Blocked` comment" (design.md's Executor
- * prompt contract, block 5). `null` when the task has no comments yet.
- */
-export function parseLastComment(taskText: string): string | null {
-  const headingMatch = COMMENTS_HEADING.exec(taskText);
-  if (!headingMatch) {
-    return null;
-  }
-  const section = taskText.slice(headingMatch.index + headingMatch[0].length);
-  const entryStarts = [...section.matchAll(new RegExp(COMMENT_ENTRY_HEADING, 'gm'))].map(
-    (m) => m.index,
-  );
-  if (entryStarts.length === 0) {
-    return null;
-  }
-  const lastStart = entryStarts[entryStarts.length - 1]!;
-  // The body runs to the NEXT comment heading, not to the first blank line: a `Blocked` comment is
-  // routinely several paragraphs (cause, then a bulleted list, then what to do), and cutting at the
-  // blank line handed the retry prompt only its first sentence.
-  const afterHeading = section.slice(lastStart).replace(/^#\d+ - .+\(UTC\)\n/, '');
-  const nextSection = NEXT_SECTION_HEADING.exec(afterHeading);
-  const body = (nextSection ? afterHeading.slice(0, nextSection.index) : afterHeading).trim();
-  return body.length > 0 ? body : null;
 }
 
 // ── Operating envelope and retry (block 5) ─────────────────────────────────────

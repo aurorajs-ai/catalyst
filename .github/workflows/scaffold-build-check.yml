@@ -131,7 +131,7 @@ jobs:
       # `catalyst new` creates the board's graph-holder task through the board CLI, and fails without
       # it. The version is the one `backlog-graph.yml` pins.
       - name: Install the board CLI
-        run: npm install --global backlog.md@1.57.4
+        run: npm install --global backlog.md@2.1.0
 
       - name: Assemble the project with catalyst new
         run: $CATALYST_BIN new "$RUNNER_TEMP/app" < /dev/null
@@ -415,7 +415,7 @@ jobs:
           echo "CATALYST_BIN=$RUNNER_TEMP/cli/node_modules/.bin/catalyst" >> "$GITHUB_ENV"
 
       - name: Install the board CLI
-        run: npm install --global backlog.md@1.57.4
+        run: npm install --global backlog.md@2.1.0
 
       - name: Assemble the project with catalyst new --mobile
         run: $CATALYST_BIN new "$RUNNER_TEMP/app-mobile" --mobile com.example.scaffold --mobile-name "Scaffold Check" < /dev/null

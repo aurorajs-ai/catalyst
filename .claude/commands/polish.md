@@ -30,9 +30,9 @@ Follow `.claude/skills/catalyst-backlog/SKILL.md`, with these values fixed by th
 
 Set the task `In Progress`.
 
-**Every board write goes through the backlog MCP tools**, never through a `backlog` CLI command
-run with the worktree as `cwd`: that writes the worktree's isolated copy of `.backlog/` and the
-board never sees it (measured with T-117).
+**Every board write runs the `backlog` CLI from the main checkout**, never with the worktree as
+`cwd`: that writes the worktree's isolated copy of `.backlog/` and the board never sees it (measured
+with T-117).
 
 ## 3. Create the worktree
 

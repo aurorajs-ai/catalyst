@@ -18,6 +18,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { boardTask, checklist } from './__fixtures__/board-task.js';
 import {
   buildAttemptCommitMessage,
   buildExecutionRecordBlock,
@@ -59,6 +60,7 @@ import {
 import { HUMAN_REVIEW_PATHS } from './guards.js';
 import { STREAM_OUTCOME } from './render.js';
 import { resolveBranch } from './slots.js';
+import type { BoardTask } from './task-view.js';
 import { EXECUTION_PATH, LANE, TASK_STATUS, TIER, type Task } from './types.js';
 
 /** This checkout's root — `scripts/backlog/` is two levels down from it. */
@@ -1158,25 +1160,19 @@ const boardView = (
     test?: string;
     parent?: string;
   } = {},
-): string =>
-  [
-    `Task T-12 - ${parts.title ?? 'A task'}`,
-    '',
-    `Status: ${parts.status ?? 'In Progress'}`,
-    ...(parts.parent ? [`Parent: ${parts.parent} - The parent task`] : []),
-    '',
-    `Files to touch: ${(parts.files ?? ['backend/src/@app/x.service.ts']).join(', ')}`,
-    `Test command: ${parts.test ?? 'pnpm --filter aurora-back test'}`,
-    '',
-    'Acceptance Criteria:',
-    '--------------------------------------------------',
-    ...(parts.ac ?? ['AC one', 'AC two']).map((text, index) => `- [x] #${index + 1} ${text}`),
-    '',
-    'Definition of Done:',
-    '--------------------------------------------------',
-    ...(parts.dod ?? ['Scoped tests pass']).map((text, index) => `- [x] #${index + 1} ${text}`),
-    '',
-  ].join('\n');
+): BoardTask =>
+  boardTask({
+    id: 'T-12',
+    title: parts.title ?? 'A task',
+    status: parts.status ?? 'In Progress',
+    parentTaskId: parts.parent ?? null,
+    description: [
+      `Files to touch: ${(parts.files ?? ['backend/src/@app/x.service.ts']).join(', ')}`,
+      `Test command: ${parts.test ?? 'pnpm --filter aurora-back test'}`,
+    ].join('\n'),
+    acceptanceCriteria: checklist(...(parts.ac ?? ['AC one', 'AC two']).map((t) => `- [x] ${t}`)),
+    definitionOfDone: checklist(...(parts.dod ?? ['Scoped tests pass']).map((t) => `- [x] ${t}`)),
+  });
 
 const snapshotTask = (overrides: Partial<Task> = {}): Task =>
   baseTask({
@@ -1190,7 +1186,7 @@ const snapshotTask = (overrides: Partial<Task> = {}): Task =>
 
 describe('checkBoardIntegrity', () => {
   it('passes when the status is still In Progress and no checklist text moved', () => {
-    assert.deepEqual(checkBoardIntegrity({ taskText: boardView(), task: snapshotTask() }), {
+    assert.deepEqual(checkBoardIntegrity({ view: boardView(), task: snapshotTask() }), {
       ok: true,
     });
   });
@@ -1200,7 +1196,7 @@ describe('checkBoardIntegrity', () => {
   // to Queued makes the next pass dispatch it again while this close is still running.
   for (const status of ['Done', 'Queued', 'Blocked', 'To Do']) {
     it(`fails the attempt when the worker left the task in ${status}`, () => {
-      const result = checkBoardIntegrity({ taskText: boardView({ status }), task: snapshotTask() });
+      const result = checkBoardIntegrity({ view: boardView({ status }), task: snapshotTask() });
       assert.equal(result.ok, false);
       assert.equal(result.reason, 'status-changed-by-worker');
       assert.match(result.question ?? '', new RegExp(status));
@@ -1211,7 +1207,7 @@ describe('checkBoardIntegrity', () => {
   // judge the attempt against exactly these texts.
   it('fails when an acceptance criterion was rewritten', () => {
     const result = checkBoardIntegrity({
-      taskText: boardView({ ac: ['AC one', 'AC two but easier'] }),
+      view: boardView({ ac: ['AC one', 'AC two but easier'] }),
       task: snapshotTask(),
     });
     assert.equal(result.ok, false);
@@ -1221,7 +1217,7 @@ describe('checkBoardIntegrity', () => {
 
   it('fails when an acceptance criterion was removed', () => {
     const result = checkBoardIntegrity({
-      taskText: boardView({ ac: ['AC one'] }),
+      view: boardView({ ac: ['AC one'] }),
       task: snapshotTask(),
     });
     assert.equal(result.ok, false);
@@ -1230,7 +1226,7 @@ describe('checkBoardIntegrity', () => {
 
   it('fails when a Definition-of-Done item was rewritten', () => {
     const result = checkBoardIntegrity({
-      taskText: boardView({ dod: ['Nothing in particular'] }),
+      view: boardView({ dod: ['Nothing in particular'] }),
       task: snapshotTask(),
     });
     assert.equal(result.ok, false);
@@ -1243,7 +1239,7 @@ describe('checkBoardIntegrity', () => {
   // contract it authored itself, so the gate compares them against the launch snapshot too.
   it('fails when the title was rewritten', () => {
     const result = checkBoardIntegrity({
-      taskText: boardView({ title: 'Something easier' }),
+      view: boardView({ title: 'Something easier' }),
       task: snapshotTask(),
     });
     assert.equal(result.ok, false);
@@ -1253,7 +1249,7 @@ describe('checkBoardIntegrity', () => {
 
   it('fails when the declared Files to touch changed', () => {
     const result = checkBoardIntegrity({
-      taskText: boardView({
+      view: boardView({
         files: ['backend/src/@app/x.service.ts', 'backend/src/@app/y.service.ts'],
       }),
       task: snapshotTask(),
@@ -1265,7 +1261,7 @@ describe('checkBoardIntegrity', () => {
 
   it('fails when the declared Test command changed', () => {
     const result = checkBoardIntegrity({
-      taskText: boardView({ test: 'pnpm --filter aurora-back test -- nothing.spec.ts' }),
+      view: boardView({ test: 'pnpm --filter aurora-back test -- nothing.spec.ts' }),
       task: snapshotTask(),
     });
     assert.equal(result.ok, false);
@@ -1280,7 +1276,7 @@ describe('checkBoardIntegrity', () => {
   // attempt's scope violation.
   it('fails when a Parent appeared on the board after launch', () => {
     const result = checkBoardIntegrity({
-      taskText: boardView({ parent: 'T-42' }),
+      view: boardView({ parent: 'T-42' }),
       task: snapshotTask(),
     });
     assert.equal(result.ok, false);
@@ -1291,7 +1287,7 @@ describe('checkBoardIntegrity', () => {
 
   it('fails when the Parent the task was launched with disappeared', () => {
     const result = checkBoardIntegrity({
-      taskText: boardView(),
+      view: boardView(),
       task: snapshotTask({ parentId: 'T-10' }),
     });
     assert.equal(result.ok, false);
@@ -1302,7 +1298,7 @@ describe('checkBoardIntegrity', () => {
   it('passes when the Parent still reads as it did at launch', () => {
     assert.deepEqual(
       checkBoardIntegrity({
-        taskText: boardView({ parent: 'T-10' }),
+        view: boardView({ parent: 'T-10' }),
         task: snapshotTask({ parentId: 'T-10' }),
       }),
       { ok: true },
@@ -1313,7 +1309,7 @@ describe('checkBoardIntegrity', () => {
   // attempt runs produces exactly the same drift, and the remedy is the same either way.
   it('attributes the drift to the worker OR a person, and says re-queueing re-snapshots it', () => {
     const result = checkBoardIntegrity({
-      taskText: boardView({ title: 'Renamed by a person' }),
+      view: boardView({ title: 'Renamed by a person' }),
       task: snapshotTask(),
     });
     assert.match(result.question ?? '', /persona/i);
@@ -1322,14 +1318,18 @@ describe('checkBoardIntegrity', () => {
 
   // The whole point of re-reading: the worker is SUPPOSED to tick its criteria as it works.
   it('ignores the checked state entirely — ticking is the worker job, not tampering', () => {
-    const unticked = boardView().replace(/- \[x\]/g, '- [ ]');
-    assert.deepEqual(checkBoardIntegrity({ taskText: unticked, task: snapshotTask() }), {
+    const unticked = boardTask({
+      ...boardView(),
+      acceptanceCriteria: checklist('- [ ] AC one', '- [ ] AC two'),
+      definitionOfDone: checklist('- [ ] Scoped tests pass'),
+    });
+    assert.deepEqual(checkBoardIntegrity({ view: unticked, task: snapshotTask() }), {
       ok: true,
     });
   });
 
   it('fails closed on an unreadable view rather than passing an attempt it could not verify', () => {
-    const result = checkBoardIntegrity({ taskText: '', task: snapshotTask() });
+    const result = checkBoardIntegrity({ view: null, task: snapshotTask() });
     assert.equal(result.ok, false);
     assert.equal(result.reason, 'status-changed-by-worker');
   });
@@ -2279,30 +2279,21 @@ describe('buildPrCreateArgs', () => {
     assert.equal(args[baseIndex + 1], 'task/T-10');
   });
 
-  // T-8 point 2: with a `taskText` to compose from, the body is `composePrBody`'s rich body, not
+  // T-8 point 2: with a board task to compose from, the body is `composePrBody`'s rich body, not
   // the old one-liner.
-  it('composes the rich body from taskText when one is given, instead of the bare one-liner', () => {
-    const taskText = [
-      'Task T-12 - Fix session expiry redirect',
-      '==================================================',
-      '',
-      'Status: In Progress',
-      '',
-      'Description:',
-      '--------------------------------------------------',
-      'Users are bounced to /login with no message when the session token expires.',
-      '',
-      'Acceptance Criteria:',
-      '--------------------------------------------------',
-      '- [x] #1 Expired-token requests redirect to /login with a visible message',
-      '',
-    ].join('\n');
+  it('composes the rich body from the board task when one is given, instead of the bare one-liner', () => {
+    const view = boardTask({
+      description: 'Users are bounced to /login with no message when the session token expires.',
+      acceptanceCriteria: checklist(
+        '- [x] Expired-token requests redirect to /login with a visible message',
+      ),
+    });
     const args = buildPrCreateArgs({
       task: baseTask(),
       branch: 'task/T-12',
       attempt: 1,
       title: 'T-12: Fix session expiry redirect',
-      taskText,
+      view,
     });
     const body = args[args.indexOf('--body') + 1];
     assert.notEqual(body, 'Dispatched attempt 1 for T-12.');
@@ -2313,19 +2304,13 @@ describe('buildPrCreateArgs', () => {
   // T-31: the mark's unfailable half — a section in the body naming the soft-list files, applied
   // as part of `gh pr create` itself.
   it('names the soft-list files in the body when the scope check reported humanReviewFiles', () => {
-    const taskText = [
-      'Task T-12 - Fix session expiry redirect',
-      '==================================================',
-      '',
-      'Status: In Progress',
-      '',
-    ].join('\n');
+    const view = boardTask();
     const args = buildPrCreateArgs({
       task: baseTask(),
       branch: 'task/T-12',
       attempt: 1,
       title: 'T-12',
-      taskText,
+      view,
       humanReviewFiles: ['scripts/backlog/close.ts'],
     });
     const body = args[args.indexOf('--body') + 1];
@@ -2350,36 +2335,19 @@ describe('buildPrCreateArgs', () => {
 // ── composePrBody (T-8 point 2) ────────────────────────────────────────────────
 
 describe('composePrBody', () => {
-  const view = (overrides: { description?: string; notes?: string; ac?: string[] } = {}): string =>
-    [
-      'Task T-12 - Fix session expiry redirect',
-      '==================================================',
-      '',
-      'Status: In Progress',
-      '',
-      'Description:',
-      '--------------------------------------------------',
-      overrides.description ?? 'Users are bounced to /login with no message on expiry.',
-      '',
-      'Acceptance Criteria:',
-      '--------------------------------------------------',
-      ...(overrides.ac ?? ['- [x] #1 AC one', '- [ ] #2 AC two']),
-      '',
-      ...(overrides.notes
-        ? [
-            'Implementation Notes:',
-            '--------------------------------------------------',
-            overrides.notes,
-            '',
-          ]
-        : []),
-    ].join('\n');
+  const view = (overrides: { description?: string; notes?: string; ac?: string[] } = {}) =>
+    boardTask({
+      description:
+        overrides.description ?? 'Users are bounced to /login with no message on expiry.',
+      acceptanceCriteria: checklist(...(overrides.ac ?? ['- [x] AC one', '- [ ] AC two'])),
+      implementationNotes: overrides.notes ?? null,
+    });
 
   it('carries the title, the description, the AC with their checked state, and the attempt count', () => {
     const body = composePrBody({
       title: 'T-12: Fix session expiry redirect',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 1,
     });
     // Anchored to the exact H1 line: `title` here is already the COMPOSED PR title (as every real
@@ -2400,14 +2368,14 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view({ notes: 'Switched the guard to compare against the refreshed token.' }),
+      view: view({ notes: 'Switched the guard to compare against the refreshed token.' }),
       attempt: 2,
     });
     assert.match(body, /Switched the guard to compare against the refreshed token\./);
   });
 
   it('omits the implementation-notes section entirely when the worker left none', () => {
-    const body = composePrBody({ title: 'T-12', taskId: 'T-12', taskText: view(), attempt: 1 });
+    const body = composePrBody({ title: 'T-12', taskId: 'T-12', view: view(), attempt: 1 });
     assert.doesNotMatch(body, /Notas de implementaci[oó]n/i);
   });
 
@@ -2419,7 +2387,7 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view({ notes: longNotes }),
+      view: view({ notes: longNotes }),
       attempt: 1,
     });
     assert.ok(
@@ -2433,7 +2401,7 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view({ notes: 'Switched the guard.\n---\nAlso removed the stale env flag.' }),
+      view: view({ notes: 'Switched the guard.\n---\nAlso removed the stale env flag.' }),
       attempt: 1,
     });
     assert.doesNotMatch(body, /^-{3,}$/m);
@@ -2445,7 +2413,7 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 2,
       maxAttempts: 3,
     });
@@ -2460,20 +2428,13 @@ describe('composePrBody', () => {
   // is pushed unconditionally, so any non-empty heading alone satisfies them. Anchored to the two
   // fallbacks themselves, the exact behaviour this test claims to cover.
   it('degrades gracefully when the task declares no description and no AC at all', () => {
-    const bareText = [
-      'Task T-12 - Bare task',
-      '==================================================',
-      '',
-      'Status: In Progress',
-      '',
-    ].join('\n');
-    const body = composePrBody({ title: 'T-12', taskId: 'T-12', taskText: bareText, attempt: 1 });
+    const body = composePrBody({ title: 'T-12', taskId: 'T-12', view: boardTask(), attempt: 1 });
     assert.match(body, /\(la tarea no declara descripción\)/);
     assert.match(body, /\(sin criterios de aceptación declarados\)/);
   });
 
   it('falls back to the bare task id when no title is given', () => {
-    const body = composePrBody({ title: null, taskId: 'T-12', taskText: view(), attempt: 1 });
+    const body = composePrBody({ title: null, taskId: 'T-12', view: view(), attempt: 1 });
     assert.match(body, /T-12/);
   });
 
@@ -2482,7 +2443,7 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 1,
       humanReviewFiles: ['scripts/backlog/close.ts', 'packages/cli/src/generator.ts'],
     });
@@ -2494,14 +2455,14 @@ describe('composePrBody', () => {
     const withEmpty = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 1,
       humanReviewFiles: [],
     });
     const withOmitted = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 1,
     });
     assert.doesNotMatch(withEmpty, /[Rr]evisión humana/);
@@ -2516,7 +2477,7 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 1,
       humanReviewFiles: ['scripts/backlog/close.ts'],
     });
@@ -2535,7 +2496,7 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 1,
       humanReviewFiles: many,
     });
@@ -2555,7 +2516,7 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 1,
       humanReviewFiles: [hostile],
     });
@@ -2576,7 +2537,7 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 1,
       humanReviewFiles: ['packages/cli/a\nb\tc.ts'],
     });
@@ -2598,7 +2559,7 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 1,
       humanReviewFiles: many,
     });
@@ -2625,7 +2586,7 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 1,
       humanReviewFiles: long,
     });
@@ -2645,7 +2606,7 @@ describe('composePrBody', () => {
     const body = composePrBody({
       title: 'T-12',
       taskId: 'T-12',
-      taskText: view(),
+      view: view(),
       attempt: 1,
       humanReviewFiles: ['scripts/backlog/close.ts'],
     });
@@ -3396,24 +3357,18 @@ describe('executeClose — a runner that THROWS', () => {
 
 // ── F3: the pre-PR gate is about ACCEPTANCE CRITERIA ──────────────────────────
 
-const gateTask = (acLines: string[], dodLines: string[]): string =>
-  [
-    'Acceptance Criteria:',
-    '--------------------------------------------------',
-    ...acLines,
-    '',
-    'Definition of Done:',
-    '--------------------------------------------------',
-    ...dodLines,
-    '',
-  ].join('\n');
+const gateTask = (acLines: string[], dodLines: string[]): BoardTask =>
+  boardTask({
+    acceptanceCriteria: checklist(...acLines),
+    definitionOfDone: checklist(...dodLines),
+  });
 
 describe('evaluateAcceptanceGate', () => {
   it('passes when every acceptance criterion is checked and the dispatcher already ticked its own DoD', () => {
     const result = evaluateAcceptanceGate(
       gateTask(
-        ['- [x] #1 Uno'],
-        ['- [x] #1 Scoped tests pass with the command declared in the task'],
+        ['- [x] Uno'],
+        ['- [x] Scoped tests pass with the command declared in the task'],
       ),
     );
     assert.deepEqual(result, { ok: true });
@@ -3426,8 +3381,8 @@ describe('evaluateAcceptanceGate', () => {
   it('fails when the dispatcher-owned "scoped tests pass" item is still unticked at the gate', () => {
     const result = evaluateAcceptanceGate(
       gateTask(
-        ['- [x] #1 Uno'],
-        ['- [ ] #1 Scoped tests pass with the command declared in the task'],
+        ['- [x] Uno'],
+        ['- [ ] Scoped tests pass with the command declared in the task'],
       ),
     );
     assert.equal(result.ok, false);
@@ -3436,20 +3391,20 @@ describe('evaluateAcceptanceGate', () => {
 
   it('passes a task whose Definition of Done never mentions scoped tests at all', () => {
     const result = evaluateAcceptanceGate(
-      gateTask(['- [x] #1 Uno'], ['- [x] #1 PR opened to main']),
+      gateTask(['- [x] Uno'], ['- [x] PR opened to main']),
     );
     assert.deepEqual(result, { ok: true });
   });
 
   it('fails naming the acceptance criteria the worker left unchecked', () => {
-    const result = evaluateAcceptanceGate(gateTask(['- [x] #1 Uno', '- [ ] #2 Dos'], []));
+    const result = evaluateAcceptanceGate(gateTask(['- [x] Uno', '- [ ] Dos'], []));
     assert.equal(result.ok, false);
     assert.match(result.question ?? '', /Dos/);
   });
 
   it('fails on an unchecked DoD item no close step proves', () => {
     const result = evaluateAcceptanceGate(
-      gateTask(['- [x] #1 Uno'], ['- [ ] #1 Un humano revisa el diseno']),
+      gateTask(['- [x] Uno'], ['- [ ] Un humano revisa el diseno']),
     );
     assert.equal(result.ok, false);
     assert.match(result.question ?? '', /humano/);

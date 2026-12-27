@@ -599,9 +599,8 @@ label with the user directly instead.
   the shared database on boot).
 
 **Headless decomposition** (no person present) does not go through `backlog task create` at all —
-that command, and the backlog MCP write tools, are both denied to a dispatched worker. Its only
-board write is the same wrapper it uses to report progress, `scripts/backlog/worker-edit.ts`, in a
-second mode.
+that command is denied to a dispatched worker. Its only board write is the same wrapper it uses to
+report progress, `scripts/backlog/worker-edit.ts`, in a second mode.
 
 **The path is never written by hand.** `workerEditCommand` (`scripts/backlog/worker-edit.ts`)
 composes an ABSOLUTE path to the wrapper in the MAIN checkout, and `launch.ts`'s `backlogRulesForTask`
@@ -947,10 +946,10 @@ backlog task edit T-42 -s Queued
 # decision (l): backlog state lives only there) — point it there with BACKLOG_CWD
 BACKLOG_CWD=/Users/carlos/Projects/aurora/aurora-catalyst backlog task view T-42 --plain
 
-# Create a PRD document (opens the editor for content; use `doc update --content` to set it
+# Create a PRD document (opens the editor for content; use `doc edit --content` to set it
 # non-interactively) and a milestone, then a decomposed piece (including a Minor one)
 backlog doc create "Desktop application" -t specification
-backlog doc update doc-1 --content "$(cat prd-desktop-app.md)"
+backlog doc edit doc-1 --content "$(cat prd-desktop-app.md)"
 backlog milestone add "Desktop application" -d "Electron shell, IPC bridge, UI adaptation, packaging"
 # -> prints: Created milestone "Desktop application" (m-4).  Use THAT id below, not the title:
 # an inexact title is stored verbatim as a phantom milestone, silently (section 2.2).

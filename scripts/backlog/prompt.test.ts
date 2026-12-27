@@ -25,9 +25,6 @@ import {
   extractDelegationContract,
   isParentCloseAttempt,
   matchSkillPaths,
-  parseAcceptanceCriteria,
-  parseDefinitionOfDone,
-  parseLastComment,
   renderRetryBlock,
   type HookRunners,
 } from './prompt.js';
@@ -243,138 +240,6 @@ describe('extractDelegationContract', () => {
 
   it('throws a descriptive error when section 3 is missing', () => {
     assert.throws(() => extractDelegationContract('no section here'), /section 3/i);
-  });
-});
-
-// ── envelope extraction from `backlog task view --plain` text ─────────────────
-
-describe('parseAcceptanceCriteria / parseDefinitionOfDone', () => {
-  // Verbatim `backlog task view T-2 --plain` output (captured 2026-09-06), the real shape these
-  // parsers must handle — checklist items numbered `#N`, a dashed underline under each heading,
-  // and a blank line ending each section.
-  const realTaskView = [
-    'Task T-2 - Scratch inspection task',
-    '==================================================',
-    '',
-    'Status: ○ To Do',
-    'Priority: Medium',
-    'Type: task',
-    'Ordinal: 1000',
-    'Created: 2026-09-06 14:14 (UTC)',
-    'Labels: tier:minor, lane:local, path:direct, bc:scratch',
-    '',
-    'Description:',
-    '--------------------------------------------------',
-    'Test command: pnpm --filter backend test -- session.spec.ts',
-    '',
-    'Acceptance Criteria:',
-    '--------------------------------------------------',
-    '- [ ] #1 First AC',
-    '- [ ] #2 Second AC',
-    '',
-    'Definition of Done:',
-    '--------------------------------------------------',
-    '- [ ] #1 Scoped tests pass with the command declared in the task',
-    '- [ ] #2 Prettier and barrels lint pass on the diff',
-    '',
-  ].join('\n');
-
-  it('parses acceptance criteria stripped of their "- [ ] #N " prefix', () => {
-    assert.deepEqual(parseAcceptanceCriteria(realTaskView), ['First AC', 'Second AC']);
-  });
-
-  it('parses Definition of Done items the same way', () => {
-    assert.deepEqual(parseDefinitionOfDone(realTaskView), [
-      'Scoped tests pass with the command declared in the task',
-      'Prettier and barrels lint pass on the diff',
-    ]);
-  });
-
-  it('returns an empty array when a section heading is absent', () => {
-    assert.deepEqual(parseAcceptanceCriteria('Task T-1\n\nNo sections here.\n'), []);
-  });
-});
-
-describe('parseLastComment', () => {
-  // Verbatim `backlog task view --plain` shape for the Comments section (captured 2026-09-06):
-  // heading, dashed underline, then `#N - <timestamp> (UTC)` followed by the comment body.
-  const withComments = [
-    'Comments:',
-    '--------------------------------------------------',
-    '#1 - 2026-09-06 14:10 (UTC)',
-    'First attempt failed on a flaky test.',
-    '',
-    '#2 - 2026-09-06 14:17 (UTC)',
-    'Push failed: no disk space. Please retry.',
-    '',
-  ].join('\n');
-
-  it('returns the most recent comment body', () => {
-    assert.equal(parseLastComment(withComments), 'Push failed: no disk space. Please retry.');
-  });
-
-  it('returns null when there is no Comments section', () => {
-    assert.equal(parseLastComment('Task T-1\n\nNo comments here.\n'), null);
-  });
-
-  it('keeps a multi-paragraph comment whole, stopping only at the next comment heading', () => {
-    const multiline = [
-      'Comments:',
-      '--------------------------------------------------',
-      '#1 - 2026-09-06 14:10 (UTC)',
-      'Old comment.',
-      '',
-      '#2 - 2026-09-06 14:17 (UTC)',
-      'El scope check falló:',
-      '',
-      '- backend/src/x.ts no estaba declarado',
-      '- frontend/src/y.ts tampoco',
-      '',
-      'Declara ambos en "Files to touch" antes de reencolar.',
-      '',
-    ].join('\n');
-    assert.equal(
-      parseLastComment(multiline),
-      [
-        'El scope check falló:',
-        '',
-        '- backend/src/x.ts no estaba declarado',
-        '- frontend/src/y.ts tampoco',
-        '',
-        'Declara ambos en "Files to touch" antes de reencolar.',
-      ].join('\n'),
-    );
-  });
-
-  it('stops at the next --plain section heading when Comments is not the last block', () => {
-    const withTrailingSection = [
-      'Comments:',
-      '--------------------------------------------------',
-      '#1 - 2026-09-06 14:10 (UTC)',
-      'Cuerpo del comentario.',
-      '',
-      'Implementation Notes:',
-      '--------------------------------------------------',
-      'No forma parte del comentario.',
-      '',
-    ].join('\n');
-    assert.equal(parseLastComment(withTrailingSection), 'Cuerpo del comentario.');
-  });
-
-  it('stops a multi-paragraph comment at the NEXT comment heading, never swallowing it', () => {
-    const multiline = [
-      'Comments:',
-      '--------------------------------------------------',
-      '#1 - 2026-09-06 14:10 (UTC)',
-      'Primer párrafo.',
-      '',
-      'Segundo párrafo.',
-      '',
-      '#2 - 2026-09-06 14:17 (UTC)',
-      'El último.',
-      '',
-    ].join('\n');
-    assert.equal(parseLastComment(multiline), 'El último.');
   });
 });
 
@@ -911,19 +776,16 @@ describe('the shipped frontier addendum template', () => {
     assert.match(flat, /never a second `?\/openspec-propose/i);
   });
 
-  // T-25: `CLAUDE.md`'s generated Backlog block orders EVERY reader to reach the board through the
-  // Backlog.md MCP server — `backlog://workflow/overview`, `backlog.get_backlog_instructions()` —
-  // and the frontier worker reads `CLAUDE.md` (no `--bare` on this lane). Since T-24 it launches
-  // with `--strict-mcp-config`, so neither handler exists in its session: the block sends it after
-  // a tool that cannot answer, and the cost is turns burnt on it, or a `needs-guidance` that is
-  // none. The local lane cancels the block in its own system prompt ("no MCP server loads for
-  // you"); this addendum is the only place the frontier lane can. The generated block itself stays
-  // untouched — it is true for the interactive sessions that DO load the server.
-  it('cancels the CLAUDE.md Backlog MCP block, naming both handlers it must not attempt', () => {
+  // T-25: `CLAUDE.md`'s generated Backlog block orders EVERY reader to reach the board through a
+  // channel this worker does not have — the `backlog` CLI since Backlog.md 2.x, its MCP server
+  // before — and the frontier worker reads `CLAUDE.md` (no `--bare` on this lane). The cost is turns
+  // burnt on it, or a `needs-guidance` that is none. The generated block itself stays untouched: it
+  // is true for the interactive sessions.
+  it('cancels the CLAUDE.md Backlog block, naming both channels it must not attempt', () => {
     const flat = rendered.replace(/\s+/g, ' ');
+    assert.match(flat, /block that tells every reader to manage tasks with the `backlog` CLI/);
+    assert.match(flat, /The CLI is denied in your session/);
     assert.match(flat, /--strict-mcp-config/);
-    assert.match(flat, /backlog:\/\/workflow\/overview/);
-    assert.match(flat, /backlog\.get_backlog_instructions\(\)/);
     assert.match(flat, /does not apply to you/i);
   });
 });

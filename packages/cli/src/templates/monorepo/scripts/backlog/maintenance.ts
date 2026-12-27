@@ -252,8 +252,7 @@ export interface MaintenanceBacklog {
   /**
    * The task's current notes text, or `null` when it could not be read. T-68's ONLY reader: §12.3's
    * idempotence check, which only needs to know whether `close.ts`'s `EXECUTION_RECORD_HEADING`
-   * occurs anywhere in it — the full `backlog task view --plain` output is fine to pass through
-   * as-is. `null` reads as "not yet written": a pass that cannot confirm the block is already there
+   * occurs anywhere in it. `null` reads as "not yet written": a pass that cannot confirm the block is already there
    * appends it rather than silently skipping, so the heading itself stays the durable guard, never
    * this read.
    */
@@ -874,7 +873,7 @@ const executionRecordWriteFailureComment = (message: string): string =>
  * function's whole contract is "never throw", not "never fail".
  *
  * Reads the task's current notes first (§12.3's sentinel, enforced here via
- * `hasExecutionRecordBlock` over `task-view.ts`'s `notesRegion`-scoped text) so a task an earlier
+ * `hasExecutionRecordBlock` over the notes alone) so a task an earlier
  * pass already recorded — or this same task, were this ever called twice — is left untouched:
  * idempotence lives in the heading itself, not in a second, parallel marker file. A task the write
  * failed for is never revisited either, but for a DIFFERENT reason: it already left `In Progress`
