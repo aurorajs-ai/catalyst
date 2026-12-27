@@ -1,0 +1,65 @@
+---
+id: T-533
+title: Catalyst funciona con Backlog.md 2.1.0
+status: To Do
+assignee: []
+created_date: '2026-12-27T10:11:26Z'
+labels:
+  - tier:complex
+  - lane:frontier
+  - path:sdd
+  - mode:supervised
+  - bc:harness
+dependencies: []
+references:
+  - https://github.com/MrLesk/Backlog.md/blob/v2.1.0/MIGRATING-TO-2.0.md
+priority: medium
+type: chore
+ordinal: 405001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: Catalyst fija Backlog.md 1.57.4 y no funciona con la versión 2. Quien actualice su `backlog` global convierte los datos sin aviso y deja al despachador sin poder leer las tareas.
+Evidencia: 27-12-2026, copia del repositorio con Backlog.md 2.1.0 y T-532. Un solo `backlog task list` mueve 127 archivos y cambia `.backlog/config.yml` y `CLAUDE.md`. `task-view.ts` devuelve estado «Unknown», título nulo y 0 criterios, porque cambia el formato de `task view --plain`. `parseBoardTaskIds` ve 50 de 390 tareas, porque `task list --plain` se corta en 50.
+Hecho cuando: Catalyst y las aplicaciones que genera funcionan con Backlog.md 2.1.0, con los datos convertidos, y cada programador sabe cuándo actualizar.
+
+Límites: nadie actualiza su `backlog` global antes de fusionar esta tarea. Guía oficial: https://github.com/MrLesk/Backlog.md/blob/v2.1.0/MIGRATING-TO-2.0.md
+
+Test command: pnpm test:backlog
+
+Files to touch:
+- scripts/backlog/
+- .claude/hooks/inject-prompt-context.ts
+- .claude/skills/catalyst-backlog/
+- .claude/commands/task.md
+- .github/workflows/backlog-graph.yml
+- .github/workflows/scaffold-build-check.yml
+- .backlog/
+- CLAUDE.md
+- packages/cli/src/generator/handlers/monorepo.handler.ts
+- packages/cli/src/templates/
+- packages/cli/test/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 El despachador, el grafo y el hook que adjunta la tarea leen con la 2.1.0 el estado, el título, los responsables, los criterios y la definición de hecho; las pruebas usan salidas reales de esa versión
+- [ ] #2 El listado del tablero devuelve todas las tareas, también con más de 50
+- [ ] #3 Cada escritura del despachador (estado, responsable, notas, comentarios, criterios y cierre) se comprueba con el programa real 2.1.0
+- [ ] #4 Los datos de .backlog están convertidos en un commit propio, sin perder tareas, y las tareas archivadas que pasan a completed siguen siendo legibles
+- [ ] #5 La CI, la plantilla del monorepo y el espejo del packager fijan la 2.1.0
+- [ ] #6 Con otra versión mayor de Backlog.md, el despachador se detiene con un aviso claro antes de tocar datos
+- [ ] #7 Una guía dice a cada programador y a cada aplicación ya generada cuándo y cómo actualizar el backlog global y sus datos
+- [ ] #8 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [ ] #9 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
