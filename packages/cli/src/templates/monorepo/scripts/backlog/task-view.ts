@@ -72,9 +72,22 @@ function parseCliJson(json: string, kind: 'task-view' | 'task-list'): unknown {
   return output;
 }
 
-/** Reads the stdout of `backlog task view <id> --json`. Throws on any other schema. */
+/** A dotted suffix is a subtask (`T-3.1`). */
+const TASK_ID = /^[A-Za-z]+-\d+(?:\.\d+)*$/;
+
+/**
+ * Reads the stdout of `backlog task view <id> --json`. Throws on any other schema, and on an id that
+ * is not a task id: the CLI reports the text of the file, and the dispatcher builds paths, branch
+ * names and the worker's permission rule with it.
+ */
 export function parseBoardTask(json: string): BoardTask {
-  return (parseCliJson(json, 'task-view') as { task: BoardTask }).task;
+  const { task } = parseCliJson(json, 'task-view') as { task: BoardTask };
+  for (const id of [task.id, task.parentTaskId]) {
+    if (id !== null && !TASK_ID.test(id)) {
+      throw new Error(`backlog: ${JSON.stringify(id)} is not a task id`);
+    }
+  }
+  return task;
 }
 
 /**

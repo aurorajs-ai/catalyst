@@ -319,6 +319,25 @@ describe('lastComment', () => {
   });
 });
 
+// The ids name attempt folders, lock files, branches and the worker's permission rule, and the CLI
+// reports whatever the task file says.
+describe('parseBoardTask — ids that are not task ids', () => {
+  const viewOf = (overrides: Partial<BoardTask>): string =>
+    JSON.stringify({ schemaVersion: 3, kind: 'task-view', task: boardTask(overrides) });
+
+  for (const id of ['T-7/../../x', '../T-7', 'T-7 x', 'T-7\n', '--help', '']) {
+    it(`refuses ${JSON.stringify(id)} as the id and as the parent`, () => {
+      assert.throws(() => parseBoardTask(viewOf({ id })), /not a task id/);
+      assert.throws(() => parseBoardTask(viewOf({ parentTaskId: id })), /not a task id/);
+    });
+  }
+
+  it('accepts a subtask with its parent', () => {
+    const view = parseBoardTask(viewOf({ id: 'T-7.1.2', parentTaskId: 'T-7.1' }));
+    assert.equal(view.id, 'T-7.1.2');
+  });
+});
+
 describe('toTask — values written by hand in the task file', () => {
   it('reads an assignee written without the @ as the same developer', () => {
     assert.deepEqual(
