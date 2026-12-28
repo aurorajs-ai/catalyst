@@ -79,6 +79,7 @@ Files to touch:
 Evidencia (2026-12-28, rama task/T-533, cambio OpenSpec adopt-backlog-md-2):
 - #1 y #2: 410 de 410 tareas de tres tableros reales se leen igual con la 2.1.0 (JSON) que con la 1.57.4; las capturas reales están en `scripts/backlog/__fixtures__/`.
 - #3: estado, responsable, notas, comentarios, criterios, DoD, descripción y cierre con `--force` probados con el programa 2.1.0 en tableros de prueba.
+- Además: una dependencia terminada que ya está en `completed/` deja de bloquear la tarea por «dependencia desconocida».
 - #6: `board-cli.ts`; con la 1.57.4 real la pasada termina con aviso y sin tocar archivos.
 - #7: «Updating Backlog.md» en `scripts/backlog/README.md`.
 - #10: sin `graph.ts`, workflow, etiqueta ni tarea; `catalyst new` probado sin `backlog` en el PATH.

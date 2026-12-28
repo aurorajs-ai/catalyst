@@ -133,7 +133,10 @@ export interface Task {
    */
   acceptanceCriteria: string[];
   definitionOfDone: string[];
-  /** Ids of tasks this one depends on (`--depends-on`); may reference an id absent from the board. */
+  /**
+   * Ids of the unfinished tasks this one depends on (`--depends-on`); may reference an id absent from
+   * the board.
+   */
   dependsOn: string[];
   attempts: number;
   parentId?: string;

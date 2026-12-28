@@ -291,6 +291,11 @@ around instead.
 - **THEN** the reconciler moves it to `Blocked` for its mode, instead of leaving it `Queued` until
   the dependency finishes
 
+#### Scenario: A finished dependency that left the board is not unknown
+
+- **WHEN** the selected task depends on a `Done` task whose file is already in `.backlog/completed/`
+- **THEN** guard 3 neither blocks the task nor makes it wait for that dependency
+
 #### Scenario: A dependency of a dependency is not a dependency of the task
 
 - **WHEN** the selected task declares two dependencies, and the board's rendering of them nests a

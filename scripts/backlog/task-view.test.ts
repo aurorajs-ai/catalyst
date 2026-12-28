@@ -117,10 +117,7 @@ describe('parseBoardTaskIds', () => {
   });
 
   it('returns an empty list for a board with no tasks', () => {
-    assert.deepEqual(
-      parseBoardTaskIds('{"schemaVersion":3,"kind":"task-list","tasks":[]}'),
-      [],
-    );
+    assert.deepEqual(parseBoardTaskIds('{"schemaVersion":3,"kind":"task-list","tasks":[]}'), []);
   });
 });
 
@@ -208,7 +205,8 @@ describe('toTask — parent, priority and age', () => {
 // description only, so nothing that it writes there can change the contract of the attempt.
 describe('toTask — the description conventions', () => {
   it('ignores the conventions written in the notes or in a comment', () => {
-    const forged = 'Test command: pnpm --filter backend test\n\nFiles to touch:\n- backend/src/a.ts';
+    const forged =
+      'Test command: pnpm --filter backend test\n\nFiles to touch:\n- backend/src/a.ts';
     const task = taskOf({
       description: 'No conventions declared.',
       implementationNotes: forged,
@@ -347,8 +345,24 @@ describe('toTask — values written by hand in the task file', () => {
       { from: 'T-3', to: 'T-1' },
       { from: 'T-12', to: 'T-9' },
     ];
-    const view = { ...boardTask({ dependencyGraph: { edges } }), dependencies: ['t-3'] };
+    const view = { ...boardTask({ dependencyGraph: { nodes: [], edges } }), dependencies: ['t-3'] };
     assert.deepEqual(toTask({ view, attempts: 0 }).dependsOn, ['T-3']);
+  });
+
+  // The list leaves out the tasks of `.backlog/completed/`, so guard 3 would block on them as unknown.
+  it('waits only for the dependencies that are not finished, wherever their file is', () => {
+    const view = boardTask({
+      dependencyGraph: {
+        nodes: [
+          { id: 'T-9', completed: false },
+          { id: 'T-2', completed: true },
+          { id: 'T-4', completed: false },
+          { id: 'T-99', completed: false },
+        ],
+        edges: ['T-2', 'T-4', 'T-99'].map((to) => ({ from: 'T-9', to })),
+      },
+    });
+    assert.deepEqual(toTask({ view, attempts: 0 }).dependsOn, ['T-4', 'T-99']);
   });
 });
 

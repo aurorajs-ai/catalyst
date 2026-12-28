@@ -6,6 +6,7 @@
 - [x] 1.2 Check that the data read with 2.1.0 equals the data read with 1.57.4 on the real boards
 - [x] 1.3 Refuse an id that is not a task id
 - [x] 1.4 Close a task with a merged PR with `--force`, and no other status write
+- [x] 1.5 Treat a finished dependency in `.backlog/completed/` as met, not as unknown
 
 ## 2. Refuse an unsupported CLI
 

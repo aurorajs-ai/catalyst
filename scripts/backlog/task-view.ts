@@ -49,7 +49,11 @@ export interface BoardTask {
    * Every known dependency path, upstream and downstream. Its ids are the ones the CLI resolved; the
    * `dependencies` field keeps the text of the file, where `t-3` is a valid way to write T-3.
    */
-  dependencyGraph: { edges: { from: string; to: string }[] };
+  dependencyGraph: {
+    /** `completed` is true for a `Done` task, also one already moved to `.backlog/completed/`. */
+    nodes: { id: string; completed: boolean }[];
+    edges: { from: string; to: string }[];
+  };
   /** ISO instants. `updatedAt` is `null` for a task never edited since creation. */
   createdAt: string | null;
   updatedAt: string | null;
@@ -235,6 +239,16 @@ const PRIORITY_RANK: Record<string, number> = { high: 3, medium: 2, low: 1 };
 /** Epoch ms, or 0 for a date that is missing or unreadable. */
 const epoch = (instant: string | null): number => Date.parse(instant ?? '') || 0;
 
+/** The direct dependencies still to wait for. An id the CLI cannot resolve counts as one. */
+function unfinishedDependencies({ id, dependencyGraph }: BoardTask): string[] {
+  const finished = new Set(
+    dependencyGraph.nodes.filter((node) => node.completed).map((node) => node.id),
+  );
+  return dependencyGraph.edges
+    .filter(({ from, to }) => from === id && !finished.has(to))
+    .map(({ to }) => to);
+}
+
 export interface ToTaskInput {
   view: BoardTask;
   /** Counted by the caller from `.backlog/.dispatch/<id>/intento-N/` — not present in the view. */
@@ -281,9 +295,7 @@ export function toTask({ view, attempts }: ToTaskInput): Task {
     testCommand: parseTestCommand(description),
     acceptanceCriteria: view.acceptanceCriteria.map((item) => item.text),
     definitionOfDone: view.definitionOfDone.map((item) => item.text),
-    dependsOn: view.dependencyGraph.edges
-      .filter(({ from }) => from === view.id)
-      .map(({ to }) => to),
+    dependsOn: unfinishedDependencies(view),
     attempts,
     parentId: view.parentTaskId ?? undefined,
     priority: PRIORITY_RANK[view.priority ?? ''] ?? 0,

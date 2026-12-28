@@ -9,7 +9,7 @@ export const boardTask = (overrides: Partial<BoardTask> = {}): BoardTask => ({
   assignees: [],
   labels: [],
   parentTaskId: null,
-  dependencyGraph: { edges: [] },
+  dependencyGraph: { nodes: [], edges: [] },
   createdAt: null,
   updatedAt: null,
   description: null,
