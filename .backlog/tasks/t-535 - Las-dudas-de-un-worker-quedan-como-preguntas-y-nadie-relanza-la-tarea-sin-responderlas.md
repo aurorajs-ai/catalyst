@@ -3,12 +3,15 @@ id: T-535
 title: >-
   Las dudas de un worker quedan como preguntas y nadie relanza la tarea sin
   responderlas
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-28T00:20:28Z'
-updated_date: '2026-12-28T11:41:15Z'
+updated_date: '2026-12-28T14:02:05Z'
 field_updated_at:
   labels: '2026-12-28T11:41:15.482Z'
+  status: '2026-12-28T14:02:05.768Z'
+  assignee: '2026-12-28T14:02:05.768Z'
 labels:
   - tier:medium
   - path:sdd
@@ -19,6 +22,10 @@ dependencies:
 priority: medium
 type: enhancement
 ordinal: 407001
+workflow_history:
+  - at: '2026-12-28T14:02:05Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
