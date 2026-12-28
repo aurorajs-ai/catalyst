@@ -267,6 +267,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   acceptanceCriteria: [],
   definitionOfDone: [],
   dependsOn: [],
+  questions: [],
   attempts: 0,
   priority: 0,
   createdAt: 0,
@@ -2118,6 +2119,7 @@ describe('runOnce — one worker profile', () => {
         createdAt: null,
         updatedAt: null,
         comments: [],
+        questions: [],
       } as unknown as BoardTask,
       attempts: 0,
     });

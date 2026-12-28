@@ -64,6 +64,7 @@ function makeTask(overrides: Partial<Task> & { id: string }): Task {
     acceptanceCriteria: [],
     definitionOfDone: [],
     dependsOn: [],
+    questions: [],
     attempts: 1,
     priority: 0,
     // Both fresh by default (T-8 defect 4, 2026-09-08): `task-view.ts`'s real parser now falls

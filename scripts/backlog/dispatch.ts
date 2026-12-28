@@ -53,12 +53,14 @@ import {
   findOpenPrUrl,
   formatBlockComment,
   HARNESS_REVIEW_LABEL,
+  openQuestionsNotice,
   planMechanicalChecks,
   readPrBody,
   resolveBaseRef,
   runMirrorRegen,
   runScopeCheck,
   upsertHumanReviewSection,
+  type BlockDetails,
   type CloseRunners,
 } from './close.js';
 import { syncBoard, type BoardSyncGit } from './board-sync.js';
@@ -134,6 +136,7 @@ import {
   parseBoardTask,
   parseBoardTaskIds,
   toTask,
+  unansweredQuestions,
   type BoardTask,
 } from './task-view.js';
 import {
@@ -1293,6 +1296,23 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       console.error(`dispatch.ts: could not comment the PR URL on ${task.id}:`, error);
     }
   };
+  /** Moves the task to `Blocked` and tells the person, both naming the questions still open. */
+  const writeBlock = (details: BlockDetails): void => {
+    const view = readOwnTask();
+    const blocked = {
+      ...details,
+      openQuestions: view
+        ? unansweredQuestions(view.questions).map(({ index }) => index)
+        : undefined,
+    };
+    boardBacklog.setStatus(task.id, TASK_STATUS.BLOCKED, formatBlockComment(blocked));
+    const notice = openQuestionsNotice(blocked);
+    notify(
+      `${task.id} blocked: ${details.reason}`,
+      [notice, details.logPath].filter(Boolean).join('\n'),
+      osascript,
+    );
+  };
   const attemptDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR, task.id, `intento-${attempt}`);
   const base = resolveBaseRef(task);
   // Set by `scopeCheck` below, read by `openPr`'s human-review mark — never recomputed at PR time
@@ -1661,12 +1681,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       // `Blocked` while its slot still names it, and step 4's manual-cancellation branch could act
       // on it. All that branch does is save work already saved and release a slot about to be
       // released, so the cost of the race is a redundant no-op, not a lost attempt.
-      realBacklog(mainCheckoutPath).setStatus(
-        task.id,
-        TASK_STATUS.BLOCKED,
-        formatBlockComment(details),
-      );
-      notify(`${task.id} blocked: ${details.reason}`, details.logPath, osascript);
+      writeBlock(details);
     },
     blockKeepSlot: (details) => {
       // The push failed, so this slot holds the ONLY copy of the work: mark it so the next
@@ -1679,12 +1694,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         ),
       }));
       releaseLock(path.join(mainCheckoutPath, DISPATCH_SUBDIR), task.id);
-      realBacklog(mainCheckoutPath).setStatus(
-        task.id,
-        TASK_STATUS.BLOCKED,
-        formatBlockComment(details),
-      );
-      notify(`${task.id} blocked: ${details.reason}`, details.logPath, osascript);
+      writeBlock(details);
     },
   };
 }
@@ -2458,11 +2468,11 @@ async function runPass(input: RunPassInput): Promise<{ outcome: RunOnceOutcome }
         effectiveStatus(toDerivationNode(child.id, tasksById, maintenance.gh, maintenance.fs)) ===
         TASK_STATUS.DONE;
       return isParentCloseAttempt(task, { tasksById }, isChildDone)
-        ? buildParentCloseAttemptPrompt(task.id, retry)
+        ? buildParentCloseAttemptPrompt(task.id, task.questions, retry)
         : // Ordinary work: the same deterministic entry an interactive session uses, plus
           // the prior attempt's failure on a retry — the orchestrator reads the task itself, but
           // nothing on the board tells it that a previous attempt was blocked or why.
-          buildWorkerPrompt(task.id, retry);
+          buildWorkerPrompt(task.id, task.questions, retry);
     },
     // Rendered into the attempt directory rather than handed over as the static skill file: it names
     // this task's id and the wrapper command bound to it, neither of which a shared file can carry.

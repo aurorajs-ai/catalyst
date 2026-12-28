@@ -85,6 +85,7 @@ defines fills that gap.
 | Ordering between decomposed pieces | `dependencies` | `--depends-on <taskIds>` (`task edit`) | Run the dependency-detection step (section 4.1) before writing this flag — it proposes the candidates and their evidence |
 | Implementation plan | `plan` | `--plan <text>` | **Only** for already-started work created directly in an active status (e.g. `In Progress`) — never at `To Do` creation, and never used by this skill's own creation flow |
 | Progress notes during execution | `notes` | `--notes` (append with `--append-notes`) | Written while working the task, never at creation. A DISPATCHED worker writes them through the dispatcher's wrapper (`scripts/backlog/worker-edit.ts`), its only board command; the orchestrator in an interactive session uses `backlog task edit` directly |
+| A doubt that nobody has answered yet | Questions and Answers | `backlog task ask <id> "<text>" --author @<id>`; the reply, `backlog task answer <id> <n> "<text>"` | See section 10.1. A dispatched worker uses the wrapper's `--ask-file` |
 | PR-style completion summary | `finalSummary` | `--final-summary` (`task edit`) | Written at `Done`, not at creation |
 
 **Note — no native "files to touch"/"test command" fields.** The `backlog` CLI has no flag for
@@ -551,8 +552,8 @@ label with the user directly instead.
   change's verification-gate tasks over the diff `task/<parentId>` now accumulates from every
   merged subtask, tick `tasks.md` with evidence, write NO new implementation. A confirmed
   `judgment-day` finding reports `status: needs-guidance` instead of being fixed there, which the
-  close turns into `Blocked` with the full verdict as the comment (section 10 releases it exactly
-  like any other `Blocked` task). A clean run finishes normally and the ALREADY-WIRED close opens
+  close turns into `Blocked`; the full verdict is a question of the task (section 10 releases it
+  exactly like any other `Blocked` task). A clean run finishes normally and the ALREADY-WIRED close opens
   `task/<parentId>` -> `main`. This runs exactly once: `scripts/backlog/parent.ts`'s derivation
   never re-enqueues a Complex parent whose close attempt has already been ENQUEUED — a durable
   marker `maintenance.ts`'s `recomputeParent` writes the INSTANT rule 4 first fires, not
@@ -622,8 +623,8 @@ that subtask means `/openspec-apply-change <name>` on its slice of that change's
 `/openspec-propose`: the change already exists, and re-proposing it would fork the design the split
 already agreed on.
 
-After creating the subtasks this way, the worker reports `status: needs-guidance` with the split
-summary — never `completed` — because the parent's move to `Blocked` for a person to review the
+After creating the subtasks this way, the worker records the review of the split as a question of the
+parent (`--ask-file`, section 10.1) and reports `status: needs-guidance` with the split summary — never `completed` — because the parent's move to `Blocked` for a person to review the
 split (the rule two bullets up) is not something the worker itself can trigger; it is what the
 dispatcher's close does once it sees the report.
 
@@ -653,6 +654,8 @@ intent to work the task now**, or does it only ask about it?
 - "¿por qué está bloqueada T-12?", "¿qué hace T-12?" → a question → the task's state is
   unchanged, no session gate fires.
 
+A question of the task with no answer is resolved with the person first (section 10.1).
+
 Before starting a session on a named task, check its current state: `Done` or `Blocked` warns and
 refuses to start; `In Progress` under a live lock warns about the conflict instead of starting a
 competing session.
@@ -668,8 +671,8 @@ genuinely task-specific completion hygiene beyond the project defaults; use
 
 ## 10. Releasing a `Blocked` task
 
-1. Read the task's comment — it states the cause and the open question (design.md decision (m):
-   `Blocked` is the ONLY human column, so the comment always carries enough to act on).
+1. Read the task's comment — it states the cause and names the unanswered questions — and the
+   questions themselves (`backlog task view <id>`, "Questions and Answers").
 2. Answer the question: correct a mislabeled tier, resolve an ambiguity, approve a decomposition,
    or fix whatever stopped the push. A `missing-parent-branch` block asks for one concrete action and
    nothing else: create and push `task/<parentId>` (see section 6), then re-queue. A
@@ -690,13 +693,30 @@ genuinely task-specific completion hygiene beyond the project defaults; use
    same record's other half and needs the opposite action: those paths are refused, the
    retry would restore them into the slot from `task/<id>`, so remove them from the branch (or drop
    the branch) before re-queueing.
-3. Record the answer as a comment (`--comment`), then move the task:
-   - `Queued` — the dispatcher retries on the **same branch**, with the prior comment
-     carried into the retry prompt automatically.
+3. Answer each question with `backlog task answer <id> <n> "<text>"` (or in the browser). When the block
+   came with no question, record what you did as a comment (`--comment`). Then move the task:
+   - `Queued` — the dispatcher retries on the **same branch**, with the questions, their answers and
+     the prior comment carried into the prompt automatically.
    - `To Do` — a person will work it in a session instead.
 
-Never re-queue a task whose `Blocked` question was never answered — that reproduces the same
-failure with a fresh context and no new information.
+Never re-queue a task whose question was never answered: the dispatcher sends it back to `Blocked`
+(`open-questions`, guard 2).
+
+### 10.1 Questions of a task
+
+A question holds ONE doubt about ONE task, with what the person needs to answer it: the question on the
+first line, then what raised it and the best hypothesis. `backlog task list --needs-feedback` lists every
+task that waits for an answer.
+
+- **Dispatched run:** the worker records it through its wrapper and stops; the task goes to `Blocked`.
+- **Session:** a doubt that the person answers in the conversation is not recorded. One that the session
+  leaves open — another person must answer it, or it waits for a fact — is recorded with `task ask`. While
+  it has no answer, do not move the task to `Queued` and do not open its pull request. Nothing blocks a
+  session that does: this rule is the only control there.
+- The CLI reports a task with open questions as ready (`task flow`, `isReady`). It is not.
+- An answer does not queue the task. A person moves it.
+
+An agreement that guides more than this task is not a question of the task: propose it to the person.
 
 ## 11. Scope freeze after `Queued`
 
@@ -905,9 +925,14 @@ backlog task list -m "Cross-context" --plain   # the FILTER accepts a fragment
 # `task list` has no equivalent filter, so for a script read the front matter:
 for f in .backlog/tasks/*.md; do grep -q '^milestone:' "$f" || grep -m1 '^id:' "$f"; done
 
-# Release a Blocked task: read the comment, answer it, then re-queue on the same branch
+# Release a Blocked task: read the comment and the questions, answer them, then re-queue on the same branch
+backlog task list --needs-feedback
 backlog task view T-42 --plain
-backlog task edit T-42 --comment "Corrected tier to Medium per the worker's proposal." -s Queued
+backlog task answer T-42 1 "Medium: the worker's proposal is right." --author @ana
+backlog task edit T-42 -s Queued
+
+# Leave a doubt open in a session: it becomes a question of the task
+backlog task ask T-42 "Which columns should the export include?" --author @ana
 
 # Supervisada close: append the «Registro de ejecución» block (section 12) when the PR opens.
 # No -s Done: the reconciler moves the task when the PR merges. Quoted heredoc: the block has

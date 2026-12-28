@@ -1547,6 +1547,11 @@ export interface BlockDetails {
    * `task/<id>`, so the person releasing the task is the one who has to clean it out.
    */
   forbiddenFiles?: readonly string[];
+  /**
+   * The numbers of the task's unanswered questions, read by the block runner at the moment it writes.
+   * Absent when the board could not be read: the notice then claims nothing about them.
+   */
+  openQuestions?: readonly number[];
 }
 
 export type CloseStep =
@@ -1686,16 +1691,38 @@ export function sanitizeCommentBody(body: string, tail: string = TRUNCATION_TAIL
 const RUN_LOG_TRUNCATION_TAIL = '\n\n(truncado; ver run.log)';
 
 /**
+ * What a block says about the task's questions, in the comment and in the notification: which ones
+ * wait for an answer, or that a worker which stopped for guidance asked none. `null` when there is
+ * nothing to say.
+ */
+export function openQuestionsNotice(
+  details: Pick<BlockDetails, 'reason' | 'openQuestions'>,
+): string | null {
+  const { reason, openQuestions } = details;
+  if (openQuestions === undefined) {
+    return null;
+  }
+  if (openQuestions.length > 0) {
+    return `Preguntas sin responder: ${openQuestions.map((index) => `Q${index}`).join(', ')}`;
+  }
+  return reason === STREAM_OUTCOME.NEEDS_GUIDANCE
+    ? 'El worker se detuvo sin registrar ninguna pregunta'
+    : null;
+}
+
+const HOW_TO_ANSWER =
+  'Responde cada una con `backlog task answer <id> <número> "<respuesta>"` o en el navegador antes de ' +
+  'volver a encolar.';
+
+/**
  * The `Blocked` comment's `question` for a `needs-guidance` outcome: the worker's own final report
  * (`render.ts`'s `extractResultText` — the terminal `result` event's `result` field), sanitized the
  * same way every other question is, but capped with a tail pointing at `run.log`, where the FULL
  * report (T-6's split summary and its three design decisions) survives once this truncates it.
  *
- * There is, as of this writing, no parser that extracts a structured `questions:` block (the
- * escalation-protocol shape `catalyst-delegation/SKILL.md` documents) out of that text — so the
- * whole report becomes the question, prose or not. `undefined` in, `undefined` out: a stream with
- * no terminal `result` event (or one whose `result` field is empty) leaves the comment naming just
- * the outcome, as it did before this function existed.
+ * The report is CONTEXT: the questions themselves are on the task, whole, written by the worker
+ * (`worker-edit.ts`'s `--ask-file`). `undefined` in, `undefined` out: a stream with no terminal
+ * `result` event (or one whose `result` field is empty) leaves the comment naming just the outcome.
  */
 export function needsGuidanceQuestion(resultText: string | undefined): string | undefined {
   if (resultText === undefined || resultText.trim().length === 0) {
@@ -1748,15 +1775,19 @@ function truncateTo(text: string, budget: number, tail: string): string {
  * the comment (measured, T-31 round 4: exactly 4000 chars, no `whatToDo`). In the order things must
  * survive:
  *
- *   1. the reason, the branch/compare/log pointers and `whatToDo` — dispatcher-authored and bounded
- *      by the ids and paths they name, so they are never budgeted;
+ *   1. the reason, the open questions, the branch/compare/log pointers and `whatToDo` —
+ *      dispatcher-authored and bounded by the ids and paths they name, so they are never budgeted;
  *   2. the two leftover lines, against the room those leave;
  *   3. the worker's own report (`question`), against what is left after that. It is by far the
  *      longest part, it is the only one a worker authors, and it survives in full in the `run.log`
  *      the comment names two lines above.
  */
 export function formatBlockComment(details: BlockDetails): string {
-  const head = details.reason;
+  const notice = openQuestionsNotice(details);
+  const head =
+    details.reason +
+    (notice ? `\n${notice}.` : '') +
+    (details.openQuestions?.length ? ` ${HOW_TO_ANSWER}` : '');
   const pointers =
     `\nRama: ${details.branch}` +
     (details.compareUrl ? `\nPR/compare: ${details.compareUrl}` : '') +

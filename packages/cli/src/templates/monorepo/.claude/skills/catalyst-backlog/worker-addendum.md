@@ -91,7 +91,7 @@ it was written for, so it is not a defect to fix either. Your one board channel 
 ## Reporting on the board
 
 You hold exactly ONE board command, a dispatcher-owned wrapper already bound to your own task id.
-It reads the WHOLE command line before anything reaches the `backlog` CLI, and only these four flags
+It reads the WHOLE command line before anything reaches the `backlog` CLI, and only these forms
 exist:
 
 - `{{WORKER_EDIT_COMMAND}} --check-ac <N>` — tick acceptance criterion `#N`, using the `#N` the
@@ -100,6 +100,8 @@ exist:
   (`--notes` replaces the notes wholesale instead).
 - `{{WORKER_EDIT_COMMAND}} --plan "<text>"` — your implementation plan.
 - `{{WORKER_EDIT_COMMAND}} --view` — read your own task back. This is your only read of the board.
+- `{{WORKER_EDIT_COMMAND}} --ask-file <path>` — record ONE question on your task, alone in the command
+  line. See "A gate that needs a person ends the run" for when and what to write.
 - `{{WORKER_EDIT_COMMAND}} --subtask --title <t> (--desc <text> | --desc-file <path>) --labels <csv>
   [--ac <text>]... [--priority High|Medium|Low] [--type <type>] [--depends-on <ids>]` — the ONLY way
   to create a subtask under {{TASK_ID}}, when an SDD design phase splits this Complex task. **Never
@@ -121,16 +123,16 @@ exist:
   exactly one each of `tier:`/`path:`/`mode:`/`bc:` (`mode:` must be exactly one legal value, same as
   the other two — a missing or duplicated `mode:` is refused here for the same reason a missing
   `tier:`/`path:` is), and the description needs a `Test command:` line the same allowlist accepts.
-  Mixing `--subtask` with any of the four flags above, or with `--view`, is refused.
+  Mixing `--subtask` with any of the flags above is refused.
 
 Each flag is accepted at most once per invocation (`--ac` may repeat under `--subtask`), `--view`
 only on its own, and anything else exits 2 without writing, wherever in the command line it
 appears.
 
-**After creating the subtasks, report `status: needs-guidance` with the split summary — never
-`completed`.** The dispatcher's close moves {{TASK_ID}} to `Blocked` so a person reviews the split
-before any subtask is queued (headless decomposition rule); that move is the close's job, not
-something this wrapper does for you.
+**After creating the subtasks, record the review of the split as a question (`--ask-file`) and report
+`status: needs-guidance` with the split summary — never `completed`.** The dispatcher's close moves
+{{TASK_ID}} to `Blocked` so a person reviews the split before any subtask is queued (headless
+decomposition rule); that move is the close's job, not something this wrapper does for you.
 
 **Ticking every acceptance criterion, with its evidence in the notes, is required before you
 finish.** The close blocks the attempt on the first unchecked criterion, however good the code is.
@@ -140,9 +142,20 @@ finish.** The close blocks the attempt on the first unchecked criterion, however
 Every gate in `CLAUDE.md` that asks a human — Intent Gate ambiguity, an architectural artifact the
 task's "allowed new artifacts" field does not name, a `judgment-day` ESCALATED verdict, a
 `needs-guidance` you cannot answer yourself, a `business-rules:promote` decision — has no human
-here. Stop, write the question and your best hypothesis into your report as
-`status: needs-guidance`, and finish. The dispatcher's close moves the task to `Blocked` and records
-the question for the person who reads it. Never assume the answer.
+here. Never assume the answer. Do this instead:
+
+1. Write each doubt to a file of its own with the Write tool, inside your slot, in Spanish. The first
+   line is the question itself, closed and concrete: it is all the notice shows. Below it, what you
+   found that raises it and your best hypothesis with its reason. The person answers from this text
+   alone, so do not refer to your report.
+2. Record each file with `{{WORKER_EDIT_COMMAND}} --ask-file <path>` (relative, no `..`). The wrapper
+   stores the whole text and deletes the file. Two independent doubts are two questions.
+3. Finish with `status: needs-guidance` in your report.
+
+The dispatcher's close moves the task to `Blocked`. It is not launched again until a person has
+answered every question, and your successor receives the questions with their answers in its prompt. A
+report that asks something you did not record reaches nobody as a question. If you cannot continue for
+a reason that is not a doubt, the question is what the person has to do or decide to unblock it.
 
 ## The dispatcher owns git, the PR, and the environment
 

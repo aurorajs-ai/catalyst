@@ -18,10 +18,13 @@ Before you change anything, check that the task is ready:
 3. Every task in its dependencies must be `Done`. A task under `.backlog/completed/` still reports
    `Done`. If one is not `Done`, stop and list each one with its status.
 
-4. Read this machine's identity from `.backlog/.dispatch/assignee` in the MAIN checkout. If the file
+4. Every question of the task must have an answer ("Questions and Answers" in the view). If one has
+   none, show it to me, resolve it with me, and record what I decide with
+   `backlog task answer $ARGUMENTS <n> "<answer>" --author @<id>` before any work starts.
+5. Read this machine's identity from `.backlog/.dispatch/assignee` in the MAIN checkout. If the file
    is missing, or its id is not in `.backlog/team.yaml`, stop and tell me how to declare it:
    `pnpm backlog:daemon install --assignee @<id>`.
-5. If the task is assigned to another developer of `.backlog/team.yaml`, report the current assignee
+6. If the task is assigned to another developer of `.backlog/team.yaml`, report the current assignee
    and ask me before reassigning it.
 
 If a check stops you, change no task state and wait for my answer.

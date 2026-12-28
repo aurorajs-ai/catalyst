@@ -78,6 +78,7 @@ const task = (overrides: Partial<Task> = {}): Task => ({
   acceptanceCriteria: [],
   definitionOfDone: [],
   dependsOn: [],
+  questions: [],
   attempts: 1,
   priority: 0,
   createdAt: 0,
@@ -597,6 +598,65 @@ describe('buildCloseRunners — no slot holds the task', () => {
     assert.equal(result.ok, false);
     assert.equal(result.reason, 'status-changed-by-worker');
   });
+});
+
+describe('buildCloseRunners — the block notice', () => {
+  const details = {
+    reason: 'needs-guidance',
+    branch: 'task/T-1',
+    logPath: 'run.log',
+    whatToDo: 'Reencola.',
+    attempt: 2,
+    terminal: false,
+  };
+
+  for (const step of ['block', 'blockKeepSlot'] as const) {
+    it(`${step} writes the questions that the board holds at that moment`, () => {
+      // `blockKeepSlot` marks the slot, so this checkout needs a registry of its own.
+      const checkout = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-block-'));
+      fs.mkdirSync(path.join(checkout, '.backlog', '.dispatch'), { recursive: true });
+      fs.writeFileSync(
+        path.join(checkout, '.backlog', '.dispatch', 'slots.json'),
+        JSON.stringify({ slots: [] }),
+      );
+      const recorded: RunCall[] = [];
+      const notices: string[] = [];
+      const runners = buildCloseRunners({
+        mainCheckoutPath: checkout,
+        repoRoot: checkout,
+        task: task(),
+        attempt: 1,
+        branch: 'task/T-1',
+        requestDrain: () => {},
+        tasksById: {},
+        boardComplete: true,
+        identity: 'ana',
+        slotPathFor: () => null,
+        run: (command, args, options) => {
+          recorded.push({ command, args, cwd: options.cwd });
+          return '';
+        },
+        viewTask: () => ({
+          ...boardView(),
+          questions: [
+            { index: 1, body: 'Answered?', answers: [{ body: 'Yes.' }] },
+            { index: 2, body: 'Open?', answers: [] },
+          ],
+        }),
+        runOsascript: (args) => notices.push(args.join(' ')),
+      });
+
+      runners[step](details);
+
+      const write = recorded.find(({ args }) => args.includes('--comment'));
+      assert.deepEqual(write?.args.slice(0, 5), ['task', 'edit', 'T-1', '-s', 'Blocked']);
+      assert.match(write?.args.at(-1) ?? '', /Preguntas sin responder: Q2\b/);
+      // `notify` does nothing outside macOS.
+      if (process.platform === 'darwin') {
+        assert.match(notices.join('\n'), /Preguntas sin responder: Q2\b/);
+      }
+    });
+  }
 });
 
 // H5/H9: `saveWork` is the one runner that used to build its own collaborators instead of taking

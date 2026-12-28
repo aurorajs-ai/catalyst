@@ -61,6 +61,7 @@ export interface BoardTask {
   acceptanceCriteria: ChecklistItem[];
   definitionOfDone: ChecklistItem[];
   comments: { index: number; body: string }[];
+  questions: { index: number; body: string; answers: { body: string }[] }[];
 }
 
 function parseCliJson(json: string, kind: 'task-view' | 'task-list'): unknown {
@@ -117,6 +118,13 @@ export function boardStatus(view: BoardTask | null): TaskStatus {
  */
 export function lastComment(view: BoardTask | null): string | null {
   return view?.comments.at(-1)?.body.trim() || null;
+}
+
+/** The questions still waiting for a person. The CLI reports such a task as ready, so ask here. */
+export function unansweredQuestions<T extends { answers: readonly unknown[] }>(
+  questions: readonly T[],
+): T[] {
+  return questions.filter(({ answers }) => answers.length === 0);
 }
 
 /**
@@ -293,6 +301,11 @@ export function toTask({ view, attempts }: ToTaskInput): Task {
     acceptanceCriteria: view.acceptanceCriteria.map((item) => item.text),
     definitionOfDone: view.definitionOfDone.map((item) => item.text),
     dependsOn: unfinishedDependencies(view),
+    questions: view.questions.map(({ index, body, answers }) => ({
+      index,
+      body,
+      answers: answers.map((answer) => answer.body),
+    })),
     attempts,
     parentId: view.parentTaskId ?? undefined,
     priority: PRIORITY_RANK[view.priority ?? ''] ?? 0,

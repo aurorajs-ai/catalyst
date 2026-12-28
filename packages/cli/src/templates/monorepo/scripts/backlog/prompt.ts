@@ -5,7 +5,7 @@
  * Implements `specs/headless-harness-execution/spec.md` — "Headless worker entry". Every function
  * here is pure: `dispatch.ts` calls them from its `buildPrompt` and `writeWorkerAddendum` callbacks.
  */
-import { TASK_STATUS, TIER, type Board, type Task } from './types.js';
+import { TASK_STATUS, TIER, type Board, type Task, type TaskQuestion } from './types.js';
 import { workerEditCommand } from './worker-edit.js';
 
 // ── Retry ──────────────────────────────────────────────────────────────────────
@@ -31,15 +31,48 @@ export function renderRetryBlock(retry: RetryContext): string {
 }
 
 /**
- * The worker's whole user prompt: the same deterministic `trabajemos <id>` entry an interactive
- * session uses (spec: "Headless worker entry"), plus the retry block when this is not the first
- * attempt. The orchestrator reads the task itself through the harness, but nothing in the board
- * tells it that a PREVIOUS attempt failed or why, and a retry that starts in fresh context without
- * that reliably reproduces the failure it is retrying.
+ * The questions of the task that a person already answered, whole. On every attempt and not only on a
+ * retry: a question can be answered before the first launch.
  */
-export function buildWorkerPrompt(taskId: string, retry?: RetryContext): string {
-  const entry = `trabajemos ${taskId}`;
-  return retry ? [entry, '', '---', '', renderRetryBlock(retry)].join('\n') : entry;
+function renderAnswersBlock(questions: readonly TaskQuestion[]): string | null {
+  const answered = questions.filter(({ answers }) => answers.length > 0);
+  if (answered.length === 0) {
+    return null;
+  }
+  return [
+    '## Answered questions — a person decided these; follow them and do not ask them again',
+    ...answered.flatMap(({ index, body, answers }) => [
+      '',
+      `### Q${index}`,
+      body,
+      ...answers.flatMap((answer) => ['', '**Answer:**', answer]),
+    ]),
+  ].join('\n');
+}
+
+/** The entry, then each block that applies to this attempt, separated by a rule. */
+function composePrompt(
+  entry: string,
+  questions: readonly TaskQuestion[],
+  retry: RetryContext | undefined,
+): string {
+  const blocks = [entry, renderAnswersBlock(questions), retry ? renderRetryBlock(retry) : null];
+  return blocks.filter((text) => text !== null).join('\n\n---\n\n');
+}
+
+/**
+ * The worker's whole user prompt: the same deterministic `trabajemos <id>` entry an interactive
+ * session uses (spec: "Headless worker entry"), plus the answered questions, and the retry block when
+ * this is not the first attempt. The orchestrator reads the task itself through the harness, but
+ * nothing in the board tells it that a PREVIOUS attempt failed or why, and a retry that starts in
+ * fresh context without that reliably reproduces the failure it is retrying.
+ */
+export function buildWorkerPrompt(
+  taskId: string,
+  questions: readonly TaskQuestion[],
+  retry?: RetryContext,
+): string {
+  return composePrompt(`trabajemos ${taskId}`, questions, retry);
 }
 
 // ── T-8, last point: the parent's one automated close attempt ─────────────────
@@ -117,10 +150,8 @@ export function isParentCloseAttempt(
  * `tasks.md` with the evidence the gate produced; and write NO new implementation, ever — a
  * confirmed finding is reported via `status: needs-guidance`, never fixed here, because a "quick
  * fix" IS new implementation and this brief forbids it outright. `needs-guidance` is what turns a
- * finding into a `Blocked` a person can act on: the close reads the worker's own report text as the
- * `Blocked` comment (`entry.ts`'s `needsGuidanceQuestion(extractResultText(...))`, already wired —
- * T-8 point 7 needed no new code, only this prompt telling the orchestrator to use it), so the
- * verdict IS the actionable comment, not a summary of one.
+ * finding into a `Blocked` a person can act on, and the verdict goes in a question of the task, which
+ * the board stores whole and the next attempt receives with its answer.
  *
  * On a clean run the close-attempt's own acceptance criteria get ticked and the attempt finishes
  * normally, which the ALREADY-WIRED close then reads as success: `close.ts`'s `resolveBaseBranch`
@@ -128,7 +159,11 @@ export function isParentCloseAttempt(
  * `parentId` — the top-level parent itself — so the PR this close opens is `task/<taskId>` ->
  * `main` with no special-casing needed here (T-8 point 5).
  */
-export function buildParentCloseAttemptPrompt(taskId: string, retry?: RetryContext): string {
+export function buildParentCloseAttemptPrompt(
+  taskId: string,
+  questions: readonly TaskQuestion[],
+  retry?: RetryContext,
+): string {
   const branch = `task/${taskId}`;
   const brief = [
     `trabajemos ${taskId}`,
@@ -156,15 +191,15 @@ export function buildParentCloseAttemptPrompt(taskId: string, retry?: RetryConte
     '',
     '**No hay implementación nueva, bajo ninguna circunstancia.** Si `judgment-day` o cualquier',
     'otra puerta encuentra un hallazgo confirmado, no lo arregles — arreglarlo ES implementación',
-    'nueva, y este brief la prohíbe. Termina el informe con `status: needs-guidance` y el veredicto',
-    'completo como pregunta: el cierre lee ese texto tal cual como comentario de `Blocked`, así que',
-    'debe bastarle a una persona para actuar sin tener que investigar por su cuenta.',
+    'nueva, y este brief la prohíbe. Registra el veredicto completo como pregunta de la tarea',
+    '(`--ask-file`, el wrapper de `worker-edit.ts`) y termina el informe con `status: needs-guidance`.',
+    'La pregunta debe bastarle a una persona para actuar sin tener que investigar por su cuenta.',
     '',
     'Si todas las puertas pasan limpias: marca las acceptance criteria propias de esta tarea con',
     'su evidencia (el wrapper de `worker-edit.ts` de siempre) y termina normalmente. El cierre',
     `abre entonces el PR \`${branch}\` -> \`main\` — no lo abras tú, ni hagas \`git push\`.`,
   ].join('\n');
-  return retry ? [brief, '', '---', '', renderRetryBlock(retry)].join('\n') : brief;
+  return composePrompt(brief, questions, retry);
 }
 
 // ── The worker's system-prompt addendum ────────────────────────────────────────

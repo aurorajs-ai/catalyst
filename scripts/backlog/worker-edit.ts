@@ -50,6 +50,16 @@ const CHECK_AC_INDEX = /^\d+$/;
  */
 const VIEW_FLAG = '--view';
 
+/**
+ * Records one question on the worker's own task, read from a file for the same reason `--desc-file`
+ * is: the permission matcher denies a command line that carries ordinary question text. There is no
+ * inline variant and no flag to answer: answering is the person's part.
+ */
+const ASK_FILE_FLAG = '--ask-file';
+
+/** Who asked, as the board shows it. Not the assignee: that is the person who answers. */
+const QUESTION_AUTHOR = 'worker';
+
 /** The subtask fields a validated `--subtask` invocation carries, ready for `backlog task create`. */
 export interface SubtaskFields {
   parentId: string;
@@ -66,6 +76,7 @@ export type WorkerEditValidation =
   | { kind: 'ok'; taskId: string; args: string[] }
   | { kind: 'view'; taskId: string }
   | { kind: 'subtask'; fields: SubtaskFields }
+  | { kind: 'ask'; taskId: string; file: string; question: string }
   | { kind: 'refused'; reason: string };
 
 const refuse = (reason: string): WorkerEditValidation => ({ kind: 'refused', reason });
@@ -103,38 +114,45 @@ type Refused = { kind: 'refused'; reason: string };
 const refuseSubtask = (reason: string): Refused => ({ kind: 'refused', reason });
 
 /**
- * Collaborators `--subtask`'s validation needs from outside — today, just the file read behind
- * `--desc-file`. Injected (rather than a bare `fs.readFileSync` call inline) so the validator stays
- * testable without touching a real filesystem; `main()` passes the real reader.
+ * The one thing validation needs from outside: the file behind `--desc-file` or `--ask-file`.
+ * Injected so the validator stays testable without a real filesystem; `main()` uses the real reader.
  */
 export interface WorkerEditDeps {
-  /** Reads an already-path-validated `--desc-file` value (relative, no `..`) as UTF-8 text. */
-  readDescFile?: (relativePath: string) => string;
+  /** Reads an already-validated path (relative, no `..`) as UTF-8 text. */
+  readSlotFile?: (relativePath: string) => string;
 }
 
-const realReadDescFile = (relativePath: string): string => fs.readFileSync(path.resolve(process.cwd(), relativePath), 'utf8');
+const slotFile = (relativePath: string): string => path.resolve(process.cwd(), relativePath);
 
 /**
- * `--desc-file`'s path must stay inside the worker's own cwd (the worktree slot): no absolute
- * path (which could name anything on the machine) and no `..` segment (which climbs out of the
- * slot through an otherwise-relative-looking path) — the same shape `guards.ts`'s `--dir` test
- * command validation requires, for the same reason.
+ * Reads the file a flag names. The path must stay inside the worker's own cwd (the worktree slot): no
+ * absolute path (which could name anything on the machine) and no `..` segment (which climbs out of
+ * the slot through an otherwise-relative-looking path) — the same shape `guards.ts`'s `--dir` test
+ * command validation requires, for the same reason. A read failure is a refusal like any other — exit
+ * 2, nothing written — rather than an uncaught throw.
  */
-function validateDescFilePath(rawPath: string): { kind: 'ok' } | Refused {
+function readSlotFile(
+  flag: string,
+  rawPath: string,
+  deps: WorkerEditDeps,
+): { kind: 'ok'; text: string } | Refused {
   if (rawPath.startsWith('/') || rawPath.startsWith('~')) {
-    return refuseSubtask(`"${DESC_FILE_FLAG}" no admite una ruta absoluta: "${rawPath}".`);
+    return refuseSubtask(`"${flag}" no admite una ruta absoluta: "${rawPath}".`);
   }
   if (rawPath.split('/').includes('..')) {
-    return refuseSubtask(`"${DESC_FILE_FLAG}" no admite ".." en la ruta: "${rawPath}".`);
+    return refuseSubtask(`"${flag}" no admite ".." en la ruta: "${rawPath}".`);
   }
-  return { kind: 'ok' };
+  try {
+    const read = deps.readSlotFile ?? ((file: string) => fs.readFileSync(slotFile(file), 'utf8'));
+    return { kind: 'ok', text: read(rawPath) };
+  } catch (error) {
+    return refuseSubtask(`"${flag}" no se pudo leer "${rawPath}": ${String(error)}`);
+  }
 }
 
 /**
  * Resolves the subtask's description from whichever of `--desc`/`--desc-file` was collected: exactly
- * one is required, the file variant's path is validated before it is ever opened, and a read failure
- * (missing file, permission error) is reported the same way every other refusal is — exit 2, nothing
- * written — rather than as an uncaught throw.
+ * one is required.
  */
 function resolveSubtaskDesc(
   descValue: string | undefined,
@@ -150,16 +168,8 @@ function resolveSubtaskDesc(
   if (descFileValue === undefined) {
     return refuseSubtask(`falta "${DESC_FLAG}" o "${DESC_FILE_FLAG}", una de las dos es obligatoria en modo ${SUBTASK_FLAG}.`);
   }
-  const pathCheck = validateDescFilePath(descFileValue);
-  if (pathCheck.kind === 'refused') {
-    return pathCheck;
-  }
-  try {
-    const read = deps.readDescFile ?? realReadDescFile;
-    return { kind: 'ok', desc: read(descFileValue) };
-  } catch (error) {
-    return refuseSubtask(`"${DESC_FILE_FLAG}" no se pudo leer "${descFileValue}": ${String(error)}`);
-  }
+  const file = readSlotFile(DESC_FILE_FLAG, descFileValue, deps);
+  return file.kind === 'refused' ? file : { kind: 'ok', desc: file.text };
 }
 
 /**
@@ -325,6 +335,29 @@ export function buildSubtaskCreateArgs(fields: SubtaskFields): string[] {
   return args;
 }
 
+/** `--ask-file <path>` alone: one question per invocation, so each one gets its own number. */
+function validateAskArgs(
+  rest: readonly string[],
+  taskId: string,
+  deps: WorkerEditDeps,
+): WorkerEditValidation {
+  const [flag, file, ...extra] = rest;
+  if (flag !== ASK_FILE_FLAG || extra.length > 0) {
+    return refuse(`"${ASK_FILE_FLAG} <ruta>" solo se acepta a solas, con una pregunta por invocación.`);
+  }
+  if (!file) {
+    return refuse(`"${ASK_FILE_FLAG}" espera la ruta de un fichero con la pregunta.`);
+  }
+  const content = readSlotFile(ASK_FILE_FLAG, file, deps);
+  if (content.kind === 'refused') {
+    return content;
+  }
+  const question = content.text.trim();
+  return question
+    ? { kind: 'ask', taskId, file, question }
+    : refuse(`el fichero de "${ASK_FILE_FLAG}" está vacío: "${file}".`);
+}
+
 /**
  * Validates the whole argv a worker passed to this wrapper: exactly the dispatched task id, then
  * one or more allowed flags, each at most once, each with a value that is not itself a flag.
@@ -348,6 +381,9 @@ export function validateWorkerEditArgs(
   // subtask-specific "cannot combine" reason, not the unrelated "--view alone" one.
   if (rest.includes(SUBTASK_FLAG)) {
     return validateSubtaskArgs(rest, taskId, deps);
+  }
+  if (rest.includes(ASK_FILE_FLAG)) {
+    return validateAskArgs(rest, taskId, deps);
   }
   // One thing per invocation: a read and a write in the same command line has no honest meaning, so
   // `--view` is accepted only alone.
@@ -430,16 +466,30 @@ function main(argv: string[]): void {
     console.error(`worker-edit: ${result.reason}`);
     process.exit(REFUSED_EXIT_CODE);
   }
-  const cliArgs =
-    result.kind === 'view'
-      ? ['task', 'view', result.taskId, '--plain']
-      : result.kind === 'subtask'
-        ? buildSubtaskCreateArgs(result.fields)
-        : ['task', 'edit', result.taskId, ...result.args];
-  execFileSync('backlog', cliArgs, {
+  execFileSync('backlog', backlogArgs(result), {
     cwd: boardCwd,
     stdio: 'inherit',
   });
+  // Only once the board has the question: the close runs `git add -A` and would commit the file, and a
+  // failed write keeps it for another try.
+  if (result.kind === 'ask') {
+    fs.rmSync(slotFile(result.file));
+  }
+}
+
+/** The `backlog` argv for a validated invocation. */
+function backlogArgs(result: Exclude<WorkerEditValidation, Refused>): string[] {
+  switch (result.kind) {
+    case 'view':
+      return ['task', 'view', result.taskId, '--plain'];
+    case 'subtask':
+      return buildSubtaskCreateArgs(result.fields);
+    case 'ask':
+      // `--` first: a question may start with a dash.
+      return ['task', 'ask', result.taskId, '--author', QUESTION_AUTHOR, '--', result.question];
+    case 'ok':
+      return ['task', 'edit', result.taskId, ...result.args];
+  }
 }
 
 // Entry-point guard: the module is imported by `launch.ts` and `dispatch.ts` for the command

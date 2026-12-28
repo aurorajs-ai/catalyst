@@ -31,6 +31,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   acceptanceCriteria: [],
   definitionOfDone: [],
   dependsOn: [],
+  questions: [],
   attempts: 0,
   priority: 1,
   createdAt: 0,
@@ -42,11 +43,11 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
 
 describe('buildWorkerPrompt', () => {
   it('is the bare deterministic entry on the first attempt', () => {
-    assert.equal(buildWorkerPrompt('T-12'), 'trabajemos T-12');
+    assert.equal(buildWorkerPrompt('T-12', []), 'trabajemos T-12');
   });
 
   it('appends the prior Blocked comment on a retry', () => {
-    const prompt = buildWorkerPrompt('T-12', {
+    const prompt = buildWorkerPrompt('T-12', [], {
       blockedComment: 'scope-check-failed: tocó packages/cli/',
     });
 
@@ -56,7 +57,37 @@ describe('buildWorkerPrompt', () => {
 
   it('renders the retry through renderRetryBlock, not a second copy of it', () => {
     const retry = { blockedComment: 'motivo previo' };
-    assert.ok(buildWorkerPrompt('T-12', retry).includes(renderRetryBlock(retry)));
+    assert.ok(buildWorkerPrompt('T-12', [], retry).includes(renderRetryBlock(retry)));
+  });
+});
+
+describe('the answered questions in the prompt', () => {
+  const questions = [
+    { index: 1, body: 'Which columns?\n\nThe report names none.', answers: ['Order ID.', 'And the total.'] },
+    { index: 2, body: 'Which currency?', answers: ['EUR.'] },
+  ];
+  const builders = { buildWorkerPrompt, buildParentCloseAttemptPrompt };
+
+  for (const [name, build] of Object.entries(builders)) {
+    it(`${name} carries each question whole, followed by all its answers`, () => {
+      const prompt = build('T-12', questions);
+      assert.match(
+        prompt,
+        /Q1[^]*Which columns\?\n\nThe report names none\.[^]*Order ID\.[^]*And the total\.[^]*Q2[^]*Which currency\?[^]*EUR\./,
+      );
+    });
+
+    it(`${name} keeps the prior Blocked comment beside them on a retry`, () => {
+      const prompt = build('T-12', questions, { blockedComment: 'motivo previo' });
+      assert.match(prompt, /EUR\./);
+      assert.match(prompt, /motivo previo/);
+    });
+  }
+
+  // The guard blocks an open question before the launch, but one can be asked in between.
+  it('leaves out a question that has no answer', () => {
+    const prompt = buildWorkerPrompt('T-12', [{ index: 1, body: 'Which columns?', answers: [] }]);
+    assert.equal(prompt, 'trabajemos T-12');
   });
 });
 
@@ -143,44 +174,44 @@ describe('isParentCloseAttempt', () => {
 
 describe('buildParentCloseAttemptPrompt', () => {
   it('is deterministic — the SAME fixed brief regardless of the task id', () => {
-    const promptA = buildParentCloseAttemptPrompt('T-10');
-    const promptB = buildParentCloseAttemptPrompt('T-99').replaceAll('T-99', 'T-10');
+    const promptA = buildParentCloseAttemptPrompt('T-10', []);
+    const promptB = buildParentCloseAttemptPrompt('T-99', []).replaceAll('T-99', 'T-10');
     assert.equal(promptA, promptB);
   });
 
   it('opens with the deterministic entry the harness Task Gate recognises', () => {
-    assert.ok(buildParentCloseAttemptPrompt('T-10').startsWith('trabajemos T-10'));
+    assert.ok(buildParentCloseAttemptPrompt('T-10', []).startsWith('trabajemos T-10'));
   });
 
   it('states plainly this is NOT the task-derived brief — the description below is not the job', () => {
-    const prompt = buildParentCloseAttemptPrompt('T-10');
+    const prompt = buildParentCloseAttemptPrompt('T-10', []);
     assert.match(prompt, /brief fijo/i);
     assert.match(prompt, /no.*(implementación nueva|new implementation)/i);
   });
 
   it('names the accumulated diff on the parent branch as what gets reviewed', () => {
-    assert.match(buildParentCloseAttemptPrompt('T-10'), /task\/T-10/);
+    assert.match(buildParentCloseAttemptPrompt('T-10', []), /task\/T-10/);
   });
 
   it('instructs ticking tasks.md with evidence, never writing new implementation', () => {
-    const prompt = buildParentCloseAttemptPrompt('T-10');
+    const prompt = buildParentCloseAttemptPrompt('T-10', []);
     assert.match(prompt, /tasks\.md/);
     assert.match(prompt, /evidencia|evidence/i);
   });
 
   it('routes any confirmed finding to needs-guidance instead of a self-fix (no new implementation allowed)', () => {
-    const prompt = buildParentCloseAttemptPrompt('T-10');
+    const prompt = buildParentCloseAttemptPrompt('T-10', []);
     assert.match(prompt, /needs-guidance/);
   });
 
   it('appends the retry block on a retry, exactly like the standard worker prompt', () => {
     const retry = { blockedComment: 'scope-check-failed: tocó packages/cli/' };
-    const prompt = buildParentCloseAttemptPrompt('T-10', retry);
+    const prompt = buildParentCloseAttemptPrompt('T-10', [], retry);
     assert.ok(prompt.includes(renderRetryBlock(retry)));
   });
 
   it('has no retry block on a first attempt', () => {
-    assert.ok(!buildParentCloseAttemptPrompt('T-10').includes('Retry — this attempt continues'));
+    assert.ok(!buildParentCloseAttemptPrompt('T-10', []).includes('Retry — this attempt continues'));
   });
 });
 
@@ -302,8 +333,8 @@ describe('the shipped worker addendum template', () => {
     assert.match(rendered, /`oxlint`[^.]*not measured/s);
   });
 
-  it('carries the wrapper command bound to this task, and its four flags', () => {
-    for (const flag of ['--check-ac', '--append-notes', '--plan', '--view']) {
+  it('carries the wrapper command bound to this task, and each of its flags', () => {
+    for (const flag of ['--check-ac', '--append-notes', '--plan', '--view', '--ask-file']) {
       assert.ok(
         rendered.includes(`/main/checkout/scripts/backlog/worker-edit.ts T-7 ${flag}`),
         `missing ${flag}`,

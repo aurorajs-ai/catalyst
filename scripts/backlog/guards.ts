@@ -1,5 +1,5 @@
 /**
- * guards.ts — the ten dispatch guards over a selected `Queued` task: 0, 1, 1c, 1d, 1e, 1b, 3, 4b, 5
+ * guards.ts — the eleven dispatch guards over a selected `Queued` task: 0, 1, 1c, 1d, 1e, 1b, 2, 3, 4b, 5
  * and 6. The labels are not a running count — see their own doc comments.
  *
  * Implements `specs/backlog-task-dispatcher/spec.md` — "Ten dispatch guards over the selected task",
@@ -8,7 +8,7 @@
  * Pure function, no filesystem or process access: `evaluateGuards` takes the already-loaded task,
  * board (for dependency lookups) and slot registry, and returns one of three outcomes —
  * `launch`, `wait` (leave `Queued`, re-evaluate next pass), or `block` (move to `Blocked` with a
- * cause and a user-facing Spanish comment, since the board is in Spanish). The ten guards run in
+ * cause and a user-facing Spanish comment, since the board is in Spanish). The eleven guards run in
  * a FIXED order and the first one that fires wins — later guards are never evaluated once an
  * earlier one has decided the outcome (see the "evaluation order" tests in `guards.test.ts`).
  *
@@ -40,6 +40,7 @@ import {
   type SlotRegistry,
   type Task,
 } from './types.js';
+import { unansweredQuestions } from './task-view.js';
 
 // ── The split path criteria (T-31, 2026-09-09) ────────────────────────────────
 //
@@ -841,6 +842,7 @@ export const GUARD_BLOCK_REASON = {
   PERMISSION_CONFLICT: 'permission-conflict',
   SUPERVISED_MODE: 'supervised-mode',
   MISSING_PARENT_BRANCH: 'missing-parent-branch',
+  OPEN_QUESTIONS: 'open-questions',
   UNKNOWN_DEPENDENCY: 'unknown-dependency',
   ATTEMPTS_EXHAUSTED: 'attempts-exhausted',
   SLOT_EXECUTED_PATH: 'slot-executed-path',
@@ -1120,6 +1122,26 @@ function checkPermissionComposition(
     : block(GUARD_BLOCK_REASON.PERMISSION_CONFLICT, permissionConflictComment(conflict));
 }
 
+/** The first line of a question says what is asked; the rest stays on the board. */
+const MAX_QUESTION_HEADLINE = 200;
+
+/** Guard 2: a task with a question nobody answered would run into the same doubt again. */
+function checkOpenQuestions(task: Task): GuardResult | null {
+  const open = unansweredQuestions(task.questions);
+  if (open.length === 0) {
+    return null;
+  }
+  const headlines = open.map(
+    ({ index, body }) => `- Q${index}: ${body.trim().split('\n')[0].slice(0, MAX_QUESTION_HEADLINE)}`,
+  );
+  return block(
+    GUARD_BLOCK_REASON.OPEN_QUESTIONS,
+    `Bloqueado: la tarea tiene preguntas sin responder.\n${headlines.join('\n')}\n` +
+      `Responde cada una con \`backlog task answer ${task.id} <número> "<respuesta>"\` o en el navegador, ` +
+      'y vuelve a encolar la tarea.',
+  );
+}
+
 /**
  * Guard 3: every declared dependency must resolve on the board AND be `Done`. An id the board
  * cannot resolve is a hard block ("dependencia desconocida") — it can never become Done on its
@@ -1239,7 +1261,7 @@ function checkFreeSlot(
 // ── Entry point ───────────────────────────────────────────────────────────────
 
 /**
- * Evaluates the ten dispatch guards in the fixed order the spec defines. Each guard returns `null` to
+ * Evaluates the eleven dispatch guards in the fixed order the spec defines. Each guard returns `null` to
  * fall through to the next one, or a terminal `GuardResult` that short-circuits the rest. Reaching
  * the end with every guard falling through means the task is clear to launch.
  *
@@ -1292,6 +1314,9 @@ export function evaluateGuards(
     // the task's declared test command, so a line the allowlist refuses must be reported as that
     // refusal rather than as whatever the (absent) rule fails to conflict with.
     checkPermissionComposition(task, permissions) ??
+    // After the refusals, because no answer fixes a wrong declaration; before the waits, because a
+    // person can answer while a dependency finishes.
+    checkOpenQuestions(task) ??
     checkDependencies(task, board) ??
     // Guard 4b runs BEFORE attempts/free-slot (guards 5/6) — see its own doc comment for why: guard
     // 6's push-pending wait must stay reachable as a wait.
