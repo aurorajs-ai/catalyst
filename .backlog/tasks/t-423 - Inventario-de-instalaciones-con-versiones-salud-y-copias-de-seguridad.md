@@ -4,9 +4,11 @@ title: Inventario de instalaciones con versiones, salud y copias de seguridad
 status: To Do
 assignee: []
 created_date: '2026-11-19T09:50:00Z'
+updated_date: '2026-12-28T11:41:14Z'
+field_updated_at:
+  labels: '2026-12-28T11:41:14.434Z'
 labels:
   - tier:complex
-  - lane:frontier
   - path:sdd
   - mode:supervised
   - bc:cli

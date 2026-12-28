@@ -33,10 +33,10 @@ import {
   settingsSourcePaths,
   spawnWorker,
   testCommandRuleForTask,
-  type WorkerProfile,
-  type WorkerSettings,
   type Launch,
   type SettingsSource,
+  type WorkerProfile,
+  type WorkerSettings,
 } from './launch.js';
 import { EXECUTION_PATH, TIER, type SettingsAllowRule, type SlotInfo, type Task } from './types.js';
 
@@ -1962,7 +1962,6 @@ describe('buildLaunch', () => {
     assert.equal(launch.args[denyIndex + 1], 'Bash(rm -rf:*)');
     assert.equal(launch.env.ANTHROPIC_DEFAULT_OPUS_MODEL, 'sonnet');
   });
-
 });
 
 // ── resetInjectorCache ─────────────────────────────────────────────────────────

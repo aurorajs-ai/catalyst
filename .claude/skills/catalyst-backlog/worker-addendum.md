@@ -58,9 +58,17 @@ of a change that already exists.
 
 Nobody watches this run, so a `tier:minor` task dispatched here gets a review the interactive tier
 table does not ask for: run ONE blind judge (`judgment-day`, single-judge mode) in fresh context,
-with the task's acceptance criteria as its checklist. The judge has no shell, so its prompt carries
-the output of `git status` and `git diff`; a new file is not in the diff, so name it for the judge to
-read. Fix the confirmed findings before you tick the last criterion.
+with the task's acceptance criteria as its checklist. Fix the confirmed findings before you tick
+the last criterion.
+
+A judge has no shell, so its prompt carries what it needs, in any tier:
+
+- The diff against the branch your work goes to: `git diff --merge-base origin/main`, or
+  `origin/task/<parent id>` for a subtask. A plain `git diff` hides what a previous attempt already
+  committed to your branch.
+- The new files that `git status` lists: they are not in the diff, so name them for the judge to read.
+- The complexity signals `judgment-day` asks for. You have no permission to run `oxlint`: do not try,
+  write "not measured" in that section, and ask the judge to assess complexity by reading.
 
 Name a `model` in every Agent call. In particular, `Explore` and `Plan` do not take the Sonnet
 sub-agent default: a call that names no model runs them on Opus.

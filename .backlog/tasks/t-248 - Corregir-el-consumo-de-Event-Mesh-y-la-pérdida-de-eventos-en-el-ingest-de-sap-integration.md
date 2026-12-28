@@ -5,13 +5,15 @@ title: >-
   sap-integration
 status: To Do
 assignee: []
-created_date: '2026-10-07 20:27'
+created_date: '2026-10-07T20:27:00Z'
+updated_date: '2026-12-28T11:41:14Z'
+field_updated_at:
+  labels: '2026-12-28T11:41:14.224Z'
 labels:
-  - 'tier:medium'
-  - 'lane:frontier'
-  - 'path:direct'
-  - 'mode:supervised'
-  - 'bc:sap-integration'
+  - tier:medium
+  - path:direct
+  - mode:supervised
+  - bc:sap-integration
 milestone: m-26
 dependencies: []
 references:

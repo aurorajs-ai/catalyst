@@ -3,14 +3,15 @@ id: T-251
 title: Pulir la interfaz del panel del motor de reglas
 status: To Do
 assignee: []
-created_date: '2026-10-08 12:12'
-updated_date: '2026-10-20 09:43'
+created_date: '2026-10-08T12:12:00Z'
+updated_date: '2026-12-28T11:41:14Z'
+field_updated_at:
+  labels: '2026-12-28T11:41:14.327Z'
 labels:
-  - 'tier:medium'
-  - 'lane:frontier'
-  - 'path:direct'
-  - 'mode:supervised'
-  - 'bc:rules-engine'
+  - tier:medium
+  - path:direct
+  - mode:supervised
+  - bc:rules-engine
 milestone: m-17
 dependencies:
   - T-293

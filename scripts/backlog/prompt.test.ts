@@ -288,7 +288,18 @@ describe('the shipped worker addendum template', () => {
   // The judge has no shell, so a worker told never to run `git` at all could not hand it the diff.
   it('forbids the git commands that write, not the read-only ones the worker is granted', () => {
     assert.ok(!rendered.includes('Never run `git`,'));
-    assert.match(rendered, /`git status` and `git diff`/);
+    assert.match(rendered, /`git status`/);
+  });
+
+  // A failed attempt is committed to the task's branch and restored on the retry, so a plain
+  // `git diff` would hide it from the judge.
+  it('gives the judge the diff against the base, so a retry shows the previous attempt', () => {
+    assert.match(rendered, /`git diff --merge-base origin\/main`/);
+    assert.match(rendered, /`origin\/task\/<parent id>`/);
+  });
+
+  it('tells the worker what to give the judge for a measurement it has no permission to run', () => {
+    assert.match(rendered, /`oxlint`[^.]*not measured/s);
   });
 
   it('carries the wrapper command bound to this task, and its four flags', () => {
