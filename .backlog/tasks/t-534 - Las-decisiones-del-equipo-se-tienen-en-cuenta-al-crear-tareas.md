@@ -5,12 +5,12 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-27T10:46:08Z'
-updated_date: '2026-12-28T16:36:45Z'
+updated_date: '2026-12-28T16:48:00Z'
 field_updated_at:
   status: '2026-12-28T16:36:45.625Z'
   assignee: '2026-12-28T15:35:02.467Z'
   labels: '2026-12-28T11:41:15.377Z'
-  content: '2026-12-28T16:36:45.625Z'
+  content: '2026-12-28T16:48:00.498Z'
 labels:
   - tier:medium
   - path:sdd
@@ -46,6 +46,8 @@ workflow_history:
   - at: '2026-12-28T16:36:45Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-28T16:47:51Z'
+    checked: {ac: [1, 2, 3, 4, 5, 7, 8]}
 ---
 
 ## Description
@@ -75,14 +77,14 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Al crear una tarea, la IA busca decisiones aceptadas relacionadas antes de preguntar, y las enlaza en la tarea
-- [ ] #2 Una respuesta que vale para más tareas se propone como decisión; solo se acepta con el sí de una persona, y una ejecución despachada solo la deja propuesta
-- [ ] #3 Cuando una regla de negocio nace de una decisión, la cita como origen
-- [ ] #4 Una sesión real comprueba que la IA no vuelve a preguntar algo ya decidido
-- [ ] #5 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 Al crear una tarea, la IA busca decisiones aceptadas relacionadas antes de preguntar, y las enlaza en la tarea
+- [x] #2 Una respuesta que vale para más tareas se propone como decisión; solo se acepta con el sí de una persona, y una ejecución despachada solo la deja propuesta
+- [x] #3 Cuando una regla de negocio nace de una decisión, la cita como origen
+- [x] #4 Una sesión real comprueba que la IA no vuelve a preguntar algo ya decidido
+- [x] #5 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #7 Una decisión creada en el checkout principal llega a otro clon con la sincronización del tablero
-- [ ] #8 La documentación dice qué responsabilidad tiene una decisión, una regla de negocio y una regla de harness, y cómo elegir entre ellas
+- [x] #7 Una decisión creada en el checkout principal llega a otro clon con la sincronización del tablero
+- [x] #8 La documentación dice qué responsabilidad tiene una decisión, una regla de negocio y una regla de harness, y cómo elegir entre ellas
 <!-- AC:END -->
 
 ## Definition of Done
@@ -92,6 +94,22 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+### Evidencia de los criterios (28-12-2026)
+
+- #1 y #4: seis sesiones reales de Claude en clones desechables. Sin el cambio, la petición del CSV preguntó la moneda aunque una decisión aceptada la fijaba. Con el cambio, las cinco sesiones (crear tarea ×2, «Trabajemos T-nn», petición ambigua, `/openspec-explore`) leyeron las decisiones antes de preguntar y ninguna preguntó la moneda; la tarea creada quedó enlazada.
+- #2: skill `catalyst-backlog`, sección 15.2, y `worker-addendum.md`. `promote-answer` crea la decisión como propuesta; aceptarla es otro comando, que pide el sí de una persona. El worker no tiene acceso al CLI: solo la sugiere en su pregunta.
+- #3: `format.md`, `workflow.md` y `/business-rules:promote` piden la decisión en `Origen`; `pnpm br:validate` acepta una regla que la cita.
+- #5: sin cambios. `harness` no tiene `processes.yaml` ni reglas de negocio propias; `processes:validate` y `br:check` en verde.
+- #7: dos clones y un remoto local: una decisión nueva y su aceptación llegaron al segundo clon con la sincronización del tablero.
+- #8: `docs/business-rules/README.md`, «Decisión, regla de negocio o regla de harness», enlazada desde `docs/harness-rules/README.md` y las tres skills.
+- #6: pendiente hasta después de fusionar la PR.
+
+Precisión sobre #1 y #4: otras dos sesiones sin el cambio, con la petición del correo mensual, sí encontraron la decisión, porque su texto salió al buscar en el repositorio. Sin el cambio el acierto depende de que coincidan las palabras.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
