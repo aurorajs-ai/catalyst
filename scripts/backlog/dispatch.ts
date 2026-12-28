@@ -815,24 +815,50 @@ const STRUCTURAL_BACKLOG_ENTRIES = [
 ] as const;
 
 /**
- * `backlog doc create` (see `.claude/skills/catalyst-backlog/SKILL.md`) names its own output
- * `doc-<N> - <title>.md` directly under `.backlog/docs/`; a task also gets a `.backlog/docs/t-<N>/`
- * support folder, and likewise for a milestone's `m-<N>`. Matched against the FIRST path segment
+ * Backlog.md 1.x named a document `doc-<N> - <title>.md`, and those files keep their name; a task also
+ * gets a `.backlog/docs/t-<N>/` support folder, and likewise for a milestone's `m-<N>`. Matched against the FIRST path segment
  * inside `docs/` only — a `docs/` entry with no such prefix (the 2026-09-14 incident's
  * `biller-dataset/` folder, hand-created, no ID) is never the board's.
  */
 const BACKLOG_DOC_ID_PATTERN = /^(doc|t|m)-\d+/;
 
+/** Backlog.md 2.x names a document after its title only: its id lives in the front matter. */
+function hasDocumentId(content: string): boolean {
+  const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(content)?.[1] ?? '';
+  return /^id:\s*['"]?doc-\d+['"]?\s*$/m.test(frontMatter);
+}
+
+/** A file of `.backlog`, or its committed version when the board removed it (a renamed document). */
+function readBacklogFile(cwd: string, relPath: string): string | null {
+  try {
+    return fs.readFileSync(path.join(cwd, relPath), 'utf8');
+  } catch {
+    try {
+      return execFileSync('git', ['show', `HEAD:${relPath}`], {
+        cwd,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: EXTERNAL_CALL_TIMEOUT_MS,
+      });
+    } catch {
+      return null;
+    }
+  }
+}
+
 /**
  * True for a `.backlog` path Backlog.md's own schema produces — the closed set of entity
  * directories it manages outright, plus a `docs/` entry named like the tool's own `doc-N`/`t-N`/
- * `m-N` convention. Anything else under `.backlog` is content a human or another process put
+ * `m-N` convention, or a Markdown file whose front matter carries a `doc-N` id. Anything else under `.backlog` is content a human or another process put
  * there, not the board — see T-78. Deliberately STRUCTURAL, not temporal: unlike a "was this dirty
  * before the pass started" check, this never mistakes a board write left uncommitted by an earlier
  * pass (`.backlog/config.yml` has `auto_commit: false`, so an interactive/MCP write routinely sits
  * dirty until a LATER dispatcher pass sweeps it up) for something foreign.
  */
-export function isBoardManagedBacklogPath(relPath: string): boolean {
+export function isBoardManagedBacklogPath(
+  relPath: string,
+  readFile: (relPath: string) => string | null = () => null,
+): boolean {
   if (
     STRUCTURAL_BACKLOG_ENTRIES.some(
       (entry) => relPath === entry || relPath.startsWith(`${entry}/`),
@@ -841,7 +867,13 @@ export function isBoardManagedBacklogPath(relPath: string): boolean {
     return true;
   }
   const docsMatch = relPath.match(/^\.backlog\/docs\/([^/]+)/);
-  return docsMatch !== null && BACKLOG_DOC_ID_PATTERN.test(docsMatch[1]);
+  if (docsMatch === null) {
+    return false;
+  }
+  return (
+    BACKLOG_DOC_ID_PATTERN.test(docsMatch[1]) ||
+    (relPath.endsWith('.md') && hasDocumentId(readFile(relPath) ?? ''))
+  );
 }
 
 /**
@@ -874,16 +906,21 @@ export function parseBacklogStatusPorcelainZ(porcelain: string): string[] {
 
 /**
  * Real `git status --porcelain=v1 -z -- .backlog` in `cwd` — safe on a non-git directory (returns
- * '').
+ * ''). `--untracked-files=all` lists the files of a new folder one by one: collapsed into one line,
+ * the first document of a board could not be told apart from a foreign folder.
  */
 export function readBacklogStatusPorcelainZ(cwd: string): string {
   try {
-    return execFileSync('git', ['status', '--porcelain=v1', '-z', '--', '.backlog'], {
-      cwd,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-      timeout: EXTERNAL_CALL_TIMEOUT_MS,
-    });
+    return execFileSync(
+      'git',
+      ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--', '.backlog'],
+      {
+        cwd,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: EXTERNAL_CALL_TIMEOUT_MS,
+      },
+    );
   } catch {
     return '';
   }
@@ -941,15 +978,17 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
     },
     commitBacklogChanges: (message: string): void => {
       const current = parseBacklogStatusPorcelainZ(readStatus());
-      const foreignPaths = current.filter((p) => !isBoardManagedBacklogPath(p));
+      const isOwn = (p: string): boolean =>
+        isBoardManagedBacklogPath(p, (file) => readBacklogFile(mainCheckoutPath, file));
+      const foreignPaths = current.filter((p) => !isOwn(p));
       if (foreignPaths.length > 0) {
         // Design decision (T-78): ignore + log, never fail the pass — a stray file under .backlog
         // must not park the whole board. Never silent either: this is the one place that decides,
         // and it always says so.
         console.error(
           `dispatch.ts: ${foreignPaths.length} file(s) under .backlog are not part of the board's ` +
-            `own schema (tasks/milestones/archive/completed/config.yml, or an ID-prefixed docs/ ` +
-            `entry); excluding them from the sync commit: ${foreignPaths.join(', ')}`,
+            `own schema (tasks/milestones/archive/completed/config.yml, or a docs/ entry with a ` +
+            `document id); excluding them from the sync commit: ${foreignPaths.join(', ')}`,
         );
       }
       // Structural entries are added WHOLE (by directory/file, never a reconstructed individual
@@ -961,10 +1000,8 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
         current.some((p) => p === entry || p.startsWith(`${entry}/`)),
       );
       // `docs/` is not added wholesale — real board docs and foreign content share that directory
-      // (T-78), so only the individual ID-prefixed entries dirty right now are named.
-      const dirtyOwnDocs = current.filter(
-        (p) => p.startsWith('.backlog/docs/') && isBoardManagedBacklogPath(p),
-      );
+      // (T-78), so only the individual entries with an id dirty right now are named.
+      const dirtyOwnDocs = current.filter((p) => p.startsWith('.backlog/docs/') && isOwn(p));
       const addTargets = [...dirtyStructural, ...dirtyOwnDocs];
       if (addTargets.length === 0) {
         return; // nothing the board's own schema produced — a foreign file alone never triggers a commit.

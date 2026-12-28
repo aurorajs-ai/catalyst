@@ -870,16 +870,17 @@ git grep -l -- "<file name or doc id>" -- ':!.backlog/docs'
 ```
 
 Archive = move it to `.backlog/archive/docs/T-nn/`, the folder named after the task that produced it
-(capital `T`), with `git mv`. Backlog has no `doc archive` command, and the location is load-bearing:
+(capital `T`), with `git mv`. `backlog doc archive` does not use that folder: it leaves the file directly
+in `.backlog/archive/docs/`. The location is load-bearing:
 `backlog doc list` and the browser panel read `.backlog/docs/` recursively, so a subfolder INSIDE
 `docs/` keeps the document listed; they do not read `.backlog/archive/`. Then rewrite the old path in
 the `.backlog/archive/tasks/` tasks that cite it, so their `documentation`/`references` still resolve.
 Archived OpenSpec changes that cite the old path stay as they are — a frozen record.
 
 A document written by hand needs the Backlog front matter (`id: doc-N`, `title`, `type`,
-`created_date`) to be listed at all; the file name does not register it. An archived document leaves
-id allocation together with the listing: with `doc-9` archived, the next `backlog doc create` issued
-`doc-9` again (measured 2026-09-19). Cite a document by its PATH, never by its id alone.
+`created_date`) to be listed at all; the file name does not register it. The dispatcher commits a document
+only when it carries that id, or a `doc-N` file name of Backlog.md 1.x. Cite a document by its PATH, never
+by its id alone: 1.x gave the id of an archived document to the next one, so an old id can name two.
 
 ## Commands
 
@@ -900,10 +901,9 @@ backlog task edit T-42 -s Queued
 # decision (l): backlog state lives only there) — point it there with BACKLOG_CWD
 BACKLOG_CWD=/Users/carlos/Projects/aurora/aurora-catalyst backlog task view T-42 --plain
 
-# Create a PRD document (opens the editor for content; use `doc edit --content` to set it
-# non-interactively) and a milestone, then a decomposed piece (including a Minor one)
-backlog doc create "Desktop application" -t specification
-backlog doc edit doc-1 --content "$(cat prd-desktop-app.md)"
+# Create a PRD document and a milestone, then a decomposed piece (including a Minor one)
+backlog doc create "Desktop application" --content "$(cat prd-desktop-app.md)"
+# -> prints its id and path. To replace the body later: backlog doc edit <id> --content "..."
 backlog milestone add "Desktop application" -d "Electron shell, IPC bridge, UI adaptation, packaging"
 # -> prints: Created milestone "Desktop application" (m-4).  Use THAT id below, not the title:
 # an inexact title is stored verbatim as a phantom milestone, silently (section 2.2).

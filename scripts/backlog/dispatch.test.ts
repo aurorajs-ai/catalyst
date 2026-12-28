@@ -18,7 +18,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it } from 'node:test';
 import { boardTask, checklist } from './__fixtures__/board-task.js';
 import {
   BOARD_WRITE_RETRY_DEFAULTS,
@@ -2415,6 +2415,55 @@ describe('realGit — the board commit', () => {
   });
 });
 
+// The same commit against a real repository, with the file names Backlog.md 2.1.0 produces.
+describe('realGit — the documents of Backlog.md 2.x', () => {
+  const DOC = (title: string): string => `---\nid: doc-1\ntitle: ${title}\n---\nbody\n`;
+  let repo: string;
+  const git = (...args: string[]): string =>
+    execFileSync('git', args, { cwd: repo, encoding: 'utf8' });
+  const write = (file: string, content: string): void => {
+    fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+    fs.writeFileSync(path.join(repo, file), content);
+  };
+
+  beforeEach(() => {
+    repo = fs.mkdtempSync(path.join(os.tmpdir(), 'board-docs-'));
+    git('init', '-q');
+    git('config', 'user.name', 'test');
+    git('config', 'user.email', 'test@example.com');
+    write('.backlog/config.yml', 'project_name: "x"\n');
+    git('add', '-A');
+    git('commit', '-qm', 'init');
+  });
+
+  afterEach(() => fs.rmSync(repo, { recursive: true, force: true }));
+
+  it('commits the first documents of a board, and leaves a foreign file out', () => {
+    write('.backlog/docs/Desktop-application.md', DOC('Desktop application'));
+    write('.backlog/docs/guides/Línea-base.md', DOC('Línea base'));
+    write('.backlog/docs/dataset/README.md', '# not a board document\n');
+
+    realGit(repo).commitBacklogChanges('chore(backlog): reconcile');
+
+    assert.equal(
+      git('status', '--porcelain', '-uall').trim(),
+      '?? .backlog/docs/dataset/README.md',
+    );
+  });
+
+  it('commits a document renamed by `doc edit --title`, the removed name included', () => {
+    write('.backlog/docs/Old-title.md', DOC('Old title'));
+    git('add', '-A');
+    git('commit', '-qm', 'doc');
+    fs.rmSync(path.join(repo, '.backlog/docs/Old-title.md'));
+    write('.backlog/docs/New-title.md', DOC('New title'));
+
+    realGit(repo).commitBacklogChanges('chore(backlog): reconcile');
+
+    assert.equal(git('status', '--porcelain').trim(), '');
+  });
+});
+
 // ── isBoardManagedBacklogPath (T-78) ─────────────────────────────────────────────────────────
 describe('isBoardManagedBacklogPath', () => {
   it('accepts a task file', () => {
@@ -2451,6 +2500,28 @@ describe('isBoardManagedBacklogPath', () => {
 
   it('rejects a docs/ file with no ID prefix', () => {
     assert.equal(isBoardManagedBacklogPath('.backlog/docs/PRD-sin-id.md'), false);
+  });
+
+  // Backlog.md 2.x names a document after its title only; the id lives in the front matter.
+  it('accepts a document whose front matter carries a doc id, in a subfolder too', () => {
+    const read = () => '---\nid: doc-1\ntitle: Desktop application\n---\nbody\n';
+    assert.equal(isBoardManagedBacklogPath('.backlog/docs/Desktop-application.md', read), true);
+    assert.equal(isBoardManagedBacklogPath('.backlog/docs/guides/Línea-base.md', read), true);
+  });
+
+  it('rejects a docs/ file whose doc id is outside the front matter, or that is not Markdown', () => {
+    const inBody = () => '---\ntitle: x\n---\nid: doc-1\n';
+    const inFrontMatter = () => '---\nid: doc-1\n---\n';
+    assert.equal(isBoardManagedBacklogPath('.backlog/docs/notes.md', inBody), false);
+    assert.equal(
+      isBoardManagedBacklogPath('.backlog/docs/notes.md', () => 'id: doc-1\n'),
+      false,
+    );
+    assert.equal(
+      isBoardManagedBacklogPath('.backlog/docs/notes.md', () => null),
+      false,
+    );
+    assert.equal(isBoardManagedBacklogPath('.backlog/docs/data.xlsx', inFrontMatter), false);
   });
 
   it('rejects a random top-level .backlog file outside the structural schema', () => {

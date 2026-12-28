@@ -33,7 +33,7 @@ this file documents how the pieces fit together operationally, as they stand tod
 | `team.ts` | The team roster and the machine identity — see "Team roster and machine identity": `loadTeam` (strict `id`/`name`/`email` entries, typed error naming the entry), `readIdentity` (the declared id of this machine, checked against the roster; no other source), `isOwnedBy` (one task, one developer) |
 | `attempt.ts` | The per-attempt record under `.backlog/.dispatch/<TASK_ID>/intento-<N>/`: `countAttempts`, `createAttemptDir` (opened before the worker starts, so `backlog:watch` can tail it live), and `createAttemptSink` (appends `stream.jsonl` line by line, renders `run.log` once on `finish`, and refreshes the lock heartbeat every 30 s until `stopHeartbeat`) |
 | `reviewer.ts` | The local lane's close reviewer: an isolated, read-only `claude` argv (`--setting-sources user --strict-mcp-config --disable-slash-commands`, no write tool, deliberately not `--bare`), the dual-verdict prompt (defects, per-criterion conformity, and "would this test fail if its logic broke?") with the diff fenced as untrusted data, and the `REVIEW COMPLETE` + `VERDICT: pass|fail` parse. Fails closed — no verdict blocks the task |
-| `task-view.ts` | The single parser for the `backlog` CLI's plain output: `parseBoardTaskIds`, the `Task` shape (`tier`/`lane`/`path` resolved against real label values), the `Files to touch:`/`Test command:` conventions, the acceptance/DoD texts snapshotted at launch, and the AC/DoD checklists with their checked state |
+| `task-view.ts` | The single parser for the `backlog` CLI's JSON output: `parseBoardTask`, `parseBoardTaskIds`, the `Task` shape (`tier`/`lane`/`path` resolved against real label values), the `Files to touch:`/`Test command:` conventions, the acceptance/DoD texts snapshotted at launch, and the AC/DoD checklists with their checked state |
 | `worker-edit.ts` | The ONLY board channel a dispatched worker is granted, read included — see "`worker-edit.ts`: the worker's only board channel" |
 | `dispatch.ts` | The executable entry point every trigger invokes: wires the real collaborators (`fs`, `git`/`gh`/`backlog` shell-outs, a real `claude` spawn) and calls `entry.ts`'s `runOnce`. Owns the `--release-slot` rescue flag |
 
@@ -666,7 +666,8 @@ From 1.x to 2.1, on one machine and with no worker running:
 3. Run `npm install --global backlog.md@2.1.0`.
 4. In every project, from the main checkout and with a clean tree, run `backlog task list --plain`, and
    commit what it changed (`.backlog/` and `CLAUDE.md`) on its own. Archived tasks that were finished
-   move to `.backlog/completed/`.
+   move to `.backlog/completed/`. The command says that it upgraded the data. If it does not, look for
+   `backlog_data_version` in `.backlog/config.yml`: with that line, Backlog.md takes the data as converted.
 5. If the board has a task labelled `board:graph`, archive it (`backlog task archive <id>`) and remove
    the label from `.backlog/config.yml`. `backlog task flow` shows the dependency order now.
 6. Remove the `backlog` MCP server from the Claude configuration, if it is there: 2.x has none.

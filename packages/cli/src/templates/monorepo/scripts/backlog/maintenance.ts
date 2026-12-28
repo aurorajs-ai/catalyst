@@ -266,7 +266,7 @@ export interface MaintenanceGit {
   hasPendingBacklogChanges(): boolean;
   /**
    * `git add` of only the `.backlog` paths that belong to Backlog.md's own managed schema
-   * (tasks/milestones/archive/completed/config.yml, or an ID-prefixed `docs/` entry), then `git
+   * (tasks/milestones/archive/completed/config.yml, or a `docs/` entry with an id), then `git
    * commit` — a dirty path outside that schema is excluded and logged (T-78), never silently
    * swallowed nor blindly included alongside the board's own output.
    */
