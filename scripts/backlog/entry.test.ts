@@ -36,10 +36,11 @@ import {
   type RunOnceContext,
   type SingleFlightFs,
 } from './entry.js';
+import type { Launch } from './launch.js';
+import { toTask, type BoardTask } from './task-view.js';
 import type { MaintenanceContext } from './maintenance.js';
 import {
   EXECUTION_PATH,
-  LANE,
   MODE,
   TASK_STATUS,
   TIER,
@@ -255,10 +256,8 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   id: 'T-1',
   status: TASK_STATUS.QUEUED,
   tier: TIER.MINOR,
-  lane: LANE.LOCAL,
   path: EXECUTION_PATH.DIRECT,
   mode: MODE.HEADLESS,
-  // Non-empty on purpose: guard 1 blocks a `lane:local` task that declares no files to touch.
   // An ordinary product path, never `scripts/backlog/` — that path is supervised-only (guard 1e)
   // and would block every test in this file that expects the task to reach dispatch.
   filesToTouch: ['backend/src/@app/some-bc/x.service.ts'],
@@ -385,7 +384,6 @@ function freeSlots(): SlotRegistry {
       {
         name: 'dispatch-a',
         path: '/slots/dispatch-a',
-        lane: null,
         taskId: null,
         pid: null,
         lockfileHash: null,
@@ -420,7 +418,6 @@ function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): Maintenance
             pid: slot.pid ?? 1,
             startedAt: new Date(0).toISOString(),
             heartbeatAt: new Date(0).toISOString(),
-            lane: slot.lane ?? LANE.LOCAL,
             attempt: 1,
             branch: `task/${slot.taskId}`,
           })),
@@ -434,7 +431,6 @@ function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): Maintenance
       // `maintenance.test.ts`) — every attempt reads as unknown, the whole contract this double
       // owes the two new `MaintenanceFs` members.
       attemptStreamOutcome: () => null,
-      attemptReviewVerdict: () => null,
     },
     gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
     backlog: {
@@ -503,18 +499,12 @@ function makeRunOnceContext(
       pid: overrides.currentPid ?? 4242,
       startedAt: '2026-09-06T00:00:00.000Z',
       heartbeatAt: '2026-09-06T00:00:00.000Z',
-      lane: LANE.LOCAL,
       attempt: 1,
       branch: `task/${taskId}`,
     }),
     setInProgress: () => calls.push('setInProgress'),
     releaseSingleFlight: () => calls.push('releaseSingleFlight'),
     resetInjectorCache: () => calls.push('resetInjectorCache'),
-    isLocalModelLoaded: async () => {
-      calls.push('isLocalModelLoaded');
-      return true;
-    },
-    onLocalModelMissing: () => calls.push('onLocalModelMissing'),
     beginAttempt: () => {
       calls.push('beginAttempt');
       const collected: string[] = [];
@@ -528,45 +518,29 @@ function makeRunOnceContext(
       };
     },
     buildPrompt: () => 'assembled prompt',
-    workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
-    writeFrontierAddendum: (task, attempt) =>
-      `/dispatch/${task.id}/intento-${attempt}/frontier-addendum.md`,
-    laneConfig: {
+    writeWorkerAddendum: (task, attempt) =>
+      `/dispatch/${task.id}/intento-${attempt}/worker-addendum.md`,
+    config: {
       slotsRoot: '.claude/worktrees',
       slots: ['dispatch-a'],
       attempts: 3,
       orphanInProgressThresholdHours: 4,
-      lanes: {
-        local: {
-          settings: 'scripts/backlog/lanes/local.settings.json',
-          maxParallel: 1,
-          effort: 'medium',
-          maxTurns: 40,
-          timeoutMinutes: 30,
-          healthCheckUrl: 'http://localhost:1234',
-          reviewerModel: 'sonnet',
-          reviewerTimeoutMinutes: 15,
-        },
-        frontier: {
-          settings: 'scripts/backlog/lanes/frontier.settings.json',
-          maxParallel: 2,
-          model: { direct: 'sonnet', sdd: 'opus' },
-          maxTurns: 120,
-          maxBudgetUsd: 5,
-          timeoutMinutes: 90,
-        },
+      worker: {
+        settings: 'scripts/backlog/worker.settings.json',
+        maxParallel: 2,
+        model: 'claude-opus-5-6',
+        subagentModel: 'sonnet',
+        maxTurns: 120,
+        maxBudgetUsd: 5,
+        timeoutMinutes: 90,
       },
     },
-    // A read AND a write rule on both lanes: `buildLaunch`'s `assertLaneGrantsFileAccess` refuses
-    // to launch a worker that cannot open or change a file, which would turn every dispatch
-    // assertion below into a `blocked` result about the fixture rather than about `runOnce`.
-    loadLocalSettings: () => ({
-      model: 'qwen/qwen3.8-27b',
-      permissions: { allow: ['Read', 'Edit(./**)'] },
-    }),
-    loadFrontierSettings: () => ({ permissions: { allow: ['Read', 'Edit(./**)'] } }),
-    // The settings sources a frontier worker would load on top of the lane list; empty here, so the
-    // launch composes no extra deny (the subtraction itself is tested in `launch.test.ts`).
+    // A read AND a write rule: `buildLaunch`'s `assertGrantsFileAccess` refuses to launch a worker
+    // that cannot open or change a file, which would turn every dispatch assertion below into a
+    // `blocked` result about the fixture rather than about `runOnce`.
+    loadWorkerSettings: () => ({ permissions: { allow: ['Read', 'Edit(./**)'] } }),
+    // The settings sources a worker would load on top of its own list; empty here, so the launch
+    // composes no extra deny (the subtraction itself is tested in `launch.test.ts`).
     loadSettingsAllowRules: () => [],
     spawnWorker: async (_launch, onLine, hooks) => {
       calls.push('spawnWorker');
@@ -589,10 +563,6 @@ function makeRunOnceContext(
       },
       mirrorRegen: () => {
         calls.push('mirrorRegen');
-        return { ok: true };
-      },
-      reviewer: () => {
-        calls.push('reviewer');
         return { ok: true };
       },
       acCheck: () => {
@@ -669,7 +639,6 @@ describe('runOnce', () => {
         {
           name: 'dispatch-a',
           path: '/slots/dispatch-a',
-          lane: LANE.LOCAL,
           taskId: 'T-9',
           pid: 1,
           lockfileHash: null,
@@ -735,14 +704,13 @@ describe('runOnce', () => {
     );
   });
 
-  it('wires the full happy path in order: model check -> slot -> lock -> in-progress -> single-flight release -> attempt -> spawn -> close', async () => {
+  it('wires the full happy path in order: slot -> lock -> in-progress -> single-flight release -> attempt -> spawn -> close', async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext({ tasks: [baseTask()] }, calls);
     const result = await runOnce(ctx);
 
     assert.equal(result.outcome.kind, 'dispatched');
     assert.deepEqual(calls, [
-      'isLocalModelLoaded',
       'provisionSlot',
       'updateSlots',
       'runGit(reset --hard)',
@@ -769,7 +737,6 @@ describe('runOnce', () => {
       'scopeCheck',
       'formatLintTest',
       'mirrorRegen',
-      'reviewer',
       'acCheck',
       'openPr',
       'releaseSlot',
@@ -981,7 +948,6 @@ describe('runOnce', () => {
       scopeCheck: () => ({ ok: true, humanReviewFiles: [] }),
       formatLintTest: () => ({ ok: true }),
       mirrorRegen: () => ({ ok: true }),
-      reviewer: () => ({ ok: true }),
       acCheck: () => ({ ok: true }),
       openPr: () => ({ ok: true }),
       releaseSlot: () => {},
@@ -1087,7 +1053,6 @@ describe('runOnce — the close re-checks lock ownership before it runs', () => 
           pid: 9999,
           startedAt: '2026-09-06T00:00:00.000Z',
           heartbeatAt: '2026-09-06T00:00:00.000Z',
-          lane: LANE.LOCAL,
           attempt: 1,
           branch: 'task/T-1',
         }),
@@ -1102,7 +1067,7 @@ describe('runOnce — the close re-checks lock ownership before it runs', () => 
   });
 });
 
-// ── runOnce: single-flight release, the local model gate, and the stream sink ──
+// ── runOnce: single-flight release, guard 1b and the stream sink ─────────────────
 
 describe('runOnce — releasing the single-flight lock before the worker runs', () => {
   it('releases it right after the task is In Progress, so a second pass can dispatch in parallel', async () => {
@@ -1113,7 +1078,7 @@ describe('runOnce — releasing the single-flight lock before the worker runs', 
     assert.equal(calls[calls.indexOf('setInProgress') + 1], 'releaseSingleFlight');
     assert.ok(
       calls.indexOf('releaseSingleFlight') < calls.indexOf('spawnWorker'),
-      'holding the single-flight across the worker collapses the frontier cap of 2 to 1',
+      'holding the single-flight across the worker collapses the cap of 2 to 1',
     );
   });
 
@@ -1126,56 +1091,17 @@ describe('runOnce — releasing the single-flight lock before the worker runs', 
   });
 });
 
-describe('runOnce — local-lane model readiness gate', () => {
-  it('blocks the task without consuming a slot or spawning anything when the model is not loaded', async () => {
-    const calls: string[] = [];
-    const ctx = makeRunOnceContext(
-      { tasks: [baseTask()], isLocalModelLoaded: async () => false },
-      calls,
-    );
-    const result = await runOnce(ctx);
-
-    assert.deepEqual(result.outcome, {
-      kind: 'blocked',
-      reason: 'local-model-not-loaded',
-      taskId: 'T-1',
-    });
-    assert.deepEqual(calls, ['onLocalModelMissing']);
-  });
-
-  it('dispatches normally when the model IS loaded', async () => {
-    const calls: string[] = [];
-    const ctx = makeRunOnceContext({ tasks: [baseTask()] }, calls);
-    const result = await runOnce(ctx);
-
-    assert.equal(result.outcome.kind, 'dispatched');
-    assert.ok(calls.includes('isLocalModelLoaded'));
-    assert.ok(!calls.includes('onLocalModelMissing'));
-  });
-
-  it('never polls LM Studio for a frontier task — the gate is the local lane only', async () => {
-    const calls: string[] = [];
-    const ctx = makeRunOnceContext(
-      { tasks: [baseTask({ lane: LANE.FRONTIER, tier: TIER.MEDIUM })] },
-      calls,
-    );
-    const result = await runOnce(ctx);
-
-    assert.equal(result.outcome.kind, 'dispatched');
-    assert.ok(!calls.includes('isLocalModelLoaded'));
-  });
-
+describe('runOnce — the lists guard 1b compares are the ones the launch gets', () => {
   // R2 (round 10): the permission-composition refusal used to be a throw inside `buildLaunch`,
   // reached only after the slot was acquired, the lock written and the attempt directory opened —
   // so a conflict a person has to resolve cost a worktree and an attempt. It is now guard 1b, and
   // the evidence is that nothing was taken: no `updateSlots`, no `writeLock`, no `beginAttempt`.
-  it('blocks a frontier task whose test command a loaded settings rule swallows, taking no slot', async () => {
+  it('blocks a task whose test command a loaded settings rule swallows, taking no slot', async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext(
       {
         tasks: [
           baseTask({
-            lane: LANE.FRONTIER,
             tier: TIER.MEDIUM,
             testCommand: 'pnpm test:hooks scripts/x.test.ts',
           }),
@@ -1197,10 +1123,7 @@ describe('runOnce — local-lane model readiness gate', () => {
     }
   });
 
-  // The same guard on the LOCAL lane, which now loads a settings source too (`--setting-sources
-  // user`). Measured T-5 defect: with no `--setting-sources` the launch got the DEFAULT set, so
-  // the user file, the project file AND the click-approval overlay all reached a `--bare` worker.
-  it('blocks a local task whose test command a loaded USER rule swallows, taking no slot', async () => {
+  it('blocks a task whose test command a loaded USER rule swallows, taking no slot', async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext(
       {
@@ -1222,9 +1145,9 @@ describe('runOnce — local-lane model readiness gate', () => {
     }
   });
 
-  // And the loaded rules reach the LAUNCH, not just the guard: a click-approval the lane does not
+  // And the loaded rules reach the LAUNCH, not just the guard: a click-approval the worker settings do not
   // grant must come back out as a deny, or `--allowedTools` merely added to it.
-  it('denies a loaded user rule the local lane does not grant', async () => {
+  it('denies a loaded user rule the worker settings do not grant', async () => {
     const calls: string[] = [];
     let capturedArgs: string[] = [];
     const ctx = makeRunOnceContext(
@@ -1242,24 +1165,23 @@ describe('runOnce — local-lane model readiness gate', () => {
     const result = await runOnce(ctx);
 
     assert.equal(result.outcome.kind, 'dispatched');
-    assert.equal(capturedArgs[capturedArgs.indexOf('--setting-sources') + 1], 'user');
+    assert.equal(capturedArgs[capturedArgs.indexOf('--setting-sources') + 1], 'user,project');
     assert.ok(
       capturedArgs[capturedArgs.indexOf('--disallowedTools') + 1].includes('Bash(python3 -c *)'),
     );
   });
 
-  it('launches a frontier task whose test command sits inside a rule the lane already grants', async () => {
+  it('launches a task whose test command sits inside a rule the worker settings already grant', async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext(
       {
         tasks: [
           baseTask({
-            lane: LANE.FRONTIER,
             tier: TIER.MEDIUM,
             testCommand: 'pnpm --filter aurora-back test',
           }),
         ],
-        loadFrontierSettings: () => ({
+        loadWorkerSettings: () => ({
           permissions: { allow: ['Read', 'Edit(./**)', 'Bash(pnpm --filter * test)'] },
         }),
         loadSettingsAllowRules: () =>
@@ -1272,18 +1194,18 @@ describe('runOnce — local-lane model readiness gate', () => {
     assert.equal(result.outcome.kind, 'dispatched');
   });
 
-  // L1: the frontier launch carried no system-prompt file at all. The addendum is rendered PER
+  // L1: the launch carried no system-prompt file at all. The addendum is rendered PER
   // ATTEMPT (it names this task's id and its wrapper command), so the pass writes it and hands
   // `buildLaunch` that path — a static skill file could not carry either.
-  it('renders this attempt frontier addendum and appends it as the worker system prompt', async () => {
+  it('renders this attempt addendum and appends it as the worker system prompt', async () => {
     const calls: string[] = [];
     let capturedArgs: string[] = [];
     const ctx = makeRunOnceContext(
       {
-        tasks: [baseTask({ lane: LANE.FRONTIER, tier: TIER.MEDIUM })],
-        writeFrontierAddendum: (task, attempt) => {
-          calls.push('writeFrontierAddendum');
-          return `/dispatch/${task.id}/intento-${attempt}/frontier-addendum.md`;
+        tasks: [baseTask({ tier: TIER.MEDIUM })],
+        writeWorkerAddendum: (task, attempt) => {
+          calls.push('writeWorkerAddendum');
+          return `/dispatch/${task.id}/intento-${attempt}/worker-addendum.md`;
         },
         spawnWorker: async (launch, onLine) => {
           capturedArgs = launch.args;
@@ -1295,20 +1217,13 @@ describe('runOnce — local-lane model readiness gate', () => {
     );
     await runOnce(ctx);
 
-    assert.ok(calls.includes('writeFrontierAddendum'));
+    assert.ok(calls.includes('writeWorkerAddendum'));
     assert.equal(
       capturedArgs[capturedArgs.indexOf('--append-system-prompt-file') + 1],
-      '/dispatch/T-1/intento-1/frontier-addendum.md',
+      '/dispatch/T-1/intento-1/worker-addendum.md',
     );
   });
 
-  it('checks readiness BEFORE the slot is prepared, not after', async () => {
-    const calls: string[] = [];
-    const ctx = makeRunOnceContext({ tasks: [baseTask()] }, calls);
-    await runOnce(ctx);
-
-    assert.ok(calls.indexOf('isLocalModelLoaded') < calls.indexOf('runGit(reset --hard)'));
-  });
 });
 
 describe('runOnce — the attempt sink is the only line collector', () => {
@@ -1387,7 +1302,7 @@ describe('runOnce — persisting the acquired slot', () => {
     );
   });
 
-  it('records the task, its lane and this pass PID on the slot it took', async () => {
+  it('records the task and this pass PID on the slot it took', async () => {
     const written: SlotRegistry[] = [];
     const ctx = recordingUpdates(makeRunOnceContext({ tasks: [baseTask()] }, []), written);
     await runOnce(ctx);
@@ -1396,7 +1311,6 @@ describe('runOnce — persisting the acquired slot', () => {
       {
         name: 'dispatch-a',
         path: '/slots/dispatch-a',
-        lane: LANE.LOCAL,
         taskId: 'T-1',
         pid: 4242,
         lockfileHash: null,
@@ -1411,7 +1325,6 @@ describe('runOnce — persisting the acquired slot', () => {
         {
           name: 'dispatch-a',
           path: '/slots/dispatch-a',
-          lane: LANE.FRONTIER,
           taskId: 'T-9',
           pid: 99,
           lockfileHash: 'h',
@@ -1419,7 +1332,6 @@ describe('runOnce — persisting the acquired slot', () => {
         {
           name: 'dispatch-b',
           path: '/slots/dispatch-b',
-          lane: null,
           taskId: null,
           pid: null,
           lockfileHash: null,
@@ -1431,10 +1343,7 @@ describe('runOnce — persisting the acquired slot', () => {
     const ctx = recordingUpdates(
       makeRunOnceContext(
         {
-          tasks: [
-            baseTask(),
-            baseTask({ id: 'T-9', lane: LANE.FRONTIER, status: TASK_STATUS.IN_PROGRESS }),
-          ],
+          tasks: [baseTask(), baseTask({ id: 'T-9', status: TASK_STATUS.IN_PROGRESS })],
           slots: twoSlots,
         },
         [],
@@ -1459,7 +1368,6 @@ describe('runOnce — the registry maintenance returns', () => {
         {
           name: 'dispatch-a',
           path: '/slots/dispatch-a',
-          lane: LANE.LOCAL,
           taskId: 'T-9',
           pid: 1,
           lockfileHash: null,
@@ -1489,7 +1397,6 @@ describe('runOnce — the registry maintenance returns', () => {
         {
           name: 'dispatch-a',
           path: '/slots/dispatch-a',
-          lane: LANE.LOCAL,
           taskId: 'T-9',
           pid: 1,
           lockfileHash: null,
@@ -1497,7 +1404,6 @@ describe('runOnce — the registry maintenance returns', () => {
         {
           name: 'dispatch-b',
           path: '/slots/dispatch-b',
-          lane: null,
           taskId: null,
           pid: null,
           lockfileHash: null,
@@ -1816,39 +1722,37 @@ describe('runOnce — a candidate waiting on a dependency does not hold the queu
 
   it('stops the pass on a non-dependency wait: the next candidate is not launched', async () => {
     const calls: string[] = [];
-    const busyLocal: SlotRegistry = {
+    const heldForT1: SlotRegistry = {
       slots: [
         {
           name: 'dispatch-a',
           path: '/slots/dispatch-a',
-          lane: LANE.LOCAL,
-          taskId: 'T-8',
-          pid: 1,
+          taskId: 'T-1',
+          pid: null,
+          lockfileHash: null,
+          heldForRecovery: true,
+        },
+        {
+          name: 'dispatch-b',
+          path: '/slots/dispatch-b',
+          taskId: null,
+          pid: null,
           lockfileHash: null,
         },
       ],
     };
-    // T-1 (local lane, no free slot) outranks T-2 (frontier lane, a slot IS free): skipping on
-    // `no-free-slot` would launch T-2, so the pass must stop at T-1.
+    // T-1 (its own work not pushed yet) outranks T-2, which has a free slot: skipping on
+    // `push-pending` would launch T-2, so the pass must stop at T-1.
     const first = baseTask({ id: 'T-1', priority: 5 });
-    const second = baseTask({
-      id: 'T-2',
-      priority: 1,
-      lane: LANE.FRONTIER,
-      tier: TIER.MEDIUM,
-    });
-    const ctx = makeRunOnceContext(
-      {
-        tasks: [first, second, baseTask({ id: 'T-8', status: TASK_STATUS.IN_PROGRESS })],
-        slots: busyLocal,
-      },
-      calls,
-    );
+    const second = baseTask({ id: 'T-2', priority: 1 });
+    const ctx = makeRunOnceContext({ tasks: [first, second], slots: heldForT1 }, calls);
+    ctx.maintenance.fs.readLocks = () => [];
+    ctx.maintenance.git.saveWipAndPush = () => ({ pushSucceeded: false });
 
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'no-free-slot', taskId: 'T-1' });
-    assert.deepEqual(calls, []);
+    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'push-pending', taskId: 'T-1' });
+    assert.ok(!calls.includes('spawnWorker'));
   });
 
   it('reports waiting for the first candidate when every candidate waits on a dependency', async () => {
@@ -2169,8 +2073,8 @@ describe('formatOutcome', () => {
 
   it('names the task and the reason for a blocked outcome', () => {
     assert.equal(
-      formatOutcome({ kind: 'blocked', reason: 'security-path-on-local', taskId: 'T-2' }),
-      'blocked (T-2: security-path-on-local)',
+      formatOutcome({ kind: 'blocked', reason: 'supervised-only-path', taskId: 'T-2' }),
+      'blocked (T-2: supervised-only-path)',
     );
   });
 
@@ -2192,4 +2096,57 @@ describe('formatOutcome', () => {
     assert.equal(formatOutcome({ kind: 'skipped-by-guard' }), 'skipped-by-guard');
     assert.equal(formatOutcome({ kind: 'no-queued-task' }), 'no-queued-task');
   });
+});
+
+// ── One worker profile: an old `lane:` label changes nothing ──────────────────
+
+describe('runOnce — one worker profile', () => {
+  const boardTask = (labels: string[]): Task =>
+    toTask({
+      view: {
+        id: 'T-1',
+        title: 'A task',
+        status: TASK_STATUS.QUEUED,
+        labels,
+        description: 'Test command: pnpm --filter aurora-back test',
+        assignees: ['@ana'],
+        acceptanceCriteria: [],
+        definitionOfDone: [],
+        dependencyGraph: { nodes: [], edges: [] },
+        parentTaskId: null,
+        priority: null,
+        createdAt: null,
+        updatedAt: null,
+        comments: [],
+      } as unknown as BoardTask,
+      attempts: 0,
+    });
+  const TRIAGE = ['tier:medium', 'path:direct', 'mode:headless'];
+
+  for (const [name, extra] of [
+    ['still carries lane:local', ['lane:local']],
+    ['carries a mistyped lane label', ['lane:Frontier']],
+    ['carries no lane label', []],
+  ] as const) {
+    it(`launches on the configured model a task that ${name}`, async () => {
+      const launches: Launch[] = [];
+      const task = boardTask([...TRIAGE, ...extra]);
+      const ctx = makeRunOnceContext(
+        {
+          tasks: [task],
+          spawnWorker: async (launch, onLine) => {
+            launches.push(launch);
+            onLine('{"type":"result","subtype":"success","is_error":false}');
+          },
+        },
+        [],
+      );
+
+      const result = await runOnce(ctx);
+
+      assert.equal(result.outcome.kind, 'dispatched');
+      const args = launches[0].args;
+      assert.equal(args[args.indexOf('--model') + 1], 'claude-opus-5-6');
+    });
+  }
 });

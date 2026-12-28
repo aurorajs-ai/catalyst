@@ -15,7 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { renderStream } from './render.js';
-import { LANE, type DispatchLock, type SlotInfo } from './types.js';
+import { type DispatchLock, type SlotInfo } from './types.js';
 import {
   buildSlotsTable,
   followFile,
@@ -57,7 +57,6 @@ function slot(overrides: Partial<SlotInfo> = {}): SlotInfo {
   return {
     name: 'dispatch-a',
     path: '/slots/dispatch-a',
-    lane: null,
     taskId: null,
     pid: null,
     lockfileHash: null,
@@ -71,7 +70,6 @@ function lock(overrides: Partial<DispatchLock> & { taskId: string }): DispatchLo
     pid: 111,
     startedAt: '2026-09-06T12:00:00.000Z',
     heartbeatAt: '2026-09-06T12:01:00.000Z',
-    lane: LANE.LOCAL,
     attempt: 1,
     branch: `task/${overrides.taskId}`,
     ...overrides,
@@ -81,17 +79,13 @@ function lock(overrides: Partial<DispatchLock> & { taskId: string }): DispatchLo
 describe('buildSlotsTable', () => {
   it('lists only occupied slots, matching each to its lock for the started timestamp', () => {
     const rows = buildSlotsTable(
-      [
-        slot({ name: 'dispatch-a', lane: LANE.LOCAL, taskId: 'T-1', pid: 111 }),
-        slot({ name: 'dispatch-b' }),
-      ],
+      [slot({ name: 'dispatch-a', taskId: 'T-1', pid: 111 }), slot({ name: 'dispatch-b' })],
       [lock({ taskId: 'T-1', startedAt: '2026-09-06T12:00:00.000Z' })],
     );
     assert.deepEqual(rows, [
       {
         slot: 'dispatch-a',
         task: 'T-1',
-        lane: 'local',
         pid: '111',
         started: '2026-09-06T12:00:00.000Z',
       },
@@ -103,10 +97,8 @@ describe('buildSlotsTable', () => {
   });
 
   it('tolerates a busy slot with no matching lock (started blank rather than throwing)', () => {
-    const rows = buildSlotsTable([slot({ lane: LANE.FRONTIER, taskId: 'T-9', pid: 222 })], []);
-    assert.deepEqual(rows, [
-      { slot: 'dispatch-a', task: 'T-9', lane: 'frontier', pid: '222', started: '' },
-    ]);
+    const rows = buildSlotsTable([slot({ taskId: 'T-9', pid: 222 })], []);
+    assert.deepEqual(rows, [{ slot: 'dispatch-a', task: 'T-9', pid: '222', started: '' }]);
   });
 });
 
@@ -120,21 +112,20 @@ describe('formatSlotsTable', () => {
       {
         slot: 'dispatch-a',
         task: 'T-1',
-        lane: 'local',
         pid: '111',
         started: '2026-09-06T12:00:00.000Z',
       },
     ]);
     const lines = output.split('\n');
     assert.equal(lines.length, 2);
-    assert.match(lines[0], /^slot\s+task\s+lane\s+pid\s+started$/);
-    assert.match(lines[1], /^dispatch-a\s+T-1\s+local\s+111\s+2026-09-06T12:00:00\.000Z$/);
+    assert.match(lines[0], /^slot\s+task\s+pid\s+started$/);
+    assert.match(lines[1], /^dispatch-a\s+T-1\s+111\s+2026-09-06T12:00:00\.000Z$/);
   });
 
   it('aligns columns across multiple rows of differing width', () => {
     const output = formatSlotsTable([
-      { slot: 'dispatch-a', task: 'T-1', lane: 'local', pid: '111', started: 't1' },
-      { slot: 'dispatch-b', task: 'T-100', lane: 'frontier', pid: '2', started: 't2' },
+      { slot: 'dispatch-a', task: 'T-1', pid: '111', started: 't1' },
+      { slot: 'dispatch-b', task: 'T-100', pid: '2', started: 't2' },
     ]);
     const lines = output.split('\n');
     // The "task" column must be padded to fit "T-100" (6 chars) even on the T-1 row.

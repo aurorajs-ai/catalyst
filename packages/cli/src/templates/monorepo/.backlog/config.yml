@@ -8,7 +8,7 @@ statuses: ["To Do", "Queued", "In Progress", "Blocked", "Done"]
 # (confirmed empirically: `backlog task create` accepts labels not listed here).
 # `bc:<context>` is free-form per bounded context and intentionally NOT enumerated:
 # there is no fixed, enumerable set of BC names to list. See scripts/backlog/README.md.
-labels: ["tier:minor", "tier:medium", "tier:complex", "lane:local", "lane:frontier", "path:direct", "path:sdd", "mode:headless", "mode:supervised"]
+labels: ["tier:minor", "tier:medium", "tier:complex", "path:direct", "path:sdd", "mode:headless", "mode:supervised"]
 definition_of_done:
   - "Scoped tests pass with the command declared in the task"
   - "Prettier and barrels lint pass on the diff"

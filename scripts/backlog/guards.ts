@@ -1,16 +1,14 @@
 /**
- * guards.ts — the twelve dispatch guards over a selected `Queued` task (the original six, plus
- * guards 0, 1b, 1c, 1d, 1e and 4b, added after the fact — see their own doc comments).
+ * guards.ts — the ten dispatch guards over a selected `Queued` task: 0, 1, 1c, 1d, 1e, 1b, 3, 4b, 5
+ * and 6. The labels are not a running count — see their own doc comments.
  *
- * Implements `specs/backlog-task-dispatcher/spec.md` — "Twelve dispatch guards over the selected
- * task", "Lane capacity caps" — and `specs/headless-harness-execution/spec.md` — "Security paths
- * never dispatch to the local lane" (the pre-launch half; the close-time re-check against the
- * real diff is `close.ts`, task 3.12, out of this module's scope).
+ * Implements `specs/backlog-task-dispatcher/spec.md` — "Ten dispatch guards over the selected task",
+ * "Dispatch concurrency cap".
  *
  * Pure function, no filesystem or process access: `evaluateGuards` takes the already-loaded task,
  * board (for dependency lookups) and slot registry, and returns one of three outcomes —
  * `launch`, `wait` (leave `Queued`, re-evaluate next pass), or `block` (move to `Blocked` with a
- * cause and a user-facing Spanish comment, since the board is in Spanish). The twelve guards run in
+ * cause and a user-facing Spanish comment, since the board is in Spanish). The ten guards run in
  * a FIXED order and the first one that fires wins — later guards are never evaluated once an
  * earlier one has decided the outcome (see the "evaluation order" tests in `guards.test.ts`).
  *
@@ -18,74 +16,40 @@
  * line: guard 1 refuses a line it rejects, `launch.ts` turns the argv it returns into the worker's
  * one Bash grant, and `close.ts` runs it as the triad's last check; and the split path criteria
  * (T-31), which live HERE and not in `close.ts` so that dependency stays one-way — the close already
- * reads this module for `SECURITY_PATH_PATTERNS`, and pre-launch validation is upstream of the close
- * by definition. The five lists have DIFFERENT readers, and which reads which is load-bearing:
+ * reads this module, and pre-launch validation is upstream of the close by definition. The lists have
+ * DIFFERENT readers, and which reads which is load-bearing:
  *
  *   - `SLOT_EXECUTED_PATHS` + `SLOT_EXECUTED_BASENAMES` (hard) — read by BOTH guard 1c (against the
  *     task's DECLARED files, before a slot is spent) and `close.ts`'s `checkScope` (against the real
- *     diff, on both lanes);
+ *     diff);
  *   - `HUMAN_REVIEW_PATHS` (soft) — read by `checkScope` ONLY. Guard 1c deliberately does not
  *     consult it: a declared soft path is admissible work that marks its pull request, so blocking
  *     it in the queue would refuse exactly what the split exists to allow;
- *   - `LOCAL_FORBIDDEN_PATHS` (the hard list plus the local lane's extras) — read by `checkScope`'s
- *     local branch ONLY. Guard 1c does not extend to the extras either (design.md Non-Goals), so a
- *     `lane:local` task declaring `scripts/foo.ts` is still discovered at close.
  *   - `CLAUDE_DIR_SEGMENTS` (T-44) — read by guard 1d ONLY, never by `checkScope`. There is no real
  *     diff for `checkScope` to check it against: `--permission-mode dontAsk` denies the write
- *     outright, on EITHER lane, so a `.claude` path a task did not think to declare can never reach
- *     the close as a changed file in the first place — this list exists purely to save a worker the
- *     wasted attempt of discovering that refusal after a slot is already spent.
+ *     outright, so a `.claude` path a task did not think to declare can never reach the close as a
+ *     changed file in the first place — this list exists purely to save a worker the wasted attempt
+ *     of discovering that refusal after a slot is already spent.
  */
 import {
   MODE,
   TASK_STATUS,
-  TIER,
   type Board,
   type DispatchLimits,
   type SettingsAllowRule,
   type SlotRegistry,
   type Task,
-  type Tier,
 } from './types.js';
-
-// ── Security path list ─────────────────────────────────────────────────────────
-
-/**
- * Mechanical, deterministic approximation of the root `CLAUDE.md`'s "Security gate" surface list
- * (auth/authz, secrets/sensitive config) — design.md decision (j) requires this check to be a
- * path list, not a model judgment, "non-deterministic on exactly the decision that must not be".
- *
- * Matched as a case-insensitive substring against each of the task's declared `filesToTouch`.
- * Exported so `close.ts` (task 3.12) can reuse the SAME list for its close-time re-check against
- * the real diff, per that spec's "verify this mechanically both before launch and against the
- * real diff at close".
- */
-export const SECURITY_PATH_PATTERNS: readonly string[] = [
-  'o-auth/',
-  'iam/',
-  '.guard.ts',
-  '@auth',
-  'sops',
-  '.env',
-];
-
-function declaresSecurityPath(filesToTouch: readonly string[]): boolean {
-  const lowerFiles = filesToTouch.map((file) => file.toLowerCase());
-  return SECURITY_PATH_PATTERNS.some((pattern) => {
-    const lowerPattern = pattern.toLowerCase();
-    return lowerFiles.some((file) => file.includes(lowerPattern));
-  });
-}
 
 // ── The split path criteria (T-31, 2026-09-09) ────────────────────────────────
 //
 // One list became two, by one mechanical question: does this file EXECUTE inside the slot during
 // the attempt or during the close? `close.ts`'s `checkScope` (the close-time re-check against the
 // real diff) and `checkDeclaredSlotExecutedPath` below (the pre-launch check against DECLARED
-// files, guard 1c) both read these lists — moved here, out of `close.ts`, for the same reason
-// `SECURITY_PATH_PATTERNS` already lives here: a criterion checked BOTH before launch and at close
-// belongs with the other guard-1 checks, and `close.ts` already imports this module, so keeping the
-// lists there would close an import cycle the moment a guard needed them too.
+// files, guard 1c) both read these lists — moved here, out of `close.ts`, because a criterion
+// checked BOTH before launch and at close belongs with the other guard-1 checks, and `close.ts`
+// already imports this module, so keeping the lists there would close an import cycle the moment a
+// guard needed them too.
 //
 // Board measurement, recounted 2026-09-09 (T-31 round 3, superseding round 1's figures — the board
 // has grown since, this change's own follow-ups included): of the 36 tasks on the board, 34 carry a
@@ -98,7 +62,7 @@ function declaresSecurityPath(filesToTouch: readonly string[]): boolean {
 // hard blocks no real work.
 
 /**
- * HARD — refused on both lanes, whether or not the task declared it, because something RUNS it
+ * HARD — refused whether or not the task declared it, because something RUNS it
  * inside the slot during the attempt or the close:
  *
  *   - `.claude/settings.json` / `.claude/settings.local.json` / `.claude/hooks/` / `.claude/scripts/`
@@ -118,7 +82,7 @@ function declaresSecurityPath(filesToTouch: readonly string[]): boolean {
  *     `cwd` = the slot, and the root `package.json` maps that script to
  *     `tsx scripts/harness-rules/lint-barrels.ts` — the SLOT's copy. `package.json` being hard
  *     protects the script NAME; it does nothing for the file the name points at. It fires whenever
- *     the attempt changed a `.ts` file under the roots HR-BARRELS governs, which is most frontier
+ *     the attempt changed a `.ts` file under the roots HR-BARRELS governs, which is most
  *     product work.
  *   - `scripts/packager/` — the close's `mirrorRegen` step runs `node scripts/packager/publish.mjs`
  *     with `cwd` = the slot (`dispatch.ts`'s `mirrorRegen` runner). That script does not run a fixed
@@ -158,15 +122,11 @@ export const SLOT_EXECUTED_PATHS: readonly string[] = [
  * is no directory prefix to match, and a substring pattern would swallow an unrelated file whose
  * name merely contains it (`claude.mdx`).
  *
- * Refused at close on BOTH lanes and blocked in the queue by guard 1c, for two measured reasons:
+ * Refused at close and blocked in the queue by guard 1c, for two measured reasons:
  *
- *   - the LOCAL close runs an AI reviewer over the attempt's own diff with `cwd` = the slot
- *     (`dispatch.ts`'s `reviewer` runner), and `buildReviewerCommand` (`reviewer.ts`) does
- *     NOT pass `--bare` — the one flag that turns instruction-file auto-discovery off, and one the
- *     reviewer cannot take because it would strip the account credential it authenticates with. An
- *     instruction file the local executor writes is read as INSTRUCTIONS by the judge of that same
- *     attempt: the executor authoring its own examiner's brief.
- *   - on EITHER lane, an instruction file written by attempt N is read by attempt N+1's executor.
+ *   - an instruction file the worker writes is read as INSTRUCTIONS by the judges it launches over
+ *     that same attempt: the author writing its own examiner's brief.
+ *   - an instruction file written by attempt N is read by attempt N+1's worker.
  *     A FAILED close opens no pull request at all (`planClose`'s failure plan has no `open-pr`
  *     step, so no PULL-REQUEST mark is applied), yet `dispatch.ts`'s `saveWipAndPush` still commits
  *     the whole slot tree to `task/<id>` and the retry's `prepareSlot` runs
@@ -225,19 +185,19 @@ export const HUMAN_REVIEW_PATHS: readonly string[] = ['packages/cli/', '/process
  * exact relative path, and the exact absolute path — measured 2026-09-10 with `claude -p` probes
  * on a temporary repo. Two controls PASS with the relative glob on the same run
  * (`sub/plain/a.md`, `sub/.hidden/a.md`), so the trigger is the NAME `.claude`, not "hidden
- * directory" or "outside a lane's grant" — a lane's own `.claude/` allowances
- * (`frontier.settings.json`'s `Edit`/`Write` on `.claude/hooks/`, `.claude/scripts/` and the two
- * settings files — see the README's "Lane profiles") are exactly as denied as anything else under
+ * directory" or "outside the worker's grant" — the worker's own `.claude/` allowances
+ * (`worker.settings.json`'s `Edit`/`Write` on `.claude/hooks/`, `.claude/scripts/` and the two
+ * settings files — see the README's "Worker profile") are exactly as denied as anything else under
  * `.claude/`. Real-world evidence: `.backlog/.dispatch/T-41/intento-1/stream.jsonl` holds
  * three Edit/Write denials on `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md`
  * and one successful Edit on `frontend/src/main.ts`, in the same run with the same allow list.
  *
- * Consequently: no lane settings change can fix this — a task whose work reaches a `.claude/`
+ * Consequently: no settings change can fix this — a task whose work reaches a `.claude/`
  * path can only be done in an interactive session. `checkDeclaredClaudeDirPath` (guard 1d) refuses
  * a task that DECLARES one before a slot is ever taken, mirroring guard 1c
  * (`checkDeclaredSlotExecutedPath`) above in shape — a list, a check function, a block reason, a
  * comment builder — but not in cause: guard 1c blocks because the close EXECUTES or READS the
- * file, this blocks because the harness never lets the write happen at all, on EITHER lane.
+ * file, this blocks because the harness never lets the write happen at all.
  *
  * Matched by PATH SEGMENT, not by substring — `matchesPathSegment` below, a sibling of
  * `matchesBasename` split the same way, generalized from "the last component" to "any component".
@@ -320,27 +280,6 @@ const SUPERVISED_ONLY_PATH_CAUSES: Readonly<Record<string, string>> = {
 
 export const SUPERVISED_ONLY_PATHS: readonly string[] = Object.keys(SUPERVISED_ONLY_PATH_CAUSES);
 
-/**
- * Forbidden for the LOCAL lane, on top of `SLOT_EXECUTED_PATHS`: everything that RUNS during the
- * close or governs what the worker may do. The lane settings deny writes to these paths already,
- * but a permission rule is one mechanism and this is the second: a rule that silently fails to match
- * would otherwise let a `tier:minor` executor write `.husky/pre-commit` and have the dispatcher's
- * own `git commit` execute it moments later.
- *
- * Matched as substrings (like `SLOT_EXECUTED_PATHS`), so `scripts/` also catches every OTHER
- * `scripts/` subtree — one not already refused everywhere by `SUPERVISED_ONLY_PATHS` or
- * `SLOT_EXECUTED_PATHS` — and `backend/src/scripts/`. Deliberately wide: the local lane takes
- * `tier:minor` product fixes only; nothing it legitimately does lives under any of these.
- * Unchanged by the split (design.md decision 6): the extras are byte-for-byte what they were
- * before it.
- */
-export const LOCAL_FORBIDDEN_PATHS: readonly string[] = [
-  ...SLOT_EXECUTED_PATHS,
-  '.claude/',
-  'scripts/',
-  '.git/',
-];
-
 /** The shared substring matcher `close.ts`'s `checkScope` and the guard below both read. */
 export function matchesAnyPathPattern(file: string, patterns: readonly string[]): boolean {
   const lowerFile = file.toLowerCase();
@@ -369,8 +308,8 @@ export function matchesPathSegment(value: string, segments: readonly string[]): 
 
 /**
  * Whether a DECLARED entry reaches any of `patterns`. Two directions, because a declaration is not
- * a path on disk — it is what a person wrote under `Files to touch:`, and `close.ts`'s `isDeclared`
- * already reads a trailing `/` as "the whole subtree under it is mine":
+ * a path on disk — it is what a person wrote under `Files to touch:`, and a trailing `/` reads as "the
+ * whole subtree under it is mine":
  *
  *   - the declaration is (or is under) a pattern — the substring direction `matchesAnyPathPattern`
  *     covers, e.g. `.claude/hooks/x.ts` under `.claude/hooks/`;
@@ -386,11 +325,6 @@ export function matchesPathSegment(value: string, segments: readonly string[]): 
  * slash was the earlier shape and it was too narrow: `- .claude` and `- scripts` are how a
  * `Files to touch:` list is actually written, and both sailed past guard 1c — the exact wasted
  * worker this guard exists to prevent (T-31 round 2).
- *
- * `close.ts`'s `isDeclared` keeps requiring the literal trailing slash, deliberately: it decides
- * whether a real changed file was AUTHORISED, so widening what a declaration covers there widens
- * the local lane's allowlist. Here the same widening only makes a refusal fire earlier. The two
- * need not agree because they read the declaration for opposite purposes.
  */
 export function declarationReachesPathPattern(
   declared: string,
@@ -408,7 +342,7 @@ export function declarationReachesPathPattern(
 //
 // Guard 1 refuses a line this validator rejects, and the close's `planMechanicalChecks` runs the
 // argv it returns. It lives here rather than in `close.ts` so the dependency stays one-way — the
-// close already reads this module for `SECURITY_PATH_PATTERNS`, and pre-launch validation is
+// close already reads this module, and pre-launch validation is
 // upstream of the close by definition.
 
 /**
@@ -542,7 +476,7 @@ export function resolveTestCommand(declared: string | null): TestCommandResoluti
 // must fail loudly — not silently — if that invariant is ever violated. This module is the ONE
 // place that names a task's base, so the two can never disagree: T-4.1 (2026-09-08) measured the
 // cost of letting them — a subtask finished correctly on a branch its close then diffed against a
-// different one, `scope-check-failed` against a ref dispatch never created, a whole frontier run
+// different one, `scope-check-failed` against a ref dispatch never created, a whole worker run
 // lost to two functions computing two independent answers to the same question.
 
 /**
@@ -605,12 +539,12 @@ export function resolveTaskBase(
 
 // ── Permission-rule coverage: the primitive guard 1b and the launch both read ──────
 //
-// A frontier worker loads two settings sources on purpose (`--setting-sources user,project`), so
-// every `permissions.allow` rule those files carry reaches it on top of the lane's own list. The
-// launch cancels them with one deny per rule the lane does not grant — and "does not grant" is
+// A worker loads two settings sources on purpose (`--setting-sources user,project`), so
+// every `permissions.allow` rule those files carry reaches it on top of the worker's own list. The
+// launch cancels them with one deny per rule the worker settings do not grant — and "does not grant" is
 // decided by COVERAGE, not by string inequality, because a deny is coarse: denying
-// `Bash(openspec status:*)` for not being spelled like the lane's `Bash(openspec:*)` would revoke
-// the lane's own grant.
+// `Bash(openspec status:*)` for not being spelled like the worker's `Bash(openspec:*)` would revoke
+// the launch's own grant.
 //
 // The comparison lives HERE for the same reason `resolveTestCommand` does: guard 1b decides the
 // pre-launch refusal and `launch.ts` composes the deny list from the same verdict, so the two
@@ -638,7 +572,7 @@ export function normalizeRule(rule: string): string {
  * match `mkdir mid end`, while the exact same base spelled either as a bare glob
  * (`Bash(mkdir * end)`) or with a trailing ` *` (`Bash(mkdir * end *)`) does. A rule shaped like
  * this is not a narrow grant, it is a silent hole: it reads as coverage in a review and matches
- * nothing at runtime. `launch.ts`'s `assertNoDeadBashRules` refuses to launch a lane whose shipped
+ * nothing at runtime. `launch.ts`'s `assertNoDeadBashRules` refuses to launch a worker whose shipped
  * settings carry one, naming it, rather than trusting a rule that grants an illusion.
  */
 export function isDeadBashRule(rule: string): boolean {
@@ -660,7 +594,7 @@ const FILE_TOOLS: readonly string[] = ['Read', 'Edit', 'Write'];
 
 /**
  * Anything a shell reads as a second command. A rule whose command line carries one is not "the
- * granted command with arguments" — it is that command AND another one, which on this lane is how a
+ * granted command with arguments" — it is that command AND another one, which for a worker is how a
  * denied binary would ride in on an allowed prefix. Tested over the whole candidate rather than
  * only the part after the prefix, because a `*` in the granted rule is greedy and would otherwise
  * swallow the operator into the match.
@@ -673,7 +607,7 @@ function escapeRegExp(value: string): string {
 
 /**
  * The part of a rule argument that must match, with the trailing `:*` / `*` / `**` stripped — and,
- * for a path rule, with a leading `./` removed on both sides of the comparison. The lane spells its
+ * for a path rule, with a leading `./` removed on both sides of the comparison. The worker settings spell their
  * file scopings `./**` because the cwd is the slot, so without that normalization every
  * `Edit(<dir>/**)` a settings source carries read as uncovered, and the deny composed for it would
  * have taken the worker's write access to that directory.
@@ -685,7 +619,7 @@ function patternBase(tool: string, argument: string): string {
 
 /**
  * A path scoping that leaves the working directory. It is compared separately because the `./`
- * normalization above turns the lane's `Edit(./**)` into an empty prefix, which would then "cover"
+ * normalization above turns the worker's `Edit(./**)` into an empty prefix, which would then "cover"
  * an absolute `Edit(/etc/**)` — the one scoping that is emphatically not inside the slot. `..`
  * climbs out of it just as effectively, and reads as an ordinary relative glob to a prefix match.
  */
@@ -808,7 +742,7 @@ export function denyWouldRevoke(rule: string, grant: string): boolean {
  * which is the whole point of the subtraction. And a USER-file path rule that does not already read
  * as leaving the working directory — bare (`Edit`, `Edit(**)`, `Edit(./**)`) or a plain relative
  * scoping (`Edit(Documents/**)`) alike — is relative to the home directory, not to the slot: the
- * lane has no way to grant that, so the apparent coverage by its slot-scoped `Edit(./**)` is an
+ * worker settings have no way to grant that, so the apparent coverage by its slot-scoped `Edit(./**)` is an
  * artefact of the `./` normalization stripping both down to the same empty base, not a real one.
  * Only a grant with no scoping of its own reaches far enough outside the slot to cover it. A
  * user-file rule that already reads as leaving (absolute, `~/subdir`, `..`) is not this shape at
@@ -851,7 +785,7 @@ export function findPermissionConflict(
   for (const entry of settingsAllow) {
     const rule = normalizeRule(entry.rule);
     const parsed = parseRule(rule);
-    // Checked BEFORE coverage on purpose: coverage is what gets this wrong. Only a BARE lane grant
+    // Checked BEFORE coverage on purpose: coverage is what gets this wrong. Only a BARE worker grant
     // reaches outside the slot, so only a bare grant can cover a home-relative rule — a user-file
     // rule stays home-relative even when it carries its own scoping (`Edit(Documents/**)`), so the
     // check is not limited to a bare rule.
@@ -895,23 +829,19 @@ export function describePermissionConflict(conflict: PermissionConflict): string
         'a deny for it would revoke that grant. Narrow the settings rule or the task test command.'
     : `the settings allow rule ${conflict.rule} scopes a file tool this launch does not cover; ` +
         'a deny for it would leave the worker unable to open a file with that tool. Narrow the settings rule ' +
-        "or widen the lane's allow list.";
+        "or widen the worker's allow list.";
 }
 
 // ── Result type ────────────────────────────────────────────────────────────────
 
 export const GUARD_BLOCK_REASON = {
   MISSING_TRIAGE: 'missing-triage',
-  TIER_LANE_MISMATCH: 'tier-lane-mismatch',
-  MISSING_FILES_TO_TOUCH: 'missing-files-to-touch',
   MISSING_TEST_COMMAND: 'missing-test-command',
   REFUSED_TEST_COMMAND: 'refused-test-command',
   PERMISSION_CONFLICT: 'permission-conflict',
-  COMPLEX_ON_LOCAL: 'complex-on-local',
   SUPERVISED_MODE: 'supervised-mode',
   MISSING_PARENT_BRANCH: 'missing-parent-branch',
   UNKNOWN_DEPENDENCY: 'unknown-dependency',
-  SECURITY_PATH_ON_LOCAL: 'security-path-on-local',
   ATTEMPTS_EXHAUSTED: 'attempts-exhausted',
   SLOT_EXECUTED_PATH: 'slot-executed-path',
   CLAUDE_DIR_PATH: 'claude-dir-path',
@@ -970,36 +900,16 @@ function checkSupervisedMode(task: Task): GuardResult | null {
   return null;
 }
 
-const MISSING_TRIAGE_COMMENT = 'Bloqueado: sin triage completo (falta tier, lane, path o mode).';
-
-/**
- * `tier:complex` already has its own dedicated check (guard 2, `checkComplexOnLocal`) with its own
- * established reason and message — this one is scoped to `tier:medium` on purpose so it never
- * shadows that guard's `complex-on-local` verdict for the complex+local combination.
- */
-function tierLaneMismatchComment(tier: Tier): string {
-  return (
-    `Bloqueado: lane:local solo admite tier:minor (design.md decision (n) / catalyst-backlog/SKILL.md ` +
-    `§2); esta tarea declara tier:${tier}, no puede ejecutarse en local.`
-  );
-}
+const MISSING_TRIAGE_COMMENT = 'Bloqueado: sin triage completo (falta tier, path o mode).';
 
 const MISSING_TEST_COMMAND_COMMENT =
   'Bloqueado: la tarea no declara la línea "Test command:" en su descripción, o la deja vacía — sin ' +
   'ella el close no puede probar nada, y el criterio "scoped tests pass" de la Definition of Done se ' +
   'quedaría sin evidencia. Declara el comando con el que se verifica el cambio (p. ej. "pnpm --filter aurora-back test").';
 
-const MISSING_FILES_TO_TOUCH_COMMENT =
-  'Bloqueado: una tarea lane:local necesita la línea "Files to touch:" en su descripción — es la ' +
-  'lista contra la que el close verifica el diff real y la que inspecciona el guard de rutas de ' +
-  'seguridad. Sin ella no hay alcance declarado que comprobar.';
-
 /**
- * Guard 1: `tier`/`lane`/`path` triage must all be present, a `lane:local` task must declare its
- * files, and EVERY task must declare its test command. An empty allowlist is not "no restriction":
- * the close's local-lane scope check would then report EVERY changed file as undeclared, so the
- * attempt is doomed before it starts — and the security-path guard below would have nothing to
- * inspect. A missing test command is refused here rather than downstream because the close's
+ * Guard 1: `tier`/`path`/`mode` triage must all be present, and EVERY task must declare its test
+ * command. A missing test command is refused here rather than downstream because the close's
  * "scoped tests pass" DoD item can only be ticked by a test that actually ran: without a command
  * the attempt would reach the pre-PR gate with that item unticked and fail there, having burned a
  * whole run to discover a line a person could have written in five seconds.
@@ -1013,19 +923,8 @@ function refusedTestCommandComment(declared: string, reason: string): string {
 }
 
 function checkTriage(task: Task): GuardResult | null {
-  if (!task.tier || !task.lane || !task.path || !task.mode) {
+  if (!task.tier || !task.path || !task.mode) {
     return block(GUARD_BLOCK_REASON.MISSING_TRIAGE, MISSING_TRIAGE_COMMENT);
-  }
-  // T-6 measured this hole open: `worker-edit.ts --subtask`'s own label validator only ever
-  // refused tier:complex on lane:local, so a tier:medium subtask reached the board, guard 1 let it
-  // through, and `resolveLane` only threw LATER — after a slot was already taken
-  // (`dispatch-failed`). tier:complex is excluded here on purpose: it already has its own guard
-  // (guard 2, `checkComplexOnLocal`) with its own established reason, and this check runs first.
-  if (task.lane === 'local' && task.tier === TIER.MEDIUM) {
-    return block(GUARD_BLOCK_REASON.TIER_LANE_MISMATCH, tierLaneMismatchComment(task.tier));
-  }
-  if (task.lane === 'local' && task.filesToTouch.length === 0) {
-    return block(GUARD_BLOCK_REASON.MISSING_FILES_TO_TOUCH, MISSING_FILES_TO_TOUCH_COMMENT);
   }
   if (!task.testCommand) {
     return block(GUARD_BLOCK_REASON.MISSING_TEST_COMMAND, MISSING_TEST_COMMAND_COMMENT);
@@ -1053,13 +952,13 @@ function slotExecutedPathComment(file: string): string {
 }
 
 /**
- * Guard 1c: on BOTH lanes, a task may not DECLARE a file on the hard list (`SLOT_EXECUTED_PATHS`) —
+ * Guard 1c: a task may not DECLARE a file on the hard list (`SLOT_EXECUTED_PATHS`) —
  * that file can never be admitted, so no later guard could make it actionable (no free slot to wait
- * for, no parent branch to push). Modeled on `checkSecurityPathOnLocal`: reads `task.filesToTouch`,
+ * for, no parent branch to push). Reads `task.filesToTouch`,
  * matches case-insensitively, blocks with its own reason and a comment naming the offending file.
  *
  * Covers `SLOT_EXECUTED_BASENAMES` too, by basename at any depth — `checkScope` refuses the
- * instruction file on both lanes, so declaring it can never be dispatched either. The basename
+ * instruction file, so declaring it can never be dispatched either. The basename
  * half has no directory-containment direction: `- frontend/` does not resolve to
  * `frontend/CLAUDE.md` without reading the filesystem, and this module is pure. Such a declaration
  * is still refused at close, where the real diff names the file.
@@ -1067,13 +966,13 @@ function slotExecutedPathComment(file: string): string {
  * It does NOT block on a SOFT-list declaration (`HUMAN_REVIEW_PATHS`) —
  * that is admissible work whose pull request gets marked for human review instead
  * (`close.ts`'s `checkScope`). And it inspects DECLARATIONS only, so a task that declares nothing
- * passes it — the close's own scope verification over the REAL diff remains the enforcing check on
- * both lanes; this guard exists to save a worker the four measured attempts already paid for
+ * passes it — the close's own scope verification over the REAL diff remains the enforcing check;
+ * this guard exists to save a worker the four measured attempts already paid for
  * discovering the same refusal at close.
  *
  * PLACED immediately after guard 1 (`checkTriage`) and before everything else (design.md decision
- * 4): after guard 1, so a `lane:local` task with no `Files to touch:` at all reports THAT missing
- * line, not a vacuous pass of this check; before everything else, because a task declaring a
+ * 4): after guard 1, so a task with an incomplete contract reports THAT, not a vacuous pass of
+ * this check; before everything else, because a task declaring a
  * hard-list file can never be dispatched at all, and every later guard's verdict would be either
  * unactionable or misleading for it.
  */
@@ -1093,16 +992,16 @@ function claudeDirPathComment(file: string): string {
     `Bloqueado: la tarea declara "${file}", una ruta bajo un segmento ".claude". Con ` +
     '--permission-mode dontAsk (el modo del dispatch), el harness deniega CUALQUIER Edit/Write que ' +
     'alcance una ruta con ese segmento, bajo cualquier forma de regla de permisos probada — ningún ' +
-    'cambio en los settings del lane lo soluciona (medido 2026-09-10, ver ' +
+    'cambio en los settings del worker lo soluciona (medido 2026-09-10, ver ' +
     '`scripts/backlog/README.md`, "Forbidden paths, split by mechanism"). ' +
     'Ese trabajo necesita una sesión interactiva — quita la entrada de "Files to touch:" y hazlo a mano.'
   );
 }
 
 /**
- * Guard 1d: on BOTH lanes, a task may not DECLARE a path carrying a `.claude` segment — the
+ * Guard 1d: a task may not DECLARE a path carrying a `.claude` segment — the
  * harness's own `--permission-mode dontAsk` refuses that Edit/Write outright (see
- * `CLAUDE_DIR_SEGMENTS`'s doc comment for the measurement), so no lane settings change could ever
+ * `CLAUDE_DIR_SEGMENTS`'s doc comment for the measurement), so no settings change could ever
  * make it actionable and no later guard's verdict — a free-slot wait, a parent-branch push — would
  * be anything but misleading for it.
  *
@@ -1117,7 +1016,7 @@ function claudeDirPathComment(file: string): string {
  * `SLOT_EXECUTED_BASENAMES`'s whole-name match would apply to.
  *
  * PLACED directly after guard 1c and before everything else, for the same reason guard 1c sits
- * where it does: a task declaring a `.claude` path can never be dispatched, on either lane.
+ * where it does: a task declaring a `.claude` path can never be dispatched.
  */
 function checkDeclaredClaudeDirPath(task: Task): GuardResult | null {
   const offending = task.filesToTouch.find((file) => matchesPathSegment(file, CLAUDE_DIR_SEGMENTS));
@@ -1136,7 +1035,7 @@ function supervisedOnlyPathComment(file: string, matchedPattern: string): string
 }
 
 /**
- * Guard 1e: on BOTH lanes, a task may not DECLARE a path under a supervised-only surface. Same
+ * Guard 1e: a task may not DECLARE a path under a supervised-only surface. Same
  * SHAPE as guards 1c and 1d — a declared-path scan, a list, a check function, a block reason, a
  * comment builder — and the same MATCHER as guard 1c (`declarationReachesPathPattern`), because
  * like it this list names path PREFIXES, not a bare directory name that can appear at any depth.
@@ -1146,7 +1045,7 @@ function supervisedOnlyPathComment(file: string, matchedPattern: string): string
  * refused because the decision behind it belongs to a person, before the code exists.
  *
  * PLACED after guard 1d for the same reason those two sit where they do: a task declaring one of
- * these can never be dispatched on either lane, so every later verdict — a free-slot wait, a
+ * these can never be dispatched, so every later verdict — a free-slot wait, a
  * parent-branch push — would only mislead.
  */
 function checkDeclaredSupervisedOnlyPath(task: Task): GuardResult | null {
@@ -1170,12 +1069,10 @@ function checkDeclaredSupervisedOnlyPath(task: Task): GuardResult | null {
 /**
  * The two permission lists guard 1b compares, loaded by the CALLER (this module stays pure): every
  * `permissions.allow` rule this worker's settings sources contribute, and the whole surface the
- * launch would grant it — the lane's allow list plus the per-task rules (the `worker-edit.ts`
+ * launch would grant it — the worker's allow list plus the per-task rules (the `worker-edit.ts`
  * wrapper and the validated test command).
  *
- * Composed on BOTH lanes now: they differ in WHICH sources they load (`user` locally,
- * `user,project` on the frontier lane), not in whether a loaded rule needs cancelling. `null` only
- * when the task carries no usable lane at all, which guard 1 blocks on its own.
+ * `null` is for a caller with nothing to compare.
  */
 export interface PermissionComposition {
   settingsAllow: readonly SettingsAllowRule[];
@@ -1189,7 +1086,7 @@ function permissionConflictComment(conflict: PermissionConflict): string {
       `${conflict.granted}, que el launch concede. Denegarla revocaría esa concesión y no denegarla daría al ` +
       'worker una regla más amplia de la revisada. La salida habitual es declarar un "Test command:" que la ' +
       'lista del proyecto no cubra — la forma "pnpm --filter <pkg> test <fichero>" — en vez de ampliar el ' +
-      'allowlist del lane, que vale para todas las tareas y no solo para esta.'
+      'allowlist del worker, que vale para todas las tareas y no solo para esta.'
     );
   }
   // PATH_TOOLS includes Glob and Grep, no solo los FILE_TOOLS que "abren" un fichero — el texto debe
@@ -1198,23 +1095,17 @@ function permissionConflictComment(conflict: PermissionConflict): string {
   const action = FILE_TOOLS.includes(tool) ? 'abrir ficheros' : 'buscar rutas';
   return (
     `Bloqueado: conflicto de permisos — la regla de settings ${conflict.rule} acota ${tool} dentro del ` +
-    'slot y el allowlist del lane no la cubre. Denegarla dejaría al worker sin poder ' +
-    `${action} con ella. Estrecha la regla de settings o amplía el allowlist del lane.`
+    'slot y el allowlist del worker no la cubre. Denegarla dejaría al worker sin poder ' +
+    `${action} con ella. Estrecha la regla de settings o amplía el allowlist del worker.`
   );
 }
 
 /**
- * Guard 1b: on EITHER lane, no loaded settings rule may be broader than a rule this launch grants
- * (nor scope a file tool the lane does not cover). It ran inside `buildLaunch` before, which is
+ * Guard 1b: no loaded settings rule may be broader than a rule this launch grants
+ * (nor scope a file tool the worker settings do not cover). It ran inside `buildLaunch` before, which is
  * after the slot is acquired and the attempt directory is created — so a conflict only a person can
  * resolve burned a worktree slot and an attempt to report itself. Nothing about it depends on the
  * slot, so it is decided here, where a block costs nothing.
- *
- * It was frontier-only while the local lane was believed to load no settings source at all. That
- * reading was measured wrong (T-5, 2026-09-07): `--bare` skips hooks, LSP, plugin sync,
- * auto-memory, keychain reads and `CLAUDE.md` discovery — not settings files. The local lane now
- * names its source (`--setting-sources user`) and composes the same deny list, so the same overlap
- * with no safe answer is reachable on it.
  */
 function checkPermissionComposition(
   task: Task,
@@ -1227,17 +1118,6 @@ function checkPermissionComposition(
   return conflict === null
     ? null
     : block(GUARD_BLOCK_REASON.PERMISSION_CONFLICT, permissionConflictComment(conflict));
-}
-
-/** Guard 2: Complex never dispatches to the local lane. */
-function checkComplexOnLocal(task: Task): GuardResult | null {
-  if (task.tier === 'complex' && task.lane === 'local') {
-    return block(
-      GUARD_BLOCK_REASON.COMPLEX_ON_LOCAL,
-      'Bloqueado: tier:complex requiere lane:frontier, no puede ejecutarse en local.',
-    );
-  }
-  return null;
 }
 
 /**
@@ -1258,17 +1138,6 @@ function checkDependencies(task: Task, board: Board): GuardResult | null {
     if (dependency.status !== TASK_STATUS.DONE) {
       return wait(GUARD_WAIT_REASON.DEPENDENCY_NOT_DONE);
     }
-  }
-  return null;
-}
-
-/** Guard 4: a local-lane task may not declare a file under a security path. */
-function checkSecurityPathOnLocal(task: Task): GuardResult | null {
-  if (task.lane === 'local' && declaresSecurityPath(task.filesToTouch)) {
-    return block(
-      GUARD_BLOCK_REASON.SECURITY_PATH_ON_LOCAL,
-      'Bloqueado: la tarea declara un fichero bajo una ruta de seguridad; no puede ir a lane:local.',
-    );
   }
   return null;
 }
@@ -1294,28 +1163,17 @@ function missingParentBranchComment(
  * Guard 4b: a subtask's parent branch must exist on the remote before dispatch ever takes a slot.
  * `resolveTaskBase` is the single answer both this guard and `slots.ts`'s `resolveBranch` consult —
  * see that function's doc comment for the T-4.1 measurement this guard exists to prevent from
- * recurring: a whole frontier worker run wasted on work that finished correctly and only failed
+ * recurring: a whole worker run wasted on work that finished correctly and only failed
  * because the close measured it against a branch dispatch never actually used.
  *
  * A top-level task (no `parentId`) never reaches the remote check at all — `resolveTaskBase` is
  * unconditionally `ok` for it — so `remoteBranches` costs nothing for the common case.
  *
- * PLACED AFTER `checkSecurityPathOnLocal` (guard 4) and BEFORE `checkAttemptsExhausted` (guard 5),
- * deliberately, not where it first landed (right after guard 2). Two reasons, per the same
- * ordering discipline `checkPermissionComposition`'s doc comment above states for guard 1b:
- *
- *   - The security signal must never be masked. A `lane:local` subtask that BOTH declares a file
- *     under `SECURITY_PATH_PATTERNS` AND has an unpushed parent branch has to report
- *     `security-path-on-local` — the refusal a person cannot work around — not
- *     `missing-parent-branch`, which reads as actionable ("push the branch") and would send that
- *     person to fix a branch, re-queue, and only THEN discover the real, unfixable-by-them refusal.
- *     Reporting the security gate first costs nothing: pushing the parent branch never changes
- *     whether the task declares a security path.
- *   - Guard 6's `push-pending` (a WAIT — the one outcome that explains why re-queueing changes
- *     nothing until the maintenance pass's push retry succeeds) must stay a wait, not become a
- *     terminal block underneath a guard that runs earlier. This guard sitting after guard 4 and
- *     before guard 5/6 keeps that ordering intact; it never reaches guard 6's slot-capacity checks
- *     until its own condition has already passed.
+ * PLACED AFTER the dependency check (guard 3) and BEFORE `checkAttemptsExhausted` (guard 5): guard
+ * 6's `push-pending` (a WAIT — the one outcome that explains why re-queueing changes nothing until
+ * the maintenance pass's push retry succeeds) must stay a wait, not become a terminal block
+ * underneath a guard that runs earlier. This guard sitting before guard 5/6 keeps that ordering
+ * intact; it never reaches guard 6's slot-capacity checks until its own condition has already passed.
  *
  * `push-pending` and `missing-parent-branch` CAN still both apply to the same task at once (this
  * task's OWN unpushed work, from a PRIOR attempt, sitting in a held slot — guard 6 — while its
@@ -1344,7 +1202,7 @@ function checkParentBranchOnRemote(task: Task, remoteBranches: readonly string[]
   return null;
 }
 
-/** Guard 5: dispatch attempts are capped at `lanes.json`'s `attempts`. */
+/** Guard 5: dispatch attempts are capped at `dispatcher.json`'s `attempts`. */
 function checkAttemptsExhausted(task: Task, limits: DispatchLimits): GuardResult | null {
   if (task.attempts >= limits.maxAttempts) {
     return block(
@@ -1356,7 +1214,7 @@ function checkAttemptsExhausted(task: Task, limits: DispatchLimits): GuardResult
 }
 
 /**
- * Guard 6: a free slot must exist for the task's lane, respecting the lane's `maxParallel`.
+ * Guard 6: a free slot must exist, respecting the worker's `maxParallel`.
  *
  * A slot still holding THIS task's unpushed work is reported apart from a plain capacity wait: both
  * leave the task `Queued`, but only `push-pending` says why re-queueing changes nothing until the
@@ -1367,19 +1225,12 @@ function checkFreeSlot(
   slots: SlotRegistry,
   limits: DispatchLimits,
 ): GuardResult | null {
-  const lane = task.lane;
-  if (!lane) {
-    // Unreachable in practice: guard 1 already blocks a missing lane. Guarded here only so this
-    // function's own type stays sound without a non-null assertion.
-    return block(GUARD_BLOCK_REASON.MISSING_TRIAGE, MISSING_TRIAGE_COMMENT);
-  }
-
   if (slots.slots.some((slot) => slot.taskId === task.id && slot.heldForRecovery)) {
     return wait(GUARD_WAIT_REASON.PUSH_PENDING);
   }
 
-  const busyCount = slots.slots.filter((slot) => slot.lane === lane && slot.taskId !== null).length;
-  if (busyCount >= limits.capacity[lane]) {
+  const busyCount = slots.slots.filter((slot) => slot.taskId !== null).length;
+  if (busyCount >= limits.maxParallel) {
     return wait(GUARD_WAIT_REASON.NO_FREE_SLOT);
   }
   return null;
@@ -1388,8 +1239,7 @@ function checkFreeSlot(
 // ── Entry point ───────────────────────────────────────────────────────────────
 
 /**
- * Evaluates the twelve dispatch guards — the original six, plus 0, 1b, 1c, 1d, 1e and 4b, added after the
- * fact (see their own doc comments) — in the fixed order the spec defines. Each guard returns `null` to
+ * Evaluates the ten dispatch guards in the fixed order the spec defines. Each guard returns `null` to
  * fall through to the next one, or a terminal `GuardResult` that short-circuits the rest. Reaching
  * the end with every guard falling through means the task is clear to launch.
  *
@@ -1434,7 +1284,7 @@ export function evaluateGuards(
     checkDeclaredSlotExecutedPath(task) ??
     // Guard 1d runs directly after guard 1c, for the same reason: a task declaring a `.claude/`
     // path can never be dispatched at all (the harness's own permission mode refuses the write,
-    // not a lane setting a later guard could reason about), so it belongs beside guard 1c rather
+    // not a settings rule a later guard could reason about), so it belongs beside guard 1c rather
     // than after the checks that assume the task's declared scope is actionable.
     checkDeclaredClaudeDirPath(task) ??
     checkDeclaredSupervisedOnlyPath(task) ??
@@ -1442,12 +1292,9 @@ export function evaluateGuards(
     // the task's declared test command, so a line the allowlist refuses must be reported as that
     // refusal rather than as whatever the (absent) rule fails to conflict with.
     checkPermissionComposition(task, permissions) ??
-    checkComplexOnLocal(task) ??
     checkDependencies(task, board) ??
-    // Guard 4b runs AFTER security (guard 4) and BEFORE attempts/free-slot (guards 5/6) — see its
-    // own doc comment for why: the security refusal must never be masked by an actionable-looking
-    // "push a branch" message, and guard 6's push-pending wait must stay reachable as a wait.
-    checkSecurityPathOnLocal(task) ??
+    // Guard 4b runs BEFORE attempts/free-slot (guards 5/6) — see its own doc comment for why: guard
+    // 6's push-pending wait must stay reachable as a wait.
     checkParentBranchOnRemote(task, remoteBranches) ??
     checkAttemptsExhausted(task, limits) ??
     checkFreeSlot(task, slots, limits) ?? { kind: 'launch' }

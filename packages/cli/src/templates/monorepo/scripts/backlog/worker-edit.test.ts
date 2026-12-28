@@ -153,8 +153,9 @@ describe('workerEditCommand', () => {
 // wrapper is its only board write. `--subtask` is the mode that lets it create one, bound to its
 // own task id as the parent (never a `--parent` the argv names itself).
 
-const FRONTIER_DESC = 'Split into IPC bridge work.\n\nTest command: pnpm --filter aurora-desktop test';
-const FRONTIER_LABELS = 'tier:medium,lane:frontier,path:direct,mode:headless,bc:desktop';
+const SUBTASK_DESC =
+  'Split into IPC bridge work.\n\nTest command: pnpm --filter aurora-desktop test';
+const SUBTASK_LABELS = 'tier:medium,path:direct,mode:headless,bc:desktop';
 
 const validSubtaskArgv = (): string[] => [
   'T-10',
@@ -162,9 +163,9 @@ const validSubtaskArgv = (): string[] => [
   '--title',
   'IPC bridge',
   '--desc',
-  FRONTIER_DESC,
+  SUBTASK_DESC,
   '--labels',
-  FRONTIER_LABELS,
+  SUBTASK_LABELS,
 ];
 
 describe('validateWorkerEditArgs — subtask accepted shapes', () => {
@@ -175,8 +176,8 @@ describe('validateWorkerEditArgs — subtask accepted shapes', () => {
       fields: {
         parentId: 'T-10',
         title: 'IPC bridge',
-        desc: FRONTIER_DESC,
-        labels: FRONTIER_LABELS,
+        desc: SUBTASK_DESC,
+        labels: SUBTASK_LABELS,
         ac: [],
         priority: undefined,
         type: undefined,
@@ -231,35 +232,22 @@ describe('validateWorkerEditArgs — subtask refusals', () => {
     { name: 'missing --labels', argv: withoutFlag(validSubtaskArgv(), '--labels'), expected: /falta "--labels"/ },
     {
       name: 'a bad tier value',
-      argv: withLabels('tier:huge,lane:frontier,path:direct,mode:headless,bc:desktop'),
+      argv: withLabels('tier:huge,path:direct,mode:headless,bc:desktop'),
       expected: /valor de "tier:" no permitido: "huge"/,
     },
     {
-      name: 'tier:complex on lane:local',
-      argv: withLabels('tier:complex,lane:local,path:direct,mode:headless,bc:desktop'),
-      expected: /tier:complex exige lane:frontier/,
-    },
-    // T-6 measured this hole open: only tier:complex was refused on lane:local, so a tier:medium
-    // subtask reached the board, guard 1 let it through too, and `resolveLane` only threw LATER —
-    // after a slot was already taken (`dispatch-failed`).
-    {
-      name: 'tier:medium on lane:local',
-      argv: withLabels('tier:medium,lane:local,path:direct,mode:headless,bc:desktop'),
-      expected: /lane:local exige tier:minor, no "tier:medium"/,
-    },
-    {
       name: 'no mode: label at all',
-      argv: withLabels('tier:medium,lane:frontier,path:direct,bc:desktop'),
+      argv: withLabels('tier:medium,path:direct,bc:desktop'),
       expected: /--labels debe declarar exactamente un "mode:" \(encontrados: 0\)/,
     },
     {
       name: 'two mode: labels',
-      argv: withLabels('tier:medium,lane:frontier,path:direct,mode:headless,mode:supervised,bc:desktop'),
+      argv: withLabels('tier:medium,path:direct,mode:headless,mode:supervised,bc:desktop'),
       expected: /--labels debe declarar exactamente un "mode:" \(encontrados: 2\)/,
     },
     {
       name: 'an illegal mode value',
-      argv: withLabels('tier:medium,lane:frontier,path:direct,mode:sometimes,bc:desktop'),
+      argv: withLabels('tier:medium,path:direct,mode:sometimes,bc:desktop'),
       expected: /valor de "mode:" no permitido: "sometimes"/,
     },
     {
@@ -271,13 +259,6 @@ describe('validateWorkerEditArgs — subtask refusals', () => {
       name: 'a "Test command:" the allowlist refuses',
       argv: withDesc('Split into IPC bridge work.\n\nTest command: rm -rf /'),
       expected: /no pasa la allowlist/,
-    },
-    {
-      // FRONTIER_DESC declares a "Test command:" line but no "Files to touch:" one — exactly the
-      // gap lane:local refuses to leave unfilled.
-      name: 'lane:local with no "Files to touch:" line',
-      argv: withLabels('tier:minor,lane:local,path:direct,mode:headless,bc:desktop'),
-      expected: /lane:local exige la línea "Files to touch:"/,
     },
     { name: '--parent smuggled', argv: [...validSubtaskArgv(), '--parent', 'T-1'], expected: /no se acepta "--parent"/ },
     { name: '--status smuggled', argv: [...validSubtaskArgv(), '--status', 'Done'], expected: /no permitida: "--status"/ },
@@ -315,18 +296,18 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
     const result = validateWorkerEditArgs(argvWithDescFile('notes/subtask-desc.txt'), 'T-10', {
       readDescFile: (relativePath) => {
         assert.equal(relativePath, 'notes/subtask-desc.txt');
-        return FRONTIER_DESC;
+        return SUBTASK_DESC;
       },
     });
     assert.equal(result.kind, 'subtask');
     if (result.kind === 'subtask') {
-      assert.equal(result.fields.desc, FRONTIER_DESC);
+      assert.equal(result.fields.desc, SUBTASK_DESC);
     }
   });
 
   it('refuses --desc and --desc-file together — the two are mutually exclusive', () => {
     const argv = [...validSubtaskArgv(), '--desc-file', 'notes/x.txt'];
-    const result = validateWorkerEditArgs(argv, 'T-10', { readDescFile: () => FRONTIER_DESC });
+    const result = validateWorkerEditArgs(argv, 'T-10', { readDescFile: () => SUBTASK_DESC });
     assert.equal(result.kind, 'refused');
     if (result.kind === 'refused') {
       assert.match(result.reason, /mutuamente excluyentes/);
@@ -345,7 +326,9 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
   });
 
   it('refuses an absolute --desc-file path', () => {
-    const result = validateWorkerEditArgs(argvWithDescFile('/etc/passwd'), 'T-10', { readDescFile: () => FRONTIER_DESC });
+    const result = validateWorkerEditArgs(argvWithDescFile('/etc/passwd'), 'T-10', {
+      readDescFile: () => SUBTASK_DESC,
+    });
     assert.equal(result.kind, 'refused');
     if (result.kind === 'refused') {
       assert.match(result.reason, /ruta absoluta/);
@@ -353,7 +336,9 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
   });
 
   it('refuses a --desc-file path starting with ~', () => {
-    const result = validateWorkerEditArgs(argvWithDescFile('~/notes.txt'), 'T-10', { readDescFile: () => FRONTIER_DESC });
+    const result = validateWorkerEditArgs(argvWithDescFile('~/notes.txt'), 'T-10', {
+      readDescFile: () => SUBTASK_DESC,
+    });
     assert.equal(result.kind, 'refused');
     if (result.kind === 'refused') {
       assert.match(result.reason, /ruta absoluta/);
@@ -361,7 +346,9 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
   });
 
   it('refuses a --desc-file path with a ".." segment', () => {
-    const result = validateWorkerEditArgs(argvWithDescFile('../../etc/passwd'), 'T-10', { readDescFile: () => FRONTIER_DESC });
+    const result = validateWorkerEditArgs(argvWithDescFile('../../etc/passwd'), 'T-10', {
+      readDescFile: () => SUBTASK_DESC,
+    });
     assert.equal(result.kind, 'refused');
     if (result.kind === 'refused') {
       assert.match(result.reason, /no admite "\.\."/);
@@ -433,9 +420,9 @@ describe('the executable itself — --subtask', () => {
       '-p',
       'T-10',
       '--desc',
-      FRONTIER_DESC,
+      SUBTASK_DESC,
       '-l',
-      FRONTIER_LABELS,
+      SUBTASK_LABELS,
       '--ac',
       'Renderer can invoke a main-process handler and receive its result',
       '--priority',
@@ -457,7 +444,7 @@ describe('the executable itself — --subtask', () => {
 
     const descFileRelativePath = path.join('scripts', 'backlog', '__fixtures__', '.desc-file-test.txt');
     const descFileAbsolutePath = path.join(import.meta.dirname, '__fixtures__', '.desc-file-test.txt');
-    fs.writeFileSync(descFileAbsolutePath, FRONTIER_DESC, 'utf8');
+    fs.writeFileSync(descFileAbsolutePath, SUBTASK_DESC, 'utf8');
 
     const binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'worker-edit-fake-backlog-'));
     const logPath = path.join(binDir, 'backlog-argv.json');
@@ -468,17 +455,58 @@ describe('the executable itself — --subtask', () => {
     );
 
     try {
-      const argv = ['T-10', '--subtask', '--title', 'IPC bridge', '--desc-file', descFileRelativePath, '--labels', FRONTIER_LABELS];
-      const result = spawnSync(process.execPath, ['--import', 'tsx', path.join(import.meta.dirname, 'worker-edit.ts'), ...argv], {
-        encoding: 'utf8',
-        env: { ...process.env, PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ''}`, [TASK_ID_ENV]: 'T-10', [BOARD_CWD_ENV]: binDir },
-      });
+      const argv = [
+        'T-10',
+        '--subtask',
+        '--title',
+        'IPC bridge',
+        '--desc-file',
+        descFileRelativePath,
+        '--labels',
+        SUBTASK_LABELS,
+      ];
+      const result = spawnSync(
+        process.execPath,
+        ['--import', 'tsx', path.join(import.meta.dirname, 'worker-edit.ts'), ...argv],
+        {
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ''}`,
+            [TASK_ID_ENV]: 'T-10',
+            [BOARD_CWD_ENV]: binDir,
+          },
+        },
+      );
 
       assert.equal(result.status, 0, result.stderr);
       const loggedArgv = JSON.parse(fs.readFileSync(logPath, 'utf8'));
-      assert.ok(loggedArgv.includes(FRONTIER_DESC), 'the logged backlog argv must carry the file content as --desc');
+      assert.ok(
+        loggedArgv.includes(SUBTASK_DESC),
+        'the logged backlog argv must carry the file content as --desc',
+      );
     } finally {
       fs.rmSync(descFileAbsolutePath, { force: true });
     }
   });
+});
+
+// ── A subtask carries no lane ─────────────────────────────────────────────────
+
+describe('validateWorkerEditArgs — subtask lane labels', () => {
+  const withLabels = (labels: string): string[] => {
+    const argv = validSubtaskArgv();
+    argv[argv.indexOf('--labels') + 1] = labels;
+    return argv;
+  };
+
+  for (const labels of [
+    'tier:complex,path:sdd,mode:headless,bc:desktop',
+    'tier:medium,lane:local,path:direct,mode:headless,bc:desktop',
+    'tier:medium,lane:frontire,path:direct,mode:headless,bc:desktop',
+  ]) {
+    it(`accepts "${labels}"`, () => {
+      assert.equal(validateWorkerEditArgs(withLabels(labels), 'T-10').kind, 'subtask');
+    });
+  }
 });

@@ -4,8 +4,8 @@
  * Runner: `node --import tsx --test scripts/backlog/slots.test.ts`
  *
  * Part 1 (task 3.5/3.6) — slot/lock lifecycle: acquire, heartbeat refresh, dead-PID detection,
- * expired-TTL detection, release, double-acquire refused, and lane capacity caps (1 local, 2
- * frontier). Implements `specs/backlog-task-dispatcher/spec.md` — "Lane capacity caps".
+ * expired-TTL detection, release, double-acquire refused, and the concurrency cap.
+ * Implements `specs/backlog-task-dispatcher/spec.md` — "Dispatch concurrency cap".
  *
  * Part 2 (task 3.7/3.8) — branch resolution and slot preparation (reset/clean/fetch/checkout, via
  * an injectable git runner so no real repo is touched). Implements "Slot acquisition and branch
@@ -44,7 +44,6 @@ import {
 } from './slots.js';
 import {
   DEFAULT_DISPATCH_LIMITS,
-  LANE,
   type DispatchLock,
   type SlotInfo,
   type SlotRegistry,
@@ -53,7 +52,6 @@ import {
 const freeSlot = (name: string): SlotInfo => ({
   name,
   path: `/slots/${name}`,
-  lane: null,
   taskId: null,
   pid: null,
   lockfileHash: null,
@@ -68,63 +66,56 @@ const threeFreeSlots = (): SlotInfo[] => [
 // ── acquireSlot ────────────────────────────────────────────────────────────────
 
 describe('acquireSlot', () => {
-  it('acquires a free slot for the requested lane', () => {
-    const result = acquireSlot(LANE.LOCAL, 'T-1', { slots: threeFreeSlots() });
+  it('acquires a free slot for the task', () => {
+    const result = acquireSlot('T-1', { slots: threeFreeSlots() });
     assert.equal(result.kind, 'acquired');
     if (result.kind === 'acquired') {
       assert.equal(result.slot.taskId, 'T-1');
-      assert.equal(result.slot.lane, LANE.LOCAL);
     }
   });
 
   it('refuses a double-acquire for a task that already holds a slot', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-1', pid: 111 };
-    const result = acquireSlot(LANE.LOCAL, 'T-1', { slots });
+    slots[0] = { ...slots[0], taskId: 'T-1', pid: 111 };
+    const result = acquireSlot('T-1', { slots });
     assert.equal(result.kind, 'already-locked');
   });
 
-  it('caps the local lane at 1 concurrent slot', () => {
+  it('caps at 2 concurrent slots', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-9', pid: 111 };
-    const result = acquireSlot(LANE.LOCAL, 'T-2', { slots });
+    slots[0] = { ...slots[0], taskId: 'T-8', pid: 1 };
+    slots[1] = { ...slots[1], taskId: 'T-9', pid: 2 };
+    const result = acquireSlot('T-10', { slots });
     assert.equal(result.kind, 'no-free-slot');
   });
 
-  it('caps the frontier lane at 2 concurrent slots', () => {
+  it('allows a second task while one holds a slot', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.FRONTIER, taskId: 'T-8', pid: 1 };
-    slots[1] = { ...slots[1], lane: LANE.FRONTIER, taskId: 'T-9', pid: 2 };
-    const result = acquireSlot(LANE.FRONTIER, 'T-10', { slots });
-    assert.equal(result.kind, 'no-free-slot');
-  });
-
-  it('allows a second frontier task while the local lane is untouched', () => {
-    const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.FRONTIER, taskId: 'T-8', pid: 1 };
-    const result = acquireSlot(LANE.FRONTIER, 'T-9', { slots });
+    slots[0] = { ...slots[0], taskId: 'T-8', pid: 1 };
+    const result = acquireSlot('T-9', { slots });
     assert.equal(result.kind, 'acquired');
   });
 
-  // J4: the cap is `lanes.json`'s `maxParallel`, threaded in — not a module constant.
-  it('reads the per-lane cap from the injected capacity', () => {
+  // J4: the cap is `dispatcher.json`'s `maxParallel`, threaded in — not a module constant.
+  it('reads the cap from the injected maxParallel', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-9', pid: 111 };
-    const raised = { ...DEFAULT_DISPATCH_LIMITS.capacity, local: 2 };
-    assert.equal(acquireSlot(LANE.LOCAL, 'T-2', { slots }, raised).kind, 'acquired');
+    slots[0] = { ...slots[0], taskId: 'T-8', pid: 1 };
+    slots[1] = { ...slots[1], taskId: 'T-9', pid: 2 };
+    const raised = DEFAULT_DISPATCH_LIMITS.maxParallel + 1;
+    assert.equal(acquireSlot('T-10', { slots }, raised).kind, 'acquired');
   });
 });
 
 describe('acquireSlot — a slot held for push recovery', () => {
   it('is never handed to a new task: it still holds the only copy of unpushed work', () => {
     const slots = threeFreeSlots().map((slot) => ({ ...slot, heldForRecovery: true }));
-    assert.deepEqual(acquireSlot(LANE.LOCAL, 'T-9', { slots }), { kind: 'no-free-slot' });
+    assert.deepEqual(acquireSlot('T-9', { slots }), { kind: 'no-free-slot' });
   });
 
   it('still picks a free slot alongside one held for recovery', () => {
     const slots = threeFreeSlots();
     slots[0] = { ...slots[0], heldForRecovery: true };
-    const result = acquireSlot(LANE.LOCAL, 'T-9', { slots });
+    const result = acquireSlot('T-9', { slots });
     assert.equal(result.kind, 'acquired');
     assert.equal(result.kind === 'acquired' ? result.slot.name : null, 'dispatch-b');
   });
@@ -135,12 +126,11 @@ describe('acquireSlot — a slot held for push recovery', () => {
 describe('releaseSlot', () => {
   it('frees the slot holding the task, preserving its lockfileHash', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-1', pid: 111, lockfileHash: 'abc123' };
+    slots[0] = { ...slots[0], taskId: 'T-1', pid: 111, lockfileHash: 'abc123' };
     const result = releaseSlot('T-1', { slots });
     const released = result.slots.find((slot) => slot.name === 'dispatch-a');
     assert.ok(released);
     assert.equal(released?.taskId, null);
-    assert.equal(released?.lane, null);
     assert.equal(released?.pid, null);
     assert.equal(released?.lockfileHash, 'abc123');
   });
@@ -155,7 +145,7 @@ describe('releaseSlot', () => {
   // definition — a divergence there means "released" means two different things on two paths.
   it('exposes the entry-level transform maintenance releases through, byte for byte', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-1', pid: 111, lockfileHash: 'abc123' };
+    slots[0] = { ...slots[0], taskId: 'T-1', pid: 111, lockfileHash: 'abc123' };
     assert.deepEqual(releaseSlotEntries(slots, 'T-1'), releaseSlot('T-1', { slots }).slots);
   });
 });
@@ -167,7 +157,6 @@ describe('releaseHeldSlotEntries', () => {
     {
       name: 'dispatch-a',
       path: '/slots/dispatch-a',
-      lane: LANE.LOCAL,
       taskId: 'T-1',
       pid: 111,
       lockfileHash: 'abc123',
@@ -186,7 +175,6 @@ describe('releaseHeldSlotEntries', () => {
     assert.equal(released.heldForRecovery, false);
     assert.equal(released.recoveryAttempts, 0);
     assert.equal(released.taskId, null);
-    assert.equal(released.lane, null);
     assert.equal(released.pid, null);
     assert.equal(released.lockfileHash, 'abc123');
   });
@@ -211,7 +199,6 @@ describe('isLockAlive', () => {
     pid: 4242,
     startedAt: '2026-09-06T10:00:00.000Z',
     heartbeatAt: '2026-09-06T10:05:00.000Z',
-    lane: LANE.LOCAL,
     attempt: 1,
     branch: 'task/T-1',
   };
@@ -252,7 +239,6 @@ describe('lock file persistence', () => {
       pid: 555,
       startedAt: '2026-09-06T09:00:00.000Z',
       heartbeatAt: '2026-09-06T09:00:00.000Z',
-      lane: LANE.FRONTIER,
       attempt: 1,
       branch: 'task/T-7',
     };
@@ -276,7 +262,6 @@ describe('lock file persistence', () => {
     pid,
     startedAt: '2026-09-06T09:00:00.000Z',
     heartbeatAt: '2026-09-06T09:00:00.000Z',
-    lane: LANE.LOCAL,
     attempt: 1,
     branch: 'task/T-3',
   });
@@ -526,7 +511,6 @@ describe('slotPathForTask', () => {
       {
         name: 'dispatch-a',
         path: '/slots/a',
-        lane: LANE.LOCAL,
         taskId: 'T-1',
         pid: 1,
         lockfileHash: null,
@@ -534,7 +518,6 @@ describe('slotPathForTask', () => {
       {
         name: 'dispatch-b',
         path: '/slots/b',
-        lane: null,
         taskId: null,
         pid: null,
         lockfileHash: null,
@@ -588,7 +571,6 @@ describe('updateSlots', () => {
         {
           name: 'dispatch-a',
           path: '/slots/a',
-          lane: null,
           taskId: null,
           pid: null,
           lockfileHash: null,
@@ -596,7 +578,6 @@ describe('updateSlots', () => {
         {
           name: 'dispatch-b',
           path: '/slots/b',
-          lane: null,
           taskId: null,
           pid: null,
           lockfileHash: null,
@@ -1127,7 +1108,7 @@ describe('releaseSlotAndDetach', () => {
   it('clears the registry entry even with no slot to detach — a stranded entry is the worse half', () => {
     let released: SlotRegistry = { slots: [] };
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-1', pid: 111 };
+    slots[0] = { ...slots[0], taskId: 'T-1', pid: 111 };
 
     releaseSlotAndDetach({
       taskId: 'T-1',
@@ -1175,5 +1156,29 @@ describe('detachSlot', () => {
         throw new Error('not a git repository');
       }),
     );
+  });
+});
+
+// ── One concurrency cap, and registries written while there were lanes ────────
+
+describe('one concurrency cap', () => {
+  const legacy = (name: string, taskId: string | null, lane: string | null): SlotInfo =>
+    ({ ...freeSlot(name), lane, taskId, pid: taskId === null ? null : 1 }) as SlotInfo;
+
+  it('refuses a third task while two hold slots, whatever lane their entries still name', () => {
+    const slots = [
+      legacy('dispatch-a', 'T-8', 'local'),
+      legacy('dispatch-b', 'T-9', 'frontier'),
+      legacy('dispatch-c', null, null),
+    ];
+
+    assert.deepEqual(acquireSlot('T-10', { slots }), { kind: 'no-free-slot' });
+  });
+
+  it('acquires the second slot beside one legacy entry, and releases that legacy entry', () => {
+    const slots = [legacy('dispatch-a', 'T-8', 'local'), legacy('dispatch-b', null, null)];
+
+    assert.equal(acquireSlot('T-10', { slots }).kind, 'acquired');
+    assert.equal(releaseSlot('T-8', { slots }).slots[0].taskId, null);
   });
 });

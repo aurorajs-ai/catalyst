@@ -24,7 +24,6 @@ import {
 } from './maintenance.js';
 import { releaseSlot } from './slots.js';
 import {
-  LANE,
   TASK_STATUS,
   TIER,
   type DispatchLock,
@@ -37,11 +36,11 @@ const NOW = Date.parse('2026-09-06T12:00:00.000Z');
 const TTL_MS = 5 * 60_000;
 
 function freeSlot(name: string): SlotInfo {
-  return { name, path: `/slots/${name}`, lane: null, taskId: null, pid: null, lockfileHash: null };
+  return { name, path: `/slots/${name}`, taskId: null, pid: null, lockfileHash: null };
 }
 
-function busySlot(name: string, lane: 'local' | 'frontier', taskId: string, pid: number): SlotInfo {
-  return { name, path: `/slots/${name}`, lane, taskId, pid, lockfileHash: 'abc' };
+function busySlot(name: string, taskId: string, pid: number): SlotInfo {
+  return { name, path: `/slots/${name}`, taskId, pid, lockfileHash: 'abc' };
 }
 
 function makeLock(overrides: Partial<DispatchLock> & { taskId: string }): DispatchLock {
@@ -50,7 +49,6 @@ function makeLock(overrides: Partial<DispatchLock> & { taskId: string }): Dispat
     pid: 111,
     startedAt: new Date(NOW - 60_000).toISOString(),
     heartbeatAt: new Date(NOW - 1_000).toISOString(),
-    lane: LANE.LOCAL,
     attempt: 1,
     branch: `task/${overrides.taskId}`,
     ...overrides,
@@ -135,8 +133,6 @@ function makeCollaborators(input: {
   closeAttemptAlreadyEnqueued?: string[];
   /** T-68: `taskId` + `attempt` -> the classified stream outcome. Defaults to `null` (unread). */
   attemptStreamOutcome?: (taskId: string, attempt: number) => string | null;
-  /** T-68 fix 2: `taskId` + `attempt` -> the `review.md` verdict. Defaults to `null` (no review.md). */
-  attemptReviewVerdict?: (taskId: string, attempt: number) => string | null;
   /** T-68: a task's notes BEFORE this pass runs — the §12.3 idempotence check reads these first. */
   notesBefore?: Record<string, string>;
   /** T-68 fix 1: `appendNotes` throws for a task id this returns `true` for — simulates a board write failure. */
@@ -189,7 +185,6 @@ function makeCollaborators(input: {
         calls.push(`markCloseAttemptEnqueued(${taskId})`);
       },
       attemptStreamOutcome: (taskId, attempt) => input.attemptStreamOutcome?.(taskId, attempt) ?? null,
-      attemptReviewVerdict: (taskId, attempt) => input.attemptReviewVerdict?.(taskId, attempt) ?? null,
     },
     gh: {
       isPrMerged: input.isPrMerged ?? (() => false),
@@ -297,7 +292,7 @@ function makeCollaborators(input: {
 describe('runMaintenance — dead lock sweep', () => {
   it('releases a lock whose PID is dead, and releases its slot', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      slots: [busySlot('dispatch-a', 'T-1', 999)],
       locks: [makeLock({ taskId: 'T-1', pid: 999 })],
       tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
@@ -312,7 +307,7 @@ describe('runMaintenance — dead lock sweep', () => {
 
   it('releases a lock whose heartbeat exceeded the TTL, even with a live PID', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 111)],
+      slots: [busySlot('dispatch-a', 'T-1', 111)],
       locks: [
         makeLock({ taskId: 'T-1', heartbeatAt: new Date(NOW - TTL_MS - 1_000).toISOString() }),
       ],
@@ -330,7 +325,7 @@ describe('runMaintenance — dead lock sweep', () => {
   // snapshot that still names the slot — asserting only that both happened would pass either way.
   it('detaches the worktree BEFORE the slot entry stops naming it', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      slots: [busySlot('dispatch-a', 'T-1', 999)],
       locks: [makeLock({ taskId: 'T-1', pid: 999 })],
       tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
@@ -350,7 +345,7 @@ describe('runMaintenance — dead lock sweep', () => {
 
   it('keeps a lock alive when the PID lives and the heartbeat is within the TTL', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 111)],
+      slots: [busySlot('dispatch-a', 'T-1', 111)],
       locks: [makeLock({ taskId: 'T-1' })],
       tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => true,
@@ -368,7 +363,7 @@ describe('runMaintenance — dead lock sweep', () => {
 describe('runMaintenance — orphan slot release', () => {
   it('releases a slot that is occupied but has no lock at all', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-b', 'frontier', 'T-2', 222)],
+      slots: [busySlot('dispatch-b', 'T-2', 222)],
       locks: [],
       tasks: [makeTask({ id: 'T-2' })],
     });
@@ -403,7 +398,7 @@ describe('runMaintenance — merged PR moves a task to Done', () => {
   // running against a closed task. An alive lock means a live attempt: this step is not its judge.
   it('leaves a task with a LIVE worker alone, even when a previous attempt PR is merged', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-3', 111)],
+      slots: [busySlot('dispatch-a', 'T-3', 111)],
       locks: [makeLock({ taskId: 'T-3' })],
       tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
       isPidAlive: () => true,
@@ -440,9 +435,7 @@ describe('runMaintenance — the «Registro de ejecución» block at the Done tr
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [
-        makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, lane: LANE.LOCAL, attempts: 1 }),
-      ],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, attempts: 1 })],
       isPrMerged: (branch) => branch === 'task/T-3',
       attemptStreamOutcome: (taskId, attempt) =>
         taskId === 'T-3' && attempt === 1 ? 'completed' : null,
@@ -485,9 +478,7 @@ describe('runMaintenance — the «Registro de ejecución» block at the Done tr
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [
-        makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, lane: LANE.LOCAL, attempts: 1 }),
-      ],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, attempts: 1 })],
       isPrMerged: (branch) => branch === 'task/T-3',
       attemptStreamOutcome: (taskId, attempt) =>
         taskId === 'T-3' && attempt === 1 ? 'completed' : null,
@@ -523,7 +514,7 @@ describe('runMaintenance — the «Registro de ejecución» block at the Done tr
     const nextPassCollaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.DONE, lane: LANE.LOCAL, attempts: 1 })],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.DONE, attempts: 1 })],
       isPrMerged: (branch) => branch === 'task/T-3',
       appendNotesShouldThrow: (taskId) => taskId === 'T-3',
     });
@@ -536,9 +527,7 @@ describe('runMaintenance — the «Registro de ejecución» block at the Done tr
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [
-        makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, lane: LANE.LOCAL, attempts: 1 }),
-      ],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, attempts: 1 })],
       isPrMerged: (branch) => branch === 'task/T-3',
       appendNotesShouldThrow: (taskId) => taskId === 'T-3',
       commentShouldThrow: (taskId) => taskId === 'T-3',
@@ -556,7 +545,7 @@ describe('runMaintenance — the «Registro de ejecución» block at the Done tr
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, lane: LANE.FRONTIER, attempts: 1 })],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, attempts: 1 })],
       isPrMerged: (branch) => branch === 'task/T-3',
       // No fake wired for `attemptStreamOutcome` at all — every attempt reads as unknown, exactly
       // the "no attempt data" case AC3 exercises.
@@ -573,19 +562,11 @@ describe('runMaintenance — the «Registro de ejecución» block at the Done tr
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [
-        makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, lane: LANE.LOCAL, attempts: 2 }),
-      ],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, attempts: 2 })],
       isPrMerged: (branch) => branch === 'task/T-3',
       attemptStreamOutcome: (taskId, attempt) => {
         if (taskId !== 'T-3') return null;
         return attempt === 1 ? 'needs-guidance' : attempt === 2 ? 'completed' : null;
-      },
-      // Attempt 1 never reached the reviewer step (it hit `needs-guidance` before the close's own
-      // steps ran) — no `review.md`. Attempt 2 completed and its close reviewer passed it.
-      attemptReviewVerdict: (taskId, attempt) => {
-        if (taskId !== 'T-3') return null;
-        return attempt === 2 ? 'pass' : null;
       },
     });
 
@@ -593,10 +574,9 @@ describe('runMaintenance — the «Registro de ejecución» block at the Done tr
 
     const notes = collaborators.notesFor('T-3') ?? '';
     assert.match(notes, /\*\*Resultado del intento 1:\*\* Blocked \(needs-guidance\)/);
-    // Fix 2: "Rondas de corrección" comes from `review.md` FAIL verdicts, not the retry count — one
-    // review.md exists (attempt 2, PASS), zero FAILs, so 0 rounds, never `attempts - 1` (which
-    // would wrongly say 1: a needs-guidance retry is not a correction round).
-    assert.match(notes, /\*\*Rondas de corrección:\*\* 0 — revisor: code-review/);
+    // A needs-guidance retry is not a correction round, so the retry count must not stand in for
+    // one: no review data reaches the dispatcher.
+    assert.match(notes, /\*\*Rondas de corrección:\*\* desconocido — revisor: desconocido/);
     assert.match(notes, /\*\*Intervenciones humanas:\*\* 1 — tipo: respuesta a Blocked/);
   });
 
@@ -746,7 +726,7 @@ describe('runMaintenance — branch cleanup on Done', () => {
   // will come back to.
   it('never deletes a branch when a task moves to Blocked', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      slots: [busySlot('dispatch-a', 'T-1', 999)],
       locks: [makeLock({ taskId: 'T-1', pid: 999 })],
       tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
@@ -1054,7 +1034,7 @@ describe('runMaintenance — orphan In Progress detection', () => {
 
   it('leaves it alone when a live lock still holds it — the dead-worker sweep territory', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-8', 111)],
+      slots: [busySlot('dispatch-a', 'T-8', 111)],
       locks: [makeLock({ taskId: 'T-8' })],
       tasks: [makeTask({ id: 'T-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
       isPidAlive: () => true,
@@ -1068,7 +1048,7 @@ describe('runMaintenance — orphan In Progress detection', () => {
 
   it('leaves it alone when a slot still claims the task even with no live lock (held for recovery)', () => {
     const held: SlotInfo = {
-      ...busySlot('dispatch-a', 'local', 'T-8', 999),
+      ...busySlot('dispatch-a', 'T-8', 999),
       heldForRecovery: true,
     };
     const collaborators = makeCollaborators({
@@ -1164,7 +1144,7 @@ describe('runMaintenance — orphan In Progress detection', () => {
 describe('runMaintenance — manual cancellation ordering', () => {
   it('saves work, THEN kills the worker, THEN releases the lock/slot — never any other order', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      slots: [busySlot('dispatch-a', 'T-4', 444)],
       locks: [makeLock({ taskId: 'T-4', pid: 444 })],
       // The person moved it back to Blocked by hand; the lock is still alive.
       tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.BLOCKED })],
@@ -1190,7 +1170,7 @@ describe('runMaintenance — manual cancellation ordering', () => {
 
   it('does not kill or release when the WIP push fails — retried on the next pass', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      slots: [busySlot('dispatch-a', 'T-4', 444)],
       locks: [makeLock({ taskId: 'T-4', pid: 444 })],
       tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.TO_DO })],
       isPidAlive: () => true,
@@ -1207,7 +1187,7 @@ describe('runMaintenance — manual cancellation ordering', () => {
 
   it('does not touch a lock whose task is still legitimately In Progress', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      slots: [busySlot('dispatch-a', 'T-4', 444)],
       locks: [makeLock({ taskId: 'T-4', pid: 444 })],
       tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.IN_PROGRESS })],
       isPidAlive: () => true,
@@ -1224,7 +1204,7 @@ describe('runMaintenance — manual cancellation ordering', () => {
   for (const status of [TASK_STATUS.DONE, TASK_STATUS.QUEUED, TASK_STATUS.UNKNOWN] as const) {
     it(`never cancels on ${status}: only an explicit Blocked or To Do is a cancellation`, () => {
       const collaborators = makeCollaborators({
-        slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+        slots: [busySlot('dispatch-a', 'T-4', 444)],
         locks: [makeLock({ taskId: 'T-4', pid: 444 })],
         tasks: [makeTask({ id: 'T-4', status })],
         isPidAlive: () => true,
@@ -1239,7 +1219,7 @@ describe('runMaintenance — manual cancellation ordering', () => {
 
   it('still cancels a lock whose task no longer exists on the board at all', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      slots: [busySlot('dispatch-a', 'T-4', 444)],
       locks: [makeLock({ taskId: 'T-4', pid: 444 })],
       tasks: [],
       isPidAlive: () => true,
@@ -1256,7 +1236,7 @@ describe('runMaintenance — manual cancellation ordering', () => {
   // sweep must not have.
   it('never reads an absent task as a cancellation when the board came back incomplete', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      slots: [busySlot('dispatch-a', 'T-4', 444)],
       locks: [makeLock({ taskId: 'T-4', pid: 444 })],
       tasks: [],
       boardComplete: false,
@@ -1274,7 +1254,7 @@ describe('runMaintenance — manual cancellation ordering', () => {
   // act, and a partial board says nothing about it.
   it('still cancels on an explicit Blocked that WAS read, even on an incomplete board', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      slots: [busySlot('dispatch-a', 'T-4', 444)],
       locks: [makeLock({ taskId: 'T-4', pid: 444 })],
       tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.BLOCKED })],
       boardComplete: false,
@@ -1552,7 +1532,7 @@ describe('runMaintenance — acts only on tasks assigned to this machine (identi
   describe('steps 0, 1, 2, 4: locks and slots exist only on the machine that dispatched them', () => {
     it('rescues a dead worker even when the task carries no assignee', () => {
       const collaborators = makeCollaborators({
-        slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+        slots: [busySlot('dispatch-a', 'T-1', 999)],
         locks: [makeLock({ taskId: 'T-1', pid: 999 })],
         tasks: [makeTask({ id: 'T-1', assignees: [] })],
         isPidAlive: () => false,
@@ -1566,7 +1546,7 @@ describe('runMaintenance — acts only on tasks assigned to this machine (identi
 
     it('releases an orphan slot whatever the task assignee', () => {
       const collaborators = makeCollaborators({
-        slots: [busySlot('dispatch-b', 'frontier', 'T-2', 222)],
+        slots: [busySlot('dispatch-b', 'T-2', 222)],
         locks: [],
         tasks: [makeTask({ id: 'T-2', assignees: ['@bo'] })],
       });
@@ -1576,7 +1556,7 @@ describe('runMaintenance — acts only on tasks assigned to this machine (identi
 
     it('kills the worker of a manually cancelled task whatever its assignee', () => {
       const collaborators = makeCollaborators({
-        slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+        slots: [busySlot('dispatch-a', 'T-4', 444)],
         locks: [makeLock({ taskId: 'T-4', pid: 444 })],
         tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.BLOCKED, assignees: [] })],
         isPidAlive: () => true,
@@ -1692,7 +1672,6 @@ describe('recomputeParent', () => {
       hasCloseAttemptBeenEnqueued: (taskId: string) => enqueued.has(taskId),
       markCloseAttemptEnqueued: (taskId: string) => enqueued.add(taskId),
       attemptStreamOutcome: (): string | null => null,
-      attemptReviewVerdict: (): string | null => null,
     };
   }
 
@@ -2094,7 +2073,7 @@ describe('recomputeParent', () => {
 describe('runMaintenance — a dead worker never loses its work', () => {
   it('saves the branch BEFORE releasing the slot, then blocks the task saying the work survived', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      slots: [busySlot('dispatch-a', 'T-1', 999)],
       locks: [makeLock({ taskId: 'T-1', pid: 999, workerPid: 4242 })],
       tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
@@ -2115,7 +2094,7 @@ describe('runMaintenance — a dead worker never loses its work', () => {
 
   it('kills a HUNG worker (expired heartbeat, live pid) before treating its lock as dead', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 111)],
+      slots: [busySlot('dispatch-a', 'T-1', 111)],
       locks: [
         makeLock({
           taskId: 'T-1',
@@ -2138,7 +2117,7 @@ describe('runMaintenance — a dead worker never loses its work', () => {
 
   it('holds the slot instead of releasing it when the rescue push fails', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      slots: [busySlot('dispatch-a', 'T-1', 999)],
       locks: [makeLock({ taskId: 'T-1', pid: 999 })],
       tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
@@ -2159,7 +2138,7 @@ describe('runMaintenance — a dead worker never loses its work', () => {
   // point 5 now deletes that branch on `Done`, destroying the commit instead of merely stranding it.
   it('never pushes a dead worker WIP onto a branch that already reads confirmed merged', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      slots: [busySlot('dispatch-a', 'T-1', 999)],
       locks: [makeLock({ taskId: 'T-1', pid: 999, workerPid: 4242, branch: 'task/T-1' })],
       tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
@@ -2191,7 +2170,7 @@ describe('runMaintenance — a dead worker never loses its work', () => {
   // merge.
   it('still saves a dead worker WIP when mergedState is unknown — refusing risks the only copy', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      slots: [busySlot('dispatch-a', 'T-1', 999)],
       locks: [makeLock({ taskId: 'T-1', pid: 999, workerPid: 4242, branch: 'task/T-1' })],
       tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
@@ -2208,7 +2187,7 @@ describe('runMaintenance — a dead worker never loses its work', () => {
 describe('runMaintenance — pending push retry', () => {
   it('retries a held slot, releases it on success, and says so on the task', () => {
     const held: SlotInfo = {
-      ...busySlot('dispatch-a', 'local', 'T-1', 999),
+      ...busySlot('dispatch-a', 'T-1', 999),
       heldForRecovery: true,
     };
     const collaborators = makeCollaborators({
@@ -2230,7 +2209,7 @@ describe('runMaintenance — pending push retry', () => {
   // `Blocked` then drags it back out of the queue it was deliberately put into.
   it('leaves a re-queued task in Queued, commenting the recovery instead of blocking it again', () => {
     const held: SlotInfo = {
-      ...busySlot('dispatch-a', 'local', 'T-1', 999),
+      ...busySlot('dispatch-a', 'T-1', 999),
       heldForRecovery: true,
     };
     const collaborators = makeCollaborators({
@@ -2257,7 +2236,7 @@ describe('runMaintenance — pending push retry', () => {
 
   it('keeps holding the slot when the retry fails again', () => {
     const held: SlotInfo = {
-      ...busySlot('dispatch-a', 'local', 'T-1', 999),
+      ...busySlot('dispatch-a', 'T-1', 999),
       heldForRecovery: true,
     };
     const collaborators = makeCollaborators({
@@ -2280,7 +2259,7 @@ describe('runMaintenance — pending push retry', () => {
 describe('runMaintenance — a concurrent per-slot change made mid-pass', () => {
   it('keeps a slot another pass acquired while this sweep was running', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 999), freeSlot('dispatch-b')],
+      slots: [busySlot('dispatch-a', 'T-1', 999), freeSlot('dispatch-b')],
       locks: [makeLock({ taskId: 'T-1', pid: 999 })],
       tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
@@ -2291,9 +2270,7 @@ describe('runMaintenance — a concurrent per-slot change made mid-pass', () => 
       isPrMerged: () => {
         collaborators.mutateRegistryConcurrently((slots) =>
           slots.map((slot) =>
-            slot.name === 'dispatch-b'
-              ? { ...slot, lane: LANE.LOCAL, taskId: 'T-2', pid: 7 }
-              : slot,
+            slot.name === 'dispatch-b' ? { ...slot, taskId: 'T-2', pid: 7 } : slot,
           ),
         );
         return false;
@@ -2314,7 +2291,7 @@ describe('runMaintenance — a concurrent per-slot change made mid-pass', () => 
 describe('runMaintenance — the post-maintenance registry is returned', () => {
   it('hands back the registry AFTER its releases, so the same pass can use the freed slot', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      slots: [busySlot('dispatch-a', 'T-1', 999)],
       locks: [],
       tasks: [makeTask({ id: 'T-1' })],
     });
@@ -2328,7 +2305,7 @@ describe('runMaintenance — the post-maintenance registry is returned', () => {
 describe('runMaintenance — manual cancellation kills the WORKER', () => {
   it('kills the worker pid, not the reconciler pid that owns the lock', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      slots: [busySlot('dispatch-a', 'T-4', 444)],
       locks: [makeLock({ taskId: 'T-4', pid: 444, workerPid: 5150 })],
       tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.BLOCKED })],
       isPidAlive: () => true,
@@ -2372,7 +2349,7 @@ describe('buildBoardCommitMessage', () => {
 describe('runMaintenance — a failing board commit', () => {
   it('does not abort the pass: the sweep it already did still stands', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      slots: [busySlot('dispatch-a', 'T-1', 999)],
       locks: [],
       tasks: [makeTask({ id: 'T-1' })],
       hasPendingBacklogChanges: true,
@@ -2422,7 +2399,7 @@ describe('runMaintenance — every release detaches the slot', () => {
 
   it('detaches the slot it releases after sweeping a dead lock', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      slots: [busySlot('dispatch-a', 'T-1', 999)],
       locks: [makeLock({ taskId: 'T-1', pid: 999 })],
       tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
@@ -2435,7 +2412,7 @@ describe('runMaintenance — every release detaches the slot', () => {
 
   it('detaches the slot it releases as an orphan', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-b', 'local', 'T-2', 999)],
+      slots: [busySlot('dispatch-b', 'T-2', 999)],
       locks: [],
       tasks: [makeTask({ id: 'T-2' })],
     });
@@ -2448,7 +2425,7 @@ describe('runMaintenance — every release detaches the slot', () => {
 
   it('detaches the slot it releases on a manual cancellation', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-c', 'local', 'T-3', 111)],
+      slots: [busySlot('dispatch-c', 'T-3', 111)],
       locks: [makeLock({ taskId: 'T-3', slot: 'dispatch-c' })],
       tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.BLOCKED })],
     });
@@ -2461,7 +2438,7 @@ describe('runMaintenance — every release detaches the slot', () => {
 
   it('detaches the slot it releases after a recovered push', () => {
     const held: SlotInfo = {
-      ...busySlot('dispatch-a', 'local', 'T-4', 999),
+      ...busySlot('dispatch-a', 'T-4', 999),
       heldForRecovery: true,
     };
     const collaborators = makeCollaborators({
@@ -2479,7 +2456,7 @@ describe('runMaintenance — every release detaches the slot', () => {
   // H4: the sweep used to carry its own copy of the release transform. Comparing against the real
   // one is what keeps "released" from meaning two different things on two paths.
   it('releases exactly what slots.ts releaseSlot releases, field for field', () => {
-    const busy = busySlot('dispatch-a', 'local', 'T-5', 999);
+    const busy = busySlot('dispatch-a', 'T-5', 999);
     const collaborators = makeCollaborators({
       slots: [busy],
       locks: [],
@@ -2494,7 +2471,7 @@ describe('runMaintenance — every release detaches the slot', () => {
 
 describe('runMaintenance — the push recovery retry is bounded', () => {
   const heldSlot = (attempts: number | undefined): SlotInfo => ({
-    ...busySlot('dispatch-a', 'local', 'T-1', 999),
+    ...busySlot('dispatch-a', 'T-1', 999),
     heldForRecovery: true,
     ...(attempts === undefined ? {} : { recoveryAttempts: attempts }),
   });

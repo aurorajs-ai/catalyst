@@ -64,9 +64,9 @@
 	<!-- launchd hands the job a bare PATH (/usr/bin:/bin:/usr/sbin:/sbin). `npx` starts with
 	     `#!/usr/bin/env node`, and the pass shells out to `node`, `pnpm`, `backlog`, `claude` and
 	     `gh`, so every one of their directories must be listed here. A dispatched WORKER inherits
-	     this PATH too, so the binaries its lane grants bare — `openspec` and `catalyst`, both
+	     this PATH too, so the binaries it is granted bare — `openspec` and `catalyst`, both
 	     installed globally by pnpm — need their directory listed as well: without it every
-	     `path:sdd` task fails with `command not found`, and the lane grants no absolute-path form
+	     `path:sdd` task fails with `command not found`, and no grant has an absolute-path form
 	     to fall back on (measured on T-94, 2026-09-15). Keep `/usr/bin:/bin:/usr/sbin:/sbin` at the
 	     end of __PATH__. -->
 	<key>EnvironmentVariables</key>

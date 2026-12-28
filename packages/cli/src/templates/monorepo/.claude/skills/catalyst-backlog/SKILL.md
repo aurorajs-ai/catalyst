@@ -2,21 +2,20 @@
 name: catalyst-backlog
 description: >
   Creates and manages Backlog.md tasks for Aurora Catalyst's headless dispatch workflow: the
-  label taxonomy (`tier:`/`lane:`/`path:`/`mode:`/`bc:`), the milestone and its three gates, the
+  label taxonomy (`tier:`/`path:`/`mode:`/`bc:`), the milestone and its three gates, the
   field mapping from a triage decision to `backlog` CLI flags, the dependency-detection step at
   creation, the supervised-mode floor, the PRD planning loop, subtask
   rules, the dependency view (`backlog task flow`), and how to release a `Blocked` task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
   planning a PRD, archiving a document under `.backlog/docs/`, writing the «Registro de ejecución»
   block when a task moves to `Done`, or ANY
   mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea,
-  milestone, `--depends-on`, grafo, supervisada, headless, `tier:`, `lane:` or `mode:`
+  milestone, `--depends-on`, grafo, supervisada, headless, `tier:` or `mode:`
   — even if the user only says "encola esto" or "por qué está bloqueada T-12".
   The bare words "task"/"tarea" are deliberately NOT triggers: they appear in almost every prompt in
   this repo, so a trigger on them fires always and therefore says nothing.
-  Does NOT cover the dispatched worker's own system prompts (see
-  `worker-system-prompt.md` and `frontier-worker-addendum.md`, beside this file) or the
-  reconciler's internals (see
-  `scripts/backlog/README.md`) — this skill is for the orchestrator CREATING and MANAGING
+  Does NOT cover the dispatched worker's system-prompt addendum (`worker-addendum.md`, beside this
+  file) or the reconciler's internals (see `scripts/backlog/README.md`) — this skill is for the
+  orchestrator CREATING and MANAGING
   tasks, not for the dispatched worker or the dispatcher process itself.
 license: MIT
 metadata:
@@ -25,7 +24,7 @@ metadata:
   # Literal substrings the UserPromptSubmit hook matches (`.claude/skills-triggers-index.json` is
   # GENERATED from this list by `.claude/scripts/generate-skills-index.ts`). Every entry must be
   # unambiguous: `task`, `tarea` and `planificación` were dropped because they appear in nearly
-  # every prompt here, and `tier`/`lane` carry the colon so they match the LABEL rather than the
+  # every prompt here, and `tier`/`mode` carry the colon so they match the LABEL rather than the
   # English words.
   triggers:
     - backlog
@@ -41,7 +40,6 @@ metadata:
     - supervisada
     - headless
     - 'tier:'
-    - 'lane:'
     - 'mode:'
     - Registro de ejecución
 ---
@@ -58,13 +56,10 @@ metadata:
   when it opens the PR (supervisada), or by the reconciler when the PR merges (headless). Section 12.
 - Archiving a document under `.backlog/docs/` that nothing live cites any more. Section 14.
 
-Two worker-facing files live beside this one, both passed by the dispatcher via
-`--append-system-prompt-file`, and neither is for the orchestrator that creates tasks:
-
-- `worker-system-prompt.md` — the WHOLE context a local-lane executor gets (it runs `--bare`).
-- `frontier-worker-addendum.md` — a template, rendered per launch, appended on top of the full
-  harness a frontier-lane orchestrator already loads: only the facts an interactive session would
-  have made false.
+One worker-facing file lives beside this one, passed by the dispatcher via
+`--append-system-prompt-file`, and it is not for the orchestrator that creates tasks:
+`worker-addendum.md` is a template, rendered per launch, appended on top of the full harness a
+dispatched worker already loads: only the facts an interactive session would have made false.
 
 This SKILL.md is for the orchestrator CREATING and MANAGING tasks on the board.
 
@@ -80,7 +75,7 @@ defines fills that gap.
 | The WHY: problem, trigger, user value; **and** the `Test command:` / `Files to touch:` lines | `description` | `-d`/`--desc` | See the Note below |
 | feature / bug / chore / docs / spike / enhancement | `type` | `--type` | |
 | Urgency | `priority` | `--priority High\|Medium\|Low` | |
-| `tier:`/`lane:`/`path:`/`mode:`/`bc:` | `labels` | `-l tier:...,lane:...,path:...,mode:...,bc:...` | Comma-separated or repeatable `-l` |
+| `tier:`/`path:`/`mode:`/`bc:` | `labels` | `-l tier:...,path:...,mode:...,bc:...` | Comma-separated or repeatable `-l` |
 | The effort this task belongs to — the norm, settled by the gates in section 2.2 | `milestone` | `-m <milestone-id>` | Pass the ID `backlog milestone list` prints (`m-3`), never a retyped title — the field does not validate. See section 2 |
 | Design docs, API specs, manuals | `documentation` | `--doc <path-or-url>` (repeatable) | |
 | GitHub issues/PRs/tickets/URLs | `references` | `--ref <path-or-url>` (repeatable) | |
@@ -105,25 +100,18 @@ Files to touch:
 ```
 
 `Files to touch:` also accepts an inline comma list on the same line. That list is load-bearing,
-not decoration: it is the allowlist the local lane's close-time scope check runs the real diff
-against, and the list the security-path guard inspects before a task is ever dispatched to
-`lane:local`. Do not invent a new label or field for either — extending `description` is the
-existing declarative surface, not a new one.
+not decoration: it is what the path guards inspect before a task is ever dispatched. Do not invent a
+new label or field for either — extending `description` is the existing declarative surface, not a
+new one.
 
-Entries are **repo-relative paths**, and the scope check reads three shapes:
+Entries are **repo-relative paths**, read in two shapes:
 
 | Entry | Covers |
 | --- | --- |
 | `backend/src/@app/o-auth/session/application/refresh.handler.ts` | exactly that file |
 | `backend/src/@app/o-auth/session/` | everything under that directory (note the trailing `/`) |
-| a declared source file | its sibling `.spec.ts` / `.test.ts` too, without declaring it |
 
-The sibling-test rule exists because TDD is mandatory when a task changes behavior: declaring
-`refresh.handler.ts` and then blocking the attempt for writing `refresh.handler.spec.ts` would
-punish the executor for obeying the harness. Declare a directory only when the task really owns the
-whole module — the allowlist is the only thing standing between a weak executor and scope creep.
-
-**`Test command:` is MANDATORY on both lanes** — guard 1 blocks a task that declares none, naming
+**`Test command:` is MANDATORY** — guard 1 blocks a task that declares none, naming
 the missing line, and the close's pre-PR gate refuses to pass an attempt whose "scoped tests pass"
 Definition-of-Done item is still unticked (the close ticks it only when a test actually ran and
 passed). It is executed by the close, so it is restricted to one grammar — the repo's own
@@ -172,11 +160,7 @@ the case where an interactive-session parent lived on `feat/…`/`fix/…`/`refa
 it once the Worktree Gate itself started mandating `task/T-nn`, since the override then had nothing
 left to override; the convention was measured to have zero declarations, active or archived.)
 
-A **`lane:local` task with no `Files to touch:` line is blocked by guard 1**, not dispatched: an
-empty allowlist is not "no restriction" — the close's local-lane scope check would report every
-changed file as undeclared, and the security-path guard would have nothing to inspect.
-
-**A task that must change a dependency is not dispatchable at all — on either lane.** `package.json`
+**A task that must change a dependency is not dispatchable at all.** `package.json`
 (root or any workspace one), `pnpm-lock.yaml` and `node_modules/` are on the close's HARD path list
 (`guards.ts`'s `SLOT_EXECUTED_PATHS`), so declaring one in `Files to touch:` does not authorise it:
 they define the environment the close then runs Prettier, the barrels lint and the task's own test
@@ -187,7 +171,7 @@ the work that USES it afterwards.
 **The lists themselves are read in code, not copied here (design.md decision 4d).** The one source
 of truth for which files are refused, and by which mechanism, is `scripts/backlog/guards.ts`'s
 constants — `SUPERVISED_ONLY_PATHS`, `SLOT_EXECUTED_PATHS`, `SLOT_EXECUTED_BASENAMES`,
-`CLAUDE_DIR_SEGMENTS`, `HUMAN_REVIEW_PATHS`, `SECURITY_PATH_PATTERNS`, `LOCAL_FORBIDDEN_PATHS` — and
+`CLAUDE_DIR_SEGMENTS`, `HUMAN_REVIEW_PATHS` — and
 `close.ts`'s `MIRROR_OUTPUT_PREFIXES` for the mirror output. Read the constant itself before
 declaring `Files to touch:` against one of these categories, rather than trusting a paraphrase here:
 a copy would go stale the next time a list changes, and it is exactly the AI creating a task that a
@@ -207,20 +191,18 @@ attempt or the close?**
   barrels lint runs `tsx scripts/harness-rules/lint-barrels.ts`). **Declaring one of these in `Files
   to touch:` blocks the task in the QUEUE** (guard 1c, `slot-executed-path`) — a real session before
   a slot is ever spent, not a discovery at close. Declaring a DIRECTORY whose subtree contains one
-  blocks it just the same, with or without a trailing slash. Refused at close on both lanes
-  regardless of declaration. The basename entry blocks the same way (guard 1c) for two measured
-  reasons: `lane:local`'s close runs an AI reviewer over the attempt's own diff from inside the slot,
-  and it reads the instruction file it finds there (the executor writing its own examiner's brief);
-  and on EITHER lane a failed attempt's whole slot tree is pushed to `task/<id>` and restored by the
-  retry, so what one attempt writes there is what the next attempt's executor boots reading — and a
-  failed close opens no pull request, so no PR mark would be applied.
+  blocks it just the same, with or without a trailing slash. Refused at close regardless of
+  declaration. The basename entry blocks the same way (guard 1c) for a measured reason: a failed
+  attempt's whole slot tree is pushed to `task/<id>` and restored by the retry, so what one attempt
+  writes there is what the next attempt's worker boots reading — and a failed close opens no pull
+  request, so no PR mark would be applied.
 - **HARD, by POLICY** (`SUPERVISED_ONLY_PATHS`) — guard 1e blocks a task that declares one, and the
-  close refuses them on both lanes. The cause is unlike every other entry here: nothing in the slot
+  close refuses them. The cause is unlike every other entry here: nothing in the slot
   executes these files, and the harness does not deny the write — the DECISION is architectural. The
   list holds the framework both applications compile against (widening a decorator or a port there
   changes every consumer at once, and no test inside the changed package can show that — measured on
   T-94, 2026-09-16: the framework change was written, the consumer could not compile it, and a whole
-  frontier slot ended in `needs-guidance`) and the dispatcher's own sources (a change there alters
+  slot ended in `needs-guidance`) and the dispatcher's own sources (a change there alters
   the machinery every LATER task is judged by, and it ships to every scaffolded application, where no
   solution task has any business touching it — a scaffolded application has no generator package of
   its own to reach instead). By the time such a change is a marked pull request its shape is already
@@ -236,9 +218,7 @@ attempt or the close?**
   which reach the close's scope check at all. On a failure with no scope check behind it the comment
   carries TWO lists, because the leftover tree is classified exactly as the scope check would
   classify it: the soft-list paths (read them) and any HARD-list, by-policy or mirror-output path the
-  attempt left behind (remove them — the retry restores that tree into the slot). On `lane:local` a
-  soft path still has to be DECLARED in `Files to touch:` to pass — the undeclared-file check is
-  unchanged.
+  attempt left behind (remove them — the retry restores that tree into the slot).
 
   **Soft does not mean inert**, and when writing a task it is worth knowing why: admitting the diff
   is what lets the close run the task's own declared `Test command:` inside the slot, so a soft-list
@@ -247,21 +227,21 @@ attempt or the close?**
   the retry through the same WIP push described above. What makes this soft is narrower — nothing
   reads it as INSTRUCTIONS, and the dispatcher itself runs from the main checkout, never the slot.
 
-The mirror output stays refused on both lanes either way (checked first, ahead of either list above)
+The mirror output stays refused either way (checked first, ahead of either list above)
 — it is the close's own regenerated output, never a worker's writing surface.
 
 ## 2. Task taxonomy
 
 ### 2.1 Labels
 
-Every task carries all five labels, no exceptions:
+Every task carries all four labels, no exceptions. An old task may still carry a `lane:` label; it is
+ignored.
 
 | Label | Legal values | Notes |
 | --- | --- | --- |
 | `tier:` | `minor` \| `medium` \| `complex` | Task-Weight Triage's tier |
-| `lane:` | `local` \| `frontier` | **`tier:complex` always implies `lane:frontier`**, regardless of where the task is later queued — the local lane accepts `tier:minor` only (Phase 0 measured one Minor task, not a Medium; see design.md decision (n)) |
-| `path:` | `direct` \| `sdd` | Resolves the frontier lane's orchestrator model: `direct` → Sonnet, `sdd` → Opus |
-| `mode:` | `headless` \| `supervised` | Whether the task may run with no person present. Declared, never inferred: a task with no `mode` has an incomplete triage, and guard 1 blocks it "sin triage" the same as a missing `tier`/`lane`/`path` — it does not default to either value. See section 2.3 for what forces `supervised` and what only raises it as a signal |
+| `path:` | `direct` \| `sdd` | Selects the workflow: `sdd` runs the SDD flow before any code change, `direct` does not |
+| `mode:` | `headless` \| `supervised` | Whether the task may run with no person present. Declared, never inferred: a task with no `mode` has an incomplete triage, and guard 1 blocks it "sin triage" the same as a missing `tier`/`path` — it does not default to either value. See section 2.3 for what forces `supervised` and what only raises it as a signal |
 | `bc:` | free text | The bounded context this task's work lives in; not enumerated — there is no fixed BC list |
 
 **One review criterion per `bc:` label.** A task labelled `bc:<bc>` is created with the acceptance
@@ -286,9 +266,6 @@ criterion «Manual de `<bc>` revisado con `catalyst-user-manual` (tarea, diff y 
 | actualizado <capítulos>». It is ticked with its outcome before the pull request opens, on every
 path; the table «Judging whether a diff changes a chapter» of that skill decides the outcome.
 
-A **Complex task queued on `lane:local` is a dispatcher guard failure** (`Blocked`, not a silent
-downgrade) — never label a Complex task `lane:local` to "make it fit."
-
 `mode:headless` is a PERMISSION (the task may run without a person; a person can still work it in a
 session — no guard looks at a task that never enters `Queued`). `mode:supervised` is a PROHIBITION:
 guard 0 moves a `Queued` task carrying it straight to `Blocked`, before any other guard even runs,
@@ -298,7 +275,7 @@ with a comment naming the exact exit — see section 10.
 
 **A milestone is the norm on a task — proposed every time, never forced.** It is what makes the
 board filterable: without it, two dozen tasks are one undifferentiated list and nobody can tell
-which effort a task serves. Unlike the five labels above, it is not an invariant: a task that
+which effort a task serves. Unlike the four labels above, it is not an invariant: a task that
 genuinely belongs to no effort ships with the field EMPTY, and that is an honest record.
 
 `milestone` and `bc:` answer different questions, which is why both exist:
@@ -406,7 +383,7 @@ supervisor PRD's Phase 0, which aggregates the «Registro de ejecución» blocks
 this skill does set is a FLOOR under it.
 
 **The floor.** At creation, check the task's declared `Files to touch:` against every path the
-dispatcher refuses on both lanes — `SUPERVISED_ONLY_PATHS`, `SLOT_EXECUTED_PATHS`,
+dispatcher refuses — `SUPERVISED_ONLY_PATHS`, `SLOT_EXECUTED_PATHS`,
 `SLOT_EXECUTED_BASENAMES`, any path with a `.claude` segment (`CLAUDE_DIR_SEGMENTS`), and the
 packager's mirror output (see section 1's path lists — read the constants, do not keep a second
 copy of their contents). A match forces `mode:supervised`, and the orchestrator states so to the
@@ -428,8 +405,8 @@ the value together with the orchestrator while decomposing the work. Signals wor
 - a cause that may differ from the one the task describes.
 
 **What does NOT rule out headless on its own:** the generator package (soft-listed, not
-supervised-only), a security path on `lane:frontier` (it goes through `/security-review` instead of
-a person), and `tier:complex` (it forces `lane:frontier`, not a person).
+supervised-only), a security path (it goes through `/security-review` instead of a person), and
+`tier:complex` (it forces SDD, not a person).
 
 ### 2.4 Roster and assignee
 
@@ -524,7 +501,7 @@ A request larger than one change becomes a PRD, not a single task:
 1. Create a backlog document (`backlog doc create`) and a milestone (`backlog milestone add`) with
    the user.
 2. Decompose the PRD into pieces. For EACH piece, dry-run the head: Intent Gate, Task-Weight
-   Triage, feature/bug, direct/SDD, lane, mode (section 2.3's floor and signals), files, AC, DoD,
+   Triage, feature/bug, direct/SDD, mode (section 2.3's floor and signals), files, AC, DoD,
    allowed new artifacts.
    If the PRD names business processes of a bounded context, add them to `blueprint/<bc>/processes.yaml`
    as `planned` (via the `catalyst-processes-guard` skill). The piece that ships one turns it `active` in its
@@ -556,7 +533,7 @@ label with the user directly instead.
   branch is absent — naming the branch it tried and any remote candidate mentioning the parent's id.
   The refusal lands BEFORE a slot is taken, which is the point: T-4.1 measured the old behaviour,
   where the branch was missing, the attempt ran to completion on `origin/main` anyway, and the close
-  then failed `scope-check-failed` against a ref dispatch never created — one whole frontier run
+  then failed `scope-check-failed` against a ref dispatch never created — one whole run
   spent on work nobody could merge. Fix it by creating and pushing `task/<parentId>` with
   `git push origin origin/main:refs/heads/task/<parentId>`.
 - This bites hardest on the shape the bullet below prescribes: after an INTERACTIVE decomposition the
@@ -568,8 +545,8 @@ label with the user directly instead.
   `To Do` means `To Do`).
 - **A `tier:complex` parent whose children are all `Done` and whose own PR has NOT merged yet gets
   enqueued for exactly ONE automated close attempt** (T-8, 2026-09-08, decision "Option B"),
-  instead of parking at `In Progress` forever: the maintenance pass moves it to `Queued` on the
-  frontier lane, and the dispatch hands it a FIXED brief (`scripts/backlog/prompt.ts`'s
+  instead of parking at `In Progress` forever: the maintenance pass moves it to `Queued`, and the
+  dispatch hands it a FIXED brief (`scripts/backlog/prompt.ts`'s
   `buildParentCloseAttemptPrompt`, never the task's own task-derived description) — run the
   change's verification-gate tasks over the diff `task/<parentId>` now accumulates from every
   merged subtask, tick `tasks.md` with evidence, write NO new implementation. A confirmed
@@ -592,7 +569,7 @@ label with the user directly instead.
   specs, or runs `/business-rules:promote` — those are a PERSON's step after the merge. This is the
   sixth manual responsibility on this board, beside: creating the task with its triage, moving it
   to `Queued`, reviewing and merging its PR, answering a `Blocked` question, and applying a pending
-  migration (see `scripts/backlog/README.md`'s "Lane profiles" — a dispatched slot never migrates
+  migration (see `scripts/backlog/README.md`'s "Worker profile" — a dispatched slot never migrates
   the shared database on boot).
 
 **Headless decomposition** (no person present) does not go through `backlog task create` at all —
@@ -604,7 +581,7 @@ composes an ABSOLUTE path to the wrapper in the MAIN checkout, and `launch.ts`'s
 grants exactly that string — a worker that types the relative form below resolves it against its own
 SLOT (a different copy of the file, with no `BACKLOG_CWD` behind it) and the permission matcher
 denies it before it ever runs. A dispatched worker never composes this path itself either: the
-frontier system-prompt addendum (`frontier-worker-addendum.md`) hands it the already-bound command
+worker system-prompt addendum (`worker-addendum.md`) hands it the already-bound command
 through the `{{WORKER_EDIT_COMMAND}}` placeholder. The shape below stands for that bound command —
 substitute the real one your launch granted, never the bare relative path:
 
@@ -612,7 +589,7 @@ substitute the real one your launch granted, never the bare relative path:
 <mainCheckoutPath>/scripts/backlog/worker-edit.ts T-10 --subtask \
   --title "IPC bridge" \
   --desc-file .claude/worktrees/dispatch-b/subtask-desc.txt \
-  --labels tier:medium,lane:frontier,path:direct,mode:headless,bc:desktop \
+  --labels tier:medium,path:direct,mode:headless,bc:desktop \
   --ac "Renderer can invoke a main-process handler and receive its result" \
   --priority Medium --type feature --depends-on T-9
 ```
@@ -631,15 +608,11 @@ mutually exclusive.
 the argv for the same reason it refuses `-s`/`--status`: the parent is what `BACKLOG_TASK_ID`
 already names, not something the argv gets to reassert. `--title` and `--labels` are mandatory, plus
 exactly one of `--desc`/`--desc-file`; `--labels` must carry exactly one each of
-`tier:`/`lane:`/`path:`/`mode:`/`bc:` with legal values (`tier:complex` still forces `lane:frontier`,
-and **`lane:local` forces `tier:minor`** — T-6 measured this the other way open: only the complex
-case was refused, so a `tier:medium` subtask reached `lane:local`, guard 1 let it through, and
-`resolveLane` only threw later, after a slot was already taken). `mode:` joins the other three's
-exactly-one check for the same reason: a headless split that mints a subtask with no `mode`, or two,
-would otherwise reach the board and let guard 1 block it as an incomplete triage later, after the
-split already happened — the wrapper refuses it before `backlog task create` ever runs instead. The
-description must also carry a `Test command:` line the same allowlist (`resolveTestCommand`)
-accepts — plus a `Files to touch:` line when the subtask is `lane:local`. A subtask that fails any of
+`tier:`/`path:`/`mode:`/`bc:` with legal values. `mode:` is checked for exactly one value like the
+other three: a headless split that mints a subtask with no `mode`, or two, would otherwise reach the
+board and let guard 1 block it as an incomplete triage later, after the split already happened — the
+wrapper refuses it before `backlog task create` ever runs instead. The description must also carry a
+`Test command:` line the same allowlist (`resolveTestCommand`) accepts. A subtask that fails any of
 that is refused before `backlog task create` ever runs, exit code 2, same as every other refusal
 this wrapper reports.
 
@@ -702,8 +675,8 @@ genuinely task-specific completion hygiene beyond the project defaults; use
    nothing else: create and push `task/<parentId>` (see section 6), then re-queue. A
    `slot-executed-path` block (guard 1c, T-31 — see section 1's hard/soft split) also asks for one
    concrete action: take the named HARD-list file out of `Files to touch:` and do that part of the
-   work in an interactive session, where a person reads the diff — it can never be dispatched, on
-   either lane — then re-queue what remains. A `supervised-mode` block (guard 0) has exactly two
+   work in an interactive session, where a person reads the diff — it can never be dispatched —
+   then re-queue what remains. A `supervised-mode` block (guard 0) has exactly two
    exits, named in its own comment: work the task in a session (move it to `To Do`), or, if the label
    was wrong, edit BOTH labels in the SAME command — `backlog task edit <id> --remove-label
    mode:supervised --add-label mode:headless` — then re-queue; `--add-label` alone APPENDS rather
@@ -714,12 +687,12 @@ genuinely task-specific completion hygiene beyond the project defaults; use
    changed a soft-list file (section 1's `HUMAN_REVIEW_PATHS`) with no pull request to mark, and
    that change is sitting on `task/<id>` waiting for the retry to restore it. Read that diff
    before re-queueing. A second list, **rutas prohibidas que el intento dejó en el slot**, is the
-   same record's other half and needs the opposite action: those paths are refused on both lanes, the
+   same record's other half and needs the opposite action: those paths are refused, the
    retry would restore them into the slot from `task/<id>`, so remove them from the branch (or drop
    the branch) before re-queueing.
 3. Record the answer as a comment (`--comment`), then move the task:
-   - `Queued` — the dispatcher retries on the **same branch**, with the prior comment and any
-     reviewer findings carried into the retry prompt automatically.
+   - `Queued` — the dispatcher retries on the **same branch**, with the prior comment
+     carried into the retry prompt automatically.
    - `To Do` — a person will work it in a session instead.
 
 Never re-queue a task whose `Blocked` question was never answered — that reproduces the same
@@ -743,8 +716,8 @@ Anything new that the work uncovers — a defect, a gap, an improvement, a measu
 becomes its OWN task, created in `To Do` with `--ref <original-id>` and, when the ordering matters,
 `--depends-on`. Record the discovery as a note or comment on the original task if it explains what
 happened there, but never widen its AC or its `Files to touch` to absorb the new work: the original
-attempt's evidence stops matching its contract, the local lane's scope check has nothing stable to
-judge, and a `Done` stops meaning "this contract was met".
+attempt's evidence stops matching its contract, the close has nothing stable to judge, and a `Done`
+stops meaning "this contract was met".
 
 Nothing refuses a frozen edit AT EDIT TIME — `backlog task edit` on a `Queued`/`In Progress`/`Done`
 task accepts a title, description or AC change mechanically. The guard is downstream: the
@@ -779,7 +752,7 @@ board. Copy it verbatim — the PRD's §6 holds the same template, and the two m
 - **Rondas de corrección:** <número> — revisor: code-review | judgment-day | supervisor | humano | ninguno
 - **Arreglos posteriores al merge:** <PR que referencian la tarea tras su merge> | ninguno conocido al cierre
 - **Intervenciones humanas:** <número> — tipo: respuesta a Blocked | corrección de triaje | rescate de rama | otra | ninguna
-- **Fallos de entorno:** cuota | LM Studio | red | ninguno
+- **Fallos de entorno:** cuota | red | ninguno
 - **Tiempo de ciclo:** <Queued → Done, p. ej. 4h 12m (2026-09-13 20:06 → 2026-09-14 00:18)>
 - **Fuente:** <.backlog/.dispatch/T-nn/intento-N | PR #nnn | sin evidencia>
 ```
@@ -808,8 +781,8 @@ board. Copy it verbatim — the PRD's §6 holds the same template, and the two m
      event to the dispatcher, and `scripts/backlog/entry.ts` acts only on `→ Queued`), but no stamp
      file survives it, and the task front matter carries only `created_date` and `updated_date`. So
      the field is `desconocido` unless the attempt directory dates both ends.
-5. **`Fallos de entorno` stays separate from the task's own fitness.** A quota cut, an LM Studio
-   health failure or a network drop says nothing about whether the task suited the lane. Merging the
+5. **`Fallos de entorno` stays separate from the task's own fitness.** A quota cut or a
+   network drop says nothing about whether the task suited a headless run. Merging the
    two is what makes the headless/supervisada decision ambiguous in the first place.
 
 ### 12.3 How it is written
@@ -889,7 +862,7 @@ by its id alone: 1.x gave the id of an archived document to the next one, so an 
 backlog task create "Fix session expiry redirect" \
   --desc $'Users are bounced to /login with no message when the session token expires mid-request.\n\nTest command: pnpm --filter aurora-back test src/@app/o-auth/session/\n\nFiles to touch:\n- backend/src/@app/o-auth/session/application/refresh.handler.ts\n- backend/src/@app/o-auth/session/application/refresh.handler.spec.ts' \
   --type bug --priority High \
-  -l tier:medium,lane:frontier,path:direct,mode:headless,bc:o-auth \
+  -l tier:medium,path:direct,mode:headless,bc:o-auth \
   --ac "Expired-token requests redirect to /login with a visible message" \
   --ac "A refreshed token never triggers this redirect" \
   --ref "https://github.com/aurora/aurora-catalyst/issues/123"
@@ -907,10 +880,9 @@ backlog doc create "Desktop application" --content "$(cat prd-desktop-app.md)"
 backlog milestone add "Desktop application" -d "Electron shell, IPC bridge, UI adaptation, packaging"
 # -> prints: Created milestone "Desktop application" (m-4).  Use THAT id below, not the title:
 # an inexact title is stored verbatim as a phantom milestone, silently (section 2.2).
-# Both convention lines are guard-1 blockers: "Test command:" on EITHER lane, and
-# "Files to touch:" additionally on lane:local.
+# "Test command:" is a guard-1 blocker; "Files to touch:" is what the path guards inspect.
 backlog task create "Electron shell setup" -m m-4 \
-  -l tier:minor,lane:local,path:direct,mode:headless,bc:desktop \
+  -l tier:minor,path:direct,mode:headless,bc:desktop \
   --desc $'Bootstrap the Electron main process so the renderer can be loaded.\n\nTest command: pnpm --filter aurora-desktop test\n\nFiles to touch:\n- desktop/src/main.ts\n- desktop/src/window.factory.ts' \
   --ac "App window opens and loads the renderer"
 
@@ -920,7 +892,7 @@ backlog task edit T-12 --depends-on T-11
 # Create a subtask under a decomposed Complex task
 # A subtask inherits the parent's milestone — same id, no question asked
 backlog task create "IPC bridge" -p T-10 -m m-4 \
-  -l tier:medium,lane:frontier,path:direct,mode:headless,bc:desktop \
+  -l tier:medium,path:direct,mode:headless,bc:desktop \
   --ac "Renderer can invoke a main-process handler and receive its result"
 
 # Gate 3 of section 2.2: no milestone is obvious. List them, PROPOSE, then assign the id the
@@ -943,7 +915,7 @@ backlog task edit T-42 --comment "Corrected tier to Medium per the worker's prop
 backlog task edit T-42 --append-notes "$(cat <<'REGISTRO'
 ## Registro de ejecución
 
-- **Modo:** supervisada — toca `.claude/`, que ningún carril del despachador puede escribir
+- **Modo:** supervisada — toca `.claude/`, que el despachador no puede escribir
 - **Resultado del intento 1:** Done
 - **Rondas de corrección:** 0 — revisor: ninguno
 - **Arreglos posteriores al merge:** ninguno conocido al cierre

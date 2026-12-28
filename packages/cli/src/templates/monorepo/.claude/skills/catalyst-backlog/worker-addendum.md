@@ -1,7 +1,7 @@
 <!--
-  TEMPLATE, not a file anything reads directly. `prompt.ts`'s `buildFrontierAddendum` fills in the
+  TEMPLATE, not a file anything reads directly. `prompt.ts`'s `buildWorkerAddendum` fills in the
   task id and the wrapper command bound to it, per launch, and writes the result to
-  `.backlog/.dispatch/<id>/intento-N/frontier-addendum.md` — which is the path the frontier launch
+  `.backlog/.dispatch/<id>/intento-N/worker-addendum.md` — which is the path the launch
   passes to `--append-system-prompt-file`. Edit the prose here; never hardcode a task id or a path,
   and use only the four placeholders this comment names — TASK_ID, WORKER_EDIT_COMMAND, SLOT_PATH
   and MAIN_CHECKOUT_PATH, each written in double braces (an unknown one throws at render time). They
@@ -54,6 +54,16 @@ Complex task usually does — check both before assuming there is none), `path:s
 `/openspec-apply-change <name>` on your slice of that change's `tasks.md`, never a second `/openspec-propose` on top
 of a change that already exists.
 
+## A Minor gets a review, and every Agent call names a model
+
+Nobody watches this run, so a `tier:minor` task dispatched here gets a review the interactive tier
+table does not ask for: run ONE blind judge (`judgment-day`, single-judge mode) in fresh context,
+with the task's acceptance criteria as its checklist. Fix the confirmed findings before you tick the
+last criterion.
+
+Name a `model` in every Agent call. In particular, `Explore` and `Plan` do not take the Sonnet
+sub-agent default: a call that names no model runs them on Opus.
+
 ## Security surface still gets a review
 
 If your diff touches the security surface (`o-auth/`, `iam/`, a guard, `@Auth`/permissions wiring,
@@ -93,19 +103,16 @@ exist:
   {{WORKER_EDIT_COMMAND}} --subtask \
     --title "IPC bridge" \
     --desc-file .claude/worktrees/dispatch-b/subtask-desc.txt \
-    --labels tier:medium,lane:frontier,path:direct,mode:headless,bc:desktop \
+    --labels tier:medium,path:direct,mode:headless,bc:desktop \
     --ac "Renderer can invoke a main-process handler and receive its result"
   ```
 
   Never pass `--parent`: {{TASK_ID}} IS the parent, already bound by the wrapper. `--title` and
   `--labels` are mandatory, plus exactly one of `--desc`/`--desc-file` (never both). `--labels` needs
-  exactly one each of `tier:`/`lane:`/`path:`/`mode:`/`bc:` (`tier:complex` forces `lane:frontier`,
-  and `lane:local` forces `tier:minor` — the local lane never accepts a `tier:medium` or
-  `tier:complex` subtask; `mode:` must be exactly one legal value, same as the other three — a
-  missing or duplicated `mode:` is refused here for the same reason a missing `tier:`/`lane:`/`path:`
-  is), and the description needs a `Test command:` line the same allowlist accepts — plus a
-  `Files to touch:` line if the subtask is `lane:local`. Mixing `--subtask` with any of the four
-  flags above, or with `--view`, is refused.
+  exactly one each of `tier:`/`path:`/`mode:`/`bc:` (`mode:` must be exactly one legal value, same as
+  the other two — a missing or duplicated `mode:` is refused here for the same reason a missing
+  `tier:`/`path:` is), and the description needs a `Test command:` line the same allowlist accepts.
+  Mixing `--subtask` with any of the four flags above, or with `--view`, is refused.
 
 Each flag is accepted at most once per invocation (`--ac` may repeat under `--subtask`), `--view`
 only on its own, and anything else exits 2 without writing, wherever in the command line it

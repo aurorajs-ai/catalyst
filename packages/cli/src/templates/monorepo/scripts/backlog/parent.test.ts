@@ -62,7 +62,7 @@ describe('deriveParentStatus — precedence table', () => {
 // nothing ever dispatched it again, so a Complex task's own close — running the change's
 // verification gates over the accumulated diff its subtasks' merges left on `task/<parentId>`, and
 // opening the final PR to `main` — had to happen by hand. The reconciler now enqueues the parent
-// for exactly ONE automated close attempt on the frontier lane instead, but ONLY the first time:
+// for exactly ONE automated close attempt instead, but ONLY the first time:
 // `closeAttempted` (maintenance.ts wires this from `task.attempts > 0`, the same filesystem-backed
 // attempt-directory count guard 5 already caps dispatch retries with, so it is `true` the instant a
 // close attempt is launched and stays `true` across a restart) tells this function whether that has

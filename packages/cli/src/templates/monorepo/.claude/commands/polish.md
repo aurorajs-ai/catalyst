@@ -20,7 +20,7 @@ sets up the task and the environment. From then on the task is worked like any o
 
 Follow `.claude/skills/catalyst-backlog/SKILL.md`, with these values fixed by this command:
 
-- Labels: `tier:minor`, `lane:frontier`, `path:direct`, `mode:supervised`, `bc:<bc>` (`bc:` is
+- Labels: `tier:minor`, `path:direct`, `mode:supervised`, `bc:<bc>` (`bc:` is
   omitted for the `app` scope).
 - **No milestone.** Invoking `/polish` is the developer's explicit "no milestone" answer, so the
   milestone question is not asked.

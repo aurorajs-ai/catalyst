@@ -16,7 +16,6 @@
 import {
   BOARD_STATUSES,
   EXECUTION_PATH,
-  LANE,
   MODE,
   TASK_STATUS,
   TIER,
@@ -144,7 +143,7 @@ const LIST_ITEM = /^[^\S\n]*[-*][^\S\n]+(.+?)[^\S\n]*$/;
 
 /**
  * Reads the `catalyst-backlog` skill's "Files to touch:" description convention — the declared
- * allowlist guard 4 (security paths) and the close's local-lane scope check both run against.
+ * files the path guards (1c, 1d, 1e) run against.
  * Tolerant by design, because a person writes it by hand: the ids may follow the colon inline as a
  * comma list, or hang below it as a `-`/`*` bulleted list. A blank line ends the list, so the next
  * description section is never swallowed into the allowlist.
@@ -264,9 +263,8 @@ export function toTask({ view, attempts }: ToTaskInput): Task {
 
   /**
    * Resolves a triage label against its own const map instead of casting it. A cast made
-   * `lane:Frontier` (or any typo) a `Lane` the type system believed and nothing downstream matched:
-   * guard 1 saw a fully triaged task, and `resolveLane` then hit the branch entry.ts documents as
-   * unreachable. Reported as `undefined`, it reads as "sin triage" and guard 1 blocks it with a
+   * `path:Direct` (or any typo) an `ExecutionPath` the type system believed and nothing downstream
+   * matched: guard 1 saw a fully triaged task. Reported as `undefined`, it reads as "sin triage" and guard 1 blocks it with a
    * comment naming the label — which is what a person needs to fix the typo.
    */
   const triageValue = <T extends string>(
@@ -284,7 +282,6 @@ export function toTask({ view, attempts }: ToTaskInput): Task {
     status: boardStatus(view),
     title: view.title,
     tier: triageValue('tier:', TIER),
-    lane: triageValue('lane:', LANE),
     path: triageValue('path:', EXECUTION_PATH),
     mode: triageValue('mode:', MODE),
     // `bc:` stays free text on purpose: it names a bounded context, which is an open set.

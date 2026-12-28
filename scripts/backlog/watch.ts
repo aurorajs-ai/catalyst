@@ -82,7 +82,6 @@ export function latestAttemptDirName(entries: readonly string[]): string | null 
 export interface SlotTableRow {
   slot: string;
   task: string;
-  lane: string;
   pid: string;
   started: string;
 }
@@ -99,14 +98,13 @@ export function buildSlotsTable(
       return {
         slot: slot.name,
         task: slot.taskId,
-        lane: slot.lane ?? '',
         pid: slot.pid !== null ? String(slot.pid) : '',
         started: lock?.startedAt ?? '',
       };
     });
 }
 
-const TABLE_HEADERS = ['slot', 'task', 'lane', 'pid', 'started'] as const;
+const TABLE_HEADERS = ['slot', 'task', 'pid', 'started'] as const;
 
 /** Renders an aligned, space-padded table — or a friendly message when nothing is busy. */
 export function formatSlotsTable(rows: readonly SlotTableRow[]): string {
