@@ -49,3 +49,9 @@ Archiving keeps its id taken and its history readable.
 - **The template is a copy of this repository's own files.** Measured on 2026-12-28: the first 2.1.0 command
   in a project made from an unconverted template modifies `.backlog/config.yml` and `CLAUDE.md`, and the
   dispatcher then refuses to synchronize. The conversion commit must be part of the same pull request.
+- **The data version must not reach an existing project.** Measured with 2.1.0: with
+  `backlog_data_version` already in `.backlog/config.yml`, 1.x data stays unconverted and nothing says so.
+  The order of the README cannot prevent it, because that README arrives with the same upgrade. So the line
+  stays out of every scaffold rendering, and `catalyst new` commits it on `main`.
+- **2.x names a document after its title**, without its id. The board commit recognizes a document by the
+  id of its front matter; the file names of 1.x still count.

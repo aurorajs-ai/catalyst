@@ -88,6 +88,22 @@ of the CLI.
 - **WHEN** the maintenance pass finds a merged PR for a task with one unticked acceptance criterion
 - **THEN** the task moves to `Done`, and no other status write asks the CLI to skip its checklist check
 
+### Requirement: The board commit takes the documents of Backlog.md 2
+
+The system SHALL commit a Markdown file under `.backlog/docs/`, at any depth, when its front matter carries
+a `doc-N` id, and the removal of one that carried it. It SHALL leave out, and name in the log, any other
+file there with no id in its name.
+
+#### Scenario: A document named after its title is committed
+
+- **WHEN** `backlog doc create "Desktop application"` wrote `.backlog/docs/Desktop-application.md`
+- **THEN** the next board commit contains it
+
+#### Scenario: A foreign file stays out
+
+- **WHEN** `.backlog/docs/dataset/README.md` has no front matter with a `doc-N` id
+- **THEN** the board commit leaves it out and the log names it
+
 ## MODIFIED Requirements
 
 ### Requirement: Twelve dispatch guards over the selected task

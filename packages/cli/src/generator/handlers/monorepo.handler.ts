@@ -12,6 +12,7 @@ import { writeOAuthKeyPair } from './oauth-key-pair.ts';
 
 const BACKLOG_CONFIG_FILE = join('.backlog', 'config.yml');
 const PROJECT_NAME_LINE = /^project_name:.*$/m;
+const DATA_VERSION_LINE = /^backlog_data_version:.*\n?/m;
 
 /**
  * Names the Backlog.md board after the project: `backlog board` titles its terminal
@@ -29,6 +30,34 @@ function nameBacklogBoard(dest: string, projectName: string): void {
 
   // A JSON string is a valid double-quoted YAML scalar, whatever the name holds.
   fs.writeFileSync(file, content.replace(PROJECT_NAME_LINE, `project_name: ${JSON.stringify(projectName)}`));
+}
+
+/**
+ * Takes the data version out of a rendering. It tells Backlog.md that the board needs no conversion,
+ * which is true for a new project only: `catalyst upgrade` would deliver it to a project with 1.x
+ * data, and Backlog.md would then leave that data unconverted, with no message.
+ */
+function removeBoardDataVersion(dest: string): void {
+  const file = join(dest, BACKLOG_CONFIG_FILE);
+  if (!fs.existsSync(file)) return;
+
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(DATA_VERSION_LINE, ''));
+}
+
+/**
+ * Gives a new project the data version of the template, in a commit on `main`: outside the scaffold
+ * branch, and committed because `catalyst add` and `catalyst upgrade` refuse modified tracked files.
+ */
+export function commitBoardDataVersion(templatesDir: string, projectDir: string): void {
+  const template = join(templatesDir, 'monorepo', BACKLOG_CONFIG_FILE);
+  const line = fs.existsSync(template) ? DATA_VERSION_LINE.exec(fs.readFileSync(template, 'utf8'))?.[0] : undefined;
+  if (line === undefined) return;
+
+  fs.appendFileSync(join(projectDir, BACKLOG_CONFIG_FILE), `${line.trimEnd()}\n`);
+  execFileSync('git', ['commit', '-q', '-m', 'chore(backlog): record the board data version', '--', BACKLOG_CONFIG_FILE], {
+    cwd: projectDir,
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
 }
 
 /**
@@ -55,6 +84,7 @@ export function renderScaffold(
 
   copyDirRecursive(monorepoSrc, dest);
   nameBacklogBoard(dest, projectName);
+  removeBoardDataVersion(dest);
 
   const backAppSrc = join(templatesDir, 'backend', 'application');
   if (!fs.existsSync(backAppSrc)) {
@@ -113,6 +143,7 @@ export async function newMonorepo(
 
   // 2. Commit it as the merge base of future upgrades, before the install adds anything
   bootstrapScaffoldRepository(appName);
+  commitBoardDataVersion(templatesDir, appName);
 
   // 3. Run pnpm install (clean env: the CLI process's NODE_OPTIONS must not reach it)
   const cleanEnv = { ...process.env };
