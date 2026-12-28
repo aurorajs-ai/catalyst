@@ -7,11 +7,11 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-28T00:28:15Z'
-updated_date: '2026-12-28T11:46:34Z'
+updated_date: '2026-12-28T11:59:36Z'
 field_updated_at:
   status: '2026-12-28T11:14:00.966Z'
   assignee: '2026-12-28T11:09:05.460Z'
-  content: '2026-12-28T11:46:34.288Z'
+  content: '2026-12-28T11:59:36.542Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -37,6 +37,8 @@ workflow_history:
     checked: {ac: [1, 2, 3, 4, 5, 6, 7, 8, 9]}
   - at: '2026-12-28T11:46:34Z'
     checked: {dod: [1, 2, 3]}
+  - at: '2026-12-28T11:59:36Z'
+    checked: {dod: [4]}
 ---
 
 ## Description
@@ -79,7 +81,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -96,6 +98,17 @@ Evidencia (2026-12-28):
 - #9: medido con seis ejecuciones reales; la tabla está en la decisión 3 del diseño. `Explore` y `Plan` no siguen el valor por defecto y las instrucciones del worker piden indicar el modelo.
 
 Revisión final: dos jueces ciegos, conformidad con la especificación, seguridad y `/code-review high`. Los dos hallazgos importantes de esta última (el juez no veía el intento anterior en un reintento; `oxlint` no está permitido al worker) están corregidos en `worker-addendum.md`, con pruebas.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `scripts/backlog/` y `.claude/`, que el despachador no puede escribir
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #47
 <!-- SECTION:NOTES:END -->
 
 ## Comments
