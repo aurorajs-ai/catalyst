@@ -5,7 +5,7 @@
  * `parent.ts`, `slots.ts`, and later `launch.ts`/`close.ts`/`maintenance.ts`/`entry.ts`) imports
  * from here so the on-disk shapes (task labels, `slots.json`, `locks/<TASK_ID>.json`) have exactly
  * one source of truth. See `openspec/changes/add-backlog-task-dispatch/design.md` — Component
- * design, and `specs/backlog-task-lifecycle/spec.md` — Task label taxonomy and required fields /
+ * design, and `specs/backlog-task-lifecycle/spec.md` — Task labels and required fields /
  * Five-state lifecycle.
  */
 
@@ -48,13 +48,6 @@ export const TIER = {
 
 export type Tier = (typeof TIER)[keyof typeof TIER];
 
-export const LANE = {
-  LOCAL: 'local',
-  FRONTIER: 'frontier',
-} as const;
-
-export type Lane = (typeof LANE)[keyof typeof LANE];
-
 export const EXECUTION_PATH = {
   DIRECT: 'direct',
   SDD: 'sdd',
@@ -65,7 +58,7 @@ export type ExecutionPath = (typeof EXECUTION_PATH)[keyof typeof EXECUTION_PATH]
 /**
  * Whether a task may run under a dispatched worker with no person present (`headless`) or must be
  * worked in a session with a person (`supervised`). Declared, never inferred — see
- * `specs/backlog-task-lifecycle/spec.md` — "Task label taxonomy and required fields": a task with
+ * `specs/backlog-task-lifecycle/spec.md` — "Task labels and required fields": a task with
  * no `mode` label has an incomplete triage, it does not default to either value.
  */
 export const MODE = {
@@ -76,19 +69,19 @@ export const MODE = {
 export type Mode = (typeof MODE)[keyof typeof MODE];
 
 /**
- * The two dispatch caps `lanes.json` declares: one concurrency cap per lane (`maxParallel`,
- * design.md — Component design, Slot pool) and the attempt ceiling (`attempts`, design.md decision
- * (k)). Threaded into the guards, the slot acquisition and the close rather than compiled in as
- * constants — otherwise editing `lanes.json` changes nothing and the file lies to its reader.
+ * The two dispatch caps `dispatcher.json` declares: the concurrency cap (`worker.maxParallel`) and
+ * the attempt ceiling (`attempts`, design.md decision (k)). Threaded into the guards, the slot
+ * acquisition and the close rather than compiled in as constants — otherwise editing
+ * `dispatcher.json` changes nothing and the file lies to its reader.
  */
 export interface DispatchLimits {
-  capacity: Readonly<Record<Lane, number>>;
+  maxParallel: number;
   maxAttempts: number;
 }
 
-/** The fallback for a caller with no config in hand — the values `lanes.json` ships with. */
+/** The fallback for a caller with no config in hand — the values `dispatcher.json` ships with. */
 export const DEFAULT_DISPATCH_LIMITS: DispatchLimits = {
-  capacity: { [LANE.LOCAL]: 1, [LANE.FRONTIER]: 2 },
+  maxParallel: 2,
   maxAttempts: 3,
 };
 
@@ -105,9 +98,8 @@ export interface Task {
   title?: string;
   /** Missing when the task has not been triaged yet — the first dispatch guard catches this. */
   tier?: Tier;
-  lane?: Lane;
   path?: ExecutionPath;
-  /** Missing has the same meaning as a missing `tier`/`lane`/`path`: an incomplete triage. */
+  /** Missing has the same meaning as a missing `tier`/`path`: an incomplete triage. */
   mode?: Mode;
   bc?: string;
   /**
@@ -184,8 +176,6 @@ export interface Board {
 export interface SlotInfo {
   name: string;
   path: string;
-  /** `null` when the slot is free; set to the occupying task's lane while held. */
-  lane: Lane | null;
   taskId: string | null;
   pid: number | null;
   /** Hash of the `pnpm-lock.yaml` last installed in this slot, or `null` if never installed. */
@@ -238,7 +228,6 @@ export interface DispatchLock {
   /** ISO timestamps: dispatch start, and last heartbeat while the worker streams events. */
   startedAt: string;
   heartbeatAt: string;
-  lane: Lane;
   attempt: number;
   branch: string;
 }
@@ -264,13 +253,13 @@ export interface BoardLoad {
 // ── Loaded settings allow rules ────────────────────────────────────────────────
 
 /**
- * The settings file an allow rule was loaded FROM — the two sources the frontier launch names in
+ * The settings file an allow rule was loaded FROM — the two sources the launch names in
  * `--setting-sources user,project`.
  *
  * The source is part of the rule because a path glob is resolved relative to the file that declares
  * it: `Edit(**)` in the project file scopes the checkout the worker runs in, while the same rule in
  * the USER file scopes the whole home directory. Without the tag the second read as covered by the
- * lane's slot-scoped `Edit(./**)`.
+ * worker's slot-scoped `Edit(./**)`.
  */
 export type SettingsAllowSource = 'user' | 'project';
 

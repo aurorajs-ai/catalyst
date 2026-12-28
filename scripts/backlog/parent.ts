@@ -31,7 +31,7 @@
  * is the load-bearing part: without `closeAttempted`, a maintenance pass every few minutes would
  * see the SAME "all Done, not merged" children on every single pass and re-derive `Queued` even
  * while a close attempt is already running (clobbering `In Progress`) or already failed a gate
- * (clobbering a human-facing `Blocked`) — burning a frontier slot, or worse, silently discarding a
+ * (clobbering a human-facing `Blocked`) — burning a slot, or worse, silently discarding a
  * `Blocked` review nobody asked to be cleared. `closeAttempted` is `true` the instant rule 4 first
  * ENQUEUES the parent (`maintenance.ts`'s `recomputeParent` writes a durable marker —
  * `fs.markCloseAttemptEnqueued` — the same instant it writes `Queued`) and stays `true` forever

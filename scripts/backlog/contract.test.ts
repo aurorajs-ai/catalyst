@@ -22,7 +22,6 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { needsGuidanceQuestion, planClose } from './close.js';
 import { classifyStreamOutcome, extractResultText, planKindForOutcome, renderStream, STREAM_OUTCOME, type StreamOutcome } from './render.js';
-import { LANE } from './types.js';
 
 const FIXTURES_DIR = path.join(import.meta.dirname, '__fixtures__');
 
@@ -110,10 +109,9 @@ describe('classified outcome -> the plan entry.ts would actually build', () => {
 
       const plan =
         expectedPlan === 'success'
-          ? planClose({ outcome: 'success', lane: LANE.LOCAL })
+          ? planClose({ outcome: 'success' })
           : planClose({
               outcome: 'failure',
-              lane: LANE.LOCAL,
               reason: outcome,
               branch: 'task/T-1',
               logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -134,7 +132,6 @@ describe('needs-guidance -> the question entry.ts would actually attach to the B
     const outcome = classifyStreamOutcome(lines);
     return planClose({
       outcome: 'failure',
-      lane: LANE.LOCAL,
       reason: outcome,
       question: outcome === STREAM_OUTCOME.NEEDS_GUIDANCE ? needsGuidanceQuestion(extractResultText(lines)) : undefined,
       branch: 'task/T-6',

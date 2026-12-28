@@ -3,15 +3,13 @@
  *
  * Runner: `node --import tsx --test scripts/backlog/close.test.ts`
  *
- * Covers `planClose`'s ordering per `specs/backlog-task-dispatcher/spec.md` — "Dispatch close
- * ordering" (success path), "Failure path preserves work before blocking" (save-before-release,
- * push-failure keeps the slot, the terminal attempt cap); `checkScope`'s per-lane mechanical
- * verification (local: declared-files allowlist + security paths; frontier: forbidden-paths list)
- * per "Retry reuses the same branch and prior context" and
- * `specs/headless-harness-execution/spec.md` — "Security paths never dispatch to the local lane"
- * (the close-time re-check against the real diff); and `executeClose`'s actual save-before-release
- * call ordering through a recording runner, for both a mechanical-step failure mid-plan and a
- * session-level failure that starts the plan directly at `save-work`.
+ * Covers `planClose`'s ordering per `specs/backlog-task-dispatcher/spec.md` — "Order of the dispatch
+ * close" (success path), "Failure path preserves work before blocking" (save-before-release,
+ * push-failure keeps the slot, the terminal attempt cap); `checkScope`'s mechanical verification of
+ * the forbidden-paths list per "Retry reuses the same branch and prior context"; and
+ * `executeClose`'s actual save-before-release call ordering through a recording runner, for both a
+ * mechanical-step failure mid-plan and a session-level failure that starts the plan directly at
+ * `save-work`.
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -30,7 +28,6 @@ import {
   checkBoardIntegrity,
   checkBranchNotMerged,
   checkScope,
-  collectAttemptDiff,
   collectChangedFiles,
   collectLeftoverFiles,
   composePrBody,
@@ -61,7 +58,7 @@ import { HUMAN_REVIEW_PATHS } from './guards.js';
 import { STREAM_OUTCOME } from './render.js';
 import { resolveBranch } from './slots.js';
 import type { BoardTask } from './task-view.js';
-import { EXECUTION_PATH, LANE, TASK_STATUS, TIER, type Task } from './types.js';
+import { EXECUTION_PATH, TASK_STATUS, TIER, type Task } from './types.js';
 
 /** This checkout's root — `scripts/backlog/` is two levels down from it. */
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -69,27 +66,8 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 // ── planClose: success ordering ────────────────────────────────────────────────
 
 describe('planClose — success path', () => {
-  it('orders the local lane through board-check, scope, format/lint/test, reviewer, ac-check, PR, release, recompute, drain', () => {
-    const plan = planClose({ outcome: 'success', lane: LANE.LOCAL });
-    assert.deepEqual(
-      plan.map((step) => step.kind),
-      [
-        'board-check',
-        'scope-check',
-        'format-lint-test',
-        'mirror-regen',
-        'reviewer',
-        'ac-check',
-        'open-pr',
-        'release-slot',
-        'recompute-parent',
-        'drain',
-      ],
-    );
-  });
-
-  it('skips the extra reviewer on the frontier lane, going straight to ac-check', () => {
-    const plan = planClose({ outcome: 'success', lane: LANE.FRONTIER });
+  it('orders board-check, scope, format/lint/test, mirror-regen, ac-check, PR, release, recompute, drain', () => {
+    const plan = planClose({ outcome: 'success' });
     assert.deepEqual(
       plan.map((step) => step.kind),
       [
@@ -107,30 +85,27 @@ describe('planClose — success path', () => {
   });
 
   // J5: it runs FIRST because every step after it trusts the board — the scope check reads the
-  // declared files, the triad the test command, the gate and the reviewer the criteria.
+  // declared files, the triad the test command, the gate the criteria.
   it('checks the board before any step that trusts what the board says', () => {
-    const kinds = planClose({ outcome: 'success', lane: LANE.LOCAL }).map((step) => step.kind);
+    const kinds = planClose({ outcome: 'success' }).map((step) => step.kind);
     assert.equal(kinds[0], 'board-check');
   });
 
-  // The mirror regen sits between the triad and the reviewer, and BOTH edges are load-bearing:
+  // The mirror regen sits between the triad and the gate, and BOTH edges are load-bearing:
   //   - AFTER `format-lint-test`, because that step runs `prettier --write` over the attempt's own
   //     source files. A mirror regenerated before it would be a byte-copy of the UNFORMATTED source
   //     and would be stale again the moment the triad rewrote it.
-  //   - BEFORE `reviewer` and `ac-check`, because the reviewer judges the diff that will actually be
-  //     pushed. Regenerating after it would put files in the PR that no reviewer ever saw.
+  //   - BEFORE `ac-check`, because the gate judges the tree that will actually be pushed.
   //   - AFTER `scope-check`, which is what keeps `packages/cli/` forbidden for the WORKER: the scope
   //     verdict is taken over the pre-regen file set, so a hand-written mirror edit is still a
   //     violation and the dispatcher-owned output arrives after the judging is done.
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
-    it(`places mirror-regen after the triad and before the reviewer/AC gate on the ${lane} lane`, () => {
-      const kinds = planClose({ outcome: 'success', lane }).map((step) => step.kind);
-      assert.equal(kinds[kinds.indexOf('format-lint-test') + 1], 'mirror-regen');
-      assert.ok(kinds.indexOf('scope-check') < kinds.indexOf('mirror-regen'));
-      assert.ok(kinds.indexOf('mirror-regen') < kinds.indexOf('ac-check'));
-      assert.ok(kinds.indexOf('mirror-regen') < kinds.indexOf('open-pr'));
-    });
-  }
+  it('places mirror-regen after the triad and before the AC gate', () => {
+    const kinds = planClose({ outcome: 'success' }).map((step) => step.kind);
+    assert.equal(kinds[kinds.indexOf('format-lint-test') + 1], 'mirror-regen');
+    assert.ok(kinds.indexOf('scope-check') < kinds.indexOf('mirror-regen'));
+    assert.ok(kinds.indexOf('mirror-regen') < kinds.indexOf('ac-check'));
+    assert.ok(kinds.indexOf('mirror-regen') < kinds.indexOf('open-pr'));
+  });
 });
 
 // ── planClose: failure ordering ────────────────────────────────────────────────
@@ -139,7 +114,6 @@ describe('planClose — failure path', () => {
   it('a push success returns save-then-block-then-release (never release-then-save)', () => {
     const plan = planClose({
       outcome: 'failure',
-      lane: LANE.LOCAL,
       reason: 'scope-check-failed',
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -155,7 +129,6 @@ describe('planClose — failure path', () => {
   it('a failed push keeps the slot held: save-work then block-keep-slot, no release-slot at all', () => {
     const plan = planClose({
       outcome: 'failure',
-      lane: LANE.LOCAL,
       reason: 'scope-check-failed',
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -172,7 +145,6 @@ describe('planClose — failure path', () => {
   it('carries the block comment fields: reason, branch, compareUrl, logPath, whatToDo, attempt+1', () => {
     const plan = planClose({
       outcome: 'failure',
-      lane: LANE.LOCAL,
       reason: 'scope-check-failed',
       question: '¿el fichero X estaba fuera de alcance a propósito?',
       branch: 'task/T-1',
@@ -195,7 +167,6 @@ describe('planClose — failure path', () => {
   it('the third failed attempt sets a terminal block flag (no further retry)', () => {
     const plan = planClose({
       outcome: 'failure',
-      lane: LANE.LOCAL,
       reason: 'scoped-test-failed',
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-3/run.log',
@@ -210,7 +181,6 @@ describe('planClose — failure path', () => {
   it('an attempt below the cap is not terminal', () => {
     const plan = planClose({
       outcome: 'failure',
-      lane: LANE.LOCAL,
       reason: 'scoped-test-failed',
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-2/run.log',
@@ -296,7 +266,6 @@ describe('executeClose — a plan that starts directly at block-keep-slot (branc
     assert.ok(plan);
 
     const executed = executeClose(plan, runners, {
-      lane: LANE.LOCAL,
       attempt: 1,
       branch: 'task/T-12',
       logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
@@ -322,7 +291,6 @@ describe('executeClose — a plan that starts directly at block-keep-slot (branc
       terminal: false,
     };
     const executed = executeClose([{ kind: 'block', details }], runners, {
-      lane: LANE.LOCAL,
       attempt: 1,
       branch: 'task/T-12',
       logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
@@ -335,184 +303,63 @@ describe('executeClose — a plan that starts directly at block-keep-slot (branc
 // ── checkScope ─────────────────────────────────────────────────────────────────
 
 describe('checkScope', () => {
-  it('local: passes when every changed file was declared and none is a security path', () => {
-    const result = checkScope({
-      lane: LANE.LOCAL,
-      changedFiles: [
-        'backend/src/@app/some-bc/x.service.ts',
-        'backend/src/@app/some-bc/x.service.spec.ts',
-      ],
-      declaredFiles: [
-        'backend/src/@app/some-bc/x.service.ts',
-        'backend/src/@app/some-bc/x.service.spec.ts',
-      ],
-    });
-    assert.equal(result.ok, true);
-    assert.deepEqual(result.violatingFiles, []);
-    assert.deepEqual(result.humanReviewFiles, []);
-  });
-
-  it('local: fails on an undeclared changed file', () => {
-    const result = checkScope({
-      lane: LANE.LOCAL,
-      changedFiles: ['backend/src/@app/some-bc/x.service.ts', 'backend/src/@app/some-bc/extra.ts'],
-      declaredFiles: ['backend/src/@app/some-bc/x.service.ts'],
-    });
-    assert.equal(result.ok, false);
-    assert.deepEqual(result.violatingFiles, ['backend/src/@app/some-bc/extra.ts']);
-  });
-
-  it('local: fails on a declared-but-security-path file (close-time re-check)', () => {
-    const result = checkScope({
-      lane: LANE.LOCAL,
-      changedFiles: ['backend/src/@app/o-auth/module.ts'],
-      declaredFiles: ['backend/src/@app/o-auth/module.ts'],
-    });
-    assert.equal(result.ok, false);
-    assert.deepEqual(result.violatingFiles, ['backend/src/@app/o-auth/module.ts']);
-  });
-
   // K6: `.backlog/` used to be stripped from the diff before the check, on the theory that a slot
   // never touches its own board copy. Nothing enforced that theory — and a worker that DID write
-  // there rewrote the criteria the close judges it against, silently. It is a violation on both
-  // lanes now: the dispatcher owns board state, and the wrapper is the only way in.
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
-    it(`${lane}: reports a change to the slot own .backlog copy as a violation`, () => {
-      const result = checkScope({
-        lane,
-        changedFiles: ['backend/src/@app/some-bc/x.service.ts', '.backlog/tasks/t-1.md'],
-        declaredFiles: ['backend/src/@app/some-bc/x.service.ts'],
-      });
-      assert.equal(result.ok, false);
-      assert.deepEqual(result.violatingFiles, ['.backlog/tasks/t-1.md']);
-    });
-  }
-
-  it('frontier: passes when nothing touches the forbidden-paths list, even undeclared files', () => {
+  // there rewrote the criteria the close judges it against, silently. It is a violation now:
+  // the dispatcher owns board state, and the wrapper is the only way in.
+  it(`reports a change to the slot own .backlog copy as a violation`, () => {
     const result = checkScope({
-      lane: LANE.FRONTIER,
+      changedFiles: ['backend/src/@app/some-bc/x.service.ts', '.backlog/tasks/t-1.md'],
+    });
+    assert.equal(result.ok, false);
+    assert.deepEqual(result.violatingFiles, ['.backlog/tasks/t-1.md']);
+  });
+
+  it('passes when nothing touches the forbidden-paths list', () => {
+    const result = checkScope({
       changedFiles: ['backend/src/@app/some-bc/module.ts', 'backend/src/@app/some-bc/new-file.ts'],
-      declaredFiles: ['backend/src/@app/some-bc/module.ts'],
     });
     assert.equal(result.ok, true);
   });
 
-  // H5: the local lane checked only the DECLARED-files allowlist plus security paths, so a task
-  // that declared `.husky/pre-commit` (or `package.json`, or `scripts/`) passed the close — and the
-  // dispatcher's own commits then executed hooks the worker had just written. All of these stay on
-  // the HARD list (or a local-lane extra that still catches them) after the split.
+  // H5: a task that touched `.husky/pre-commit` must never pass the close — the dispatcher's own
+  // commits would then execute hooks the worker had just written.
   for (const forbidden of [
     '.husky/pre-commit',
     '.claude/settings.json',
     '.claude/hooks/inject-prompt-context.ts',
-    // `scripts/` is a LOCAL_FORBIDDEN_PATHS extra: the local lane refuses every `scripts/`
-    // subtree, declared or not, whether or not it is refused everywhere else too.
-    'scripts/bump-version.ts',
-    'package.json',
-    'backend/package.json',
-    'pnpm-lock.yaml',
   ]) {
-    it(`local: fails on ${forbidden} even when the task declared it`, () => {
-      const result = checkScope({
-        lane: LANE.LOCAL,
-        changedFiles: [forbidden],
-        declaredFiles: [forbidden],
-      });
+    it(`fails on ${forbidden}`, () => {
+      const result = checkScope({ changedFiles: [forbidden] });
       assert.equal(result.ok, false);
       assert.deepEqual(result.violatingFiles, [forbidden]);
       assert.deepEqual(result.humanReviewFiles, []);
     });
   }
 
-  // Spec scenario "A local-lane refusal that predates the split still applies": the local lane's
-  // three EXTRAS (`.claude/`, `scripts/`, `.git/`) refuse on their own, declared or not, and
-  // regardless of the split. `scripts/bump-version.ts` above covers `scripts/`; these are the
-  // other two, each with a path that ONLY the broad extra catches — `.claude/skills/…` is not under
-  // any hard `.claude/` entry, and `.git/` appears on no other list at all.
-  //
-  // The `.git/` cases DOCUMENT INTENT and cover no reachable behaviour (design.md gap (a), and the
-  // spec scenario "The git-directory refusal is unreachable through the real diff sources"): they
-  // feed `checkScope` an input `collectChangedFiles` cannot produce, because neither
-  // `git diff --name-only` nor `git status --porcelain` ever reports a path inside that directory.
-  // They pin the predicate so a future refactor cannot drop the entry silently; they are NOT evidence
-  // that a write there is caught. What bounds that is the lane deny rules and `prepareSlot`'s hard
-  // reset.
-  for (const declared of [true, false]) {
-    for (const forbidden of [
-      '.claude/skills/catalyst-backlog/SKILL.md',
-      '.claude/agents/jd-judge-a.md',
-      '.git/config',
-      '.git/hooks/pre-commit',
-    ]) {
-      it(`local: fails on ${forbidden} (${declared ? 'declared' : 'undeclared'}) — a local-lane extra`, () => {
-        const result = checkScope({
-          lane: LANE.LOCAL,
-          changedFiles: [forbidden],
-          declaredFiles: declared ? [forbidden] : [],
-        });
-        assert.equal(result.ok, false);
-        assert.deepEqual(result.violatingFiles, [forbidden]);
-        assert.deepEqual(result.humanReviewFiles, []);
-      });
-    }
-  }
-
-  // The same two paths on the FRONTIER lane, which has no extras: neither list reaches them, so the
-  // attempt passes unmarked. This is what makes the tests above a LANE rule rather than a global one.
-  //
   // GAP (b), PINNED AND NOT ENDORSED (design.md, "The gaps, recorded by name rather than closed").
-  // `.claude/skills/catalyst-backlog/SKILL.md` passing GREEN and UNMARKED on the frontier lane is a
-  // frontier attempt rewriting its own skills with nothing said about it on the pull request, and
+  // `.claude/skills/catalyst-backlog/SKILL.md` passing GREEN and UNMARKED is an
+  // attempt rewriting its own skills with nothing said about it on the pull request, and
   // mechanism (2) then restores that rewrite into the slot for the retry's executor to boot on. That
   // is present behaviour, recorded because the round-2 measurement made it worse than "a reviewer is
   // not told" — it is NOT a settled decision that the instruction corners of `.claude/` may stay off
   // both lists. Closing the gap (a soft, or hard, entry for `skills/`, `rules/`, `agents/`,
   // `commands/`) will turn this assertion red, and that will be the fix landing, not a regression.
-  // The `.git/config` half is gap (a), pinned the same way (see the note above).
+  // The `.git/config` half is gap (a): neither `git diff --name-only` nor `git status --porcelain` ever
+  // reports a path inside that directory, so what bounds a write there is the deny rules and
+  // `prepareSlot`'s hard reset.
   for (const allowed of ['.claude/skills/catalyst-backlog/SKILL.md', '.git/config']) {
-    it(`frontier: passes ${allowed} — the extras are the local lane's alone`, () => {
+    it(`passes ${allowed} — neither list reaches it`, () => {
       const result = checkScope({
-        lane: LANE.FRONTIER,
         changedFiles: [allowed],
-        declaredFiles: [],
       });
       assert.equal(result.ok, true);
       assert.deepEqual(result.humanReviewFiles, []);
     });
   }
 
-  // T-31, design.md decision 6: `packages/cli/` is soft and no local-lane extra covers it, so a
-  // DECLARED attempt is now admissible — a real behavioural change on the local lane, stated here
-  // rather than discovered later — and marks its pull request exactly like a frontier one.
-  it('local: admits a declared packages/cli/ file, marking it for human review', () => {
-    const file = 'packages/cli/src/generator.ts';
-    const result = checkScope({ lane: LANE.LOCAL, changedFiles: [file], declaredFiles: [file] });
-    assert.equal(result.ok, true);
-    assert.deepEqual(result.violatingFiles, []);
-    assert.deepEqual(result.humanReviewFiles, [file]);
-  });
-
-  // An UNDECLARED soft-list file still fails as undeclared — declaring it is necessary, and it was
-  // never sufficient for the hard list either (design.md decision 6, "a soft path is NOT
-  // automatically admissible on the local lane").
-  it('local: fails on an undeclared packages/cli/ file, same as any other undeclared file', () => {
-    const file = 'packages/cli/src/generator.ts';
-    const result = checkScope({ lane: LANE.LOCAL, changedFiles: [file], declaredFiles: [] });
-    assert.equal(result.ok, false);
-    assert.deepEqual(result.violatingFiles, [file]);
-  });
-
-  it('local: still passes ordinary declared product code', () => {
-    const result = checkScope({
-      lane: LANE.LOCAL,
-      changedFiles: ['backend/src/@app/some-bc/x.service.ts'],
-      declaredFiles: ['backend/src/@app/some-bc/x.service.ts'],
-    });
-    assert.equal(result.ok, true);
-  });
-
   // The generator package is SOFT because nothing reads it as instructions and the close never
-  // invokes it, so the frontier lane admits it, marking the pull request instead of failing.
+  // invokes it, so the close admits it, marking the pull request instead of failing.
   //
   // SOFT is not INERT, and design.md decision 1 records the two measured mechanisms that make it
   // not: (1) admitting the diff here is exactly what unlocks the triad, whose last step spawns the
@@ -526,11 +373,9 @@ describe('checkScope', () => {
     'packages/cli/src/templates/codegen/module.aurora.eta',
     'packages/cli/bin/run.js',
   ]) {
-    it(`frontier: admits ${forbidden} — soft list, marks the PR for human review`, () => {
+    it(`admits ${forbidden} — soft list, marks the PR for human review`, () => {
       const result = checkScope({
-        lane: LANE.FRONTIER,
         changedFiles: [forbidden],
-        declaredFiles: [],
       });
       assert.equal(result.ok, true);
       assert.deepEqual(result.violatingFiles, []);
@@ -540,121 +385,98 @@ describe('checkScope', () => {
 
   // `scripts/backlog/` is supervised-only (guard 1e): a change to the dispatcher's own machinery is
   // an architectural decision, and it ships to every scaffolded application, where no solution task
-  // has any business touching it — so the close refuses it on BOTH lanes, declared or not, exactly
+  // has any business touching it — so the close refuses it, exactly
   // like the two core packages.
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
-    for (const forbidden of [
-      'scripts/backlog/close.ts',
-      'scripts/backlog/guards.ts',
-      'scripts/backlog/worker-edit.ts',
-      'scripts/backlog/lanes/local.settings.json',
-    ]) {
-      it(`${lane}: fails on ${forbidden} — supervised-only, never soft`, () => {
-        const result = checkScope({
-          lane,
-          changedFiles: [forbidden],
-          declaredFiles: [forbidden],
-        });
-        assert.equal(result.ok, false);
-        assert.deepEqual(result.violatingFiles, [forbidden]);
-        assert.deepEqual(result.humanReviewFiles, []);
+  for (const forbidden of [
+    'scripts/backlog/close.ts',
+    'scripts/backlog/guards.ts',
+    'scripts/backlog/worker-edit.ts',
+    'scripts/backlog/worker.settings.json',
+  ]) {
+    it(`fails on ${forbidden} — supervised-only, never soft`, () => {
+      const result = checkScope({
+        changedFiles: [forbidden],
       });
-    }
+      assert.equal(result.ok, false);
+      assert.deepEqual(result.violatingFiles, [forbidden]);
+      assert.deepEqual(result.humanReviewFiles, []);
+    });
   }
 
   // N1: the project `PostToolUse` hook executes `$CLAUDE_PROJECT_DIR/.claude/hooks/format-with-prettier.ts`
   // on every Write/Edit, and `CLAUDE_PROJECT_DIR` is the SLOT — so a hook the worker writes there is
   // code the harness runs as the worker on its very next edit. `.claude/scripts/` runs the same way
-  // from `SessionStart`. Both stay refused on BOTH lanes, declared or not — like `CLAUDE.md` below,
-  // which is HARD on both lanes as `SLOT_EXECUTED_BASENAMES` (design.md decision 7).
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
-    for (const forbidden of [
-      '.claude/hooks/format-with-prettier.ts',
-      '.claude/hooks/x.ts',
-      '.claude/scripts/generate-skills-index.ts',
-      // P2 (round 9): `.claude/settings.json` is a substring pattern and `settings.local.json` is
-      // NOT a superstring of it, so the local overlay — same hooks, same permissions, and the file
-      // Claude Code actually reads last — went unchecked on both lanes.
-      '.claude/settings.local.json',
-    ]) {
-      it(`${lane}: fails on ${forbidden} — it governs or runs the harness itself`, () => {
-        const result = checkScope({ lane, changedFiles: [forbidden], declaredFiles: [forbidden] });
-        assert.equal(result.ok, false);
-        assert.deepEqual(result.violatingFiles, [forbidden]);
-      });
-    }
+  // from `SessionStart`. Both stay refused — like `CLAUDE.md` below,
+  // which is HARD as `SLOT_EXECUTED_BASENAMES` (design.md decision 7).
+  for (const forbidden of [
+    '.claude/hooks/format-with-prettier.ts',
+    '.claude/hooks/x.ts',
+    '.claude/scripts/generate-skills-index.ts',
+    // P2 (round 9): `.claude/settings.json` is a substring pattern and `settings.local.json` is
+    // NOT a superstring of it, so the local overlay — same hooks, same permissions, and the file
+    // Claude Code actually reads last — went unchecked.
+    '.claude/settings.local.json',
+  ]) {
+    it(`fails on ${forbidden} — it governs or runs the harness itself`, () => {
+      const result = checkScope({ changedFiles: [forbidden] });
+      assert.equal(result.ok, false);
+      assert.deepEqual(result.violatingFiles, [forbidden]);
+    });
   }
 
   // T-31 review: the close's own `mirrorRegen` step runs `node scripts/packager/publish.mjs` with
   // `cwd` = the slot, and that script globs `monorepo.mjs`, `backend/*.mjs` and `frontend/*.mjs`
   // inside its OWN directory (derived from `import.meta.url`, i.e. the slot's copy) and spawns each
-  // match with the dispatcher's inherited environment. It executes in the slot, so it is HARD on
-  // both lanes — a different cause from `scripts/backlog/`'s own supervised-only refusal.
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
-    for (const forbidden of [
-      'scripts/packager/publish.mjs',
-      'scripts/packager/monorepo.mjs',
-      'scripts/packager/backend/anything.mjs',
-      'scripts/packager/lib/helpers.mjs',
-      // Same mechanism, one step removed: the triad runs `pnpm hr:lint-barrels` in the slot and the
-      // root package.json maps that script to `tsx scripts/harness-rules/lint-barrels.ts`.
-      'scripts/harness-rules/lint-barrels.ts',
-    ]) {
-      it(`${lane}: fails on ${forbidden} — the close spawns it from the slot`, () => {
-        const result = checkScope({ lane, changedFiles: [forbidden], declaredFiles: [forbidden] });
-        assert.equal(result.ok, false);
-        assert.deepEqual(result.violatingFiles, [forbidden]);
-        assert.deepEqual(result.humanReviewFiles, []);
-      });
-    }
+  // match with the dispatcher's inherited environment. It executes in the slot, so it is HARD — a different cause from `scripts/backlog/`'s own supervised-only refusal.
+  for (const forbidden of [
+    'scripts/packager/publish.mjs',
+    'scripts/packager/monorepo.mjs',
+    'scripts/packager/backend/anything.mjs',
+    'scripts/packager/lib/helpers.mjs',
+    // Same mechanism, one step removed: the triad runs `pnpm hr:lint-barrels` in the slot and the
+    // root package.json maps that script to `tsx scripts/harness-rules/lint-barrels.ts`.
+    'scripts/harness-rules/lint-barrels.ts',
+  ]) {
+    it(`fails on ${forbidden} — the close spawns it from the slot`, () => {
+      const result = checkScope({ changedFiles: [forbidden] });
+      assert.equal(result.ok, false);
+      assert.deepEqual(result.violatingFiles, [forbidden]);
+      assert.deepEqual(result.humanReviewFiles, []);
+    });
   }
 
-  // T-31 round 2: the instruction file is HARD on BOTH lanes, and the two mechanisms behind that
-  // were measured, not reasoned about.
+  // T-31 round 2: the instruction file is HARD, and the mechanism behind that was measured, not
+  // reasoned about: the failure plan is `save-work` then `block`, with NO `open-pr` step — so a
+  // failed attempt applies no mark at all, while `saveWipAndPush` pushes the whole slot tree to
+  // `task/<id>` and the retry's `checkout -B task/<id> origin/task/<id>` restores it. Attempt 2
+  // boots reading what attempt 1 wrote. Marking a file in a channel that only exists on the green
+  // path is not a control.
   //
-  //   - LOCAL: its close runs an AI reviewer (`planClose`'s `reviewer` step) with `cwd` = the slot,
-  //     and `buildReviewerCommand` (`reviewer.ts`) passes no `--bare`, the only flag that
-  //     disables instruction-file auto-discovery. The executor would be authoring its own
-  //     examiner's brief.
-  //   - BOTH lanes: the failure plan is `save-work` then `block`, with NO `open-pr` step — so a
-  //     failed attempt applies no mark at all, while `saveWipAndPush` pushes the whole slot tree to
-  //     `task/<id>` and the retry's `checkout -B task/<id> origin/task/<id>` restores it. Attempt 2
-  //     boots reading what attempt 1 wrote. Marking a file in a channel that only exists on the
-  //     green path is not a control.
-  //
-  // Declared or not, and whatever the casing (`matchesBasename` lowercases both sides).
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
-    for (const forbidden of ['CLAUDE.md', 'backend/CLAUDE.md', 'frontend/claude.md']) {
-      it(`${lane}: fails on ${forbidden} even when declared — an instruction file the next attempt reads`, () => {
-        const result = checkScope({
-          lane,
-          changedFiles: [forbidden],
-          declaredFiles: [forbidden],
-        });
-        assert.equal(result.ok, false);
-        assert.deepEqual(result.violatingFiles, [forbidden]);
-        assert.deepEqual(result.humanReviewFiles, []);
+  // Whatever the casing (`matchesBasename` lowercases both sides).
+  for (const forbidden of ['CLAUDE.md', 'backend/CLAUDE.md', 'frontend/claude.md']) {
+    it(`fails on ${forbidden} — an instruction file the next attempt reads`, () => {
+      const result = checkScope({
+        changedFiles: [forbidden],
       });
-    }
+      assert.equal(result.ok, false);
+      assert.deepEqual(result.violatingFiles, [forbidden]);
+      assert.deepEqual(result.humanReviewFiles, []);
+    });
   }
 
   // `CLAUDE.md` is matched by BASENAME, not as a substring: a substring pattern would also swallow
   // an unrelated file whose name merely contains it, which is ordinary work.
-  it('frontier: still passes a file whose name only contains the CLAUDE.md pattern, with no mark', () => {
+  it('still passes a file whose name only contains the CLAUDE.md pattern, with no mark', () => {
     const result = checkScope({
-      lane: LANE.FRONTIER,
       changedFiles: ['docs/claude.mdx'],
-      declaredFiles: ['docs/claude.mdx'],
     });
     assert.equal(result.ok, true);
     assert.deepEqual(result.humanReviewFiles, []);
   });
 
-  it('frontier: admits a soft-list file with no declared-files allowlist to pass at all', () => {
+  it('admits a soft-list file and marks it', () => {
     const result = checkScope({
-      lane: LANE.FRONTIER,
       changedFiles: ['packages/cli/src/generator.ts'],
-      declaredFiles: [],
     });
     assert.equal(result.ok, true);
     assert.deepEqual(result.humanReviewFiles, ['packages/cli/src/generator.ts']);
@@ -662,11 +484,9 @@ describe('checkScope', () => {
 
   // A diff mixing both lists still fails, naming the hard-list file, and the soft-list file never
   // softens the verdict (spec: "A diff mixing both lists still fails").
-  it('frontier: a mix of hard and soft files still fails, naming the hard file only', () => {
+  it('a mix of hard and soft files still fails, naming the hard file only', () => {
     const result = checkScope({
-      lane: LANE.FRONTIER,
       changedFiles: ['package.json', 'packages/cli/src/generator.ts'],
-      declaredFiles: [],
     });
     assert.equal(result.ok, false);
     assert.deepEqual(result.violatingFiles, ['package.json']);
@@ -675,9 +495,8 @@ describe('checkScope', () => {
 
   // M3: the dependency graph and the installed tree are the ENVIRONMENT the close itself runs in —
   // its Prettier, its barrels lint, its `pnpm test`. A worker that rewrites a `package.json`
-  // script or the lockfile changes what the dispatcher executes moments later, so this is a
-  // both-lanes rule; it used to be local-only, leaving the frontier lane (the wider grant) able to
-  // do it. The nested case is the one a prefix match would miss: patterns are matched as
+  // script or the lockfile changes what the dispatcher executes moments later, so these are hard
+  // rules. The nested case is the one a prefix match would miss: patterns are matched as
   // SUBSTRINGS, which is what makes `backend/package.json` a hit.
   for (const forbidden of [
     'package.json',
@@ -687,11 +506,9 @@ describe('checkScope', () => {
     'node_modules/.bin/prettier',
     'backend/node_modules/tsx/package.json',
   ]) {
-    it(`frontier: fails on ${forbidden} — the close runs in the environment those files define`, () => {
+    it(`fails on ${forbidden} — the close runs in the environment those files define`, () => {
       const result = checkScope({
-        lane: LANE.FRONTIER,
         changedFiles: [forbidden],
-        declaredFiles: [forbidden],
       });
       assert.equal(result.ok, false);
       assert.deepEqual(result.violatingFiles, [forbidden]);
@@ -721,10 +538,6 @@ function recordingRunners(overrides: Partial<CloseRunners> = {}): {
     },
     mirrorRegen: () => {
       calls.push('mirrorRegen');
-      return { ok: true };
-    },
-    reviewer: () => {
-      calls.push('reviewer');
       return { ok: true };
     },
     acCheck: () => {
@@ -766,10 +579,9 @@ function recordingRunners(overrides: Partial<CloseRunners> = {}): {
 describe('executeClose', () => {
   it('runs the full happy path in order when every mechanical step passes', () => {
     const { calls, runners } = recordingRunners();
-    const plan = planClose({ outcome: 'success', lane: LANE.LOCAL });
+    const plan = planClose({ outcome: 'success' });
 
     executeClose(plan, runners, {
-      lane: LANE.LOCAL,
       attempt: 1,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -780,7 +592,6 @@ describe('executeClose', () => {
       'scopeCheck',
       'formatLintTest',
       'mirrorRegen',
-      'reviewer',
       'acCheck',
       'openPr',
       'releaseSlot',
@@ -799,8 +610,7 @@ describe('executeClose', () => {
       },
     });
 
-    const executed = executeClose(planClose({ outcome: 'success', lane: LANE.LOCAL }), runners, {
-      lane: LANE.LOCAL,
+    const executed = executeClose(planClose({ outcome: 'success' }), runners, {
       attempt: 1,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -837,8 +647,7 @@ describe('executeClose', () => {
       },
     });
 
-    executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
-      lane: LANE.FRONTIER,
+    executeClose(planClose({ outcome: 'success' }), runners, {
       attempt: 1,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -873,8 +682,7 @@ describe('executeClose', () => {
       },
     });
 
-    executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
-      lane: LANE.FRONTIER,
+    executeClose(planClose({ outcome: 'success' }), runners, {
       attempt: 1,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -896,8 +704,7 @@ describe('executeClose', () => {
       },
     });
 
-    executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
-      lane: LANE.FRONTIER,
+    executeClose(planClose({ outcome: 'success' }), runners, {
       attempt: 1,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -913,10 +720,9 @@ describe('executeClose', () => {
         return { ok: false, reason: 'scope-check-failed', humanReviewFiles: [] };
       },
     });
-    const plan = planClose({ outcome: 'success', lane: LANE.LOCAL });
+    const plan = planClose({ outcome: 'success' });
 
     executeClose(plan, runners, {
-      lane: LANE.LOCAL,
       attempt: 1,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -936,10 +742,9 @@ describe('executeClose', () => {
         return { pushSucceeded: false };
       },
     });
-    const plan = planClose({ outcome: 'success', lane: LANE.LOCAL });
+    const plan = planClose({ outcome: 'success' });
 
     executeClose(plan, runners, {
-      lane: LANE.LOCAL,
       attempt: 1,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -955,21 +760,20 @@ describe('executeClose', () => {
     assert.ok(!calls.includes('releaseSlot'));
   });
 
-  it('a rejected local reviewer also saves before blocking', () => {
+  it('a rejected acceptance gate also saves before blocking', () => {
     const { calls, runners } = recordingRunners({
-      reviewer: () => {
-        calls.push('reviewer');
+      acCheck: () => {
+        calls.push('acCheck');
         return {
           ok: false,
-          reason: 'reviewer-rejected',
+          reason: 'ac-unticked',
           question: 'AC 2 no cubierto, ¿se descarta?',
         };
       },
     });
-    const plan = planClose({ outcome: 'success', lane: LANE.LOCAL });
+    const plan = planClose({ outcome: 'success' });
 
     executeClose(plan, runners, {
-      lane: LANE.LOCAL,
       attempt: 2,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-2/run.log',
@@ -980,7 +784,7 @@ describe('executeClose', () => {
       'scopeCheck',
       'formatLintTest',
       'mirrorRegen',
-      'reviewer',
+      'acCheck',
       'saveWork',
       'block',
       'releaseSlot',
@@ -991,7 +795,6 @@ describe('executeClose', () => {
     const { calls, runners } = recordingRunners();
     const plan = planClose({
       outcome: 'failure',
-      lane: LANE.LOCAL,
       reason: 'needs-guidance',
       question: 'no pude resolver el permiso denegado',
       branch: 'task/T-1',
@@ -1001,7 +804,6 @@ describe('executeClose', () => {
     });
 
     executeClose(plan, runners, {
-      lane: LANE.LOCAL,
       attempt: 1,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -1038,7 +840,6 @@ describe('executeClose', () => {
     executeClose(
       planClose({
         outcome: 'failure',
-        lane: LANE.FRONTIER,
         reason: 'needs-guidance',
         branch: 'task/T-1',
         logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -1047,7 +848,6 @@ describe('executeClose', () => {
       }),
       runners,
       {
-        lane: LANE.FRONTIER,
         attempt: 1,
         branch: 'task/T-1',
         logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -1080,7 +880,6 @@ describe('executeClose', () => {
     executeClose(
       planClose({
         outcome: 'failure',
-        lane: LANE.FRONTIER,
         reason: 'crash',
         branch: 'task/T-1',
         logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -1089,7 +888,6 @@ describe('executeClose', () => {
       }),
       runners,
       {
-        lane: LANE.FRONTIER,
         attempt: 1,
         branch: 'task/T-1',
         logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -1116,8 +914,7 @@ describe('executeClose', () => {
       },
     });
 
-    executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
-      lane: LANE.FRONTIER,
+    executeClose(planClose({ outcome: 'success' }), runners, {
       attempt: 1,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -1133,7 +930,6 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   id: 'T-12',
   status: TASK_STATUS.QUEUED,
   tier: TIER.MINOR,
-  lane: LANE.LOCAL,
   path: EXECUTION_PATH.DIRECT,
   filesToTouch: [],
   assignees: [],
@@ -1203,7 +999,7 @@ describe('checkBoardIntegrity', () => {
     });
   }
 
-  // J5(b): rewriting a criterion is grading your own exam — the pre-PR gate and the reviewer both
+  // J5(b): rewriting a criterion is grading your own exam — the pre-PR gate both
   // judge the attempt against exactly these texts.
   it('fails when an acceptance criterion was rewritten', () => {
     const result = checkBoardIntegrity({
@@ -1379,7 +1175,7 @@ describe('resolveBaseBranch / resolveBaseRef', () => {
  * Measured defect (PR #96, dispatched task T-3): the worker edited `backend/src/@app/iam/**` and
  * `frontend/src/app/domains/admin/apps/iam/**`, both of which the packager mirrors into
  * `packages/cli/src/templates/**`. The PR failed the `Check mirror <-> source drift` CI gate, and
- * the worker could not possibly fix it — that prefix is refused on both lanes regardless of the
+ * the worker could not possibly fix it — that prefix is refused regardless of the
  * T-31 split (`packages/cli/` itself is soft; its own generated mirror never is). Nobody
  * regenerated the mirror either, so any dispatched task touching a mirrored root could never pass
  * CI on its own.
@@ -1632,42 +1428,40 @@ describe('runMirrorRegen', () => {
 // its verdict over the pre-regen file set, so a mirror path the WORKER wrote by hand is still a
 // violation — and the dispatcher-owned output that appears afterwards is never re-judged.
 describe('checkScope — the mirror stays forbidden for the worker itself', () => {
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
-    it(`flags a hand-written packages/cli/src/templates/ edit on the ${lane} lane`, () => {
-      const file = 'packages/cli/src/templates/backend/packages/iam/x.ts';
-      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
-      assert.equal(result.ok, false, 'declaring the mirror must not authorise writing it');
-      assert.deepEqual(result.violatingFiles, [file]);
-    });
+  it(`flags a hand-written packages/cli/src/templates/ edit`, () => {
+    const file = 'packages/cli/src/templates/backend/packages/iam/x.ts';
+    const result = checkScope({ changedFiles: [file] });
+    assert.equal(result.ok, false, 'declaring the mirror must not authorise writing it');
+    assert.deepEqual(result.violatingFiles, [file]);
+  });
 
-    // design.md decision 5: `packages/cli/src/templates/monorepo/scripts/backlog/close.ts` matches
-    // BOTH `packages/cli/` (soft) and the mirror prefix. The mirror prefix must be tested FIRST, or
-    // this would silently become a marked PR instead of a violation.
-    it(`${lane}: a mirror path that also matches the soft packages/cli/ pattern is still a violation`, () => {
-      const file = 'packages/cli/src/templates/monorepo/scripts/backlog/close.ts';
-      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
-      assert.equal(
-        result.ok,
-        false,
-        'the mirror prefix must win over the soft packages/cli/ pattern',
-      );
-      assert.deepEqual(result.violatingFiles, [file]);
-      assert.deepEqual(result.humanReviewFiles, []);
-    });
+  // design.md decision 5: `packages/cli/src/templates/monorepo/scripts/backlog/close.ts` matches
+  // BOTH `packages/cli/` (soft) and the mirror prefix. The mirror prefix must be tested FIRST, or
+  // this would silently become a marked PR instead of a violation.
+  it(`a mirror path that also matches the soft packages/cli/ pattern is still a violation`, () => {
+    const file = 'packages/cli/src/templates/monorepo/scripts/backlog/close.ts';
+    const result = checkScope({ changedFiles: [file] });
+    assert.equal(
+      result.ok,
+      false,
+      'the mirror prefix must win over the soft packages/cli/ pattern',
+    );
+    assert.deepEqual(result.violatingFiles, [file]);
+    assert.deepEqual(result.humanReviewFiles, []);
+  });
 
-    // T-31 round 2: `isMirrorOutput` was the one matcher in this module that compared
-    // case-SENSITIVELY while every sibling lowercases both sides. On a case-insensitive filesystem
-    // — which macOS is, and this repo is developed on — a casing variant of the mirror prefix names
-    // the same file on disk, missed the anchored prefix and escaped into the soft branch as a
-    // marked PR. Same inversion as the quoting one, different cause.
-    it(`${lane}: a mirror path in a different casing is still a violation, not a soft mark`, () => {
-      const file = 'Packages/CLI/src/Templates/monorepo/scripts/backlog/close.ts';
-      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
-      assert.equal(result.ok, false, 'the mirror prefix must match case-insensitively');
-      assert.deepEqual(result.violatingFiles, [file]);
-      assert.deepEqual(result.humanReviewFiles, []);
-    });
-  }
+  // T-31 round 2: `isMirrorOutput` was the one matcher in this module that compared
+  // case-SENSITIVELY while every sibling lowercases both sides. On a case-insensitive filesystem
+  // — which macOS is, and this repo is developed on — a casing variant of the mirror prefix names
+  // the same file on disk, missed the anchored prefix and escaped into the soft branch as a
+  // marked PR. Same inversion as the quoting one, different cause.
+  it(`a mirror path in a different casing is still a violation, not a soft mark`, () => {
+    const file = 'Packages/CLI/src/Templates/monorepo/scripts/backlog/close.ts';
+    const result = checkScope({ changedFiles: [file] });
+    assert.equal(result.ok, false, 'the mirror prefix must match case-insensitively');
+    assert.deepEqual(result.violatingFiles, [file]);
+    assert.deepEqual(result.humanReviewFiles, []);
+  });
 });
 
 // T-93: `packages/cli/src/templates/codegen/` is 944 KB of hand-written `.eta` templates — the
@@ -1676,31 +1470,27 @@ describe('checkScope — the mirror stays forbidden for the worker itself', () =
 // covered the WHOLE `packages/cli/src/templates/` tree, so a task that declared a `codegen/` file
 // (T-76 intento-1) was rejected as a mirror violation on a legitimate write.
 describe('checkScope — packages/cli/src/templates/codegen/ is hand-written source, not the mirror (T-93)', () => {
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
-    it(`${lane}: a hand-written codegen/ template is admitted, not a mirror violation`, () => {
-      const file = 'packages/cli/src/templates/codegen/some-template.ts.eta';
-      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
-      assert.equal(result.ok, true, 'codegen/ is CLI source, not packager output');
-      assert.deepEqual(result.violatingFiles, []);
-      assert.deepEqual(result.humanReviewFiles, [file]);
-    });
-  }
+  it(`a hand-written codegen/ template is admitted, not a mirror violation`, () => {
+    const file = 'packages/cli/src/templates/codegen/some-template.ts.eta';
+    const result = checkScope({ changedFiles: [file] });
+    assert.equal(result.ok, true, 'codegen/ is CLI source, not packager output');
+    assert.deepEqual(result.violatingFiles, []);
+    assert.deepEqual(result.humanReviewFiles, [file]);
+  });
 });
 
 // T-93, the other direction of the same narrowing: the four directories the packager actually
 // writes must stay a hard violation exactly as before, even though `codegen/` next to them no
 // longer is.
 describe('checkScope — the real packager mirror stays refused after the codegen/ narrowing (T-93)', () => {
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
-    for (const dir of ['backend', 'frontend', 'mobile', 'monorepo']) {
-      it(`${lane}: a hand-written packages/cli/src/templates/${dir}/ edit is still a mirror violation`, () => {
-        const file = `packages/cli/src/templates/${dir}/some-file.ts`;
-        const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
-        assert.equal(result.ok, false, `${dir}/ is real packager output and must stay refused`);
-        assert.deepEqual(result.violatingFiles, [file]);
-        assert.deepEqual(result.humanReviewFiles, []);
-      });
-    }
+  for (const dir of ['backend', 'frontend', 'mobile', 'monorepo']) {
+    it(`a hand-written packages/cli/src/templates/${dir}/ edit is still a mirror violation`, () => {
+      const file = `packages/cli/src/templates/${dir}/some-file.ts`;
+      const result = checkScope({ changedFiles: [file] });
+      assert.equal(result.ok, false, `${dir}/ is real packager output and must stay refused`);
+      assert.deepEqual(result.violatingFiles, [file]);
+      assert.deepEqual(result.humanReviewFiles, []);
+    });
   }
 });
 
@@ -1761,8 +1551,6 @@ describe('runScopeCheck', () => {
   it('asks git for the committed diff and the working tree, and passes when everything checks out', () => {
     const calls: string[][] = [];
     const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: ['backend/src/@app/some-bc/x.service.ts'],
       base: 'main',
       runGit: (args) => {
         calls.push(args);
@@ -1808,8 +1596,6 @@ describe('runScopeCheck', () => {
     it(`reads paths verbatim with -z, so a hand-written ${mirrorPath} stays a violation`, () => {
       const calls: string[][] = [];
       const result = runScopeCheck({
-        lane: LANE.FRONTIER,
-        declaredFiles: [],
         base: 'main',
         runGit: (args) => {
           calls.push(args);
@@ -1843,8 +1629,6 @@ describe('runScopeCheck', () => {
     // it here), never anything under the mirror prefix.
     const currentAttemptFile = 'backend/src/@app/some-bc/x.service.ts';
     const result = runScopeCheck({
-      lane: LANE.FRONTIER,
-      declaredFiles: [],
       base: 'main',
       runGit: (args) => {
         // Committed by attempt 1's close: present in the cumulative diff, absent from the working
@@ -1861,13 +1645,11 @@ describe('runScopeCheck', () => {
   });
 
   // The complement: a mirror file the CURRENT attempt commits nothing about but leaves DIRTY (a
-  // worker writing to it by hand, undeclared and unauthorised on every lane) is still rejected —
+  // worker writing to it by hand, unauthorised) is still rejected —
   // T-79's acceptance criterion #2. Committed history is what earns the exemption, not mere presence.
   it('T-79: a mirror file the CURRENT attempt writes by hand (dirty) is still rejected', () => {
     const handWritten = 'packages/cli/src/templates/monorepo/scripts/backlog/rogue.ts';
     const result = runScopeCheck({
-      lane: LANE.FRONTIER,
-      declaredFiles: [],
       base: 'main',
       runGit: (args) => {
         if (args[0] === 'diff') return '';
@@ -1876,7 +1658,7 @@ describe('runScopeCheck', () => {
       },
     });
 
-    assert.equal(result.ok, false, 'a dirty mirror write is always a violation, on every lane');
+    assert.equal(result.ok, false, 'a dirty mirror write is always a violation');
     assert.equal(result.reason, 'scope-check-failed');
     assert.match(result.question ?? '', new RegExp(handWritten.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   });
@@ -1884,8 +1666,6 @@ describe('runScopeCheck', () => {
   it("diffs against the parent branch for a subtask, so the parent's own commits are not the child's diff", () => {
     const calls: string[][] = [];
     runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: [],
       base: 'task/T-10',
       runGit: (args) => {
         calls.push(args);
@@ -1897,8 +1677,6 @@ describe('runScopeCheck', () => {
 
   it('catches an UNCOMMITTED out-of-scope file: the worker never commits, so HEAD alone proves nothing', () => {
     const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: ['scripts/backlog/close.ts'],
       base: 'main',
       runGit: (args) => (args[0] === 'diff' ? '' : ' M scripts/backlog/entry.ts\0'),
     });
@@ -1909,14 +1687,12 @@ describe('runScopeCheck', () => {
 
   it('catches an untracked new file, which never shows up in a git diff at all', () => {
     const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: [],
       base: 'main',
-      runGit: (args) => (args[0] === 'diff' ? '' : '?? backend/src/@app/o-auth/sneaky.ts\0'),
+      runGit: (args) => (args[0] === 'diff' ? '' : '?? .husky/sneaky\0'),
     });
 
     assert.equal(result.ok, false);
-    assert.match(result.question ?? '', /sneaky\.ts/);
+    assert.match(result.question ?? '', /sneaky/);
   });
 
   // J10: verbatim `status --porcelain -z --untracked-files=all` capture, measured in a scratch
@@ -1924,10 +1700,8 @@ describe('runScopeCheck', () => {
   // as newline-separated lines, that source path came back as a phantom changed file of its own.
   it('reads the new path of a rename and drops the source path, which is not a changed file', () => {
     const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: ['new name.txt'],
       base: 'main',
-      runGit: (args) => (args[0] === 'diff' ? '' : 'R  new name.txt\0old.txt\0'),
+      runGit: (args) => (args[0] === 'diff' ? '' : 'R  new name.txt\0package.json\0'),
     });
 
     assert.deepEqual(result, { ok: true, humanReviewFiles: [] });
@@ -1936,66 +1710,56 @@ describe('runScopeCheck', () => {
   // The whole measured capture at once: a modification, a rename, and an untracked file.
   it('parses a real -z capture: a path with a space survives whole, and every entry is read', () => {
     const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: [],
       base: 'main',
       runGit: (args) =>
-        args[0] === 'diff' ? '' : ' M keep.txt\0R  new name.txt\0old.txt\0?? untracked.txt\0',
+        args[0] === 'diff'
+          ? ''
+          : ' M package.json\0R  .husky/new name\0old.txt\0?? pnpm-lock.yaml\0',
     });
 
     assert.equal(result.ok, false);
     assert.equal(
       result.question,
-      'Ficheros fuera del alcance declarado: keep.txt, new name.txt, untracked.txt',
+      'Ficheros fuera del alcance permitido: package.json, .husky/new name, pnpm-lock.yaml',
     );
   });
 
   // A newline INSIDE a filename is what `-z` exists for: the line-based format quoted and escaped
-  // such a path, so what the close compared against the allowlist was not the path on disk.
+  // such a path, so what the close compared against the path lists was not the path on disk.
   it('keeps a filename containing a newline intact', () => {
     const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: [],
       base: 'main',
-      runGit: (args) => (args[0] === 'diff' ? '' : '?? we\nird.ts\0'),
+      runGit: (args) => (args[0] === 'diff' ? '' : '?? .husky/we\nird.ts\0'),
     });
 
     assert.equal(result.ok, false);
-    assert.equal(result.question, 'Ficheros fuera del alcance declarado: we\nird.ts');
+    assert.equal(result.question, 'Ficheros fuera del alcance permitido: .husky/we\nird.ts');
   });
 
   it('does not report the same file twice when it is both committed and dirty', () => {
     const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: [],
       base: 'main',
-      runGit: (args) => (args[0] === 'diff' ? 'a.ts\0' : ' M a.ts\0'),
+      runGit: (args) => (args[0] === 'diff' ? 'package.json\0' : ' M package.json\0'),
     });
 
     assert.equal(result.ok, false);
-    assert.equal(result.question, 'Ficheros fuera del alcance declarado: a.ts');
+    assert.equal(result.question, 'Ficheros fuera del alcance permitido: package.json');
   });
 
   it('names the violating files in the failure reason, so the Blocked comment says what went out of scope', () => {
     const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: ['scripts/backlog/close.ts'],
       base: 'main',
       runGit: (args) =>
-        args[0] === 'diff'
-          ? 'scripts/backlog/close.ts\0backend/src/@app/o-auth/guard.ts\0'
-          : '',
+        args[0] === 'diff' ? 'scripts/backlog/close.ts\0backend/package.json\0' : '',
     });
 
     assert.equal(result.ok, false);
     assert.match(result.reason ?? '', /scope/);
-    assert.match(result.question ?? '', /backend\/src\/@app\/o-auth\/guard\.ts/);
+    assert.match(result.question ?? '', /backend\/package\.json/);
   });
 
   it('ignores empty entries in either git output rather than treating "" as a changed file', () => {
     const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: [],
       base: 'main',
       runGit: () => '\0\0',
     });
@@ -2005,21 +1769,17 @@ describe('runScopeCheck', () => {
   // T-31 round 3: the committed half used to `trim()` every entry, which silently rewrote exactly
   // the paths `-z` exists to preserve — and the `status` half never trimmed, so the two halves
   // disagreed about the same file. A leading or trailing space in a filename is legal, and the
-  // string the path lists and the declared allowlist are compared against must be the path on disk.
+  // string the path lists are compared against must be the path on disk.
   it('keeps a path with surrounding whitespace verbatim, like the status half already does', () => {
     const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: [' spaced.ts '],
       base: 'main',
-      runGit: (args) => (args[0] === 'diff' ? ' spaced.ts \0' : ''),
+      runGit: (args) => (args[0] === 'diff' ? ' .husky/spaced.ts \0' : ''),
     });
-    assert.deepEqual(result, { ok: true, humanReviewFiles: [] });
+    assert.equal(result.question, 'Ficheros fuera del alcance permitido:  .husky/spaced.ts ');
   });
 
   it('fails closed when git itself fails: an unverifiable diff is not a passing scope check', () => {
     const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: [],
       base: 'main',
       runGit: () => {
         throw new Error('fatal: bad revision');
@@ -2038,8 +1798,6 @@ describe('runScopeCheck', () => {
   // `pnpm cli:build` (also writing under `packages/cli/dist`) does not fail the attempt either.
   it('marks a write under the gitignored packages/cli/dist for human review, never a hard failure', () => {
     const result = runScopeCheck({
-      lane: LANE.FRONTIER,
-      declaredFiles: [],
       base: 'main',
       runGit: (args) =>
         args[0] === 'diff'
@@ -2066,38 +1824,36 @@ describe('runScopeCheck', () => {
 // slot. Measured incident: T-73's close failed `scope-check-failed` on ~55 such files despite a
 // correct diff, 1930 green tests and an APPROVED review.
 describe('checkScope — packages/cli/dist/templates/ is inert build output, not a hard violation', () => {
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
-    it(`${lane}: a package.json under packages/cli/dist/templates/ is admitted, not a hard violation`, () => {
-      const file = 'packages/cli/dist/templates/monorepo/package.json';
-      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
-      assert.equal(result.ok, true, 'a scaffold copy is not the repo\'s own package.json');
-      assert.deepEqual(result.violatingFiles, []);
-      assert.deepEqual(result.humanReviewFiles, [file], 'still a packages/cli/ soft-list file');
-    });
+  it(`a package.json under packages/cli/dist/templates/ is admitted, not a hard violation`, () => {
+    const file = 'packages/cli/dist/templates/monorepo/package.json';
+    const result = checkScope({ changedFiles: [file] });
+    assert.equal(result.ok, true, "a scaffold copy is not the repo's own package.json");
+    assert.deepEqual(result.violatingFiles, []);
+    assert.deepEqual(result.humanReviewFiles, [file], 'still a packages/cli/ soft-list file');
+  });
 
-    it(`${lane}: a CLAUDE.md under packages/cli/dist/templates/ is admitted, not a hard violation`, () => {
-      const file = 'packages/cli/dist/templates/monorepo/CLAUDE.md';
-      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
-      assert.equal(result.ok, true, 'a scaffold copy is not the repo\'s own instruction file');
-      assert.deepEqual(result.violatingFiles, []);
-      assert.deepEqual(result.humanReviewFiles, [file], 'still a packages/cli/ soft-list file');
-    });
+  it(`a CLAUDE.md under packages/cli/dist/templates/ is admitted, not a hard violation`, () => {
+    const file = 'packages/cli/dist/templates/monorepo/CLAUDE.md';
+    const result = checkScope({ changedFiles: [file] });
+    assert.equal(result.ok, true, "a scaffold copy is not the repo's own instruction file");
+    assert.deepEqual(result.violatingFiles, []);
+    assert.deepEqual(result.humanReviewFiles, [file], 'still a packages/cli/ soft-list file');
+  });
 
-    // AC #2: the exemption is scoped to `templates/` alone — `packages/cli/bin/run.js` loads the
-    // REST of `dist/` (T-49), so a hard-list name reappearing there must still be caught.
-    it(`${lane}: a package.json under packages/cli/dist/ OUTSIDE templates/ still hard-violates`, () => {
-      const file = 'packages/cli/dist/commands/package.json';
-      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
-      assert.equal(result.ok, false, 'only templates/ is exempted, not the rest of dist/');
-      assert.deepEqual(result.violatingFiles, [file]);
-    });
-  }
+  // AC #2: the exemption is scoped to `templates/` alone — `packages/cli/bin/run.js` loads the
+  // REST of `dist/` (T-49), so a hard-list name reappearing there must still be caught.
+  it(`a package.json under packages/cli/dist/ OUTSIDE templates/ still hard-violates`, () => {
+    const file = 'packages/cli/dist/commands/package.json';
+    const result = checkScope({ changedFiles: [file] });
+    assert.equal(result.ok, false, 'only templates/ is exempted, not the rest of dist/');
+    assert.deepEqual(result.violatingFiles, [file]);
+  });
 
   // AC #4: the hard list still blocks the repo's own package.json/CLAUDE.md, root or workspace,
   // anywhere OUTSIDE the exempted prefix.
   for (const file of ['package.json', 'backend/package.json', 'CLAUDE.md', 'backend/CLAUDE.md']) {
-    it(`frontier: ${file} outside packages/cli/dist/templates/ still hard-violates`, () => {
-      const result = checkScope({ lane: LANE.FRONTIER, changedFiles: [file], declaredFiles: [file] });
+    it(`${file} outside packages/cli/dist/templates/ still hard-violates`, () => {
+      const result = checkScope({ changedFiles: [file] });
       assert.equal(result.ok, false);
       assert.deepEqual(result.violatingFiles, [file]);
     });
@@ -2108,7 +1864,7 @@ describe('checkScope — packages/cli/dist/templates/ is inert build output, not
 //
 // The record the FAILURE path leaves when no scope check ever ran. Round 3 filtered the leftover
 // tree through the SOFT list alone, which both misreported and under-reported: a mirror-output path
-// — refused on both lanes by three documents — was named as a soft-list file the close admits, and
+// — refused by three documents — was named as a soft-list file the close admits, and
 // `.claude/settings.json`, which the retry restores into the slot from `task/<id>`, was named
 // nowhere at all. The record now classifies with the SAME per-file order `checkScope` uses, from the
 // same function, so the two cannot disagree by construction.
@@ -2130,7 +1886,6 @@ describe('collectLeftoverFiles', () => {
 
   it('reports the mirror output as a VIOLATION, never as a soft-list file the close admits', () => {
     const record = collectLeftoverFiles({
-      lane: LANE.FRONTIER,
       base: 'origin/main',
       runGit: gitAnswering([MIRROR_PATH]),
     });
@@ -2145,7 +1900,6 @@ describe('collectLeftoverFiles', () => {
   // the retry over it.
   it('T-79: does not report a mirror file committed by a PRIOR close as a leftover', () => {
     const record = collectLeftoverFiles({
-      lane: LANE.FRONTIER,
       base: 'origin/main',
       runGit: (args) => (args[0] === 'diff' ? `${MIRROR_PATH}\0` : ''),
     });
@@ -2156,7 +1910,6 @@ describe('collectLeftoverFiles', () => {
 
   it('reports a hard-list file the retry would restore, instead of saying nothing about it', () => {
     const record = collectLeftoverFiles({
-      lane: LANE.FRONTIER,
       base: 'origin/main',
       runGit: gitAnswering(['.claude/settings.json', 'CLAUDE.md']),
     });
@@ -2167,7 +1920,6 @@ describe('collectLeftoverFiles', () => {
 
   it('splits a MIXED tree into the two kinds, each in exactly one bucket', () => {
     const record = collectLeftoverFiles({
-      lane: LANE.FRONTIER,
       base: 'origin/main',
       runGit: gitAnswering([
         MIRROR_PATH,
@@ -2187,56 +1939,34 @@ describe('collectLeftoverFiles', () => {
   });
 
   // The point of sharing the classification: for the same tree, what the record calls forbidden is
-  // exactly what the verdict calls violating (on the frontier lane, where no declaration rule
-  // applies), and what it calls soft is what the verdict would have admitted.
+  // exactly what the verdict calls violating, and what it calls soft is what the verdict would have admitted.
   it('agrees with checkScope on the same tree, both kinds', () => {
     const changed = [MIRROR_PATH, '.claude/settings.json', 'packages/cli/src/generator/emit.ts'];
     const record = collectLeftoverFiles({
-      lane: LANE.FRONTIER,
       base: 'origin/main',
       runGit: gitAnswering(changed),
     });
-    const verdict = checkScope({ lane: LANE.FRONTIER, changedFiles: changed, declaredFiles: [] });
+    const verdict = checkScope({ changedFiles: changed });
 
     assert.deepEqual(record.forbiddenFiles, verdict.violatingFiles);
     assert.deepEqual(record.humanReviewFiles, ['packages/cli/src/generator/emit.ts']);
   });
 
-  // `scripts/backlog/` is supervised-only (guard 1e): the close refuses it on BOTH lanes, so a
-  // leftover under it is forbidden regardless of which lane left it behind — never the soft bucket.
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
-    it(`${lane}: reports a scripts/backlog/ leftover as forbidden, never soft`, () => {
-      const record = collectLeftoverFiles({
-        lane,
-        base: 'origin/main',
-        runGit: gitAnswering(['scripts/backlog/close.ts']),
-      });
-
-      assert.deepEqual(record.forbiddenFiles, ['scripts/backlog/close.ts']);
-      assert.deepEqual(record.humanReviewFiles, []);
-    });
-  }
-
-  // The local lane refuses three path extras the frontier lane does not (`scripts/`, `.claude/`,
-  // `.git/`), so the same leftover tree is classified differently there — by the same function
-  // `checkScope` asks, never by a second opinion. An ORDINARY `scripts/` file (never on the soft
-  // list at all) is what demonstrates this: it fails on the local lane by that extra alone, and
-  // passes clean on the frontier lane, which has no such extra.
-  it('applies the local lane own extras, so an ordinary scripts/ file is forbidden there but not on the frontier lane', () => {
+  // `scripts/backlog/` is supervised-only (guard 1e): the close refuses it, so a
+  // leftover under it is forbidden — never the soft bucket.
+  it(`reports a scripts/backlog/ leftover as forbidden, never soft`, () => {
     const record = collectLeftoverFiles({
-      lane: LANE.LOCAL,
       base: 'origin/main',
-      runGit: gitAnswering(['scripts/bump-version.ts', 'packages/cli/src/generator/emit.ts']),
+      runGit: gitAnswering(['scripts/backlog/close.ts']),
     });
 
-    assert.deepEqual(record.forbiddenFiles, ['scripts/bump-version.ts']);
-    assert.deepEqual(record.humanReviewFiles, ['packages/cli/src/generator/emit.ts']);
+    assert.deepEqual(record.forbiddenFiles, ['scripts/backlog/close.ts']);
+    assert.deepEqual(record.humanReviewFiles, []);
   });
 
   it('reads the slot changes with the exact argv the scope check uses, base included', () => {
     const calls: string[][] = [];
     collectLeftoverFiles({
-      lane: LANE.FRONTIER,
       base: 'origin/task/T-10',
       runGit: (args) => {
         calls.push(args);
@@ -2953,7 +2683,7 @@ describe('planMechanicalChecks', () => {
     assert.deepEqual(plan.skippedPrettierFiles, ['scripts/backlog/close.ts', '.claude/hooks/x.ts']);
   });
 
-  // T-6.1: measured on the first real frontier dispatch — Prettier exits 2 on a `.sql` file with
+  // T-6.1: measured on the first real Claude dispatch — Prettier exits 2 on a `.sql` file with
   // "No parser could be inferred", failing the whole triad over a file Prettier was never going to
   // format anyway. `--ignore-unknown` makes it skip such a file instead.
   it('passes --ignore-unknown to both prettier invocations, so an unrecognised file skips rather than fails', () => {
@@ -3203,69 +2933,6 @@ describe('evaluateMechanicalCheckResult', () => {
   });
 });
 
-describe('collectAttemptDiff', () => {
-  // J2: a plain `diff HEAD` cannot see an UNTRACKED file, and a dispatched attempt's created files
-  // are all untracked (the executor may not run git at all). The reviewer was therefore handed a
-  // diff with every new file missing from it — and duly approved code it never saw. The
-  // intent-to-add registers them so the very next diff renders them in full.
-  it('marks untracked files intent-to-add BEFORE diffing, so created files reach the reviewer', () => {
-    const calls: string[][] = [];
-    const diff = collectAttemptDiff({
-      base: 'main',
-      runGit: (args) => {
-        calls.push(args);
-        return args.includes('main...HEAD') ? 'committed hunk\n' : 'uncommitted hunk\n';
-      },
-    });
-
-    assert.deepEqual(calls, [
-      ['add', '-N', '-A', '--', '.'],
-      ['diff', 'main...HEAD'],
-      ['diff', 'HEAD'],
-    ]);
-    assert.ok(diff.includes('committed hunk'));
-    assert.ok(diff.includes('uncommitted hunk'));
-  });
-
-  it('never returns an empty string: a reviewer given no diff would approve nothing at all', () => {
-    const diff = collectAttemptDiff({ base: 'main', runGit: () => '' });
-    assert.match(diff, /sin cambios/i);
-  });
-
-  it('fails the step when the intent-to-add itself fails, rather than reviewing a partial diff', () => {
-    assert.throws(
-      () =>
-        collectAttemptDiff({
-          base: 'main',
-          runGit: (args) => {
-            if (args[0] === 'add') {
-              throw new Error('fatal: index file corrupt');
-            }
-            return '';
-          },
-        }),
-      /index file corrupt/,
-    );
-  });
-
-  // G10: a note in place of the diff was handed to the reviewer as if it WERE the diff, and the
-  // reviewer then judged an empty change set. An uncollectable diff has to fail the step instead.
-  it('throws when git fails, so the caller fails the reviewer step instead of reviewing a note', () => {
-    assert.throws(
-      () =>
-        collectAttemptDiff({
-          base: 'main',
-          runGit: () => {
-            throw new Error('fatal: not a git repository');
-          },
-        }),
-      /not a git repository/,
-    );
-  });
-});
-
-// ── F1: the WIP commit message must survive commitlint ────────────────────────
-
 describe('buildWipCommitMessage', () => {
   it('is a Conventional Commit whose scope is the task id in lowercase', () => {
     assert.equal(buildWipCommitMessage('T-12'), 'chore(t-12): wip dispatcher auto-save');
@@ -3307,8 +2974,7 @@ describe('executeClose — a runner that THROWS', () => {
       },
     });
 
-    const executed = executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
-      lane: LANE.FRONTIER,
+    const executed = executeClose(planClose({ outcome: 'success' }), runners, {
       attempt: 1,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -3344,8 +3010,7 @@ describe('executeClose — a runner that THROWS', () => {
       },
     });
 
-    executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
-      lane: LANE.FRONTIER,
+    executeClose(planClose({ outcome: 'success' }), runners, {
       attempt: 1,
       branch: 'task/T-1',
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
@@ -3431,7 +3096,7 @@ describe('sanitizeCommentBody', () => {
   it('truncates a very long body and says where the rest lives', () => {
     const sanitized = sanitizeCommentBody('x'.repeat(6000));
     assert.ok(sanitized.length <= 4000);
-    assert.match(sanitized, /\(truncado; ver review\.md\)$/);
+    assert.match(sanitized, /\(truncado; ver el log del intento\)$/);
   });
 
   it('truncates with a CALLER-given tail instead, when one is passed', () => {
@@ -3727,10 +3392,8 @@ describe('hasExecutionRecordBlock', () => {
 
 describe('buildExecutionRecordBlock', () => {
   const baseInput: ExecutionRecordInput = {
-    lane: LANE.LOCAL,
     attempts: 1,
     attemptOutcomes: ['completed'],
-    reviewVerdicts: ['pass'],
     sourcePath: '.backlog/.dispatch/T-12/intento-1',
   };
 
@@ -3753,11 +3416,11 @@ describe('buildExecutionRecordBlock', () => {
     );
   });
 
-  it('a single completed, PASSED-review attempt on the local lane: Done, zero rounds, no interventions', () => {
+  it('a single completed attempt: Done, headless, no review data, no interventions', () => {
     const block = buildExecutionRecordBlock(baseInput);
-    assert.match(block, /\*\*Modo:\*\* headless — lane:local/);
+    assert.match(block, /\*\*Modo:\*\* headless — desconocido/);
     assert.match(block, /\*\*Resultado del intento 1:\*\* Done/);
-    assert.match(block, /\*\*Rondas de corrección:\*\* 0 — revisor: code-review/);
+    assert.match(block, /\*\*Rondas de corrección:\*\* desconocido — revisor: desconocido/);
     assert.match(block, /\*\*Intervenciones humanas:\*\* 0 — tipo: ninguna/);
     assert.match(block, /\*\*Fuente:\*\* \.backlog\/\.dispatch\/T-12\/intento-1/);
   });
@@ -3767,12 +3430,11 @@ describe('buildExecutionRecordBlock', () => {
       ...baseInput,
       attempts: 3,
       attemptOutcomes: [],
-      reviewVerdicts: ['fail', 'fail', 'pass'],
       sourcePath: '.backlog/.dispatch/T-12/intento-3',
     });
     assert.match(block, /\*\*Resultado del intento 1:\*\* reintento/);
-    // "Intervenciones humanas" is its OWN count (attempts - 1 = 2, every retry passes through a
-    // human-released Blocked, §10) — deliberately independent of the review-verdict count below.
+    // "Intervenciones humanas" is attempts - 1 = 2: every retry passes through a human-released
+    // Blocked (§10).
     assert.match(block, /\*\*Intervenciones humanas:\*\* 2 — tipo: respuesta a Blocked/);
   });
 
@@ -3781,7 +3443,6 @@ describe('buildExecutionRecordBlock', () => {
       ...baseInput,
       attempts: 2,
       attemptOutcomes: ['needs-guidance', 'completed'],
-      reviewVerdicts: [null, 'pass'],
       sourcePath: '.backlog/.dispatch/T-12/intento-2',
     });
     assert.match(block, /\*\*Resultado del intento 1:\*\* Blocked \(needs-guidance\)/);
@@ -3792,7 +3453,6 @@ describe('buildExecutionRecordBlock', () => {
       ...baseInput,
       attempts: 2,
       attemptOutcomes: [STREAM_OUTCOME.UNNAMED_FAILURE, 'completed'],
-      reviewVerdicts: [null, 'pass'],
       sourcePath: '.backlog/.dispatch/T-12/intento-2',
     });
     assert.match(block, /\*\*Resultado del intento 1:\*\* Blocked \(unnamed-failure\)/);
@@ -3804,7 +3464,6 @@ describe('buildExecutionRecordBlock', () => {
       ...baseInput,
       attempts: 2,
       attemptOutcomes: ['budget', 'completed'],
-      reviewVerdicts: [null, 'pass'],
       sourcePath: '.backlog/.dispatch/T-12/intento-2',
     });
     assert.match(block, /\*\*Resultado del intento 1:\*\* Blocked \(budget\)/);
@@ -3813,7 +3472,7 @@ describe('buildExecutionRecordBlock', () => {
 
   it('rule 3 (§12.2): a field with no measured data reads "desconocido", never a guessed "ninguno"', () => {
     const block = buildExecutionRecordBlock(baseInput);
-    // No budget outcome was ever observed, but LM Studio/network failures are untraceable after
+    // No budget outcome was ever observed, but network failures are untraceable after
     // the fact — the field must not claim "ninguno" (measured: it did not happen) for a cause this
     // module never actually checked.
     assert.match(block, /\*\*Fallos de entorno:\*\* desconocido/);
@@ -3828,10 +3487,8 @@ describe('buildExecutionRecordBlock', () => {
 
   it('never dispatched (attempts: 0) with a known PR number: supervisada, desconocido interventions, PR as Fuente', () => {
     const block = buildExecutionRecordBlock({
-      lane: LANE.FRONTIER,
       attempts: 0,
       attemptOutcomes: [],
-      reviewVerdicts: [],
       sourcePath: null,
       prNumber: 188,
     });
@@ -3844,10 +3501,8 @@ describe('buildExecutionRecordBlock', () => {
 
   it('never dispatched, PR confirmed to exist but its number could not be read: Fuente reads desconocido, never sin evidencia', () => {
     const block = buildExecutionRecordBlock({
-      lane: LANE.FRONTIER,
       attempts: 0,
       attemptOutcomes: [],
-      reviewVerdicts: [],
       sourcePath: null,
       prNumber: 'read-failed',
     });
@@ -3856,10 +3511,8 @@ describe('buildExecutionRecordBlock', () => {
 
   it('never dispatched, no PR at all: the attempt-derived fields and the source all read "desconocido"/"sin evidencia"', () => {
     const block = buildExecutionRecordBlock({
-      lane: LANE.FRONTIER,
       attempts: 0,
       attemptOutcomes: [],
-      reviewVerdicts: [],
       sourcePath: null,
       prNumber: null,
     });
@@ -3875,47 +3528,4 @@ describe('buildExecutionRecordBlock', () => {
     assert.match(block, /\*\*Arreglos posteriores al merge:\*\* ninguno conocido al cierre/);
   });
 
-  it('an unknown lane degrades ONLY the Modo field to "desconocido" — revisor no longer reads the lane', () => {
-    const block = buildExecutionRecordBlock({ ...baseInput, lane: undefined });
-    assert.match(block, /\*\*Modo:\*\* headless — desconocido/);
-    assert.match(block, /\*\*Rondas de corrección:\*\* 0 — revisor: code-review/);
-  });
-
-  // ── Fix 2: "Rondas de corrección"/"revisor" come from MEASURED review.md data, never a guess ──
-
-  it('a quota-only retry (no review.md on the cut-off attempt, PASS on the real one) reads 0 rounds, not 1', () => {
-    const block = buildExecutionRecordBlock({
-      lane: LANE.LOCAL,
-      attempts: 2,
-      attemptOutcomes: ['budget', 'completed'],
-      // Attempt 1 hit the budget cap before the close's reviewer step ever ran — no review.md.
-      // Attempt 2 completed and passed review. The OLD `attempts - 1` logic would have reported
-      // this as "1 correction round" — a round that never happened.
-      reviewVerdicts: [null, 'pass'],
-      sourcePath: '.backlog/.dispatch/T-12/intento-2',
-    });
-    assert.match(block, /\*\*Rondas de corrección:\*\* 0 — revisor: code-review/);
-  });
-
-  it('one FAIL review.md then a PASS: exactly one correction round, revisor code-review', () => {
-    const block = buildExecutionRecordBlock({
-      lane: LANE.LOCAL,
-      attempts: 2,
-      attemptOutcomes: ['completed', 'completed'],
-      reviewVerdicts: ['fail', 'pass'],
-      sourcePath: '.backlog/.dispatch/T-12/intento-2',
-    });
-    assert.match(block, /\*\*Rondas de corrección:\*\* 1 — revisor: code-review/);
-  });
-
-  it('no review.md at all (typical frontier-lane task): both halves read "desconocido"', () => {
-    const block = buildExecutionRecordBlock({
-      lane: LANE.FRONTIER,
-      attempts: 2,
-      attemptOutcomes: ['completed', 'completed'],
-      reviewVerdicts: [null, null],
-      sourcePath: '.backlog/.dispatch/T-12/intento-2',
-    });
-    assert.match(block, /\*\*Rondas de corrección:\*\* desconocido — revisor: desconocido/);
-  });
 });

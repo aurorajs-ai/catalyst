@@ -3,10 +3,10 @@
  * and branch resolution/preparation.
  *
  * Implements `specs/backlog-task-dispatcher/spec.md` — "Slot acquisition and branch resolution",
- * "Lane capacity caps". Two separate on-disk artifacts, per design.md's Component design:
+ * "Dispatch concurrency cap". Two separate on-disk artifacts, per design.md's Component design:
  *
  *   - `slots.json` (the in-memory `SlotRegistry` here): which of the three reusable worktrees
- *     (`dispatch-a|b|c`) is occupied by which task, for which lane — the allocation mutex.
+ *     (`dispatch-a|b|c`) is occupied by which task — the allocation mutex.
  *   - `locks/<TASK_ID>.json` (the `DispatchLock` shape): PID + heartbeat liveness detail for the
  *     worker CURRENTLY holding that task, used by the maintenance pass to detect a dead worker.
  *
@@ -21,7 +21,6 @@ import { resolveTaskBase } from './guards.js';
 import {
   DEFAULT_DISPATCH_LIMITS,
   type DispatchLock,
-  type Lane,
   type SlotInfo,
   type SlotRegistry,
 } from './types.js';
@@ -32,27 +31,24 @@ export type AcquireSlotResult =
   { kind: 'acquired'; slot: SlotInfo } | { kind: 'already-locked' } | { kind: 'no-free-slot' };
 
 /**
- * Acquires a free slot for `taskId` on `lane`, respecting the lane's `maxParallel` cap and
+ * Acquires a free slot for `taskId`, respecting the `maxParallel` cap and
  * refusing a task that already holds a slot (double-acquire). Returns a NEW registry object; the
  * input is never mutated, so callers (and tests) can compare before/after freely.
  *
- * `capacity` comes from the loaded `lanes.json` (`dispatchLimitsFrom`); the default is only for a
+ * `maxParallel` comes from the loaded `dispatcher.json` (`dispatchLimitsFrom`); the default is only for a
  * caller with no config in hand, so guard 6 and this acquisition can never disagree on the cap.
  */
 export function acquireSlot(
-  lane: Lane,
   taskId: string,
   registry: SlotRegistry,
-  capacity: Readonly<Record<Lane, number>> = DEFAULT_DISPATCH_LIMITS.capacity,
+  maxParallel: number = DEFAULT_DISPATCH_LIMITS.maxParallel,
 ): AcquireSlotResult {
   if (registry.slots.some((slot) => slot.taskId === taskId)) {
     return { kind: 'already-locked' };
   }
 
-  const busyCount = registry.slots.filter(
-    (slot) => slot.lane === lane && slot.taskId !== null,
-  ).length;
-  if (busyCount >= capacity[lane]) {
+  const busyCount = registry.slots.filter((slot) => slot.taskId !== null).length;
+  if (busyCount >= maxParallel) {
     return { kind: 'no-free-slot' };
   }
 
@@ -66,7 +62,7 @@ export function acquireSlot(
     return { kind: 'no-free-slot' };
   }
 
-  const acquired: SlotInfo = { ...registry.slots[freeIndex], lane, taskId };
+  const acquired: SlotInfo = { ...registry.slots[freeIndex], taskId };
   return { kind: 'acquired', slot: acquired };
 }
 
@@ -82,7 +78,7 @@ export function acquireSlot(
 export function releaseSlotEntries(entries: readonly SlotInfo[], taskId: string): SlotInfo[] {
   // `heldForRecovery` deliberately survives a release: only a successful push retry clears it.
   return entries.map((slot) =>
-    slot.taskId === taskId ? { ...slot, lane: null, taskId: null, pid: null } : slot,
+    slot.taskId === taskId ? { ...slot, taskId: null, pid: null } : slot,
   );
 }
 
@@ -101,7 +97,6 @@ export function releaseHeldSlotEntries(entries: readonly SlotInfo[], slotName: s
     slot.name === slotName
       ? {
           ...slot,
-          lane: null,
           taskId: null,
           pid: null,
           heldForRecovery: false,
@@ -666,8 +661,7 @@ export interface ProvisionCliDependenciesResult {
  *    that mismatch is silently wrong codegen (the wrong templates, or templates one commit behind).
  *    Removing it turns a worker that forgets to rebuild into a LOUD failure (`dist` missing)
  *    instead — a worker's own task must run `pnpm cli:build` before `node
- *    packages/cli/bin/run.js` (stated in `frontier-worker-addendum.md`, the only lane with either
- *    grant, T-48).
+ *    packages/cli/bin/run.js` (stated in `worker-addendum.md`, T-48).
  * 2. **Installs `packages/cli`'s dependencies, only when `needsCliInstall` says to.**
  *    `packages/cli` is deliberately NOT a pnpm workspace member (root `CLAUDE.md`, D8), so
  *    `provisionSlot`'s root `pnpm install` never reaches it.
@@ -681,12 +675,12 @@ export interface ProvisionCliDependenciesResult {
  * otherwise clean for the CURRENT task: a retry reuses the same `task/T-nn` branch, which may
  * already carry commits from an earlier attempt (the close saves and pushes work before blocking,
  * even on `scope-check-failed`), and a subtask's base is `origin/task/<parent>` — another worker's
- * own tree, not this task's. `packages/cli/package.json` itself also stays editable by the lane's
+ * own tree, not this task's. `packages/cli/package.json` itself also stays editable by the worker's
  * `Edit(./**)` grant — the security-surface deny list only names the bare `package.json`, never
  * that nested path — so a legitimate edit there is expected, not a leak this ordering closes.
  *
  * This function only ever installs — it never runs `pnpm cli:build`. Building stays with the
- * WORKER: the frontier lane already grants `Bash(pnpm cli:build:*)` (T-48), and only a task's own
+ * WORKER: the worker settings already grant `Bash(pnpm cli:build:*)` (T-48), and only a task's own
  * worker knows whether that task needs the generator at all. A dispatcher that also built the CLI
  * would risk running whatever a worker legitimately wrote into `packages/cli/package.json`'s
  * `scripts` — the same "dispatcher executes a worker's own code" risk the ordering above closes

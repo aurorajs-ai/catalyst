@@ -29,7 +29,7 @@ import {
   toTask,
   type BoardTask,
 } from './task-view.js';
-import { EXECUTION_PATH, LANE, MODE, TASK_STATUS, TIER } from './types.js';
+import { EXECUTION_PATH, MODE, TASK_STATUS, TIER } from './types.js';
 
 const fixture = (name: string): string =>
   fs.readFileSync(
@@ -50,7 +50,6 @@ describe('a real `task view --json` capture', () => {
       status: TASK_STATUS.IN_PROGRESS,
       title: 'Child task - retry once',
       tier: TIER.MINOR,
-      lane: LANE.LOCAL,
       path: EXECUTION_PATH.DIRECT,
       mode: undefined,
       bc: 'x',
@@ -145,7 +144,6 @@ describe('toTask — triage labels', () => {
       labels: ['tier:minor', 'lane:local', 'path:direct', 'mode:headless', 'bc:x'],
     });
     assert.equal(task.tier, TIER.MINOR);
-    assert.equal(task.lane, LANE.LOCAL);
     assert.equal(task.path, EXECUTION_PATH.DIRECT);
     assert.equal(task.mode, MODE.HEADLESS);
     assert.equal(task.bc, 'x');
@@ -154,17 +152,14 @@ describe('toTask — triage labels', () => {
   it('leaves every triage field undefined with no labels (guard 1 catches it)', () => {
     const task = taskOf({ labels: [] });
     assert.equal(task.tier, undefined);
-    assert.equal(task.lane, undefined);
     assert.equal(task.path, undefined);
     assert.equal(task.mode, undefined);
     assert.equal(task.bc, undefined);
   });
 
-  // J8: a value used to be CAST, never validated, so `lane:Frontier` reached `resolveLane` as a lane
-  // nothing matches. An unrecognised value must read exactly like a missing one.
+  // J8: a value used to be CAST, never validated, so a typo reached the launch as a value nothing
+  // matches. An unrecognised value must read exactly like a missing one.
   for (const [label, field] of [
-    ['lane:Frontier', 'lane'],
-    ['lane:cloud', 'lane'],
     ['tier:Minor', 'tier'],
     ['tier:trivial', 'tier'],
     ['path:SDD', 'path'],

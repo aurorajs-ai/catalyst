@@ -32,7 +32,7 @@
  * a hand-written `Done` whose branch exists but whose PR GitHub does not report merged (T-8 point
  * 7 — the mirror of step 3, left alone when the task carries no branch at all); (3c) block an
  * orphan `In Progress` — no lock, no slot, no attempt directory, and an `updated_date` older than
- * `lanes.json`'s `orphanInProgressThresholdHours` (T-8 point 10); (4) manual cancellation — save
+ * `dispatcher.json`'s `orphanInProgressThresholdHours` (T-8 point 10); (4) manual cancellation — save
  * work, THEN kill the worker, THEN release (never any other order, per design.md decision (k));
  * (5) recompute every parent's derived state via `parent.ts`, writing only on change and deleting
  * the branch of any parent this step itself closes — skipped whole when `boardComplete` is false.
@@ -121,15 +121,6 @@ export interface MaintenanceFs {
    * missing attempt is a legitimate "no data" answer for the close-record composer, not a fault.
    */
   attemptStreamOutcome(taskId: string, attempt: number): string | null;
-  /**
-   * One attempt's `review.md` verdict (`reviewer.ts`'s `parseReviewerVerdict`, reused rather than
-   * reimplemented) — feeds the «Registro de ejecución» block's "Rondas de corrección"/"revisor"
-   * (T-68 fix 2: a retry count alone cannot tell a correction round from a quota-cutoff retry, and
-   * the lane label cannot tell "the reviewer ran and passed" from "this lane has no reviewer at
-   * all"). `null` when the attempt has no `review.md` — never thrown: only the local lane's close
-   * ever writes one, so `null` is the ordinary answer for every frontier-lane attempt.
-   */
-  attemptReviewVerdict(taskId: string, attempt: number): string | null;
 }
 
 export interface MaintenanceGh {
@@ -357,14 +348,14 @@ export interface MaintenanceContext {
   /** Lock TTL in ms — a heartbeat older than this is treated as dead even with a live PID. */
   ttlMs: number;
   /**
-   * T-8 point 10's fourth orphan check, in ms — `lanes.json`'s `orphanInProgressThresholdHours`
+   * T-8 point 10's fourth orphan check, in ms — `dispatcher.json`'s `orphanInProgressThresholdHours`
    * (default 4h) converted by the caller. It is the ONLY thing standing between this sweep and a
    * live interactive session: a person working a task by hand leaves the exact same absence of
    * lock, slot and attempt directory an abandoned task does, and survives only because working the
    * task (writing notes, a plan, a comment) refreshes `updated_date`.
    *
    * `undefined` disables step 3c ENTIRELY rather than falling back to a hidden default: until
-   * `dispatch.ts` reads `lanes.json`'s new field and passes it here, no context in the codebase
+   * `dispatch.ts` reads `dispatcher.json`'s new field and passes it here, no context in the codebase
    * supplies one, and guessing a number would start blocking `In Progress` tasks in every OTHER
    * caller's tests the moment this field shipped — a behaviour change nobody asked those callers
    * to accept. A caller that wants the sweep MUST pass the real value explicitly.
@@ -543,7 +534,7 @@ export interface RecomputeParentInput {
    * silently resurrect the bug this signal exists to close (every caller re-deriving `Queued`
    * forever for a parent that already ran once).
    *
-   * `attemptStreamOutcome`/`attemptReviewVerdict` are T-68 fix 3's addition, read only when this
+   * `attemptStreamOutcome` is T-68 fix 3's addition, read only when this
    * derivation is about to write `Done` — see `backlog`'s own JSDoc just above.
    */
   fs: Pick<
@@ -551,7 +542,6 @@ export interface RecomputeParentInput {
     | 'hasCloseAttemptBeenEnqueued'
     | 'markCloseAttemptEnqueued'
     | 'attemptStreamOutcome'
-    | 'attemptReviewVerdict'
   >;
 }
 
@@ -559,7 +549,7 @@ export interface RecomputeParentInput {
  * Recomputes ONE parent's derived state and writes it only if it changed. Exported because the
  * dispatch close's `recompute-parent` step needs it synchronously — a subtask that just finished
  * must move its parent before anyone looks at the board, not on whatever pass comes next (spec:
- * "Dispatch close ordering"). `runMaintenance`'s own step 5 is this same function over every
+ * "Order of the dispatch close"). `runMaintenance`'s own step 5 is this same function over every
  * parent, so the derivation has one implementation and one set of tests.
  *
  * F1 [BLOCKER], 2026-09-08: when every child is Done, `deriveParentStatus`'s rules 3/4/6 all key
@@ -842,7 +832,7 @@ export function buildBoardCommitMessage(transitions: readonly string[]): string 
 /** The narrow slice `writeExecutionRecordOnce` needs — satisfied by a full `MaintenanceContext`, and by `RecomputeParentInput`'s own narrowed `backlog`/`fs`/`gh` once widened below. */
 interface ExecutionRecordDeps {
   backlog: Pick<MaintenanceBacklog, 'appendNotes' | 'readNotes' | 'comment'>;
-  fs: Pick<MaintenanceFs, 'attemptStreamOutcome' | 'attemptReviewVerdict'>;
+  fs: Pick<MaintenanceFs, 'attemptStreamOutcome'>;
   gh: Pick<MaintenanceGh, 'prNumber'>;
 }
 
@@ -884,10 +874,8 @@ function writeExecutionRecordOnce(deps: ExecutionRecordDeps, task: Task): void {
       return;
     }
     const attemptOutcomes: Array<string | null> = [];
-    const reviewVerdicts: Array<string | null> = [];
     for (let attempt = 1; attempt <= task.attempts; attempt += 1) {
       attemptOutcomes.push(deps.fs.attemptStreamOutcome(task.id, attempt));
-      reviewVerdicts.push(deps.fs.attemptReviewVerdict(task.id, attempt));
     }
     const sourcePath =
       task.attempts > 0 ? `.backlog/.dispatch/${task.id}/intento-${task.attempts}` : null;
@@ -905,10 +893,8 @@ function writeExecutionRecordOnce(deps: ExecutionRecordDeps, task: Task): void {
     deps.backlog.appendNotes(
       task.id,
       buildExecutionRecordBlock({
-        lane: task.lane,
         attempts: task.attempts,
         attemptOutcomes,
-        reviewVerdicts,
         sourcePath,
         prNumber,
       }),
@@ -1258,7 +1244,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   // already removed) is the dead-worker sweep's territory above, not this one's.
   //
   // The WHOLE step is gated on `orphanInProgressThresholdMs` being set, rather than falling back to
-  // a hidden default: until `dispatch.ts` reads `lanes.json`'s new field and passes it through, this
+  // a hidden default: until `dispatch.ts` reads `dispatcher.json`'s new field and passes it through, this
   // sweep must behave EXACTLY as it did before T-8 point 10 existed for every caller that has not
   // wired it — see that field's own JSDoc on `MaintenanceContext`.
   const orphanInProgressBlocked: string[] = [];

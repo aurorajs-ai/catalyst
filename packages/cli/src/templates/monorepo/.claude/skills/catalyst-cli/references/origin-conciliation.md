@@ -282,17 +282,17 @@ git status --short | grep -v '\.origin'   # the silent rewrites: DTOs, seeds, lo
 That second line matters: some files are rewritten with NO `.origin` beside them — in the measured
 run, two DTOs and the bounded context's `seed.ts`. A `.origin`-only sweep misses them.
 
-If your lane forbids `git checkout` (the frontier lane does), restore each file by reading it with
+If your session forbids `git checkout` (a dispatched worker's does), restore each file by reading it with
 `git show HEAD:<path>` and rewriting it with `Write`.
 
 ## Pitfalls
 
-- **Invoke `origin accept|reject|ignore` as a bare command.** The dispatch lanes grant
+- **Invoke `origin accept|reject|ignore` as a bare command.** A dispatched worker is granted
   `Bash(catalyst:*)` and `Bash(node packages/cli/bin/run.js:*)`, and the match is on the command's
   PREFIX. Anything in front of the binary — a `\` line continuation, a `cd <dir> && `, an
   `env VAR=1` — makes the granted rule miss, and a headless worker then reads the result as a flat
   permission denial with no way forward. Measured 2026-09-15 on T-82: 9 consecutive denials of a
-  command the lane allows, because the string began with `\` and a newline.
+  command the worker is allowed, because the string began with `\` and a newline.
 - **The `.origin` file already contains user preservation regions.** The codegen merges them in *before* writing `.origin`, so the proposal you see is not the raw template output. If a region's body is identical in current and origin, it is because the merge preserved it — that hunk is not a divergence the merge engine cares about.
 - **`accept` is atomic on POSIX**, non-atomic on Windows (`fs.renameSync` does not overwrite there; the implementation falls back to `unlink` + `rename`). If you are on Windows and the host crashes mid-`accept`, the current file may be missing for a millisecond. Acceptable; documented.
 - **A `noop` from `accept`/`reject`/`ignore` is not an error**, it means there was no `.origin` at the path (idempotent). If you expected one and got `noop`, the file was already reconciled or never had divergence.

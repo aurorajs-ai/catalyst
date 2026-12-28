@@ -28,8 +28,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveTestCommand } from './guards.js';
-import { parseFilesToTouch, parseTestCommand } from './task-view.js';
-import { EXECUTION_PATH, LANE, MODE, TIER, type ExecutionPath, type Lane, type Tier } from './types.js';
+import { parseTestCommand } from './task-view.js';
+import { EXECUTION_PATH, MODE, TIER } from './types.js';
 
 /**
  * The write flags a worker legitimately needs on its own task: tick a criterion it has evidence
@@ -163,12 +163,12 @@ function resolveSubtaskDesc(
 }
 
 /**
- * Every `tier:`/`lane:`/`path:`/`mode:`/`bc:` label a subtask must carry, read against the SAME
+ * Every `tier:`/`path:`/`mode:`/`bc:` label a subtask must carry, read against the SAME
  * const maps `types.ts` exports for the board taxonomy — a typo here must fail the same way a typo
  * in an interactive `backlog task create -l ...` invocation would eventually fail guard 1, not
  * silently create a task guard 1 then blocks.
  */
-function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | Refused {
+function validateSubtaskLabels(labelsRaw: string): { kind: 'ok' } | Refused {
   const entries = labelsRaw
     .split(',')
     .map((entry) => entry.trim())
@@ -176,22 +176,18 @@ function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | 
   const findPrefix = (prefix: string): string[] => entries.filter((entry) => entry.startsWith(prefix));
 
   const tierEntries = findPrefix('tier:');
-  const laneEntries = findPrefix('lane:');
   const pathEntries = findPrefix('path:');
   const modeEntries = findPrefix('mode:');
   const bcEntries = findPrefix('bc:');
   if (tierEntries.length !== 1) {
     return refuseSubtask(`--labels debe declarar exactamente un "tier:" (encontrados: ${tierEntries.length}).`);
   }
-  if (laneEntries.length !== 1) {
-    return refuseSubtask(`--labels debe declarar exactamente un "lane:" (encontrados: ${laneEntries.length}).`);
-  }
   if (pathEntries.length !== 1) {
     return refuseSubtask(`--labels debe declarar exactamente un "path:" (encontrados: ${pathEntries.length}).`);
   }
-  // `mode:` joins the OTHER three's presence check here on purpose — it is the fifth mandatory
+  // `mode:` joins the other presence checks here on purpose — it is a mandatory
   // triage label (design.md decision 3), not an optional extra, so a subtask missing it is exactly
-  // as untriaged as one missing `tier:`/`lane:`/`path:` and must be refused the same way, before it
+  // as untriaged as one missing `tier:`/`path:` and must be refused the same way, before it
   // ever reaches the board.
   if (modeEntries.length !== 1) {
     return refuseSubtask(`--labels debe declarar exactamente un "mode:" (encontrados: ${modeEntries.length}).`);
@@ -201,19 +197,14 @@ function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | 
   }
 
   const tierValue = tierEntries[0].slice('tier:'.length);
-  const laneValue = laneEntries[0].slice('lane:'.length);
   const pathValue = pathEntries[0].slice('path:'.length);
   const modeValue = modeEntries[0].slice('mode:'.length);
   const legalTiers: readonly string[] = Object.values(TIER);
-  const legalLanes: readonly string[] = Object.values(LANE);
   const legalPaths: readonly string[] = Object.values(EXECUTION_PATH);
   const legalModes: readonly string[] = Object.values(MODE);
 
   if (!legalTiers.includes(tierValue)) {
     return refuseSubtask(`valor de "tier:" no permitido: "${tierValue}". Válidos: ${legalTiers.join(', ')}.`);
-  }
-  if (!legalLanes.includes(laneValue)) {
-    return refuseSubtask(`valor de "lane:" no permitido: "${laneValue}". Válidos: ${legalLanes.join(', ')}.`);
   }
   if (!legalPaths.includes(pathValue)) {
     return refuseSubtask(`valor de "path:" no permitido: "${pathValue}". Válidos: ${legalPaths.join(', ')}.`);
@@ -221,30 +212,15 @@ function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | 
   if (!legalModes.includes(modeValue)) {
     return refuseSubtask(`valor de "mode:" no permitido: "${modeValue}". Válidos: ${legalModes.join(', ')}.`);
   }
-  // Mirrors the label taxonomy's own rule (SKILL.md §2): tier:complex never dispatches to
-  // lane:local, regardless of where the subtask is later queued.
-  if ((tierValue as Tier) === TIER.COMPLEX && (laneValue as Lane) !== LANE.FRONTIER) {
-    return refuseSubtask(`tier:complex exige lane:frontier, no "lane:${laneValue}".`);
-  }
-  // T-6 measured this hole open: the check above only ever fires for tier:complex, so a
-  // tier:medium subtask sailed straight past it onto lane:local — a combination the local lane
-  // does not accept either (design.md decision (n): the local lane accepts tier:minor ONLY).
-  // `guards.ts`'s `checkTriage` blocks the same combination on the board, but a task guard 1
-  // blocks is a slot never taken; refusing it HERE means it is never created at all.
-  if ((laneValue as Lane) === LANE.LOCAL && (tierValue as Tier) !== TIER.MINOR) {
-    return refuseSubtask(`lane:local exige tier:minor, no "tier:${tierValue}".`);
-  }
-
-  return { kind: 'ok', lane: laneValue as Lane };
+  return { kind: 'ok' };
 }
 
 /**
- * Both description conventions guard 1 enforces on an already-queued task (SKILL.md's field-mapping
+ * The description convention guard 1 enforces on an already-queued task (SKILL.md's field-mapping
  * Note), checked here BEFORE the subtask is ever created: a `Test command:` line the allowlist
- * accepts on every lane, and a `Files to touch:` line on `lane:local` besides — an empty allowlist
- * there is not "no restriction", it is a task guard 1 would immediately re-block.
+ * accepts.
  */
-function validateSubtaskDescription(desc: string, lane: Lane): { kind: 'ok' } | Refused {
+function validateSubtaskDescription(desc: string): { kind: 'ok' } | Refused {
   const declaredTestCommand = parseTestCommand(desc);
   if (!declaredTestCommand) {
     return refuseSubtask('la descripción debe declarar la línea "Test command:".');
@@ -252,9 +228,6 @@ function validateSubtaskDescription(desc: string, lane: Lane): { kind: 'ok' } | 
   const resolved = resolveTestCommand(declaredTestCommand);
   if (resolved.kind !== 'ok') {
     return refuseSubtask(`el "Test command:" declarado no pasa la allowlist: "${declaredTestCommand}".`);
-  }
-  if (lane === LANE.LOCAL && parseFilesToTouch(desc).length === 0) {
-    return refuseSubtask('lane:local exige la línea "Files to touch:" en la descripción.');
   }
   return { kind: 'ok' };
 }
@@ -318,7 +291,7 @@ function validateSubtaskArgs(rest: readonly string[], parentId: string, deps: Wo
   if (labelsResult.kind === 'refused') {
     return labelsResult;
   }
-  const descResult = validateSubtaskDescription(desc, labelsResult.lane);
+  const descResult = validateSubtaskDescription(desc);
   if (descResult.kind === 'refused') {
     return descResult;
   }
@@ -416,7 +389,7 @@ const WORKER_EDIT_SCRIPT = 'scripts/backlog/worker-edit.ts';
 
 /**
  * The exact command the worker is granted and told to run. `launch.ts` turns it into a
- * `Bash(<command>:*)` rule and the executor prompt prints it verbatim, so both come from here.
+ * `Bash(<command>:*)` rule and the worker addendum prints it verbatim, so both come from here.
  */
 export function workerEditCommand(mainCheckoutPath: string, taskId: string): string {
   return `npx --loglevel=error tsx ${path.join(mainCheckoutPath, WORKER_EDIT_SCRIPT)} ${taskId}`;

@@ -106,6 +106,8 @@ Redactada al cerrar la fase 0, el 2026-09-14. **La regla sale de los permisos, n
 
 El modo es, por tanto, **determinista**: se lee de lo que cada carril concede (`scripts/backlog/lanes.json`, `scripts/backlog/lanes/*.settings.json`) y de lo que las guardas y el cierre rechazan (`scripts/backlog/guards.ts`, `scripts/backlog/close.ts`). Los registros no producen la regla; la **contrastan**, y ahí es donde aparecen los hallazgos.
 
+> **Desde T-536 (2026-12-28) no hay carriles.** Toda tarea despachada usa un solo perfil, el del antiguo carril `frontier`, con Opus 5.6: `scripts/backlog/dispatcher.json` y `scripts/backlog/worker.settings.json` sustituyen a los ficheros de `lanes`. Donde este documento distingue carriles, vale lo dicho para `frontier`; la cláusula R9 ya no aplica.
+
 ### 5.1 La regla
 
 Se lee de arriba abajo. **La primera cláusula que case decide**, y el resto no se evalúa.
@@ -157,7 +159,7 @@ Un bloque de campos **fijos**, idéntico para headless y supervisada, añadido a
 - **Rondas de corrección:** <número> — revisor: code-review | judgment-day | supervisor | humano | ninguno
 - **Arreglos posteriores al merge:** <PR que referencian la tarea tras su merge> | ninguno conocido al cierre
 - **Intervenciones humanas:** <número> — tipo: respuesta a Blocked | corrección de triaje | rescate de rama | otra | ninguna
-- **Fallos de entorno:** cuota | LM Studio | red | ninguno
+- **Fallos de entorno:** cuota | red | ninguno
 - **Tiempo de ciclo:** <Queued → Done, p. ej. 4h 12m (2026-09-13 20:06 → 2026-09-14 00:18)>
 - **Fuente:** <.backlog/.dispatch/T-nn/intento-N | PR #nnn | sin evidencia>
 ```
@@ -166,7 +168,7 @@ Los ocho campos se escriben siempre, en este orden y uno por línea sin envolver
 
 Dos campos tienen un límite conocido en el momento del cierre. `Arreglos posteriores al merge` son PRs que aún no existen: al cerrar se escribe `ninguno conocido al cierre`. `Tiempo de ciclo` necesita dos sellos y hoy nada registra las transiciones de estado — `onStatusChange` recibe `OLD_STATUS` y `NEW_STATUS`, pero ningún fichero los conserva, y la portada de la tarea solo lleva `created_date` y `updated_date`; el campo queda `desconocido` salvo que el directorio del intento feche ambos extremos.
 
-`Fallos de entorno` se mantiene separado de la idoneidad de la tarea: una cuota agotada, un fallo de salud de LM Studio o una caída de red no dicen nada sobre si la tarea encajaba en el carril. Mezclar las dos cosas es justo lo que hace ambigua la decisión headless/supervisada.
+`Fallos de entorno` se mantiene separado de la idoneidad de la tarea: una cuota agotada o una caída de red no dicen nada sobre si la tarea encajaba en una ejecución headless. Mezclar las dos cosas es justo lo que hace ambigua la decisión headless/supervisada.
 
 ## 7. Modos de fallo observados del proceso manual
 

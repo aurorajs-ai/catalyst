@@ -6,9 +6,11 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-15T12:37:44Z'
+updated_date: '2026-12-28T11:41:15Z'
+field_updated_at:
+  labels: '2026-12-28T11:41:15.269Z'
 labels:
   - tier:complex
-  - lane:frontier
   - path:sdd
   - mode:supervised
   - bc:mcp

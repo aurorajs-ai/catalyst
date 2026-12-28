@@ -1,12 +1,11 @@
 /**
- * close.ts — the dispatch close: mechanical scope check per lane, the happy-path planner, and the
+ * close.ts — the dispatch close: mechanical scope check, the happy-path planner, and the
  * runner-driven executor that saves work before ever releasing a slot.
  *
- * Implements `specs/backlog-task-dispatcher/spec.md` — "Dispatch close ordering", "Failure path
- * preserves work before blocking", "Retry reuses the same branch and prior context"; and
- * `specs/headless-harness-execution/spec.md` — "Security paths never dispatch to the local lane"
- * (the close-time re-check against the real diff, design.md decision (j): checked once before
- * launch against DECLARED files in `guards.ts`, and again here against the REAL diff).
+ * Implements `specs/backlog-task-dispatcher/spec.md` — "Order of the dispatch close", "Failure path
+ * preserves work before blocking", "Retry reuses the same branch and prior context", "Forbidden
+ * paths depend on whether the file executes in the slot" (checked once before launch against
+ * DECLARED files in `guards.ts`, and again here against the REAL diff).
  *
  * Two layers, deliberately separate (design.md — Component design, `close` row):
  *
@@ -15,7 +14,7 @@
  *     effects, no filesystem, no process — this is what `close.test.ts` asserts orderings against
  *     directly.
  *   - `executeClose(plan, runners, context)` WALKS a plan, invoking the caller's injected runners.
- *     When a mechanical step (scope-check/format-lint-test/reviewer/ac-check/open-pr) reports
+ *     When a mechanical step (scope-check/format-lint-test/ac-check/open-pr) reports
  *     failure — or when the given plan starts directly at `save-work` (a session-level failure:
  *     needs-guidance, timeout, budget exhaustion, crash — the worker never got to run any
  *     mechanical step at all) — it diverts: calls the `saveWork` runner for the REAL push result,
@@ -26,20 +25,15 @@
  */
 import {
   HUMAN_REVIEW_PATHS,
-  LOCAL_FORBIDDEN_PATHS,
   matchesAnyPathPattern,
   matchesBasename,
   resolveTestCommand,
-  SECURITY_PATH_PATTERNS,
   SLOT_EXECUTED_BASENAMES,
   SLOT_EXECUTED_PATHS,
   SUPERVISED_ONLY_PATHS,
   taskBaseBranch,
 } from './guards.js';
 import { STREAM_OUTCOME } from './render.js';
-// Type-only on `reviewer.ts`'s own side (`import type { MechanicalStepResult } from './close.js'`),
-// so this value import creates no runtime cycle — see this section's own header comment.
-import { REVIEWER_VERDICT } from './reviewer.js';
 import {
   boardStatus,
   findOwnedDefinitionOfDone,
@@ -48,23 +42,19 @@ import {
   toTask,
   type BoardTask,
 } from './task-view.js';
-import { DEFAULT_DISPATCH_LIMITS, LANE, TASK_STATUS, type Lane, type Task } from './types.js';
+import { DEFAULT_DISPATCH_LIMITS, TASK_STATUS, type Task } from './types.js';
 
 // ── Mechanical scope check (design.md decision (i); path criteria: T-31) ───────
 //
 // The path criteria this check reads — `SLOT_EXECUTED_PATHS`/`SLOT_EXECUTED_BASENAMES` (hard,
-// refused on both lanes), `HUMAN_REVIEW_PATHS` (soft, admitted and marked), and
-// `LOCAL_FORBIDDEN_PATHS` (the hard list plus the local lane's own extras) — live in
-// `guards.ts`, alongside `SECURITY_PATH_PATTERNS`: a
-// criterion checked BOTH before launch (against DECLARED files, guard 1c) and here (against the
-// REAL diff) belongs with the other guard-1 checks, and this module already imports `guards.js`, so
+// refused) and `HUMAN_REVIEW_PATHS` (soft, admitted and marked) — live in `guards.ts`: a criterion
+// checked BOTH before launch (against DECLARED files, guard 1c) and here (against the REAL diff)
+// belongs with the other guard-1 checks, and this module already imports `guards.js`, so
 // keeping the lists here would close an import cycle the moment a guard needed them too. See that
 // module's own doc comments for the worked examples and the T-31 measurements behind each entry.
 
 export interface CheckScopeInput {
-  lane: Lane;
   changedFiles: readonly string[];
-  declaredFiles: readonly string[];
   /**
    * The subset of `changedFiles` NOT yet committed on this branch (T-79) — `collectChangedFileSets`'s
    * working-tree half: dirty, untracked, or written under a watched gitignored path. Omitted (or
@@ -88,33 +78,6 @@ export interface ScopeCheckResult {
   humanReviewFiles: string[];
 }
 
-const SIBLING_TEST_SUFFIX = /\.(spec|test)\.[cm]?[jt]sx?$/;
-
-/**
- * Whether a declared entry covers a changed file. Three shapes, all of them things a person writing
- * "Files to touch" actually means:
- *
- *   - an exact path — the literal case;
- *   - an entry ending in `/` — the whole subtree under it ("this module is mine");
- *   - the sibling `.spec.ts`/`.test.ts` of a declared source file — TDD is mandatory when a
- *     task changes behavior, so declaring `x.service.ts` and then failing the scope check for writing
- *     `x.service.spec.ts` would punish the executor for obeying the harness.
- */
-function isDeclared(file: string, declaredFiles: readonly string[]): boolean {
-  return declaredFiles.some((declared) => {
-    if (declared === file) {
-      return true;
-    }
-    if (declared.endsWith('/')) {
-      return file.startsWith(declared);
-    }
-    return (
-      SIBLING_TEST_SUFFIX.test(file) &&
-      file.replace(SIBLING_TEST_SUFFIX, '') === declared.replace(/\.[cm]?[jt]sx?$/, '')
-    );
-  });
-}
-
 /**
  * Every file this attempt reaches under one of the packager's OWN output roots — see
  * `MIRROR_OUTPUT_PREFIXES` below. Anchored (a prefix, not a substring) so only the real output
@@ -133,7 +96,7 @@ function isMirrorOutput(file: string): boolean {
  * uncommitted, in `workingTreeFiles` (`collectChangedFileSets`'s working-tree half: untracked,
  * modified, or written under a watched gitignored path). A mirror-output file present ONLY in the
  * committed diff (`<base>...HEAD`) can never be the worker's own doing: the executor is forbidden
- * from running `git` at all (`collectAttemptDiff`'s doc comment), so nothing it writes is ever
+ * from running `git` at all (the worker settings deny it), so nothing it writes is ever
  * committed by anything other than a close. On a retry, `<base>...HEAD` is cumulative across every
  * PRIOR attempt's commits — a PREVIOUS close's own `mirror-regen` step (below) regenerates the
  * scaffold and its output travels in that close's own commit (`runMirrorRegen`'s doc comment: "the
@@ -200,7 +163,7 @@ function isCliDistTemplateOutput(file: string): boolean {
 /** The two kinds of path a changed-file set holds, each file in exactly ONE of them. */
 export interface PathClassification {
   /**
-   * The mirror output and the lane's own refused paths — a violation on any lane that reaches them,
+   * The mirror output and the refused paths — a violation,
    * and (on the failure path) the leftovers a person has to clean out of the slot by hand.
    */
   forbiddenFiles: string[];
@@ -212,26 +175,18 @@ export interface PathClassification {
 }
 
 /**
- * The paths this LANE refuses outright. The frontier lane refuses the hard list; the local lane
- * refuses the same list plus its own three extras (`LOCAL_FORBIDDEN_PATHS`) and every security path,
- * since a local worker runs with the developer's own credentials.
- *
- * `SUPERVISED_ONLY_PATHS` is refused on BOTH, and so appears in both arms: guard 1e already blocks a
- * task that DECLARES one before a slot is spent, but a task that only DISCOVERS the need mid-attempt
- * declared nothing for that guard to read — the frontier lane does not judge a diff against
- * `Files to touch:` at all. Without this the change would reach a pull request, which is exactly
- * what the list exists to prevent (see its doc comment in `guards.ts`).
+ * The paths the close refuses outright. `SUPERVISED_ONLY_PATHS` belongs here although guard 1e
+ * already blocks a task that DECLARES one: a task that only DISCOVERS the need mid-attempt declared
+ * nothing for that guard to read, and the close does not judge a diff against `Files to touch:`.
+ * Without this the change would reach a pull request, which is exactly what the list exists to
+ * prevent (see its doc comment in `guards.ts`).
  */
-function forbiddenPathsFor(lane: Lane): readonly string[] {
-  return lane === LANE.LOCAL
-    ? [...SECURITY_PATH_PATTERNS, ...LOCAL_FORBIDDEN_PATHS, ...SUPERVISED_ONLY_PATHS]
-    : [...SLOT_EXECUTED_PATHS, ...SUPERVISED_ONLY_PATHS];
-}
+const FORBIDDEN_PATHS: readonly string[] = [...SLOT_EXECUTED_PATHS, ...SUPERVISED_ONLY_PATHS];
 
 /**
  * Every file in `files` placed in exactly one bucket, in design.md decision 5's fixed order: the
  * mirror-output prefix first, then (T-75) the `packages/cli/dist/templates/` build-output
- * exemption, then the lane's refused paths (plus `SLOT_EXECUTED_BASENAMES`, matched by file name at
+ * exemption, then the refused paths (plus `SLOT_EXECUTED_BASENAMES`, matched by file name at
  * any depth), then — only for what neither claimed — the soft list.
  *
  * The ONE place that order lives, because two callers need the same answer for two different
@@ -246,7 +201,6 @@ function forbiddenPathsFor(lane: Lane): readonly string[] {
  */
 function classifyChangedPaths(
   files: readonly string[],
-  forbiddenPaths: readonly string[],
   workingTreeFiles: ReadonlySet<string> | null,
 ): PathClassification {
   const forbiddenFiles: string[] = [];
@@ -260,7 +214,8 @@ function classifyChangedPaths(
     }
     if (
       !isCliDistTemplateOutput(file) &&
-      (matchesAnyPathPattern(file, forbiddenPaths) || matchesBasename(file, SLOT_EXECUTED_BASENAMES))
+      (matchesAnyPathPattern(file, FORBIDDEN_PATHS) ||
+        matchesBasename(file, SLOT_EXECUTED_BASENAMES))
     ) {
       forbiddenFiles.push(file);
       continue;
@@ -273,45 +228,24 @@ function classifyChangedPaths(
 }
 
 /**
- * Local: every changed file must have been declared before launch, AND none may match a security
- * path (the close-time half of the double check — the pre-launch half is `guards.ts`'s
- * `checkSecurityPathOnLocal`, over DECLARED files only) or a `LOCAL_FORBIDDEN_PATHS` entry. Being
- * declared is not enough for the second list: a task may not authorise itself into the harness's
- * own machinery — `.backlog/` included, since declaring the board would authorise a worker to edit
- * the criteria it is judged against. A SOFT-list file is admissible on this lane too, but only when
- * DECLARED and caught by no `LOCAL_FORBIDDEN_PATHS` extra (design.md decision 6) — today only
- * `packages/cli/`, which none of those extras reach.
+ * No declared-files allowlist (see `guards.ts`'s `SLOT_EXECUTED_PATHS` doc comment): only the
+ * refused paths, checked against the real diff regardless of declaration.
  *
- * Frontier: no declared-files allowlist (see `guards.ts`'s `SLOT_EXECUTED_PATHS` doc comment) —
- * only the hard list, checked against the real diff regardless of declaration.
+ * `SLOT_EXECUTED_BASENAMES` (the instruction file) is matched by file name at any depth and
+ * case-insensitively — see its own doc comment in `guards.ts` for the measured mechanisms that keep
+ * it hard.
  *
- * `SLOT_EXECUTED_BASENAMES` (the instruction file) is checked on BOTH branches, matched by file
- * name at any depth and case-insensitively — see its own doc comment in `guards.ts` for the two
- * measured mechanisms that keep it hard.
- *
- * Both lanes evaluate in the SAME fixed order (design.md decision 5), because the two patterns
- * overlap as substrings: the mirror-output prefix first — `packages/cli/src/templates/…` would
- * otherwise also match the soft `packages/cli/` pattern and silently become a marked PR instead of
- * a violation — then the lane's refused paths, then (only once nothing violated) the soft list. That
- * order is `classifyChangedPaths`, shared with the failure path's own record: the two must agree
- * about a path, and round 3 shipped them as separate readings that did not.
+ * The evaluation order is FIXED (design.md decision 5), because the two patterns overlap as
+ * substrings: the mirror-output prefix first — `packages/cli/src/templates/…` would otherwise also
+ * match the soft `packages/cli/` pattern and silently become a marked PR instead of a violation —
+ * then the refused paths, then (only once nothing violated) the soft list. That order is
+ * `classifyChangedPaths`, shared with the failure path's own record: the two must agree about a
+ * path, and round 3 shipped them as separate readings that did not.
  */
 export function checkScope(input: CheckScopeInput): ScopeCheckResult {
   const workingTreeFiles = input.workingTreeFiles ? new Set(input.workingTreeFiles) : null;
-  const classified = classifyChangedPaths(
-    input.changedFiles,
-    forbiddenPathsFor(input.lane),
-    workingTreeFiles,
-  );
-  // The declared-files allowlist is the local lane's own rule and the one part of the verdict that is
-  // not a property of the PATH: it asks what the task promised, which a record of leftovers cannot.
-  const undeclared =
-    input.lane === LANE.LOCAL
-      ? input.changedFiles.filter(
-          (file) => !isMirrorOutput(file) && !isDeclared(file, input.declaredFiles),
-        )
-      : [];
-  const violatingFiles = Array.from(new Set([...classified.forbiddenFiles, ...undeclared]));
+  const classified = classifyChangedPaths(input.changedFiles, workingTreeFiles);
+  const violatingFiles = classified.forbiddenFiles;
   return {
     ok: violatingFiles.length === 0,
     violatingFiles,
@@ -356,8 +290,6 @@ export function resolveBaseRef(task: Task): string {
 // ── Scope check over the REAL diff ─────────────────────────────────────────────
 
 export interface RunScopeCheckInput {
-  lane: Lane;
-  declaredFiles: readonly string[];
   /** From `resolveBaseRef` — `main`, or the parent's branch for a subtask. */
   base: string;
   /** Runs `git` in the slot and returns its stdout; injected so this never needs a real repo. */
@@ -417,7 +349,7 @@ function parsePorcelainPaths(output: string): string[] {
  *     that class and left `"`/backslash/newline paths quoted; `--name-only` does accept `-z`
  *     (measured), so the committed half now reads NUL-separated exactly as the `status` half does.
  *   - `git status --porcelain --untracked-files=all` covers what it did NOT commit. The executor is
- *     explicitly forbidden from invoking `git` at all (the lane's deny list blocks it), so a normal
+ *     explicitly forbidden from invoking `git` at all (the worker's deny list blocks it), so a normal
  *     successful attempt leaves everything in the working tree — checking HEAD alone would let a
  *     scope violation through by simply not committing it, and an untracked new file never appears
  *     in a `git diff` under any flags.
@@ -542,9 +474,7 @@ export function runScopeCheck(input: RunScopeCheckInput): ScopeCheckStepResult {
 
   const changedFiles = [...new Set([...sets.committed, ...sets.workingTree])];
   const result = checkScope({
-    lane: input.lane,
     changedFiles,
-    declaredFiles: input.declaredFiles,
     // T-79: only a DIRTY mirror-output path is judged as this attempt's violation — a committed-only
     // one is a prior close's own `mirror-regen` output. See `isMirrorViolation`'s doc comment.
     workingTreeFiles: sets.workingTree,
@@ -553,17 +483,12 @@ export function runScopeCheck(input: RunScopeCheckInput): ScopeCheckStepResult {
     return {
       ok: false,
       reason: 'scope-check-failed',
-      question: `Ficheros fuera del alcance declarado: ${result.violatingFiles.join(', ')}`,
+      question: `Ficheros fuera del alcance permitido: ${result.violatingFiles.join(', ')}`,
       humanReviewFiles: [],
     };
   }
 
   return { ok: true, humanReviewFiles: result.humanReviewFiles };
-}
-
-export interface CollectLeftoverFilesInput extends CollectChangedFilesInput {
-  /** Which paths are refused, and therefore which of the two buckets a leftover lands in. */
-  lane: Lane;
 }
 
 /**
@@ -579,8 +504,8 @@ export interface CollectLeftoverFilesInput extends CollectChangedFilesInput {
  * stopped with `needs-guidance` may well have left BOTH kinds behind, and the person releasing the
  * task needs to be told about both.
  *
- * Round 3 filtered the tree through the soft list alone, which reported a mirror-output path — the
- * one prefix refused on both lanes — as a soft-list file the close admits, and said nothing at all
+ * Round 3 filtered the tree through the soft list alone, which reported a mirror-output path — a
+ * refused prefix — as a soft-list file the close admits, and said nothing at all
  * about `.claude/settings.json`. Both halves now come from `classifyChangedPaths`, the same function
  * `checkScope` reads, so the record and the verdict cannot classify a path differently — including
  * (T-79) the same working-tree split, so a PRIOR close's committed mirror output is not named here
@@ -589,10 +514,10 @@ export interface CollectLeftoverFilesInput extends CollectChangedFilesInput {
  * Throws on a `git` failure; `executeClose` records that as "none found" rather than failing a close
  * that has already failed.
  */
-export function collectLeftoverFiles(input: CollectLeftoverFilesInput): PathClassification {
+export function collectLeftoverFiles(input: CollectChangedFilesInput): PathClassification {
   const sets = collectChangedFileSets(input);
   const changedFiles = [...new Set([...sets.committed, ...sets.workingTree])];
-  return classifyChangedPaths(changedFiles, forbiddenPathsFor(input.lane), new Set(sets.workingTree));
+  return classifyChangedPaths(changedFiles, new Set(sets.workingTree));
 }
 
 // ── mirror-regen: keeping the CLI scaffold mirror in step with the attempt ────
@@ -604,7 +529,7 @@ export function collectLeftoverFiles(input: CollectLeftoverFilesInput): PathClas
  *
  * Measured defect (PR #96, dispatched task T-3): the attempt edited `backend/src/@app/iam/**` and
  * `frontend/src/app/domains/admin/apps/iam/**`, both mirrored roots, and the PR failed that gate.
- * The worker could not fix it — these prefixes are refused on both lanes regardless of the T-31
+ * The worker could not fix it — these prefixes are refused regardless of the T-31
  * split (`packages/cli/` itself is soft, but its OWN generated mirror never is: `checkScope` checks
  * these prefixes first, before either path list) — and no close step regenerated the mirror either,
  * so ANY dispatched task touching a mirrored root could never pass CI on its own. This step closes
@@ -732,7 +657,7 @@ const mirrorRegenFailure = (question: string): MirrorRegenResult => ({
  *
  * It is NOT unconditional: `publish.mjs` is a repo-wide copy of `backend/`, `frontend/` and half the
  * root, and running it on an attempt that touched no root the drift workflow lists would spend that
- * cost — and put a several-thousand-file mirror diff in front of the reviewer — for no reason at
+ * cost — and put a several-thousand-file mirror diff in front of whoever reads the pull request — for no reason at
  * all. A `blueprint/<bc>/*.module.yaml` IS such a root: packages ship it as the module-definitions
  * sidecar.
  *
@@ -774,7 +699,7 @@ export function runMirrorRegen(input: RunMirrorRegenInput): MirrorRegenResult {
   }
 
   // Re-read AFTER the regen: the mirror files it just wrote are part of this attempt's diff from
-  // here on — the reviewer reads them, and `open-pr`'s `git add -A` commits them.
+  // here on — `open-pr`'s `git add -A` commits them.
   let afterRegen: string[];
   try {
     afterRegen = collectChangedFiles({ base: input.base, runGit: input.runGit });
@@ -786,41 +711,6 @@ export function runMirrorRegen(input: RunMirrorRegenInput): MirrorRegenResult {
     MIRROR_OUTPUT_PREFIXES.some((prefix) => file.startsWith(prefix)),
   );
   return { ok: true, regenerated: true, mirrorFiles };
-}
-
-export interface CollectAttemptDiffInput {
-  base: string;
-  runGit: (args: string[]) => string;
-}
-
-/**
- * The whole diff an attempt produced, for the reviewer to read: what it committed
- * (`<base>...HEAD`) plus what it left in the working tree (`diff HEAD`). Both halves matter for the
- * same reason `runScopeCheck` reads both — the executor is forbidden from running `git`, so a
- * successful attempt usually has committed nothing at all, and handing the reviewer an empty diff
- * would earn a `VERDICT: pass` on code it never saw.
- *
- * The intent-to-add FIRST is what makes the second half honest. No `git diff` under any flags
- * renders an UNTRACKED file, and on a dispatched attempt every created file is untracked — the
- * executor is forbidden from running git, so nothing ever staged them. The reviewer was handed a
- * diff with every new file silently missing and approved code it never saw. `add -N -A` registers
- * their paths in the index without their content, which is exactly what makes them appear in the
- * next `diff HEAD`.
- *
- * Side effect, deliberate and harmless: the slot's index is left carrying those intent-to-add
- * entries. Every path that continues from here (`open-pr`, the failure path's WIP auto-save) runs
- * `git add -A` over the whole tree anyway, so nothing downstream can observe the difference.
- *
- * THROWS on a git failure instead of returning a note. A note reads to the reviewer as the diff
- * itself, so "git blew up" became "there is nothing here to object to" and the attempt passed the
- * one gate meant to be adversarial. The caller turns the throw into a `reviewer-failed` step.
- */
-export function collectAttemptDiff(input: CollectAttemptDiffInput): string {
-  input.runGit(['add', '-N', '-A', '--', '.']);
-  const parts = [input.runGit(['diff', `${input.base}...HEAD`]), input.runGit(['diff', 'HEAD'])]
-    .map((part) => part.trim())
-    .filter(Boolean);
-  return parts.length > 0 ? parts.join('\n') : '(sin cambios detectables en el slot)';
 }
 
 // ── PR creation args ───────────────────────────────────────────────────────────
@@ -836,7 +726,7 @@ export interface BuildPrCreateArgsInput {
    * be read, keeps the one-line body.
    */
   view?: BoardTask | null;
-  /** `lanes.json`'s `attempts` cap, shown alongside the attempt number in the composed body. */
+  /** `dispatcher.json`'s `attempts` cap, shown alongside the attempt number in the composed body. */
   maxAttempts?: number;
   /**
    * Soft-list files `checkScope` reported for this attempt (T-31). Threaded into the body's
@@ -899,7 +789,7 @@ export function readPrBody(branch: string, runGh: (args: string[]) => string): s
  * verbatim into a PUBLIC PR body. A long report also grows the `gh pr create --body` argv with no
  * cap. `sanitizeCommentBody` already carries this exact discipline (a char cap, standalone-`---`
  * stripping) for the `Blocked` comment; reused here rather than duplicated, with its own tail — the
- * full text is not lost, it stays readable on the task itself, never in `review.md` or `run.log`.
+ * full text is not lost, it stays readable on the task itself, never in `run.log`.
  */
 const NOTES_TRUNCATION_TAIL = '\n\n(truncado; ver las notas completas en el tablero)';
 
@@ -911,7 +801,7 @@ export interface ComposePrBodyInput {
   view: BoardTask;
   /** The attempt this PR was opened from. */
   attempt: number;
-  /** `lanes.json`'s `attempts` cap; shown alongside the attempt number when given. */
+  /** `dispatcher.json`'s `attempts` cap; shown alongside the attempt number when given. */
   maxAttempts?: number;
   /** Soft-list files `checkScope` reported (T-31); empty or omitted → no human-review section. */
   humanReviewFiles?: readonly string[];
@@ -1245,7 +1135,7 @@ export function buildPrBodyArgs(branch: string, body: string): string[] {
   return ['pr', 'edit', branch, '--body', body];
 }
 
-/** `gh pr edit <branch> --add-reviewer <handle>` — `reviewer` is `lanes.json`'s optional `harnessReviewer`. */
+/** `gh pr edit <branch> --add-reviewer <handle>` — `reviewer` is `dispatcher.json`'s optional `harnessReviewer`. */
 export function buildPrReviewerArgs(branch: string, reviewer: string): string[] {
   return ['pr', 'edit', branch, '--add-reviewer', reviewer];
 }
@@ -1362,7 +1252,7 @@ const PRETTIER_WORKSPACES: readonly { prefix: string; packageName: string }[] = 
 /**
  * Files under a prettier workspace that must never reach `--write`: drizzle-kit's own OUTPUT
  * (`migration.sql` and `snapshot.json`), not hand-written code. Measured (T-6.1, first real
- * frontier dispatch): the repo's shipped `snapshot.json` files are NOT prettier-formatted
+ * dispatch): the repo's shipped `snapshot.json` files are NOT prettier-formatted
  * (`prettier --check` warns on every one, 432 KB each), so a `--write` would rewrite a tool-owned
  * artifact into a huge noise-only diff — and `migration.sql` has no inferrable parser at all.
  * Excluded from both prettier buckets entirely; still counted for the scope check like any other
@@ -1560,7 +1450,7 @@ export interface CheckBoardIntegrityInput {
  *   - **status**: a worker that set itself to `Done` gets a maintenance sweep reading a finished
  *     task nobody verified; one that set itself to `Queued` gets dispatched again by the next pass
  *     while this close is still running. Anything but `In Progress` fails the attempt.
- *   - **checklist texts**: the pre-PR gate and the reviewer both judge the attempt against exactly
+ *   - **checklist texts**: the pre-PR gate judges the attempt against exactly
  *     these criteria, so a criterion rewritten into something the attempt can meet is a gate the
  *     thing under test authored itself. Only the TEXTS are compared — the checked state is what the
  *     worker is supposed to change, and comparing it would fail every correct run.
@@ -1650,7 +1540,7 @@ export interface BlockDetails {
    */
   humanReviewFiles?: readonly string[];
   /**
-   * The REFUSED paths the failed attempt left in the slot: the mirror output and the lane's hard
+   * The REFUSED paths the failed attempt left in the slot: the mirror output and the hard
    * list (T-31 round 4). Only the probe on a failure with no scope check behind it produces these —
    * a `scope-check-failed` verdict already names its violations in `question`. They are reported as
    * violations and never merged into the list above: the retry restores this tree into the slot from
@@ -1664,7 +1554,6 @@ export type CloseStep =
   | { kind: 'scope-check' }
   | { kind: 'format-lint-test' }
   | { kind: 'mirror-regen' }
-  | { kind: 'reviewer' }
   | { kind: 'ac-check' }
   | { kind: 'open-pr' }
   | { kind: 'release-slot' }
@@ -1689,7 +1578,7 @@ interface BuildBlockDetailsInput {
   logPath: string;
   /** The attempt that just ran and failed. */
   attempt: number;
-  /** `lanes.json`'s `attempts`; guard 5 caps on the same number, so both must read one source. */
+  /** `dispatcher.json`'s `attempts`; guard 5 caps on the same number, so both must read one source. */
   maxAttempts: number;
   /** The soft-list files the scope check admitted before a later step failed — see `BlockDetails`. */
   humanReviewFiles?: readonly string[];
@@ -1734,7 +1623,7 @@ export interface CheckBranchNotMergedInput {
   logPath: string;
   /** The attempt that is ABOUT to push (and that discovers the branch already merged, if it has). */
   attempt: number;
-  /** `lanes.json`'s `attempts`; defaults to the shipped cap when the caller has no config. */
+  /** `dispatcher.json`'s `attempts`; defaults to the shipped cap when the caller has no config. */
   maxAttempts?: number;
 }
 
@@ -1774,18 +1663,17 @@ export function checkBranchNotMerged(input: CheckBranchNotMergedInput): ClosePla
 /** `backlog task edit --comment` refuses a body carrying a standalone `---` line outright. */
 const STANDALONE_RULE_LINE = /^[^\S\n]*-{3,}[^\S\n]*$/gm;
 const MAX_COMMENT_CHARS = 4000;
-const TRUNCATION_TAIL = '\n\n(truncado; ver review.md)';
+const TRUNCATION_TAIL = '\n\n(truncado; ver el log del intento)';
 
 /**
  * Makes a body the `backlog` CLI will actually accept. Two failure modes, both measured: a
- * standalone `---` line is reserved (exit 1, no comment written at all), and an unbounded body —
- * a reviewer verdict embeds a whole findings list — makes the comment unreadable. A rejected
- * comment is not a cosmetic loss: the `Blocked` comment is the ONLY channel telling a person why
- * the task stopped, so losing it turns a diagnosable failure into a silent one.
+ * standalone `---` line is reserved (exit 1, no comment written at all), and an unbounded body makes
+ * the comment unreadable. A rejected comment is not a cosmetic loss: the `Blocked` comment is the
+ * ONLY channel telling a person why the task stopped, so losing it turns a diagnosable failure into
+ * a silent one.
  *
- * `tail` defaults to pointing at `review.md` (the reviewer-verdict case this was written for); a
- * caller truncating a DIFFERENT source of truth — `needsGuidanceQuestion` below points at
- * `run.log`, since that is where the worker's full report actually survives — passes its own.
+ * A caller that knows where the full text survives — `needsGuidanceQuestion` below points at
+ * `run.log` — passes its own `tail`.
  */
 export function sanitizeCommentBody(body: string, tail: string = TRUNCATION_TAIL): string {
   const withoutRules = body.replace(STANDALONE_RULE_LINE, '___');
@@ -1800,9 +1688,8 @@ const RUN_LOG_TRUNCATION_TAIL = '\n\n(truncado; ver run.log)';
 /**
  * The `Blocked` comment's `question` for a `needs-guidance` outcome: the worker's own final report
  * (`render.ts`'s `extractResultText` — the terminal `result` event's `result` field), sanitized the
- * same way every other question is, but capped with a tail pointing at `run.log` rather than
- * `review.md` — `run.log` is where the FULL report (T-6's split summary and its three design
- * decisions) survives once this truncates it, not a reviewer verdict.
+ * same way every other question is, but capped with a tail pointing at `run.log`, where the FULL
+ * report (T-6's split summary and its three design decisions) survives once this truncates it.
  *
  * There is, as of this writing, no parser that extracts a structured `questions:` block (the
  * escalation-protocol shape `catalyst-delegation/SKILL.md` documents) out of that text — so the
@@ -1895,19 +1782,18 @@ export function formatBlockComment(details: BlockDetails): string {
 // (this module never does) — `maintenance.ts` does, from TWO places: step 3 (a leaf task, merged PR
 // -> `Done`) and `recomputeParent` (a parent whose children are all `Done` and whose own PR merged —
 // §12 says "every task", a parent included). Both gather the raw facts (`Task.attempts`, each
-// attempt's classified stream outcome, each attempt's `review.md` verdict, the current notes text
+// attempt's classified stream outcome, the current notes text
 // scoped to the notes section for the idempotence check) and hand them here. Composing the block
 // from those facts is PURE, exactly like `planClose` above — `close.test.ts` asserts it directly,
 // with no filesystem or `backlog` CLI involved.
 //
 // §12.2 rule 3's three "empty" values are NOT interchangeable, and this is where that distinction
 // is enforced: `desconocido` marks a field this function had no real signal for; `ninguno`/`ninguna`
-// is reserved for a field it actually measured and found absent. An LM Studio or network failure is
-// real but structurally untraceable by the time this runs — `entry.ts`'s `onLocalModelMissing`
-// writes only a `Blocked` COMMENT (never a file under `.backlog/.dispatch/`), and that comment is
-// routinely overwritten by every later transition — so "Fallos de entorno" can positively detect
-// only a budget cutoff (`STREAM_OUTCOME.BUDGET`) and reads `desconocido`, never `ninguno`, when it
-// finds none: this measures ONE of three possible causes, not all three.
+// is reserved for a field it actually measured and found absent. A network failure is real but
+// untraceable by the time this runs, so "Fallos de entorno" can positively detect only a budget
+// cutoff (`STREAM_OUTCOME.BUDGET`) and reads `desconocido`, never `ninguno`, when it finds none. No
+// review data reaches the dispatcher at all — the worker runs its own gates, invisible to it — so
+// "Rondas de corrección" and its "revisor" read `desconocido`.
 //
 // `attempts === 0` means the dispatcher never launched a single attempt for this task — the root
 // `CLAUDE.md`'s Worktree Gate forces EVERY task onto a `task/T-nn` branch, supervisada (interactive)
@@ -1950,8 +1836,6 @@ const POST_MERGE_FIXES_AT_CLOSE = 'ninguno conocido al cierre';
 const CYCLE_TIME_UNKNOWN = UNKNOWN_FIELD;
 
 export interface ExecutionRecordInput {
-  /** The task's `lane:` label at close time — decides the "Modo" motivo. */
-  lane: Lane | undefined;
   /** `Task.attempts` — the number of `intento-N` directories this task's dispatch record holds. */
   attempts: number;
   /**
@@ -1960,16 +1844,6 @@ export interface ExecutionRecordInput {
    * the caller could not read every attempt; a missing entry reads as "unknown", never as success.
    */
   attemptOutcomes: readonly (string | null)[];
-  /**
-   * Each attempt's `review.md` verdict (`reviewer.ts`'s `ReviewerVerdict`, parsed by
-   * `parseReviewerVerdict` — reused, never reimplemented), attempt 1 first, `null` where the
-   * attempt has no `review.md` at all. Only the local lane's close ever runs the reviewer, so this
-   * is empty (or all-`null`) for every frontier-lane task — its own worker runs whatever gates it
-   * runs, invisible to the dispatcher, and "Rondas de corrección"/"revisor" must say so honestly
-   * (`desconocido`) rather than guess from the lane label, which a quota cutoff or a crash makes
-   * wrong (a retry with no review at all is not a correction ROUND).
-   */
-  reviewVerdicts: readonly (string | null)[];
   /** `.backlog/.dispatch/<id>/intento-<N>` of the LAST attempt, or `null` with no attempt at all. */
   sourcePath: string | null;
   /**
@@ -1984,20 +1858,6 @@ export interface ExecutionRecordInput {
    *    OWN definition ("no attempt directory AND no PR").
    */
   prNumber?: number | 'read-failed' | null;
-}
-
-/**
- * "Rondas de corrección" + its "revisor", from MEASURED `review.md` data only (§12.2 rule 3) — never
- * from the retry count (a quota cutoff or a crash retries with no review at all) or from the lane
- * label (the frontier lane's close never runs a reviewer the dispatcher can see). `desconocido` for
- * BOTH halves when no attempt has a `review.md` at all — there is nothing to count.
- */
-function correctionRounds(verdicts: readonly (string | null)[]): { rounds: string; revisor: string } {
-  if (!verdicts.some((verdict) => verdict !== null)) {
-    return { rounds: UNKNOWN_FIELD, revisor: UNKNOWN_FIELD };
-  }
-  const failCount = verdicts.filter((verdict) => verdict === REVIEWER_VERDICT.FAIL).length;
-  return { rounds: String(failCount), revisor: 'code-review' };
 }
 
 /**
@@ -2037,12 +1897,10 @@ function neverDispatched(attempts: number): boolean {
   return attempts === 0;
 }
 
-/** "Modo": `supervisada` once `neverDispatched`, `headless — lane:<lane>` otherwise (unchanged). */
-function modeLine(attempts: number, lane: Lane | undefined): string {
-  if (neverDispatched(attempts)) {
-    return `supervisada — ${UNKNOWN_FIELD}`;
-  }
-  return lane ? `headless — lane:${lane}` : `headless — ${UNKNOWN_FIELD}`;
+/** "Modo": `supervisada` once `neverDispatched`, `headless` otherwise. The motivo is not recorded. */
+function modeLine(attempts: number): string {
+  const mode = neverDispatched(attempts) ? 'supervisada' : 'headless';
+  return `${mode} — ${UNKNOWN_FIELD}`;
 }
 
 /**
@@ -2083,13 +1941,12 @@ function sourceLine(
 
 /** Composes the eight-field block (§12.1's template), fixed order, one field per line (§12.2 rule 2). */
 export function buildExecutionRecordBlock(input: ExecutionRecordInput): string {
-  const { rounds, revisor } = correctionRounds(input.reviewVerdicts);
   return [
     EXECUTION_RECORD_HEADING,
     '',
-    `- **Modo:** ${modeLine(input.attempts, input.lane)}`,
+    `- **Modo:** ${modeLine(input.attempts)}`,
     `- **Resultado del intento 1:** ${firstAttemptResult(input.attempts, input.attemptOutcomes[0] ?? null)}`,
-    `- **Rondas de corrección:** ${rounds} — revisor: ${revisor}`,
+    `- **Rondas de corrección:** ${UNKNOWN_FIELD} — revisor: ${UNKNOWN_FIELD}`,
     `- **Arreglos posteriores al merge:** ${POST_MERGE_FIXES_AT_CLOSE}`,
     `- **Intervenciones humanas:** ${humanInterventionsLine(input.attempts)}`,
     `- **Fallos de entorno:** ${environmentFailures(input.attemptOutcomes)}`,
@@ -2100,12 +1957,10 @@ export function buildExecutionRecordBlock(input: ExecutionRecordInput): string {
 
 export interface PlanCloseSuccessInput {
   outcome: 'success';
-  lane: Lane;
 }
 
 export interface PlanCloseFailureInput {
   outcome: 'failure';
-  lane: Lane;
   reason: string;
   question?: string;
   branch: string;
@@ -2115,17 +1970,16 @@ export interface PlanCloseFailureInput {
   attempt: number;
   /** Already known: `saveWork`'s WIP commit-and-push already ran by the time this is called. */
   pushSucceeded: boolean;
-  /** `lanes.json`'s `attempts`; defaults to the shipped cap when the caller has no config. */
+  /** `dispatcher.json`'s `attempts`; defaults to the shipped cap when the caller has no config. */
   maxAttempts?: number;
 }
 
 export type PlanCloseInput = PlanCloseSuccessInput | PlanCloseFailureInput;
 
 /**
- * Pure planner. Success returns the happy-path order (spec: "Dispatch close ordering") — starting
- * at `board-check`, since everything after it reads the board the worker could have edited —
- * `reviewer` inserted only for the local lane, `ac-check` always present, matching the design.md
- * close diagram (`SR -- accepted --> AC` for local, `RV -- frontier --> AC` directly). Failure
+ * Pure planner. Success returns the happy-path order (spec: "Order of the dispatch close") —
+ * starting at `board-check`, since everything after it reads the board the worker could have
+ * edited, and with `ac-check` always present. Failure
  * always starts at `save-work` (spec: "Failure path preserves work before blocking"): a successful
  * push is followed by `block` then `release-slot` (save always precedes release); a failed push
  * stops at `block-keep-slot` with no release step at all, so the reconciler retries the push
@@ -2134,17 +1988,15 @@ export type PlanCloseInput = PlanCloseSuccessInput | PlanCloseFailureInput;
 export function planClose(input: PlanCloseInput): ClosePlan {
   if (input.outcome === 'success') {
     // `board-check` FIRST: every step after it trusts what the board says — the scope check reads
-    // the declared files, the triad the test command, the pre-PR gate and the reviewer the
-    // acceptance criteria. Verifying the board last would mean verifying it after acting on it.
+    // the declared files, the triad the test command, the pre-PR gate the acceptance
+    // criteria. Verifying the board last would mean verifying it after acting on it.
     //
-    // `mirror-regen` sits between the triad and the reviewer, and BOTH edges are load-bearing:
+    // `mirror-regen` sits between the triad and the gate, and every edge is load-bearing:
     //   - AFTER `format-lint-test`, because that step runs `prettier --write` over the attempt's own
     //     source files. A mirror regenerated before it would be a byte-copy of the UNFORMATTED
     //     source and would be stale again the moment the triad rewrote it — the exact drift this
     //     step exists to close.
-    //   - BEFORE `reviewer` and `ac-check`, because the reviewer judges the diff that will actually
-    //     be pushed. Regenerating afterwards would put thousands of mirror lines in the PR that no
-    //     reviewer ever saw, and would leave the gate reading a tree the PR does not contain.
+    //   - BEFORE `ac-check`, because the gate judges the tree that will actually be pushed.
     //   - AFTER `scope-check`, which is what keeps `packages/cli/` forbidden for the WORKER: the
     //     scope verdict is taken over the pre-regen file set, so a hand-written mirror edit is still
     //     a violation, and this dispatcher-owned output arrives after the judging is done.
@@ -2153,17 +2005,12 @@ export function planClose(input: PlanCloseInput): ClosePlan {
       { kind: 'scope-check' },
       { kind: 'format-lint-test' },
       { kind: 'mirror-regen' },
-    ];
-    if (input.lane === LANE.LOCAL) {
-      steps.push({ kind: 'reviewer' });
-    }
-    steps.push(
       { kind: 'ac-check' },
       { kind: 'open-pr' },
       { kind: 'release-slot' },
       { kind: 'recompute-parent' },
       { kind: 'drain' },
-    );
+    ];
     return steps;
   }
 
@@ -2204,7 +2051,6 @@ export interface CloseRunners {
   scopeCheck: () => ScopeCheckStepResult;
   formatLintTest: () => MechanicalStepResult;
   mirrorRegen: () => MechanicalStepResult;
-  reviewer: () => MechanicalStepResult;
   acCheck: () => MechanicalStepResult;
   openPr: () => OpenPrResult;
   releaseSlot: () => void;
@@ -2225,12 +2071,11 @@ export interface CloseRunners {
 }
 
 export interface ExecuteCloseContext {
-  lane: Lane;
   /** The attempt currently running (1-based). */
   attempt: number;
   branch: string;
   logPath: string;
-  /** `lanes.json`'s `attempts`; defaults to the shipped cap when the caller has no config. */
+  /** `dispatcher.json`'s `attempts`; defaults to the shipped cap when the caller has no config. */
   maxAttempts?: number;
 }
 
@@ -2390,15 +2235,6 @@ export function executeClose(
         executed.push('mirrorRegen');
         if (!result.ok) {
           divert(result.reason ?? 'mirror-regen-failed', result.question, undefined);
-          return executed;
-        }
-        break;
-      }
-      case 'reviewer': {
-        const result = attempt('reviewer', runners.reviewer);
-        executed.push('reviewer');
-        if (!result.ok) {
-          divert(result.reason ?? 'reviewer-rejected', result.question, undefined);
           return executed;
         }
         break;

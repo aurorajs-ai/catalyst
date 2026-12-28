@@ -11,8 +11,6 @@
  *     line through the same `renderEvent` `run.log` uses — which is why `createAttemptDir` runs
  *     before the worker starts rather than when the close writes its logs: the directory must exist
  *     for a watcher to find it, well before the first line ever arrives;
- *   - a retry's prompt reads the prior attempt's `review.md` (`prompt.ts`'s `RetryContext`), so a
- *     second attempt does not repeat the mistake the reviewer already named.
  *
  * The sink also carries the lock heartbeat, on a TIMER rather than on stream events. Driving it
  * from the events made "alive" mean "emitting output": a worker legitimately thinking, waiting on a
@@ -38,7 +36,7 @@ export function attemptDirPath(dispatchRoot: string, taskId: string, attempt: nu
   return path.join(dispatchRoot, taskId, attemptDirName(attempt));
 }
 
-/** Counts this task's existing attempts — the number guard 5 caps at `lanes.json`'s `attempts`. */
+/** Counts this task's existing attempts — the number guard 5 caps at `dispatcher.json`'s `attempts`. */
 export function countAttempts(dispatchRoot: string, taskId: string): number {
   const taskDir = path.join(dispatchRoot, taskId);
   if (!fs.existsSync(taskDir)) {
@@ -133,8 +131,8 @@ export interface AttemptSink {
   finish: () => string[];
   /**
    * Stops the heartbeat timer. Called at the very END of the close, once the slot is released or
-   * held — never when the worker exits. The close's own steps (the scoped test run, the reviewer
-   * subprocess, `gh pr create`) routinely take longer than the lock's 10-minute TTL, and by then the
+   * held — never when the worker exits. The close's own steps (the scoped test run,
+   * `gh pr create`) routinely take longer than the lock's 10-minute TTL, and by then the
    * single-flight lock is already released: a frozen `heartbeatAt` makes the next pass's sweep read
    * this live close as a dead worker, kill it and release its slot mid-PR. Idempotent.
    */

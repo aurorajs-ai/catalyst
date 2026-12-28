@@ -30,13 +30,9 @@ import {
   buildLaunch,
   composeGrantedAllow,
   dispatchLimitsFrom,
-  resolveLane,
-  type FrontierLaneProfile,
-  type FrontierLaneSettings,
-  type LanesConfig,
+  type DispatcherConfig,
   type Launch,
-  type LocalLaneProfile,
-  type LocalLaneSettings,
+  type WorkerSettings,
 } from './launch.js';
 import { runMaintenance, type MaintenanceContext, type MaintenanceResult } from './maintenance.js';
 import {
@@ -50,12 +46,10 @@ import { type BoardSyncResult } from './board-sync.js';
 import { ownerOf } from './task-view.js';
 import { isOwnedBy, type Developer, type IdentityLoad, type TeamLoad } from './team.js';
 import {
-  LANE,
   TASK_STATUS,
   type Board,
   type BoardLoad,
   type DispatchLock,
-  type Lane,
   type SettingsAllowRule,
   type SlotInfo,
   type SlotRegistry,
@@ -72,7 +66,7 @@ export interface ResolvedContext {
  * Resolves the MAIN checkout — where board data and dispatch state live — from `git rev-parse
  * --git-common-dir`, honoring no override at all: this is the pure git-topology half of
  * `resolveContext`, factored out as its own function because `dispatch.ts`'s `main()` also needs it
- * UNCONDITIONALLY, for `repoRoot` (the code assets `lanes.json` describes — settings files,
+ * UNCONDITIONALLY, for `repoRoot` (the code assets `dispatcher.json` describes — the settings file,
  * worktree slots — which stay bound to THIS machine's checkout regardless of which project
  * `BACKLOG_CWD` points board data at; see `dispatch.ts`'s own doc comment on `repoRoot`).
  *
@@ -537,43 +531,34 @@ export interface RunOnceContext {
   /**
    * Drops the reconciler's single-flight lock. Called as soon as the slot is taken and the task is
    * `In Progress`, NOT when the pass returns: this process then lives on for the worker's whole
-   * run (up to the frontier lane's 90-minute timeout), and holding the lock that long would make
-   * the frontier cap of 2 unreachable, stall `drain`, and starve the maintenance pass — including
+   * run (up to the worker's 90-minute timeout), and holding the lock that long would make
+   * the cap of 2 unreachable, stall `drain`, and starve the maintenance pass — including
    * the manual-cancellation step that is supposed to be able to kill this very worker. The
    * per-task lock, written just above, is what keeps a second pass off THIS task.
    */
   releaseSingleFlight: () => void;
   resetInjectorCache: (slotDir: string) => void;
-  /** Bound by the caller to the local lane's `healthCheckUrl` and its settings `model`. */
-  isLocalModelLoaded: () => Promise<boolean>;
-  /** Moves the task to `Blocked` with the "servidor local sin el modelo" cause, and notifies. */
-  onLocalModelMissing: (task: Task) => void;
   /** Opens this attempt's `.backlog/.dispatch/<id>/intento-<N>/` and returns its stream sink. */
   beginAttempt: (task: Task, attempt: number) => AttemptSink;
   buildPrompt: (task: Task, attempt: number) => string;
-  /** The static `worker-system-prompt.md` the local lane's `--bare` executor is launched with. */
-  workerSystemPromptPath: string;
   /**
-   * Renders THIS attempt's frontier system-prompt addendum into the attempt directory and returns
-   * its path. Per attempt rather than a static file because it names the task id and the wrapper
-   * command bound to it; injected because it writes to disk.
+   * Renders THIS attempt's system-prompt addendum into the attempt directory and returns its path.
+   * Per attempt rather than a static file because it names the task id and the wrapper command bound
+   * to it; injected because it writes to disk.
    */
-  writeFrontierAddendum: (task: Task, attempt: number) => string;
-  laneConfig: LanesConfig;
-  loadLocalSettings: () => LocalLaneSettings;
-  loadFrontierSettings: () => FrontierLaneSettings;
+  writeWorkerAddendum: (task: Task, attempt: number) => string;
+  config: DispatcherConfig;
+  loadWorkerSettings: () => WorkerSettings;
   /**
-   * Every `permissions.allow` rule the settings sources load into a worker on the GIVEN lane: the
-   * USER file alone on the local lane (`--setting-sources user`), the user file plus the PROJECT
-   * file on the frontier one (`--setting-sources user,project`). The click-approval overlay
-   * (`.claude/settings.local.json`) is deliberately not among them on either lane, so it
-   * contributes nothing here either. `--allowedTools` ADDS to what a loaded source grants, so the
-   * launch turns every rule the lane does not grant into a deny — see `settingsAllowRulesToDeny` —
-   * and guard 1b refuses the launch outright when one of them is broader than a rule it grants.
-   * Injected because it reads files. Lane-keyed rather than fixed: `--bare` does NOT stop settings
-   * loading (measured, T-5), so the local lane loads a source too, just a narrower one.
+   * Every `permissions.allow` rule the settings sources load into a worker: the user file plus the
+   * PROJECT file (`--setting-sources user,project`). The click-approval overlay
+   * (`.claude/settings.local.json`) is deliberately not among them, so it contributes nothing here
+   * either. `--allowedTools` ADDS to what a loaded source grants, so the launch turns every rule the
+   * worker settings do not grant into a deny — see `settingsAllowRulesToDeny` — and guard 1b refuses
+   * the launch outright when one of them is broader than a rule it grants. Injected because it reads
+   * files.
    */
-  loadSettingsAllowRules: (lane: Lane) => SettingsAllowRule[];
+  loadSettingsAllowRules: () => SettingsAllowRule[];
   /**
    * Spawns the worker and resolves when it exits, feeding every stdout line to `onLine`. `onSpawn`
    * receives the CHILD's pid the moment it exists, so the lock can name the process a cancellation
@@ -588,11 +573,8 @@ export interface RunOnceContext {
   buildCloseRunners: (task: Task, attempt: number, branch: string) => CloseRunners;
 }
 
-/**
- * Guard blocks, plus the two blocks that are not guards: the local lane's model-readiness gate
- * (design.md's lane profiles), and an acquisition-to-spawn step that threw.
- */
-export type BlockReason = GuardBlockReason | 'local-model-not-loaded' | 'dispatch-failed';
+/** Guard blocks, plus the one block that is not a guard: an acquisition-to-spawn step that threw. */
+export type BlockReason = GuardBlockReason | 'dispatch-failed';
 
 /** A wait this pass decided for itself, on top of the guards' own reasons. */
 export type WaitReason = GuardWaitReason | 'branch-in-use';
@@ -637,8 +619,7 @@ export interface RunOnceResult {
  * Runs one full reconciler pass. Maintenance always runs first, unconditionally (spec:
  * "The maintenance pass precedes task selection on every pass"); everything after that is skipped when
  * `ctx.shouldSelect` is false (the anti-loop guard already decided this status-change trigger
- * carries no genuine work). Otherwise: select → guard → resolve the lane (and, on the local lane,
- * verify the model is loaded BEFORE a slot is consumed) → acquire a slot → prepare the branch →
+ * carries no genuine work). Otherwise: select → guard → acquire a slot → prepare the branch →
  * write the lock → mark `In Progress` → drop the single-flight lock → reset the per-attempt
  * injector cache → open the attempt directory → spawn the worker and await it → classify the
  * stream → close. Every step's collaborator is injected, so the recorded call order in
@@ -646,7 +627,7 @@ export interface RunOnceResult {
  *
  * Async because the worker is awaited rather than blocked on: the pass owns the single-flight lock
  * only up to `releaseSingleFlight`, so a concurrent invocation can run its own maintenance and
- * dispatch a second frontier task while this one's worker is still streaming.
+ * dispatch a second task while this one's worker is still streaming.
  */
 export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   const maintenanceResult = runMaintenance(ctx.maintenance);
@@ -682,56 +663,36 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     return { maintenance: maintenanceResult, outcome: { kind: 'no-queued-task' } };
   }
 
-  // The caps come from the loaded `lanes.json`, never from a module constant: guard 5's attempt
-  // ceiling, guard 6's per-lane capacity and the acquisition below must all read the same file.
-  const limits = dispatchLimitsFrom(ctx.laneConfig);
+  // The caps come from the loaded `dispatcher.json`, never from a module constant: guard 5's attempt
+  // ceiling, guard 6's capacity and the acquisition below must all read the same file.
+  const limits = dispatchLimitsFrom(ctx.config);
 
   const evaluateCandidate = (candidate: Task) => {
     // Loaded HERE, before the guards, and reused by the launch below: guard 1b compares the two
     // lists (what this worker's settings sources grant vs. what this launch would grant it) and a
     // conflict between them has no safe automatic answer. Deciding it at launch time meant deciding
     // it after the slot, the lock and the attempt directory already existed.
-    //
-    // BOTH lanes load a source, so both compose it. The local lane's `--bare` was read as "no
-    // settings load here" until the T-5 run measured otherwise — see `launch.ts`'s settings-source
-    // section. `null` only when the task carries no lane, which guard 1 blocks below anyway.
-    const laneLaunch =
-      candidate.lane === LANE.FRONTIER
-        ? ({
-            lane: LANE.FRONTIER,
-            settings: ctx.loadFrontierSettings(),
-            settingsAllow: ctx.loadSettingsAllowRules(LANE.FRONTIER),
-          } as const)
-        : candidate.lane === LANE.LOCAL
-          ? ({
-              lane: LANE.LOCAL,
-              settings: ctx.loadLocalSettings(),
-              settingsAllow: ctx.loadSettingsAllowRules(LANE.LOCAL),
-            } as const)
-          : null;
+    const settings = ctx.loadWorkerSettings();
+    const settingsAllow = ctx.loadSettingsAllowRules();
     const guardResult = evaluateGuards(
       candidate,
       board,
       slots,
       limits,
-      laneLaunch === null
-        ? null
-        : {
-            settingsAllow: laneLaunch.settingsAllow,
-            // The same composition `buildLaunch` writes into `--allowedTools`, from the same
-            // function: the guard has to compare the surface the launch actually grants, and two
-            // hand-rolled spellings of "the lane list plus the per-task grants" can drift apart.
-            grantedAllow: composeGrantedAllow(
-              candidate,
-              laneLaunch.lane === LANE.FRONTIER
-                ? (laneLaunch.settings.permissions?.allow ?? [])
-                : laneLaunch.settings.permissions.allow,
-              ctx.mainCheckoutPath,
-            ),
-          },
+      {
+        settingsAllow,
+        // The same composition `buildLaunch` writes into `--allowedTools`, from the same
+        // function: the guard has to compare the surface the launch actually grants, and two
+        // hand-rolled spellings of "the worker list plus the per-task grants" can drift apart.
+        grantedAllow: composeGrantedAllow(
+          candidate,
+          settings.permissions?.allow ?? [],
+          ctx.mainCheckoutPath,
+        ),
+      },
       ctx.remoteBranches,
     );
-    return { selected: candidate, laneLaunch, guardResult };
+    return { selected: candidate, settings, settingsAllow, guardResult };
   };
 
   // A candidate waiting on an unfinished dependency stays `Queued` and the pass tries the next one:
@@ -760,7 +721,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
       },
     };
   }
-  const { selected, laneLaunch, guardResult } = evaluated;
+  const { selected, settings, settingsAllow, guardResult } = evaluated;
   if (guardResult.kind === 'block') {
     ctx.onBlock(selected, guardResult);
     return {
@@ -775,22 +736,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     };
   }
 
-  // guardResult.kind === 'launch': tier/lane/path are present (guard 1 already confirmed it).
-  const lane = selected.lane as Lane;
-  const resolved = resolveLane(selected);
-
-  // The readiness check runs BEFORE slot acquisition on purpose: a local server without its model
-  // loaded is not the task's fault, so it must not burn a worktree slot or an attempt directory
-  // (spec: "Local-lane model readiness check" — "no worker process starts").
-  if (resolved.kind === 'local' && !(await ctx.isLocalModelLoaded())) {
-    ctx.onLocalModelMissing(selected);
-    return {
-      maintenance: maintenanceResult,
-      outcome: { kind: 'blocked', reason: 'local-model-not-loaded', taskId: selected.id },
-    };
-  }
-
-  const acquireResult = acquireSlot(lane, selected.id, slots, limits.capacity);
+  const acquireResult = acquireSlot(selected.id, slots, limits.maxParallel);
   if (acquireResult.kind !== 'acquired') {
     // Guard 6 already checked capacity against the SAME registry, so this is unreachable in
     // practice; kept as a defensive requeue rather than a thrown error.
@@ -802,7 +748,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   const attempt = ctx.attempt(selected);
 
   // Persist the allocation BEFORE anything else runs against the slot: `slots.json` is the mutex a
-  // concurrent pass reads (lane capacity) and the map every close runner uses to answer "which
+  // concurrent pass reads (capacity) and the map every close runner uses to answer "which
   // directory is this task's work in". Leaving it unwritten leaves every close runner with no slot
   // to work in at all. Only THIS slot's entry is touched — the rest is whatever the file holds now.
   const persistSlot = (entry: SlotInfo): void => {
@@ -898,7 +844,6 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
       workerPid: null,
       startedAt: nowIso,
       heartbeatAt: nowIso,
-      lane,
       attempt,
       branch: prepared.ref,
     };
@@ -909,48 +854,20 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
 
     openSink = ctx.beginAttempt(selected, attempt);
     const prompt = ctx.buildPrompt(selected, attempt);
-    const launch =
-      resolved.kind === 'local' && laneLaunch?.lane === LANE.LOCAL
-        ? buildLaunch({
-            task: selected,
-            lane: 'local',
-            slot,
-            attempt,
-            prompt,
-            laneProfile: ctx.laneConfig.lanes.local as LocalLaneProfile,
-            // The SAME two lists guard 1b compared, never a second read — see the frontier branch.
-            settings: laneLaunch.settings,
-            settingsAllow: laneLaunch.settingsAllow,
-            mainCheckoutPath: ctx.mainCheckoutPath,
-            workerSystemPromptPath: ctx.workerSystemPromptPath,
-          })
-        : resolved.kind === 'frontier' && laneLaunch?.lane === LANE.FRONTIER
-          ? buildLaunch({
-              task: selected,
-              lane: 'frontier',
-              slot,
-              attempt,
-              prompt,
-              workerSystemPromptPath: ctx.writeFrontierAddendum(selected, attempt),
-              laneProfile: ctx.laneConfig.lanes.frontier as FrontierLaneProfile,
-              // The SAME two lists guard 1b compared, never a second read: re-reading them here
-              // would let a file edited between the guard and the launch decide the surface, with
-              // the conflict check already spent on the previous contents.
-              settings: laneLaunch.settings,
-              settingsAllow: laneLaunch.settingsAllow,
-              mainCheckoutPath: ctx.mainCheckoutPath,
-              model: resolved.model,
-            })
-          : null;
-
-    if (!launch) {
-      // Unreachable: guards.ts's checkTriage/checkComplexOnLocal already guarantee resolveLane
-      // cannot refuse a task that just passed evaluateGuards, and `resolveLane` answers a lane only
-      // for the very `lane` value that composed `laneLaunch` above.
-      throw new Error(
-        `entry.ts: no launch shape for a task that already passed evaluateGuards (${selected.id}, lane ${lane})`,
-      );
-    }
+    const launch = buildLaunch({
+      task: selected,
+      slot,
+      attempt,
+      prompt,
+      workerSystemPromptPath: ctx.writeWorkerAddendum(selected, attempt),
+      profile: ctx.config.worker,
+      // The SAME two lists guard 1b compared, never a second read: re-reading them here would let a
+      // file edited between the guard and the launch decide the surface, with the conflict check
+      // already spent on the previous contents.
+      settings,
+      settingsAllow,
+      mainCheckoutPath: ctx.mainCheckoutPath,
+    });
 
     await ctx.spawnWorker(launch, openSink.onLine, {
       // Recorded the moment the child exists: the lock's `pid` is this reconciler, and a
@@ -972,7 +889,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     // `finish` renders `run.log` and hands back every raw line it persisted — the sink is the ONLY
     // collector, so what the classifier sees and what `stream.jsonl` holds can never disagree. The
     // HEARTBEAT keeps running past it, all the way to the `finally` below: the close's own steps
-    // (scoped tests, the reviewer subprocess, the PR) routinely outlast the lock's TTL, and the
+    // (scoped tests, the PR) routinely outlast the lock's TTL, and the
     // single-flight lock is already released — a frozen heartbeat gets this live close swept.
     const streamLines = span.sink.finish();
     const streamOutcome = classifyStreamOutcome(streamLines);
@@ -1015,10 +932,9 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     const plan =
       branchAlreadyMergedPlan ??
       (planKindForOutcome(streamOutcome) === 'success'
-        ? planClose({ outcome: 'success', lane })
+        ? planClose({ outcome: 'success' })
         : planClose({
             outcome: 'failure',
-            lane,
             reason: streamOutcome,
             // T-6 measured a `Blocked` comment with no trace of the worker's own report — only
             // the outcome, the branch and the log path. `needs-guidance` is the one outcome where
@@ -1039,7 +955,6 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
           }));
 
     const executed = executeClose(plan, closeRunners, {
-      lane,
       attempt,
       branch: span.branch,
       logPath,

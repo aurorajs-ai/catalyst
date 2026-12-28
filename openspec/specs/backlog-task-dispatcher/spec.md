@@ -230,8 +230,7 @@ because a missing declaration is not read as either value.
 Guard 3 reads the task's DIRECT dependencies — the ones the task itself declares — and nothing
 else. The board renders a task's dependencies as a tree that also nests what each dependency waits
 for in turn; those nested entries are not dependencies of the task. Reading them would make the
-wait depend on the order the board happens to print sibling branches in, and would show, in the
-dependency view, a link nobody declared. A direct dependency cannot reach `Done` before what it
+wait depend on links nobody declared on this task. A direct dependency cannot reach `Done` before what it
 waits for, so reading only the direct ones loses no ordering.
 
 Guard 3 resolves each dependency against the WHOLE board, whoever the dependency is assigned to: the
@@ -348,6 +347,11 @@ around instead.
 - **WHEN** the selected task carries `mode:supervised` and one of its dependencies is not `Done`
 - **THEN** the reconciler moves it to `Blocked` for its mode, instead of leaving it `Queued` until
   the dependency finishes
+
+#### Scenario: A finished dependency that left the board is not unknown
+
+- **WHEN** the selected task depends on a `Done` task whose file is already in `.backlog/completed/`
+- **THEN** guard 3 neither blocks the task nor makes it wait for that dependency
 
 #### Scenario: A dependency of a dependency is not a dependency of the task
 
@@ -1065,39 +1069,6 @@ main checkout, replacing a previous install of the same label. It SHALL be idemp
 - **THEN** the agent of this repository is unloaded and its plist removed, and other repositories'
   agents are untouched
 
-### Requirement: The maintenance pass precedes task selection on every pass
-
-The system SHALL run a maintenance pass in every reconciler invocation, after the board
-synchronization and before task selection: release locks whose PID is dead or whose age exceeds the
-threshold, release slots with no running process, move tasks whose PR merged to `Done` — except a
-task whose lock is still alive — recompute every parent's derived state, and commit pending board
-changes. It SHALL NOT refresh the graph-holder task.
-
-#### Scenario: A dead-PID lock is released before selection
-
-- **WHEN** the reconciler starts and a task's lock file names a PID that is no longer running
-- **THEN** the maintenance pass releases that lock before any `Queued` task is considered for
-  dispatch
-
-#### Scenario: A live attempt is not closed by its previous attempt merged PR
-
-- **WHEN** the maintenance pass finds a merged PR for the branch of a task whose dispatch lock is
-  still alive
-- **THEN** the task stays `In Progress` and the pass leaves it to its own close, since a retry runs
-  on the same branch and the merged PR belongs to an earlier attempt
-
-#### Scenario: A merged PR closes its task during maintenance
-
-- **WHEN** the maintenance pass finds a task assigned to this machine whose PR has merged
-- **THEN** it moves that task to `Done` and recomputes its parent's derived state, ahead of
-  selecting the next task to dispatch
-
-#### Scenario: The maintenance pass never writes the graph holder
-
-- **WHEN** a dependency was added to a task since the previous pass
-- **THEN** the pass leaves the graph-holder task's description unchanged, since the graph workflow
-  is its only writer
-
 ### Requirement: The reconciler is the only local writer of board commits
 
 The system SHALL commit pending `.backlog/**` changes in the main checkout with a Conventional Commit
@@ -1152,3 +1123,107 @@ A parent's children are read whoever owns them; the parent is written only by it
 - **WHEN** a lock on this machine names a dead worker
 - **THEN** the pass saves its work and blocks the task, since only this machine could have dispatched
   it
+
+### Requirement: The dispatcher refuses an unsupported board CLI before it touches the board
+
+The system SHALL read the version of the `backlog` CLI when the dispatcher starts, before queue
+admission and before any other `backlog` command, and SHALL stop when it is not Backlog.md 2.1 or a later
+2.x. `backlog:daemon install` SHALL make the same check. The message SHALL name the version found and the
+version needed. A CLI of another major version may convert the board data on its first project command, so
+the check MUST NOT depend on the output of one.
+
+#### Scenario: An older CLI stops the pass
+
+- **WHEN** a pass starts on a machine with Backlog.md 1.57.4
+- **THEN** it reports the version found and the version needed, runs no other `backlog` command, changes no
+  file of the board, and dispatches nothing
+
+#### Scenario: A newer major version stops the pass
+
+- **WHEN** a pass starts on a machine with Backlog.md 3.0.0
+- **THEN** it stops in the same way, before that version can convert the data
+
+#### Scenario: A later 2.x is accepted
+
+- **WHEN** a pass starts on a machine with Backlog.md 2.4.1
+- **THEN** the pass runs
+
+#### Scenario: The daemon is not installed over an unsupported CLI
+
+- **WHEN** `backlog:daemon install --assignee @ana` runs with Backlog.md 1.57.4 on the `PATH`
+- **THEN** it exits non-zero with the same message, and installs no agent
+
+### Requirement: The board is read as versioned data
+
+The system SHALL read tasks and the task list through the `--json` output of the board CLI, and SHALL
+refuse an output whose schema it does not know. It SHALL drop from the pass, with an error in the log, a
+task whose id or parent id is not a task id, because the dispatcher builds paths and branch names with it.
+
+#### Scenario: The whole board is read
+
+- **WHEN** the board holds more than 50 tasks
+- **THEN** the pass sees every one of them
+
+#### Scenario: An unknown schema fails the read
+
+- **WHEN** the CLI answers with a schema number the dispatcher does not know
+- **THEN** the read fails and the board counts as incomplete, instead of loading tasks with empty fields
+
+#### Scenario: A tampered id is dropped
+
+- **WHEN** a task file declares the id `T-7/../../x`
+- **THEN** that task is dropped with an error, and the other tasks load
+
+### Requirement: Maintenance runs before task selection on every pass
+
+The system SHALL run a maintenance pass in every reconciler invocation, after the board
+synchronization and before task selection: release locks whose PID is dead or whose age exceeds the
+threshold, release slots with no running process, move tasks whose PR merged to `Done` — except a
+task whose lock is still alive — recompute every parent's derived state, and commit pending board
+changes.
+
+#### Scenario: A dead-PID lock is released before selection
+
+- **WHEN** the reconciler starts and a task's lock file names a PID that is no longer running
+- **THEN** the maintenance pass releases that lock before any `Queued` task is considered for
+  dispatch
+
+#### Scenario: A live attempt is not closed by its previous attempt merged PR
+
+- **WHEN** the maintenance pass finds a merged PR for the branch of a task whose dispatch lock is
+  still alive
+- **THEN** the task stays `In Progress` and the pass leaves it to its own close, since a retry runs
+  on the same branch and the merged PR belongs to an earlier attempt
+
+#### Scenario: A merged PR closes its task during maintenance
+
+- **WHEN** the maintenance pass finds a task assigned to this machine whose PR has merged
+- **THEN** it moves that task to `Done` and recomputes its parent's derived state, ahead of
+  selecting the next task to dispatch
+
+### Requirement: A merged pull request closes its task whatever its checklists say
+
+The system SHALL move a task whose PR merged to `Done` even when it has unticked acceptance criteria or
+Definition-of-Done items, because the merge is a fact. No other status write SHALL skip the checklist check
+of the CLI.
+
+#### Scenario: A merged PR closes a task with unticked items
+
+- **WHEN** the maintenance pass finds a merged PR for a task with one unticked acceptance criterion
+- **THEN** the task moves to `Done`, and no other status write asks the CLI to skip its checklist check
+
+### Requirement: The board commit takes the documents of Backlog.md 2
+
+The system SHALL commit a Markdown file under `.backlog/docs/`, at any depth, when its front matter carries
+a `doc-N` id, and the removal of one that carried it. It SHALL leave out, and name in the log, any other
+file there with no id in its name.
+
+#### Scenario: A document named after its title is committed
+
+- **WHEN** `backlog doc create "Desktop application"` wrote `.backlog/docs/Desktop-application.md`
+- **THEN** the next board commit contains it
+
+#### Scenario: A foreign file stays out
+
+- **WHEN** `.backlog/docs/dataset/README.md` has no front matter with a `doc-N` id
+- **THEN** the board commit leaves it out and the log names it

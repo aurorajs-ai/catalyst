@@ -4,7 +4,7 @@
  * Runner: `node --import tsx --test scripts/backlog/attempt.test.ts`
  *
  * Covers the per-attempt on-disk record design.md's data layout mandates
- * (`.backlog/.dispatch/<TASK_ID>/intento-<N>/{stream.jsonl,run.log,review.md,meta.json}`) and the
+ * (`.backlog/.dispatch/<TASK_ID>/intento-<N>/{stream.jsonl,run.log,meta.json}`) and the
  * three things that hang off it: `countAttempts` feeding guard 5's attempt cap
  * (`specs/backlog-task-dispatcher/spec.md` — "Failure path preserves work before blocking"),
  * `pnpm backlog:watch <id>` having a live `run.log` to tail ("Observability of running and busy

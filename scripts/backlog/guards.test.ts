@@ -22,12 +22,10 @@ import {
   HUMAN_REVIEW_PATHS,
   SUPERVISED_ONLY_PATHS,
   isDeadBashRule,
-  LOCAL_FORBIDDEN_PATHS,
   matchesAnyPathPattern,
   matchesPathSegment,
   resolveTaskBase,
   resolveTestCommand,
-  SECURITY_PATH_PATTERNS,
   SLOT_EXECUTED_BASENAMES,
   SLOT_EXECUTED_PATHS,
   taskBaseBranch,
@@ -35,7 +33,6 @@ import {
 } from './guards.js';
 import {
   DEFAULT_DISPATCH_LIMITS,
-  LANE,
   MODE,
   TASK_STATUS,
   type Board,
@@ -50,7 +47,6 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   id: 'T-1',
   status: TASK_STATUS.QUEUED,
   tier: 'minor',
-  lane: LANE.LOCAL,
   path: 'direct',
   mode: MODE.HEADLESS,
   bc: 'backlog',
@@ -74,7 +70,6 @@ const freeSlots = (): SlotRegistry => ({
     {
       name: 'dispatch-a',
       path: '/slots/a',
-      lane: null,
       taskId: null,
       pid: null,
       lockfileHash: null,
@@ -82,7 +77,6 @@ const freeSlots = (): SlotRegistry => ({
     {
       name: 'dispatch-b',
       path: '/slots/b',
-      lane: null,
       taskId: null,
       pid: null,
       lockfileHash: null,
@@ -90,7 +84,6 @@ const freeSlots = (): SlotRegistry => ({
     {
       name: 'dispatch-c',
       path: '/slots/c',
-      lane: null,
       taskId: null,
       pid: null,
       lockfileHash: null,
@@ -102,8 +95,7 @@ const freeSlots = (): SlotRegistry => ({
 //
 // One criterion, two lists: does the file execute inside the slot during the attempt or the
 // close? `SLOT_EXECUTED_PATHS` plus the basename list `SLOT_EXECUTED_BASENAMES` (hard) answer
-// yes; `HUMAN_REVIEW_PATHS` (soft) answers no. `LOCAL_FORBIDDEN_PATHS` is the hard list plus the
-// local lane's own extras, unchanged by the split.
+// yes; `HUMAN_REVIEW_PATHS` (soft) answers no.
 
 describe('the split path criteria', () => {
   it('SLOT_EXECUTED_PATHS holds the eleven hard entries', () => {
@@ -151,33 +143,22 @@ describe('the split path criteria', () => {
     assert.ok(!matchesAnyPathPattern('blueprint/iam/iam.module.yaml', HUMAN_REVIEW_PATHS));
   });
 
-  // `CLAUDE.md` is HARD on both lanes (T-31 round 2). The premise that demoted it — "a soft-list
+  // `CLAUDE.md` is HARD (T-31 round 2). The premise that demoted it — "a soft-list
   // edit is inert during the attempt" — was measured false in two independent ways: the failure
   // path pushes the whole slot tree to `task/<id>` (`saveWipAndPush`) and the retry's
   // `checkout -B task/<id> origin/task/<id>` restores it, so attempt 2's executor boots reading
-  // what attempt 1 wrote; and on the frontier lane no mark of any kind is applied on a failed
+  // what attempt 1 wrote; and no mark of any kind is applied on a failed
   // attempt, because that plan has no `open-pr` step. An instruction file is the one soft
   // candidate whose restoration is a self-instruction channel, so it goes back to hard.
-  it('SLOT_EXECUTED_BASENAMES holds CLAUDE.md — hard on both lanes', () => {
+  it('SLOT_EXECUTED_BASENAMES holds CLAUDE.md — hard', () => {
     assert.deepEqual(SLOT_EXECUTED_BASENAMES, ['CLAUDE.md']);
   });
 
-  // The soft basename list is GONE, not emptied: `LOCAL_FORBIDDEN_BASENAMES` used to be derived
-  // from it (`[...HUMAN_REVIEW_BASENAMES]`), which made any future soft basename a local refusal
-  // by accident. One hard basename list, applied on both branches, has no such coupling.
+  // The soft basename list is GONE, not emptied: there is one basename list, and it is hard.
   it('exports no soft basename list any more', async () => {
     const guards = (await import('./guards.js')) as Record<string, unknown>;
     assert.equal(guards.HUMAN_REVIEW_BASENAMES, undefined);
     assert.equal(guards.LOCAL_FORBIDDEN_BASENAMES, undefined);
-  });
-
-  it('LOCAL_FORBIDDEN_PATHS is the hard list plus the local lane extras, byte-for-byte', () => {
-    assert.deepEqual(LOCAL_FORBIDDEN_PATHS, [
-      ...SLOT_EXECUTED_PATHS,
-      '.claude/',
-      'scripts/',
-      '.git/',
-    ]);
   });
 
   // A FIFTH list (T-44), read by guard 1d only — see that guard's own describe block below for
@@ -191,7 +172,7 @@ describe('the split path criteria', () => {
 // ── Guard 1: missing triage ───────────────────────────────────────────────────
 
 describe('evaluateGuards — guard 1: missing triage', () => {
-  for (const missing of ['tier', 'lane', 'path', 'mode'] as const) {
+  for (const missing of ['tier', 'path', 'mode'] as const) {
     it(`blocks when ${missing} is missing`, () => {
       const task = baseTask({ [missing]: undefined });
       const result = evaluateGuards(
@@ -214,62 +195,11 @@ describe('evaluateGuards — guard 1: missing triage', () => {
   }
 });
 
-// ── T-6: guard 1 also refuses a tier:medium task on lane:local ───────────────
-//
-// Measured open: `worker-edit.ts --subtask`'s own label validator only ever refused tier:complex on
-// lane:local, so a tier:medium subtask reached the board, guard 1 let it through too, and
-// `resolveLane` only threw LATER — after a slot was already taken (`dispatch-failed`). tier:complex
-// keeps its own dedicated guard 2 (`complex-on-local`) unchanged — see the last case below.
+// ── Guard 1: declared files are optional ──────────────────────────────────────
 
-describe('evaluateGuards — guard 1: lane:local requires tier:minor', () => {
-  it('blocks tier:medium + lane:local, naming the mismatch', () => {
-    const task = baseTask({ tier: 'medium', lane: LANE.LOCAL });
-    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
-    assert.equal(result.kind, 'block');
-    if (result.kind === 'block') {
-      assert.equal(result.reason, 'tier-lane-mismatch');
-      assert.match(result.comment, /tier:minor/);
-    }
-  });
-
-  it('lets tier:minor + lane:local through unaffected', () => {
-    assert.deepEqual(
-      evaluateGuards(baseTask(), emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []),
-      { kind: 'launch' },
-    );
-  });
-
-  it('still reports complex-on-local (guard 2), not tier-lane-mismatch, for tier:complex + lane:local', () => {
-    const task = baseTask({ tier: 'complex', lane: LANE.LOCAL });
-    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
-    assert.equal(result.kind, 'block');
-    if (result.kind === 'block') {
-      assert.equal(result.reason, 'complex-on-local');
-    }
-  });
-});
-
-// ── G11: guard 1 also refuses a local task with no declared files ─────────────
-
-describe('evaluateGuards — guard 1: a local task with no "Files to touch:" line', () => {
-  it('blocks a lane:local task whose declared file list is empty, naming the missing line', () => {
-    const result = evaluateGuards(
-      baseTask({ filesToTouch: [] }),
-      emptyBoard,
-      freeSlots(),
-      DEFAULT_DISPATCH_LIMITS,
-      null,
-      [],
-    );
-    assert.equal(result.kind, 'block');
-    if (result.kind === 'block') {
-      assert.equal(result.reason, 'missing-files-to-touch');
-      assert.match(result.comment, /Files to touch:/);
-    }
-  });
-
-  it('lets a lane:frontier task through with no declared files — it discovers its own scope', () => {
-    const task = baseTask({ lane: LANE.FRONTIER, tier: 'medium', filesToTouch: [] });
+describe('evaluateGuards — guard 1: a task with no "Files to touch:" line', () => {
+  it('lets a task through with no declared files — it discovers its own scope', () => {
+    const task = baseTask({ tier: 'medium', filesToTouch: [] });
     assert.deepEqual(
       evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []),
       { kind: 'launch' },
@@ -277,31 +207,21 @@ describe('evaluateGuards — guard 1: a local task with no "Files to touch:" lin
   });
 });
 
-// ── J6: guard 1 also refuses a task with no "Test command:" line, on EITHER lane ──
+// ── J6: guard 1 also refuses a task with no "Test command:" line ──
 
 describe('evaluateGuards — guard 1: a task with no "Test command:" line', () => {
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
-    it(`blocks a lane:${lane} task that declares none, naming the missing line`, () => {
-      const task = baseTask({
-        lane,
-        tier: lane === LANE.LOCAL ? 'minor' : 'medium',
-        testCommand: null,
-      });
-      const result = evaluateGuards(
-        task,
-        emptyBoard,
-        freeSlots(),
-        DEFAULT_DISPATCH_LIMITS,
-        null,
-        [],
-      );
-      assert.equal(result.kind, 'block');
-      if (result.kind === 'block') {
-        assert.equal(result.reason, 'missing-test-command');
-        assert.match(result.comment, /Test command:/);
-      }
+  it('blocks a task that declares none, naming the missing line', () => {
+    const task = baseTask({
+      tier: 'medium',
+      testCommand: null,
     });
-  }
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'missing-test-command');
+      assert.match(result.comment, /Test command:/);
+    }
+  });
 
   // K7: a line the allowlist REFUSES is worse than a missing one — the guard let it through, the
   // worker ran a whole attempt, and the close then failed the triad on `refusal` at the very end.
@@ -353,32 +273,22 @@ describe('evaluateGuards — guard 1: a task with no "Test command:" line', () =
 // marks its pull request for human review instead, never a queue block.
 
 describe('evaluateGuards — guard 1c: a declared hard-list path', () => {
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
-    it(`blocks a lane:${lane} task declaring a hard-list file, naming it`, () => {
-      const hardFile = SLOT_EXECUTED_PATHS[0];
-      const task = baseTask({
-        lane,
-        tier: lane === LANE.LOCAL ? 'minor' : 'medium',
-        filesToTouch: [hardFile],
-      });
-      const result = evaluateGuards(
-        task,
-        emptyBoard,
-        freeSlots(),
-        DEFAULT_DISPATCH_LIMITS,
-        null,
-        [],
-      );
-      assert.equal(result.kind, 'block');
-      if (result.kind === 'block') {
-        assert.equal(result.reason, 'slot-executed-path');
-        assert.ok(
-          result.comment.includes(hardFile),
-          'the comment must name the offending declared file',
-        );
-      }
+  it('blocks a task declaring a hard-list file, naming it', () => {
+    const hardFile = SLOT_EXECUTED_PATHS[0];
+    const task = baseTask({
+      tier: 'medium',
+      filesToTouch: [hardFile],
     });
-  }
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'slot-executed-path');
+      assert.ok(
+        result.comment.includes(hardFile),
+        'the comment must name the offending declared file',
+      );
+    }
+  });
 
   // Every entry, not just the first: a guard tested against `SLOT_EXECUTED_PATHS[0]` alone proves
   // nothing about the rest of the list, and the entries do not all have the same shape — some are
@@ -466,7 +376,7 @@ describe('evaluateGuards — guard 1c: a declared hard-list path', () => {
     });
   }
 
-  // The instruction file is HARD again on both lanes (T-31 round 2), and guard 1c blocks a task
+  // The instruction file is HARD again (T-31 round 2), and guard 1c blocks a task
   // that declares it — matched by BASENAME at any depth, and case-insensitively, exactly as
   // `checkScope` matches it against the real diff.
   for (const declared of ['CLAUDE.md', 'backend/CLAUDE.md', 'frontend/claude.md']) {
@@ -503,13 +413,13 @@ describe('evaluateGuards — guard 1c: a declared hard-list path', () => {
   });
 
   it('does not fire on a task declaring no files at all', () => {
-    const task = baseTask({ lane: LANE.FRONTIER, tier: 'medium', filesToTouch: [] });
+    const task = baseTask({ tier: 'medium', filesToTouch: [] });
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.notEqual(result.kind, 'block');
   });
 
   it('reports missing triage before a declared hard-list path (guard 1 runs first)', () => {
-    const task = baseTask({ lane: undefined, filesToTouch: [SLOT_EXECUTED_PATHS[0]] });
+    const task = baseTask({ path: undefined, filesToTouch: [SLOT_EXECUTED_PATHS[0]] });
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
@@ -523,7 +433,6 @@ describe('evaluateGuards — guard 1c: a declared hard-list path', () => {
         {
           name: 'dispatch-a',
           path: '/slots/a',
-          lane: LANE.LOCAL,
           taskId: 'T-99',
           pid: 1,
           lockfileHash: 'x',
@@ -535,7 +444,7 @@ describe('evaluateGuards — guard 1c: a declared hard-list path', () => {
       task,
       emptyBoard,
       busySlots,
-      { ...DEFAULT_DISPATCH_LIMITS, capacity: { [LANE.LOCAL]: 1, [LANE.FRONTIER]: 2 } },
+      { ...DEFAULT_DISPATCH_LIMITS, maxParallel: 1 },
       null,
       [],
     );
@@ -557,50 +466,47 @@ describe('evaluateGuards — guard 1c: a declared hard-list path', () => {
 // NAME `.claude`, not "hidden directory". Real-world evidence:
 // `.backlog/.dispatch/T-41/intento-1/stream.jsonl` holds three Edit/Write denials on
 // `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md` and one successful Edit on
-// `frontend/src/main.ts`, in the same run with the same allow list. No lane settings change can
+// `frontend/src/main.ts`, in the same run with the same allow list. No settings change can
 // fix this — the task must run in an interactive session, which is exactly what guard 1d's
 // comment tells a person to do.
 
-// Guard 1e refuses the two core packages on BOTH lanes, and for a cause no other list here shares:
+// Guard 1e refuses the two core packages, and for a cause no other list here shares:
 // nothing in the slot executes them and the harness does not refuse the write — the DECISION is
 // architectural, so it needs a person while it is being made. T-94 measured what happens without
 // this: the framework change was written, the consumer could not compile it, and the attempt ended
-// in a `needs-guidance` question after a whole frontier slot was spent.
+// in a `needs-guidance` question after a whole slot was spent.
 
 describe('evaluateGuards — guard 1e: a declared supervised-only path', () => {
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
-    for (const declared of [
-      'packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts',
-      'packages/core-front/src/lib/index.ts',
-      'packages/core-back/',
-      'scripts/backlog/guards.ts',
-      'scripts/backlog/',
-    ]) {
-      it(`blocks a lane:${lane} task declaring ${declared}, naming it and the cause`, () => {
-        const task = baseTask({
-          lane,
-          tier: lane === LANE.LOCAL ? 'minor' : 'medium',
-          filesToTouch: [declared],
-        });
-        const result = evaluateGuards(
-          task,
-          emptyBoard,
-          freeSlots(),
-          DEFAULT_DISPATCH_LIMITS,
-          null,
-          [],
-        );
-        assert.equal(result.kind, 'block');
-        if (result.kind === 'block') {
-          assert.equal(result.reason, 'supervised-only-path');
-          assert.ok(
-            result.comment.includes(declared),
-            'the comment must name the offending declared file',
-          );
-          assert.match(result.comment, /sesión interactiva/i);
-        }
+  for (const declared of [
+    'packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts',
+    'packages/core-front/src/lib/index.ts',
+    'packages/core-back/',
+    'scripts/backlog/guards.ts',
+    'scripts/backlog/',
+  ]) {
+    it(`blocks a task declaring ${declared}, naming it and the cause`, () => {
+      const task = baseTask({
+        tier: 'medium',
+        filesToTouch: [declared],
       });
-    }
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'supervised-only-path');
+        assert.ok(
+          result.comment.includes(declared),
+          'the comment must name the offending declared file',
+        );
+        assert.match(result.comment, /sesión interactiva/i);
+      }
+    });
   }
 
   // The two causes behind SUPERVISED_ONLY_PATHS are different (framework vs. dispatcher sources),
@@ -608,7 +514,6 @@ describe('evaluateGuards — guard 1e: a declared supervised-only path', () => {
   // never the other, which would misdirect the release flow of section 10.
   it('names the framework cause for a core package, and not the dispatcher cause', () => {
     const task = baseTask({
-      lane: LANE.FRONTIER,
       tier: 'medium',
       filesToTouch: ['packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts'],
     });
@@ -622,7 +527,6 @@ describe('evaluateGuards — guard 1e: a declared supervised-only path', () => {
 
   it('names the dispatcher cause for scripts/backlog/, and not the framework cause', () => {
     const task = baseTask({
-      lane: LANE.FRONTIER,
       tier: 'medium',
       filesToTouch: ['scripts/backlog/guards.ts'],
     });
@@ -639,7 +543,6 @@ describe('evaluateGuards — guard 1e: a declared supervised-only path', () => {
   // to admit.
   it('does not block a task declaring packages/cli, which stays on the soft list', () => {
     const task = baseTask({
-      lane: LANE.FRONTIER,
       tier: 'medium',
       filesToTouch: ['packages/cli/src/templates/codegen/foo.eta'],
     });
@@ -676,34 +579,24 @@ describe('evaluateGuards — guard 1e: a declared supervised-only path', () => {
 });
 
 describe('evaluateGuards — guard 1d: a declared ".claude" path', () => {
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
-    it(`blocks a lane:${lane} task declaring a ".claude" file, naming it and the cause`, () => {
-      const claudeFile = '.claude/skills/catalyst-backlog/SKILL.md';
-      const task = baseTask({
-        lane,
-        tier: lane === LANE.LOCAL ? 'minor' : 'medium',
-        filesToTouch: [claudeFile],
-      });
-      const result = evaluateGuards(
-        task,
-        emptyBoard,
-        freeSlots(),
-        DEFAULT_DISPATCH_LIMITS,
-        null,
-        [],
-      );
-      assert.equal(result.kind, 'block');
-      if (result.kind === 'block') {
-        assert.equal(result.reason, 'claude-dir-path');
-        assert.ok(
-          result.comment.includes(claudeFile),
-          'the comment must name the offending declared file',
-        );
-        assert.match(result.comment, /dontAsk/);
-        assert.match(result.comment, /sesión interactiva/i);
-      }
+  it('blocks a task declaring a ".claude" file, naming it and the cause', () => {
+    const claudeFile = '.claude/skills/catalyst-backlog/SKILL.md';
+    const task = baseTask({
+      tier: 'medium',
+      filesToTouch: [claudeFile],
     });
-  }
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'claude-dir-path');
+      assert.ok(
+        result.comment.includes(claudeFile),
+        'the comment must name the offending declared file',
+      );
+      assert.match(result.comment, /dontAsk/);
+      assert.match(result.comment, /sesión interactiva/i);
+    }
+  });
 
   // T-44 round 2 measured `declarationReachesPathPattern` (guard 1c's substring/containment
   // matcher) wrong for THIS list: its forward direction requires the declaration to literally
@@ -816,7 +709,7 @@ describe('evaluateGuards — guard 1d: a declared ".claude" path', () => {
   });
 
   it('reports missing triage before a declared ".claude" path (guard 1 runs first)', () => {
-    const task = baseTask({ lane: undefined, filesToTouch: ['.claude/skills/x/SKILL.md'] });
+    const task = baseTask({ path: undefined, filesToTouch: ['.claude/skills/x/SKILL.md'] });
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
@@ -832,7 +725,6 @@ describe('evaluateGuards — guard 1d: a declared ".claude" path', () => {
         {
           name: 'dispatch-a',
           path: '/slots/a',
-          lane: LANE.LOCAL,
           taskId: 'T-99',
           pid: 1,
           lockfileHash: 'x',
@@ -844,7 +736,7 @@ describe('evaluateGuards — guard 1d: a declared ".claude" path', () => {
       task,
       emptyBoard,
       busySlots,
-      { ...DEFAULT_DISPATCH_LIMITS, capacity: { [LANE.LOCAL]: 1, [LANE.FRONTIER]: 2 } },
+      { ...DEFAULT_DISPATCH_LIMITS, maxParallel: 1 },
       null,
       [],
     );
@@ -855,14 +747,13 @@ describe('evaluateGuards — guard 1d: a declared ".claude" path', () => {
   });
 });
 
-// ── Guard 1b: permission composition (BOTH lanes) ─────────────────────────────
+// ── Guard 1b: permission composition ──────────────────────────────────────────
 //
 // R2 (round 10): this refusal used to live in `buildLaunch`, which runs AFTER the slot is acquired
 // and the attempt directory is created — so a conflict only a person can resolve cost a worktree
 // slot, an attempt and a `dispatch-failed` block. It is a property of the task and the settings
 // files the launch reads, knowable before anything is taken, so it belongs with the other guard-1
-// checks. It was also frontier-only, because `--bare` was read as "the local lane loads no settings
-// source" — measured wrong in T-5, so the local lane composes the same lists now.
+// checks.
 
 /** Loaded allow rules tagged with the settings file they came from — the shape guard 1b compares. */
 const projectRules = (...rules: string[]): SettingsAllowRule[] =>
@@ -870,8 +761,8 @@ const projectRules = (...rules: string[]): SettingsAllowRule[] =>
 const userRules = (...rules: string[]): SettingsAllowRule[] =>
   rules.map((rule) => ({ rule, source: 'user' as const }));
 
-/** The frontier lane's shipped shape, reduced to what the coverage comparison needs. */
-const frontierGrants = (...extra: string[]): string[] => [
+/** The worker's shipped shape, reduced to what the coverage comparison needs. */
+const workerGrants = (...extra: string[]): string[] => [
   'Read',
   'Grep',
   'Glob',
@@ -884,18 +775,18 @@ const frontierGrants = (...extra: string[]): string[] => [
 ];
 
 describe('evaluateGuards — guard 1b: a settings rule broader than one the launch grants', () => {
-  const frontierTask = (overrides: Partial<Task> = {}): Task =>
-    baseTask({ lane: LANE.FRONTIER, tier: 'medium', ...overrides });
+  const workerTask = (overrides: Partial<Task> = {}): Task =>
+    baseTask({ tier: 'medium', ...overrides });
 
   it('blocks the task, naming both rules, before any slot is considered', () => {
     const result = evaluateGuards(
-      frontierTask({ testCommand: 'pnpm test:hooks scripts/x.test.ts' }),
+      workerTask({ testCommand: 'pnpm test:hooks scripts/x.test.ts' }),
       emptyBoard,
       freeSlots(),
       DEFAULT_DISPATCH_LIMITS,
       {
         settingsAllow: projectRules('Bash(pnpm test:hooks:*)'),
-        grantedAllow: frontierGrants('Bash(pnpm test:hooks scripts/x.test.ts:*)'),
+        grantedAllow: workerGrants('Bash(pnpm test:hooks scripts/x.test.ts:*)'),
       },
       [],
     );
@@ -915,7 +806,7 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
 
   it('launches a task whose declared command no settings rule swallows', () => {
     const result = evaluateGuards(
-      frontierTask({ testCommand: 'pnpm --filter aurora-back test' }),
+      workerTask({ testCommand: 'pnpm --filter aurora-back test' }),
       emptyBoard,
       freeSlots(),
       DEFAULT_DISPATCH_LIMITS,
@@ -924,7 +815,7 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
           'Bash(pnpm test:hooks:*)',
           'Bash(pnpm --filter aurora-back test:*)',
         ),
-        grantedAllow: frontierGrants('Bash(pnpm --filter aurora-back test:*)'),
+        grantedAllow: workerGrants('Bash(pnpm --filter aurora-back test:*)'),
       },
       [],
     );
@@ -956,7 +847,7 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
     ]) {
       it(`blocks a settings rule whose deny would disable a file tool inside the slot: ${rule}`, () => {
         const result = evaluateGuards(
-          frontierTask(),
+          workerTask(),
           emptyBoard,
           freeSlots(),
           DEFAULT_DISPATCH_LIMITS,
@@ -981,7 +872,7 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
     for (const rule of [`${tool}(/etc/**)`, `${tool}(~/notes/**)`, `${tool}(../**)`]) {
       it(`lets a file-tool scoping that only reaches outside the slot fall through to a deny: ${rule}`, () => {
         const result = evaluateGuards(
-          frontierTask(),
+          workerTask(),
           emptyBoard,
           freeSlots(),
           DEFAULT_DISPATCH_LIMITS,
@@ -996,20 +887,20 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
     }
   }
 
-  // A USER-file path scoping is relative to the home directory, not to the slot, so the lane's
+  // A USER-file path scoping is relative to the home directory, not to the slot, so the worker's
   // slot-scoped `Edit(./**)` does not cover it — it only looks like it does once the `./` is
-  // normalised away. The lane cannot express "everything under $HOME", so the launch cannot make
+  // normalised away. The worker settings cannot express "everything under $HOME", so the launch cannot make
   // this rule safe: it is a conflict a person resolves.
   for (const rule of ['Edit', 'Edit(**)', 'Edit(./**)']) {
     it(`blocks a user-file rule with no path scoping of its own: ${rule}`, () => {
       const result = evaluateGuards(
-        frontierTask(),
+        workerTask(),
         emptyBoard,
         freeSlots(),
         DEFAULT_DISPATCH_LIMITS,
         {
           settingsAllow: userRules(rule),
-          grantedAllow: frontierGrants(),
+          grantedAllow: workerGrants(),
         },
         [],
       );
@@ -1023,16 +914,16 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
 
   // Defect 1 (T-10): a RELATIVE user-file path rule (its own scoping, not bare) is STILL
   // home-relative, not slot-relative — it must block the same way the bare forms above do, not read
-  // as covered by the lane's slot-scoped `Edit(./**)`.
+  // as covered by the worker's slot-scoped `Edit(./**)`.
   it('blocks a user-file rule scoped to a RELATIVE path, not just a bare one', () => {
     const result = evaluateGuards(
-      frontierTask(),
+      workerTask(),
       emptyBoard,
       freeSlots(),
       DEFAULT_DISPATCH_LIMITS,
       {
         settingsAllow: userRules('Edit(Documents/**)'),
-        grantedAllow: frontierGrants(),
+        grantedAllow: workerGrants(),
       },
       [],
     );
@@ -1049,7 +940,7 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
   for (const tool of ['Glob', 'Grep'] as const) {
     it(`names the real tool for a bare user-file rule on ${tool}, not "abrir un fichero"`, () => {
       const result = evaluateGuards(
-        frontierTask(),
+        workerTask(),
         emptyBoard,
         freeSlots(),
         DEFAULT_DISPATCH_LIMITS,
@@ -1070,28 +961,23 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
     });
   }
 
-  // Unless the lane grants that tool BARE, which is the one grant that does reach outside the slot.
-  it('accepts a user-file rule for a tool the lane grants bare', () => {
+  // Unless the worker is granted that tool BARE, which is the one grant that does reach outside the slot.
+  it('accepts a user-file rule for a tool the worker grants bare', () => {
     const result = evaluateGuards(
-      frontierTask(),
+      workerTask(),
       emptyBoard,
       freeSlots(),
       DEFAULT_DISPATCH_LIMITS,
       {
         settingsAllow: userRules('Read', 'Read(**)'),
-        grantedAllow: frontierGrants(),
+        grantedAllow: workerGrants(),
       },
       [],
     );
     assert.equal(result.kind, 'launch');
   });
 
-  // It used to be frontier-only, on the reading that `--bare` made the local lane load no settings
-  // file at all. Measured wrong (T-5, 2026-09-07): `--bare` skips hooks, LSP, plugin sync,
-  // auto-memory, keychain reads and `CLAUDE.md` discovery — not settings. The local lane now passes
-  // `--setting-sources user` and composes the same deny list, so the same overlap with no safe
-  // answer is reachable on it, and the same guard decides it before a slot is taken.
-  it('fires on the local lane too: a user-file rule broader than its per-task test grant', () => {
+  it('fires on a user-file rule broader than its per-task test grant', () => {
     const result = evaluateGuards(
       baseTask({ testCommand: 'pnpm test:hooks scripts/x.test.ts' }),
       emptyBoard,
@@ -1110,9 +996,9 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
     }
   });
 
-  // And it stays silent when the loaded user file grants nothing the lane does not already cover —
+  // And it stays silent when the loaded user file grants nothing the worker settings do not already cover —
   // the shape of this machine, whose user file declares an empty `permissions.allow`.
-  it('launches a local task whose user file adds nothing the lane does not grant', () => {
+  it('launches a task whose user file adds nothing the worker settings do not grant', () => {
     const result = evaluateGuards(
       baseTask({ testCommand: 'pnpm --filter aurora-back test' }),
       emptyBoard,
@@ -1129,7 +1015,7 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
 
   it('runs after the triage checks — a refused test command is still the reason', () => {
     const result = evaluateGuards(
-      frontierTask({ testCommand: 'pnpm test && rm -rf /' }),
+      workerTask({ testCommand: 'pnpm test && rm -rf /' }),
       emptyBoard,
       freeSlots(),
       DEFAULT_DISPATCH_LIMITS,
@@ -1145,10 +1031,9 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
     }
   });
 
-  it('is a no-op when the caller passes no composition (the local-lane path)', () => {
+  it('is a no-op when the caller passes no composition', () => {
     assert.equal(
-      evaluateGuards(frontierTask(), emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [])
-        .kind,
+      evaluateGuards(workerTask(), emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []).kind,
       'launch',
     );
   });
@@ -1159,7 +1044,7 @@ describe('grantCovers', () => {
     assert.equal(grantCovers('Bash(openspec:*)', 'Bash(openspec status:*)'), true);
   });
 
-  // T-7: the granted rule is the exact-form half of the pair the lane ships (no trailing `:*`,
+  // T-7: the granted rule is the exact-form half of the pair the worker settings ship (no trailing `:*`,
   // so it is not `isDeadBashRule`) — its base has no trailing space, so the remainder after the
   // match is empty and coverage holds without needing a boundary character.
   it('reads a mid-rule * as a wildcard', () => {
@@ -1171,7 +1056,7 @@ describe('grantCovers', () => {
 
   // R3a: a prefix match is not coverage on its own. `Bash(git status:*)` matches the string
   // `git statusfoo`, which is a different command, and it matches `git status && fd .`, which is
-  // TWO — the second of them a command the lane spent its deny list refusing.
+  // TWO — the second of them a command the worker settings spent their deny list refusing.
   it('refuses a prefix that resumes mid-token', () => {
     assert.equal(grantCovers('Bash(git status:*)', 'Bash(git statusfoo:*)'), false);
   });
@@ -1190,7 +1075,7 @@ describe('grantCovers', () => {
     });
   }
 
-  // R3b: `./**` and `**` are the same scope, and the lane spells it `./**` because the cwd is the
+  // R3b: `./**` and `**` are the same scope, and the worker settings spell it `./**` because the cwd is the
   // slot. Without the normalization every project `Edit(<dir>/**)` read as uncovered, and the deny
   // composed for it would have taken away the worker's write access to that directory.
   it('normalizes a leading ./ on both sides of a path rule', () => {
@@ -1208,7 +1093,7 @@ describe('grantCovers', () => {
 
   // R11: `:` separates a pnpm script name from its subcommand, so it is a token boundary exactly
   // like a space. Reading it as mid-token made `Bash(pnpm --filter * test)` NOT cover
-  // `Bash(pnpm --filter aurora-back test:extra:*)`, and a rule the lane does grant was then
+  // `Bash(pnpm --filter aurora-back test:extra:*)`, and a rule the worker does grant was then
   // composed into the deny list — where it revoked the grant it duplicated.
   it('treats a colon as a token boundary, like a space', () => {
     assert.equal(
@@ -1224,7 +1109,7 @@ describe('grantCovers', () => {
     assert.equal(grantCovers('Bash(git *)', 'Bash(git status:*)'), true);
   });
 
-  // R11: `./` normalisation turns the lane's `Edit(./**)` into an empty base, which then matched
+  // R11: `./` normalisation turns the worker's `Edit(./**)` into an empty base, which then matched
   // ANY path — `../**` included, the one relative scoping that is emphatically outside the slot.
   it('does not cover a scoping that climbs out of the working directory', () => {
     assert.equal(grantCovers('Edit(./**)', 'Edit(../**)'), false);
@@ -1260,7 +1145,7 @@ describe('denyWouldRevoke', () => {
 
 // T-7: measured 2026-09-07 (Claude Code 2.1.263, `claude -p` probes, `--setting-sources user`
 // with 0 allow rules, `--permission-mode dontAsk`, non-read-only `mkdir` commands). A Bash rule
-// combining a mid-rule `*` with a trailing `:*` matches NOTHING — the five frontier-lane rules
+// combining a mid-rule `*` with a trailing `:*` matches NOTHING — the five worker rules
 // this shape used to describe (`Bash(pnpm --filter * test:*)` and its four siblings) were dead.
 describe('isDeadBashRule', () => {
   it('flags a mid-rule * combined with a trailing :* suffix — the measured dead shape', () => {
@@ -1333,7 +1218,7 @@ describe('findPermissionConflict', () => {
   });
 
   // Defect 1 (T-10): a user-file rule scoped to a RELATIVE path is still home-relative, not
-  // slot-relative — the `./` normalization strips the lane's `Edit(./**)` down to an empty base,
+  // slot-relative — the `./` normalization strips the worker's `Edit(./**)` down to an empty base,
   // which then wrongly reads as a prefix of "Documents" too. Only a bare grant reaches far enough
   // outside the slot to cover a user-file rule, scoped or not.
   it('reports a RELATIVE user-file path rule as a file-tool conflict, not covered by a slot grant', () => {
@@ -1344,7 +1229,7 @@ describe('findPermissionConflict', () => {
   });
 
   // Defect 4 (T-10): the CLASS of the conflict, not just the guard-level reason, must be `file-tool`
-  // for a bare user-file rule the lane only grants scoped.
+  // for a bare user-file rule the worker only grants scoped.
   it('reports a bare user-file rule as a file-tool conflict (asserted by kind, not just reason)', () => {
     assert.deepEqual(findPermissionConflict(userRules('Edit'), ['Edit(./**)']), {
       kind: 'file-tool',
@@ -1373,26 +1258,6 @@ describe('findPermissionConflict', () => {
       kind: 'file-tool',
       rule: 'Edit(~/**)',
     });
-  });
-});
-
-// ── Guard 2: Complex on local ─────────────────────────────────────────────────
-
-describe('evaluateGuards — guard 2: Complex on local', () => {
-  it('blocks tier:complex + lane:local', () => {
-    const task = baseTask({ tier: 'complex', lane: LANE.LOCAL });
-    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
-    assert.equal(result.kind, 'block');
-    if (result.kind === 'block') {
-      assert.equal(result.reason, 'complex-on-local');
-      assert.match(result.comment, /frontier/i);
-    }
-  });
-
-  it('does not block tier:complex + lane:frontier', () => {
-    const task = baseTask({ tier: 'complex', lane: LANE.FRONTIER });
-    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
-    assert.notEqual(result.kind, 'block');
   });
 });
 
@@ -1541,44 +1406,13 @@ describe('evaluateGuards — guard 3: dependencies', () => {
   });
 });
 
-// ── Guard 4: security path on local ───────────────────────────────────────────
-
-describe('evaluateGuards — guard 4: security path on local', () => {
-  it('blocks a local-lane task declaring a file under a security path', () => {
-    const securityFile = SECURITY_PATH_PATTERNS[0];
-    const task = baseTask({
-      lane: LANE.LOCAL,
-      filesToTouch: [`backend/src/${securityFile}foo.ts`],
-    });
-    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
-    assert.equal(result.kind, 'block');
-    if (result.kind === 'block') {
-      assert.equal(result.reason, 'security-path-on-local');
-    }
-  });
-
-  it('does not block the same declared file on the frontier lane', () => {
-    const securityFile = SECURITY_PATH_PATTERNS[0];
-    const task = baseTask({
-      lane: LANE.FRONTIER,
-      filesToTouch: [`backend/src/${securityFile}foo.ts`],
-    });
-    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
-    assert.notEqual(result.kind, 'block');
-  });
-});
-
 // ── Guard 4b: a subtask's parent branch missing from the remote (T-14, 2026-09-08) ──
 //
 // T-4.1 measured the cost of NOT having this guard: the dispatcher branched a subtask off
 // `origin/main` because its parent's branch was not on the remote yet (`slots.ts`'s own silent
 // fallback), the worker finished correctly, and the close then failed `scope-check-failed` diffing
-// against a ref dispatch never created — a whole frontier run lost to a problem this guard now
+// against a ref dispatch never created — a whole worker run lost to a problem this guard now
 // catches before a slot is ever taken.
-//
-// Placed (and tested) AFTER guard 4 on purpose — see `checkParentBranchOnRemote`'s doc comment in
-// `guards.ts`: the security refusal must never be masked by an actionable-looking "push a branch"
-// message.
 
 describe("evaluateGuards — guard 4b: a subtask's parent branch missing from the remote", () => {
   it('blocks a subtask whose parent branch is not on the remote, naming the missing branch', () => {
@@ -1619,25 +1453,6 @@ describe("evaluateGuards — guard 4b: a subtask's parent branch missing from th
     assert.equal(result.kind, 'wait');
     if (result.kind === 'wait') {
       assert.equal(result.reason, 'dependency-not-done');
-    }
-  });
-
-  // F5: the security refusal must never be masked by the missing-parent-branch message — a person
-  // fixing "push the branch" and re-queueing would otherwise only discover the REAL, unfixable
-  // (by them) refusal on the second attempt.
-  it('reports the security path before the missing parent branch, never the other way round', () => {
-    const securityFile = SECURITY_PATH_PATTERNS[0];
-    const task = baseTask({
-      lane: LANE.LOCAL,
-      filesToTouch: [`backend/src/${securityFile}foo.ts`],
-      parentId: 'T-4',
-    });
-    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
-      'main',
-    ]);
-    assert.equal(result.kind, 'block');
-    if (result.kind === 'block') {
-      assert.equal(result.reason, 'security-path-on-local');
     }
   });
 
@@ -1770,7 +1585,7 @@ describe('evaluateGuards — guard 5: attempts exhausted', () => {
     assert.notEqual(result.kind, 'block');
   });
 
-  // J4: the cap is `lanes.json`'s `attempts`, not a constant compiled into the module.
+  // J4: the cap is `dispatcher.json`'s `attempts`, not a constant compiled into the module.
   it('reads the cap from the injected limits, not from the module default', () => {
     const limits = { ...DEFAULT_DISPATCH_LIMITS, maxAttempts: 5 };
     const belowRaisedCap = evaluateGuards(
@@ -1802,50 +1617,12 @@ describe('evaluateGuards — guard 5: attempts exhausted', () => {
 // ── Guard 6: no free slot ──────────────────────────────────────────────────────
 
 describe('evaluateGuards — guard 6: no free slot', () => {
-  it('waits (requeues) when the local lane cap (1) is already occupied', () => {
+  it('waits when two slots (cap 2) are occupied', () => {
     const busySlots: SlotRegistry = {
       slots: [
         {
           name: 'dispatch-a',
           path: '/slots/a',
-          lane: LANE.LOCAL,
-          taskId: 'T-9',
-          pid: 123,
-          lockfileHash: null,
-        },
-        {
-          name: 'dispatch-b',
-          path: '/slots/b',
-          lane: null,
-          taskId: null,
-          pid: null,
-          lockfileHash: null,
-        },
-        {
-          name: 'dispatch-c',
-          path: '/slots/c',
-          lane: null,
-          taskId: null,
-          pid: null,
-          lockfileHash: null,
-        },
-      ],
-    };
-    const task = baseTask({ lane: LANE.LOCAL });
-    const result = evaluateGuards(task, emptyBoard, busySlots, DEFAULT_DISPATCH_LIMITS, null, []);
-    assert.equal(result.kind, 'wait');
-    if (result.kind === 'wait') {
-      assert.equal(result.reason, 'no-free-slot');
-    }
-  });
-
-  it('waits when both of the frontier lane slots (cap 2) are occupied', () => {
-    const busySlots: SlotRegistry = {
-      slots: [
-        {
-          name: 'dispatch-a',
-          path: '/slots/a',
-          lane: LANE.FRONTIER,
           taskId: 'T-8',
           pid: 1,
           lockfileHash: null,
@@ -1853,7 +1630,6 @@ describe('evaluateGuards — guard 6: no free slot', () => {
         {
           name: 'dispatch-b',
           path: '/slots/b',
-          lane: LANE.FRONTIER,
           taskId: 'T-9',
           pid: 2,
           lockfileHash: null,
@@ -1861,14 +1637,13 @@ describe('evaluateGuards — guard 6: no free slot', () => {
         {
           name: 'dispatch-c',
           path: '/slots/c',
-          lane: null,
           taskId: null,
           pid: null,
           lockfileHash: null,
         },
       ],
     };
-    const task = baseTask({ lane: LANE.FRONTIER, tier: 'medium' });
+    const task = baseTask({ tier: 'medium' });
     const result = evaluateGuards(task, emptyBoard, busySlots, DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'wait');
     if (result.kind === 'wait') {
@@ -1876,8 +1651,8 @@ describe('evaluateGuards — guard 6: no free slot', () => {
     }
   });
 
-  it('launches when a slot is free for the lane', () => {
-    const task = baseTask({ lane: LANE.LOCAL });
+  it('launches when a slot is free', () => {
+    const task = baseTask();
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'launch');
   });
@@ -1890,7 +1665,6 @@ describe('evaluateGuards — guard 6: no free slot', () => {
         {
           name: 'dispatch-a',
           path: '/slots/a',
-          lane: LANE.LOCAL,
           taskId: 'T-1',
           pid: null,
           lockfileHash: null,
@@ -1899,7 +1673,6 @@ describe('evaluateGuards — guard 6: no free slot', () => {
         {
           name: 'dispatch-b',
           path: '/slots/b',
-          lane: null,
           taskId: null,
           pid: null,
           lockfileHash: null,
@@ -1907,7 +1680,6 @@ describe('evaluateGuards — guard 6: no free slot', () => {
         {
           name: 'dispatch-c',
           path: '/slots/c',
-          lane: null,
           taskId: null,
           pid: null,
           lockfileHash: null,
@@ -1925,15 +1697,14 @@ describe('evaluateGuards — guard 6: no free slot', () => {
     assert.deepEqual(result, { kind: 'wait', reason: 'push-pending' });
   });
 
-  // J4: `lanes.json`'s `maxParallel` was dead config — the cap lived in a module constant, so
+  // J4: `dispatcher.json`'s `maxParallel` was dead config — the cap lived in a module constant, so
   // raising it changed nothing. Raising it in the injected limits must change guard 6's outcome.
-  it('reads the per-lane cap from the injected limits, not from the module default', () => {
+  it('reads the concurrency cap from the injected limits, not from the module default', () => {
     const busySlots: SlotRegistry = {
       slots: [
         {
           name: 'dispatch-a',
           path: '/slots/a',
-          lane: LANE.LOCAL,
           taskId: 'T-9',
           pid: 123,
           lockfileHash: null,
@@ -1941,23 +1712,17 @@ describe('evaluateGuards — guard 6: no free slot', () => {
         {
           name: 'dispatch-b',
           path: '/slots/b',
-          lane: null,
           taskId: null,
           pid: null,
           lockfileHash: null,
         },
       ],
     };
-    const task = baseTask({ lane: LANE.LOCAL });
-    assert.equal(
-      evaluateGuards(task, emptyBoard, busySlots, DEFAULT_DISPATCH_LIMITS, null, []).kind,
-      'wait',
-    );
+    const task = baseTask();
+    const lowered = { ...DEFAULT_DISPATCH_LIMITS, maxParallel: 1 };
+    assert.equal(evaluateGuards(task, emptyBoard, busySlots, lowered, null, []).kind, 'wait');
 
-    const raised = {
-      ...DEFAULT_DISPATCH_LIMITS,
-      capacity: { ...DEFAULT_DISPATCH_LIMITS.capacity, local: 2 },
-    };
+    const raised = { ...DEFAULT_DISPATCH_LIMITS, maxParallel: 2 };
     assert.equal(evaluateGuards(task, emptyBoard, busySlots, raised, null, []).kind, 'launch');
   });
 
@@ -1967,7 +1732,6 @@ describe('evaluateGuards — guard 6: no free slot', () => {
         {
           name: 'dispatch-a',
           path: '/slots/a',
-          lane: LANE.LOCAL,
           taskId: 'T-9',
           pid: null,
           lockfileHash: null,
@@ -1976,7 +1740,6 @@ describe('evaluateGuards — guard 6: no free slot', () => {
         {
           name: 'dispatch-b',
           path: '/slots/b',
-          lane: null,
           taskId: null,
           pid: null,
           lockfileHash: null,
@@ -1987,7 +1750,7 @@ describe('evaluateGuards — guard 6: no free slot', () => {
       baseTask({ id: 'T-1' }),
       emptyBoard,
       heldSlots,
-      DEFAULT_DISPATCH_LIMITS,
+      { ...DEFAULT_DISPATCH_LIMITS, maxParallel: 1 },
       null,
       [],
     );
@@ -1999,8 +1762,8 @@ describe('evaluateGuards — guard 6: no free slot', () => {
 
 describe('evaluateGuards — evaluation order', () => {
   it('reports missing triage even when the task would also fail a later guard', () => {
-    // Missing lane AND (incidentally) attempts exhausted — guard 1 must win.
-    const task = baseTask({ lane: undefined, attempts: 5 });
+    // Missing path AND (incidentally) attempts exhausted — guard 1 must win.
+    const task = baseTask({ path: undefined, attempts: 5 });
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
@@ -2019,15 +1782,6 @@ describe('evaluateGuards — evaluation order', () => {
     }
   });
 
-  it('reports complex-on-local before checking dependencies', () => {
-    const task = baseTask({ tier: 'complex', lane: LANE.LOCAL, dependsOn: ['unknown'] });
-    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
-    assert.equal(result.kind, 'block');
-    if (result.kind === 'block') {
-      assert.equal(result.reason, 'complex-on-local');
-    }
-  });
-
   it('reports supervised-mode before checking dependencies', () => {
     const task = baseTask({ mode: MODE.SUPERVISED, dependsOn: ['unknown'] });
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
@@ -2037,36 +1791,6 @@ describe('evaluateGuards — evaluation order', () => {
     }
   });
 
-  it('reports the unmet dependency before the security-path check', () => {
-    const securityFile = SECURITY_PATH_PATTERNS[0];
-    const board: Board = {
-      tasksById: { 'T-2': baseTask({ id: 'T-2', status: TASK_STATUS.TO_DO }) },
-    };
-    const task = baseTask({
-      lane: LANE.LOCAL,
-      dependsOn: ['T-2'],
-      filesToTouch: [`backend/src/${securityFile}foo.ts`],
-    });
-    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
-    assert.equal(result.kind, 'wait');
-    if (result.kind === 'wait') {
-      assert.equal(result.reason, 'dependency-not-done');
-    }
-  });
-
-  it('reports the security path before the attempts-exhausted check', () => {
-    const securityFile = SECURITY_PATH_PATTERNS[0];
-    const task = baseTask({
-      lane: LANE.LOCAL,
-      filesToTouch: [`backend/src/${securityFile}foo.ts`],
-      attempts: 3,
-    });
-    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
-    assert.equal(result.kind, 'block');
-    if (result.kind === 'block') {
-      assert.equal(result.reason, 'security-path-on-local');
-    }
-  });
 });
 
 // ── taskBaseBranch / resolveTaskBase: the resolution (T-14, T-15 → T-52) ─────────
@@ -2288,5 +2012,32 @@ describe('resolveTestCommand', () => {
       command: 'pnpm',
       args: ['--dir', 'packages/cli', 'test'],
     });
+  });
+});
+
+// ── No lanes: one cap, and nothing reads an old label ─────────────────────────
+
+describe('guard 6 — one concurrency cap', () => {
+  const held = (taskIds: (string | null)[]): SlotRegistry => ({
+    slots: taskIds.map((taskId, index) => ({
+      name: `dispatch-${index}`,
+      path: `/slots/${index}`,
+      taskId,
+      pid: taskId === null ? null : 1,
+      lockfileHash: null,
+    })) as SlotRegistry['slots'],
+  });
+  const evaluate = (slots: SlotRegistry) =>
+    evaluateGuards(baseTask(), emptyBoard, slots, DEFAULT_DISPATCH_LIMITS, null, []);
+
+  it('leaves the task Queued when two tasks already hold slots', () => {
+    assert.deepEqual(evaluate(held(['T-8', 'T-9', null])), {
+      kind: 'wait',
+      reason: 'no-free-slot',
+    });
+  });
+
+  it('launches while only one task holds a slot', () => {
+    assert.deepEqual(evaluate(held(['T-8', null, null])), { kind: 'launch' });
   });
 });

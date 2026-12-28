@@ -23,7 +23,6 @@ import { boardTask, checklist } from './__fixtures__/board-task.js';
 import {
   BOARD_WRITE_RETRY_DEFAULTS,
   buildCloseRunners,
-  buildHookRunners,
   describeExecFailure,
   EXTERNAL_CALL_TIMEOUT_MS,
   findSlotPathForTask,
@@ -42,17 +41,15 @@ import {
   realGit,
   realMaintenanceFs,
   releaseSlotByName,
-  resolveWorkerSystemPromptPath,
   tickOwnedDod,
   withBoardWriteRetry,
 } from './dispatch.js';
 import { type SingleFlightResult } from './entry.js';
 import { REMOTE_BRANCH_DELETE_RESULT } from './maintenance.js';
-import { computeLockfileHash } from './slots.js';
+import { acquireSlot, computeLockfileHash } from './slots.js';
 import type { BoardTask } from './task-view.js';
 import {
   EXECUTION_PATH,
-  LANE,
   TASK_STATUS,
   TIER,
   type DispatchLock,
@@ -74,7 +71,6 @@ const task = (overrides: Partial<Task> = {}): Task => ({
   status: TASK_STATUS.IN_PROGRESS,
   title: 'A task',
   tier: TIER.MINOR,
-  lane: LANE.LOCAL,
   path: EXECUTION_PATH.DIRECT,
   filesToTouch: ['scripts/backlog/dispatch.ts'],
   assignees: [],
@@ -116,8 +112,6 @@ function runnersWithoutSlot(recorded: RunCall[]) {
     task: task(),
     attempt: 1,
     branch: 'task/T-1',
-    reviewerModel: 'sonnet',
-    reviewerTimeoutMs: 15 * 60_000,
     requestDrain: () => {},
     tasksById: {},
     boardComplete: true,
@@ -158,7 +152,6 @@ describe('findSlotPathForTask', () => {
         {
           name: 'dispatch-a',
           path: '/slots/a',
-          lane: LANE.LOCAL,
           taskId: 'T-1',
           pid: 1,
           lockfileHash: null,
@@ -174,7 +167,6 @@ describe('findSlotPathForTask', () => {
         {
           name: 'dispatch-a',
           path: '/slots/a',
-          lane: null,
           taskId: null,
           pid: null,
           lockfileHash: null,
@@ -334,63 +326,10 @@ it('EXTERNAL_CALL_TIMEOUT_MS is a real, positive, well-under-the-lock-TTL bound'
   );
 });
 
-/**
- * Measured defect (T-5, 2026-09-07): the reviewer step failed with `El revisor no se pudo
- * ejecutar: Error: Command failed: claude -p …` and nothing else, so `review.md` said only that a
- * subprocess died. The reason was in the child's stderr, which nobody rendered — the same defect
- * `describeExecFailure` was written for, applied to the one runner that spawns `claude`.
- */
-describe('buildCloseRunners — the reviewer failure carries the child stderr', () => {
-  it('renders the reviewer subprocess stderr into the step question and into review.md', () => {
-    const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
-    const attemptDir = path.join(MAIN_CHECKOUT, '.backlog', '.dispatch', 'T-1', 'intento-1');
-    fs.mkdirSync(attemptDir, { recursive: true });
-
-    const runners = buildCloseRunners({
-      mainCheckoutPath: MAIN_CHECKOUT,
-      repoRoot: MAIN_CHECKOUT,
-      task: task(),
-      attempt: 1,
-      branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
-      requestDrain: () => {},
-      tasksById: {},
-      boardComplete: true,
-      identity: 'ana',
-      slotPathFor: () => slot,
-      // `git` answers (the diff collection), `claude` throws the way `execFileSync` does: an Error
-      // whose `message` is generic and whose `stderr` holds the only useful text.
-      run: (command) => {
-        if (command === 'claude') {
-          throw Object.assign(new Error('Command failed: claude -p …'), {
-            stderr:
-              'claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set',
-          });
-        }
-        return 'diff --git a/x.ts b/x.ts\n+const a = 1;';
-      },
-      runCapturing: () => ({ status: 0, output: '' }),
-      viewTask: () => boardView(),
-    });
-
-    const result = runners.reviewer();
-
-    assert.equal(result.ok, false);
-    assert.equal(result.reason, 'reviewer-failed');
-    assert.match(result.question ?? '', /ANTHROPIC_API_KEY or another auth source is set/);
-    assert.match(
-      fs.readFileSync(path.join(attemptDir, 'review.md'), 'utf8'),
-      /another auth source is set/,
-    );
-  });
-});
-
-// R3: `formatLintTest`'s `collectChangedFiles` catch, the reviewer's `collectAttemptDiff` catch,
-// and `openPr`'s catch-all rendered a failing git/gh call through bare `String(error)` — a plain
+// R3: `formatLintTest`'s `collectChangedFiles` catch and `openPr`'s catch-all rendered a failing git/gh call through bare `String(error)` — a plain
 // `execFileSync` throw whose `message` is generic ("Command failed: git …") and whose `stderr`
 // holds the only useful text, exactly the defect `describeExecFailure` was written to fix
-// elsewhere (the reviewer's own subprocess, see above). None of these three call sites folded
+// elsewhere. Neither call site folded
 // stderr in, so the same silent-cause failure could still reach a `Blocked` comment.
 describe('buildCloseRunners — R3: git/gh stderr reaches the step question', () => {
   it('formatLintTest renders the failing git call stderr into the question', () => {
@@ -401,8 +340,6 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       task: task(),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -424,40 +361,6 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
     assert.match(result.question ?? '', /no se pudo leer el arbol de trabajo/);
   });
 
-  it('reviewer renders the failing diff-collection git call stderr into the question', () => {
-    const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
-    const runners = buildCloseRunners({
-      mainCheckoutPath: MAIN_CHECKOUT,
-      repoRoot: MAIN_CHECKOUT,
-      task: task(),
-      attempt: 1,
-      branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
-      requestDrain: () => {},
-      tasksById: {},
-      boardComplete: true,
-      identity: 'ana',
-      slotPathFor: () => slot,
-      run: (command) => {
-        if (command === 'git') {
-          throw Object.assign(new Error('Command failed: git add -N -A -- .'), {
-            stderr: 'fatal: index file corrupt',
-          });
-        }
-        return '';
-      },
-      runCapturing: () => ({ status: 0, output: '' }),
-      viewTask: () => boardView(),
-    });
-
-    const result = runners.reviewer();
-
-    assert.equal(result.ok, false);
-    assert.equal(result.reason, 'reviewer-failed');
-    assert.match(result.question ?? '', /index file corrupt/);
-  });
-
   it('openPr puts the failing command stderr in the question, not just its bare message', () => {
     const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
     const runners = buildCloseRunners({
@@ -466,8 +369,6 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       task: task(),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -528,8 +429,6 @@ describe('buildCloseRunners — mirrorRegen', () => {
       task: task(),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -610,13 +509,7 @@ describe('buildCloseRunners — mirrorRegen', () => {
 });
 
 describe('buildCloseRunners — no slot holds the task', () => {
-  for (const step of [
-    'scopeCheck',
-    'formatLintTest',
-    'mirrorRegen',
-    'reviewer',
-    'openPr',
-  ] as const) {
+  for (const step of ['scopeCheck', 'formatLintTest', 'mirrorRegen', 'openPr'] as const) {
     it(`fails ${step} instead of running it against the main checkout`, () => {
       const recorded: RunCall[] = [];
       const result = runnersWithoutSlot(recorded)[step]();
@@ -627,7 +520,7 @@ describe('buildCloseRunners — no slot holds the task', () => {
     });
   }
 
-  // J15: the four steps above are the ones that shell out to the slot, but the claim in this
+  // J15: the steps above are the ones that shell out to the slot, but the claim in this
   // suite's header is about EVERY runner. `boardCheck`, `acCheck` and `recomputeParent` read the
   // board rather than the slot, and were simply never called here — so "across every runner" was
   // asserted over a subset. With `viewTask` injected they run for real and are covered.
@@ -639,7 +532,6 @@ describe('buildCloseRunners — no slot holds the task', () => {
     runners.scopeCheck();
     runners.formatLintTest();
     runners.mirrorRegen();
-    runners.reviewer();
     runners.acCheck();
     runners.openPr();
     runners.recomputeParent();
@@ -666,8 +558,6 @@ describe('buildCloseRunners — no slot holds the task', () => {
       task: task(),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -693,8 +583,6 @@ describe('buildCloseRunners — no slot holds the task', () => {
       task: task(),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -722,8 +610,6 @@ describe('buildCloseRunners — saving work', () => {
       task: task(),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -823,8 +709,6 @@ describe('buildCloseRunners — leftoverFiles', () => {
       task: task(overrides),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -838,41 +722,22 @@ describe('buildCloseRunners — leftoverFiles', () => {
     });
   }
 
-  // The fixture task is `lane: local`: `scripts/backlog/close.ts` is supervised-only, forbidden on
-  // every lane, and `backend/src/@app/iam/x.ts` is an ordinary file the local lane's own `scripts/`
-  // extra does not reach either way — only `packages/cli/src/index.ts` lands in the soft bucket.
-  // The record asks the same classifier `checkScope` asks, per lane.
+  // `.claude/settings.json` and `scripts/backlog/close.ts` are forbidden on any dispatched run, while
+  // `packages/cli/src/` only lands in the soft bucket. The record asks the same classifier
+  // `checkScope` asks.
   it('classifies the slot diff into the two kinds, reading inside the slot', () => {
     const recorded: RunCall[] = [];
     const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
 
     const record = runnersReading(
       slotPath,
-      'scripts/backlog/close.ts\0backend/src/@app/iam/x.ts\0packages/cli/src/index.ts\0',
+      'scripts/backlog/close.ts\0.claude/settings.json\0packages/cli/src/generator/emit.ts\0',
       recorded,
     ).leftoverFiles();
 
-    assert.deepEqual(record.forbiddenFiles, [
-      'scripts/backlog/close.ts',
-      'backend/src/@app/iam/x.ts',
-    ]);
-    assert.deepEqual(record.humanReviewFiles, ['packages/cli/src/index.ts']);
-    assert.deepEqual(new Set(recorded.map((call) => call.cwd)), new Set([slotPath]));
-  });
-
-  it('reports the same diff on the frontier lane by that lane own criteria', () => {
-    const recorded: RunCall[] = [];
-    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
-
-    const record = runnersReading(
-      slotPath,
-      'packages/cli/src/generator/emit.ts\0.claude/settings.json\0',
-      recorded,
-      { lane: LANE.FRONTIER },
-    ).leftoverFiles();
-
-    assert.deepEqual(record.forbiddenFiles, ['.claude/settings.json']);
+    assert.deepEqual(record.forbiddenFiles, ['scripts/backlog/close.ts', '.claude/settings.json']);
     assert.deepEqual(record.humanReviewFiles, ['packages/cli/src/generator/emit.ts']);
+    assert.deepEqual(new Set(recorded.map((call) => call.cwd)), new Set([slotPath]));
   });
 
   // T-31 round 4: the base ref was asserted nowhere — replacing it with a hardcoded `origin/main`
@@ -912,25 +777,6 @@ describe('buildCloseRunners — leftoverFiles', () => {
   });
 });
 
-// T-31 round 3: the executor's own system prompt is an INSTRUCTION channel, and `launch.ts` spawns
-// the worker with `cwd` = the slot. A relative `--append-system-prompt-file` therefore read the
-// worker's brief FROM the slot — a file the attempt can write, and one `--bare` does not close,
-// because the flag is explicit. The frontier lane already hands over an absolute path.
-describe('resolveWorkerSystemPromptPath', () => {
-  it('resolves the worker system prompt against the repo root, so the slot cannot supply it', () => {
-    const resolved = resolveWorkerSystemPromptPath('/repos/aurora-catalyst');
-    assert.ok(path.isAbsolute(resolved), 'a relative path would be read from the slot');
-    assert.equal(
-      resolved,
-      path.join('/repos/aurora-catalyst', '.claude/skills/catalyst-backlog/worker-system-prompt.md'),
-    );
-    assert.ok(
-      !resolved.includes('.claude/worktrees'),
-      'it must never resolve inside a dispatch slot',
-    );
-  });
-});
-
 describe('buildCloseRunners — a slot holds the task', () => {
   it('runs the scope check inside the slot, never in the main checkout', () => {
     const recorded: RunCall[] = [];
@@ -941,8 +787,6 @@ describe('buildCloseRunners — a slot holds the task', () => {
       task: task(),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -974,8 +818,6 @@ describe('buildCloseRunners — recomputeParent and a partially read board', () 
       task: task({ parentId: 'T-0' }),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete,
@@ -1017,8 +859,6 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       task: task(),
       attempt: 2,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -1075,8 +915,6 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       task: task({ id: 'T-1.1', parentId: 'T-0' }),
       attempt: 2,
       branch: 'task/T-1.1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: { 'T-0': task({ id: 'T-0' }) },
       boardComplete: true,
@@ -1117,8 +955,6 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       task: task(),
       attempt: 2,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -1152,7 +988,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
   // site never did — every real PR still opened with the legacy one-line
   // `Dispatched attempt N for <id>.` body regardless of what the task declared. The board task this
   // runner already re-reads for the PR title (`readTask`/`viewTask`) is what must reach the body
-  // too, plus `laneConfig.attempts` as `maxAttempts`.
+  // too, plus the configured `attempts` as `maxAttempts`.
   it('opens the PR with the composed body from the re-read board text, not the legacy one-liner', () => {
     const recorded: RunCall[] = [];
     const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
@@ -1162,8 +998,6 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       task: task(),
       attempt: 2,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -1228,8 +1062,6 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       task: task(),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -1279,8 +1111,6 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       task: task(),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -1324,8 +1154,6 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       task: task(),
       attempt: 2,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -1370,8 +1198,6 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       task: task(),
       attempt: 2,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -1422,13 +1248,10 @@ describe('buildCloseRunners — openPr marks the PR for human review', () => {
     return buildCloseRunners({
       mainCheckoutPath: MAIN_CHECKOUT,
       repoRoot: MAIN_CHECKOUT,
-      // FRONTIER: no declared-files allowlist to satisfy, so the soft-list file above needs no
-      // `Files to touch:` entry to be admitted.
-      task: task({ lane: LANE.FRONTIER }),
+      // The soft-list file above needs no `Files to touch:` entry to be admitted.
+      task: task(),
       attempt: 2,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -1768,11 +1591,9 @@ describe('buildCloseRunners — openPr marks the PR for human review', () => {
     const runners = buildCloseRunners({
       mainCheckoutPath: MAIN_CHECKOUT,
       repoRoot: MAIN_CHECKOUT,
-      task: task({ lane: LANE.FRONTIER }),
+      task: task(),
       attempt: 1,
       branch: 'task/T-1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
@@ -1982,7 +1803,6 @@ describe('releaseSlotByName — the guard over a live slot', () => {
   const heldSlot = (overrides: Partial<SlotRegistry['slots'][number]> = {}) => ({
     name: 'dispatch-a',
     path: '/slots/a',
-    lane: LANE.LOCAL,
     taskId: 'T-1',
     pid: 4242,
     lockfileHash: null,
@@ -1995,7 +1815,6 @@ describe('releaseSlotByName — the guard over a live slot', () => {
     pid,
     startedAt: '2026-09-06T09:00:00.000Z',
     heartbeatAt: '2026-09-06T09:00:00.000Z',
-    lane: LANE.LOCAL,
     attempt: 1,
     branch: 'task/T-1',
   });
@@ -2204,7 +2023,7 @@ describe('ghEnv', () => {
     assert.deepEqual(ghEnv({ A: undefined, B: 'b' }), { B: 'b' });
   });
 
-  // Unlike `reviewerEnv`, `ghEnv` must NOT strip every credential-shaped key: the dispatcher's own
+  // `ghEnv` must NOT strip every credential-shaped key: the dispatcher's own
   // `gh` calls still need whatever else the shell carries (HOME for `gh`'s own config, and any
   // other token an unrelated tool in the same shell happens to export).
   it('leaves every other key alone, including other credential-shaped ones and HOME', () => {
@@ -2950,32 +2769,6 @@ describe('realMaintenanceFs — hasAttemptDir', () => {
   });
 });
 
-// ── T-68 fix 2: realMaintenanceFs — attemptReviewVerdict reuses reviewer.ts's OWN parser ─────
-describe('realMaintenanceFs — attemptReviewVerdict', () => {
-  it('parses a real review.md the way the close reviewer itself would', () => {
-    const checkout = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-main-'));
-    const attemptDir = path.join(checkout, '.backlog', '.dispatch', 'T-9', 'intento-1');
-    fs.mkdirSync(attemptDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(attemptDir, 'review.md'),
-      'Some findings.\n\nREVIEW COMPLETE\nVERDICT: fail\n',
-    );
-
-    const verdict = realMaintenanceFs(checkout, checkout).attemptReviewVerdict('T-9', 1);
-    assert.equal(verdict, 'fail');
-  });
-
-  it('returns null when the attempt has no review.md at all — the ordinary frontier-lane case', () => {
-    const checkout = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-main-'));
-    fs.mkdirSync(path.join(checkout, '.backlog', '.dispatch', 'T-9', 'intento-1'), {
-      recursive: true,
-    });
-
-    const verdict = realMaintenanceFs(checkout, checkout).attemptReviewVerdict('T-9', 1);
-    assert.equal(verdict, null);
-  });
-});
-
 // Measured defect (T-5, 2026-09-07): the dispatcher's own `backlog task edit -s ...` calls carried
 // no env override at all, so the `onStatusChange` callback THEY fired never saw
 // `BACKLOG_DISPATCH_ACTIVE` — only a worker's writes (via `worker-edit.ts`) did. A dispatcher-owned
@@ -3305,67 +3098,6 @@ describe('describeExecFailure', () => {
   });
 });
 
-// ── L3: the hooks the prompt precompute drives run against the SLOT, but read the BOARD ──────
-
-describe('buildHookRunners — the hook subprocess environment', () => {
-  it('passes BACKLOG_CWD so the hook reads the board from the main checkout, not the slot', () => {
-    const seen: Array<{ hook: string; cwd: string; env: Record<string, string> }> = [];
-    const runners = buildHookRunners(
-      '/repo',
-      '/slots/dispatch-a',
-      MAIN_CHECKOUT,
-      (hook, cwd, env) => {
-        seen.push({ hook, cwd, env });
-        return '';
-      },
-    );
-
-    runners.runInjectPromptContext('T-1 o-auth');
-
-    assert.equal(seen.length, 1);
-    // The slot has its own `.backlog/` copy and no board; the task block would come back empty (or,
-    // worse, from a stale copy) if the hook resolved the board against the cwd it runs in.
-    assert.equal(seen[0].cwd, '/slots/dispatch-a');
-    assert.equal(seen[0].env.BACKLOG_CWD, MAIN_CHECKOUT);
-  });
-
-  // The hook's own headless branch reads this: with it set, the injected task block states the
-  // dispatcher already moved the task to In Progress instead of pointing at the Task Gate.
-  it('marks the hook run as a dispatched one', () => {
-    const seen: Array<Record<string, string>> = [];
-    const runners = buildHookRunners(
-      '/repo',
-      '/slots/dispatch-a',
-      MAIN_CHECKOUT,
-      (_hook, _cwd, env) => {
-        seen.push(env);
-        return '';
-      },
-    );
-
-    runners.runBusinessRulesInjector('backend/src/x.ts');
-
-    assert.equal(seen[0].BACKLOG_DISPATCH_ACTIVE, '1');
-  });
-
-  // The hook writes a JSON envelope; the worker prompt must receive the plain markdown inside it.
-  it('runInjectPromptContext returns the envelope additionalContext, not the raw JSON', () => {
-    const context = '---\n# El prompt nombra la tarea T-1\n---\n';
-    const envelope = JSON.stringify({
-      hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: context, sessionTitle: 'T-1' },
-    });
-    const runners = buildHookRunners('/repo', '/slots/dispatch-a', MAIN_CHECKOUT, () => envelope);
-
-    assert.equal(runners.runInjectPromptContext('T-1'), context);
-  });
-
-  it('runInjectPromptContext returns an empty string when the hook wrote nothing', () => {
-    const runners = buildHookRunners('/repo', '/slots/dispatch-a', MAIN_CHECKOUT, () => '');
-
-    assert.equal(runners.runInjectPromptContext('nothing relevant'), '');
-  });
-});
-
 // ── realBoardSyncGit: the real git adapter of board-sync.ts, over throwaway repositories ──────
 //
 // `board-sync.test.ts` proves the order and the retry bound against a fake. What only real git can
@@ -3527,5 +3259,54 @@ describe('realBoardSyncGit — classification over real repositories', () => {
 
     assert.equal(result.kind, 'error');
     assert.match(result.kind === 'error' ? result.message : '', /\S/);
+  });
+});
+
+// ── State written to disk while there were lanes ──────────────────────────────
+
+describe('realMaintenanceFs — a slots.json and a lock that still name a lane', () => {
+  it('loads both and counts the occupied slots against the one cap', () => {
+    const checkout = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-main-'));
+    const dispatchDir = path.join(checkout, '.backlog', '.dispatch');
+    fs.mkdirSync(path.join(dispatchDir, 'locks'), { recursive: true });
+    const slot = (name: string, taskId: string | null, lane: string | null) => ({
+      name,
+      path: `/slots/${name}`,
+      lane,
+      taskId,
+      pid: taskId === null ? null : 1,
+      lockfileHash: null,
+    });
+    fs.writeFileSync(
+      path.join(dispatchDir, 'slots.json'),
+      JSON.stringify({
+        slots: [
+          slot('dispatch-a', 'T-8', 'local'),
+          slot('dispatch-b', 'T-9', 'frontier'),
+          slot('dispatch-c', null, null),
+        ],
+      }),
+    );
+    fs.writeFileSync(
+      path.join(dispatchDir, 'locks', 'T-8.json'),
+      JSON.stringify({
+        taskId: 'T-8',
+        slot: 'dispatch-a',
+        pid: 1,
+        startedAt: '2026-12-28T00:00:00.000Z',
+        heartbeatAt: '2026-12-28T00:00:00.000Z',
+        lane: 'local',
+        attempt: 1,
+        branch: 'task/T-8',
+      }),
+    );
+
+    const maintenanceFs = realMaintenanceFs(checkout, checkout);
+
+    assert.deepEqual(
+      maintenanceFs.readLocks().map((lock) => lock.taskId),
+      ['T-8'],
+    );
+    assert.deepEqual(acquireSlot('T-10', maintenanceFs.readSlots()), { kind: 'no-free-slot' });
   });
 });

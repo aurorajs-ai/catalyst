@@ -3,14 +3,15 @@ id: T-231
 title: Login por magic link activable por configuración
 status: To Do
 assignee: []
-created_date: '2026-10-01 09:47'
-updated_date: '2026-10-01 09:47'
+created_date: '2026-10-01T09:47:00Z'
+updated_date: '2026-12-28T11:41:14Z'
+field_updated_at:
+  labels: '2026-12-28T11:41:14.121Z'
 labels:
-  - 'tier:complex'
-  - 'lane:frontier'
-  - 'path:sdd'
-  - 'mode:supervised'
-  - 'bc:o-auth'
+  - tier:complex
+  - path:sdd
+  - mode:supervised
+  - bc:o-auth
 milestone: m-25
 dependencies:
   - T-228
