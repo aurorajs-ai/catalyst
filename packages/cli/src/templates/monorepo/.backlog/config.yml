@@ -8,18 +8,7 @@ statuses: ["To Do", "Queued", "In Progress", "Blocked", "Done"]
 # (confirmed empirically: `backlog task create` accepts labels not listed here).
 # `bc:<context>` is free-form per bounded context and intentionally NOT enumerated:
 # there is no fixed, enumerable set of BC names to list. See scripts/backlog/README.md.
-labels:
-  [
-    "tier:minor",
-    "tier:medium",
-    "tier:complex",
-    "lane:local",
-    "lane:frontier",
-    "path:direct",
-    "path:sdd",
-    "mode:headless",
-    "mode:supervised",
-  ]
+labels: ["tier:minor", "tier:medium", "tier:complex", "lane:local", "lane:frontier", "path:direct", "path:sdd", "mode:headless", "mode:supervised"]
 definition_of_done:
   - "Scoped tests pass with the command declared in the task"
   - "Prettier and barrels lint pass on the diff"
@@ -38,3 +27,4 @@ check_active_branches: false
 active_branch_days: 30
 task_prefix: "t"
 onStatusChange: 'mkdir -p .backlog/.dispatch; nohup npx --loglevel=error tsx scripts/backlog/dispatch.ts >> ".backlog/.dispatch/$TASK_ID.log" 2>&1 < /dev/null &'
+backlog_data_version: "v2.0.2"
