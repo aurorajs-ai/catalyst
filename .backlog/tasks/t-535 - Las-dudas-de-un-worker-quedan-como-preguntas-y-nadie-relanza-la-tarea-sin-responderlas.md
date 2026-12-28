@@ -3,16 +3,16 @@ id: T-535
 title: >-
   Las dudas de un worker quedan como preguntas y nadie relanza la tarea sin
   responderlas
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-28T00:20:28Z'
-updated_date: '2026-12-28T15:16:59Z'
+updated_date: '2026-12-28T15:29:31Z'
 field_updated_at:
-  status: '2026-12-28T14:02:05.768Z'
+  status: '2026-12-28T15:28:54.492Z'
   assignee: '2026-12-28T14:02:05.768Z'
   labels: '2026-12-28T11:41:15.482Z'
-  content: '2026-12-28T15:16:59.464Z'
+  content: '2026-12-28T15:29:31.208Z'
 labels:
   - tier:medium
   - path:sdd
@@ -31,6 +31,11 @@ workflow_history:
     checked: {ac: [1, 2, 3, 4, 5, 6, 7], dod: [1, 2]}
   - at: '2026-12-28T15:16:59Z'
     checked: {dod: [4]}
+  - at: '2026-12-28T15:28:54Z'
+    from: In Progress
+    status: Done
+  - at: '2026-12-28T15:29:31Z'
+    checked: {ac: [8], dod: [3]}
 ---
 
 ## Description
@@ -62,14 +67,14 @@ Files to touch:
 - [x] #5 En una sesión interactiva, la IA registra como pregunta la duda que deja abierta y no marca la tarea como lista mientras siga sin respuesta
 - [x] #6 Comprobado con el programa real 2.1.0: preguntar, listar pendientes con --needs-feedback, responder y relanzar
 - [x] #7 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -97,4 +102,18 @@ Files to touch:
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #48
+
+- #8: actualizada, https://github.com/aurorajs-ai/docs/pull/72 (abierta; se fusiona después de https://github.com/aurorajs-ai/docs/pull/71).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-28T15:28:54Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
