@@ -938,7 +938,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
             reason: streamOutcome,
             // T-6 measured a `Blocked` comment with no trace of the worker's own report — only
             // the outcome, the branch and the log path. `needs-guidance` is the one outcome where
-            // that report IS the actionable content (a person reads it to answer the question), so
+            // that report explains the questions the worker recorded on the task, so
             // it alone gets the terminal `result` event's text; a crash/budget/turns failure has no
             // such report to carry.
             question:

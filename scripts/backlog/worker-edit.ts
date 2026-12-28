@@ -125,6 +125,18 @@ export interface WorkerEditDeps {
 const slotFile = (relativePath: string): string => path.resolve(process.cwd(), relativePath);
 
 /**
+ * Follows links before it reads: a slot holds links to the secrets of the main checkout
+ * (`scripts/worktree-link.sh`), and the text read here goes to the board, which is pushed.
+ */
+function readInsideSlot(relativePath: string): string {
+  const target = fs.realpathSync(slotFile(relativePath));
+  if (!target.startsWith(fs.realpathSync(process.cwd()) + path.sep)) {
+    throw new Error('es un enlace a un fichero fuera del slot');
+  }
+  return fs.readFileSync(target, 'utf8');
+}
+
+/**
  * Reads the file a flag names. The path must stay inside the worker's own cwd (the worktree slot): no
  * absolute path (which could name anything on the machine) and no `..` segment (which climbs out of
  * the slot through an otherwise-relative-looking path) — the same shape `guards.ts`'s `--dir` test
@@ -143,7 +155,7 @@ function readSlotFile(
     return refuseSubtask(`"${flag}" no admite ".." en la ruta: "${rawPath}".`);
   }
   try {
-    const read = deps.readSlotFile ?? ((file: string) => fs.readFileSync(slotFile(file), 'utf8'));
+    const read = deps.readSlotFile ?? readInsideSlot;
     return { kind: 'ok', text: read(rawPath) };
   } catch (error) {
     return refuseSubtask(`"${flag}" no se pudo leer "${rawPath}": ${String(error)}`);

@@ -25,7 +25,7 @@ NOT queue the task: a person moves it to `Queued`.
 
 ### Requirement: The block notice names the open questions
 
-The system SHALL state in the `Blocked` comment of a failed attempt, and in its notification, which
+The close of an attempt SHALL state in the `Blocked` comment it writes, and in its notification, which
 questions of the task are unanswered. When an attempt ends in `needs-guidance` and the task has no
 unanswered question, both SHALL say that the worker recorded none. When the board cannot be read, neither
 SHALL claim anything about questions.

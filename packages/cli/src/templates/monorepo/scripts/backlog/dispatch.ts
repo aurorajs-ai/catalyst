@@ -2468,11 +2468,11 @@ async function runPass(input: RunPassInput): Promise<{ outcome: RunOnceOutcome }
         effectiveStatus(toDerivationNode(child.id, tasksById, maintenance.gh, maintenance.fs)) ===
         TASK_STATUS.DONE;
       return isParentCloseAttempt(task, { tasksById }, isChildDone)
-        ? buildParentCloseAttemptPrompt(task.id, task.questions, retry)
+        ? buildParentCloseAttemptPrompt(task, retry)
         : // Ordinary work: the same deterministic entry an interactive session uses, plus
           // the prior attempt's failure on a retry — the orchestrator reads the task itself, but
           // nothing on the board tells it that a previous attempt was blocked or why.
-          buildWorkerPrompt(task.id, task.questions, retry);
+          buildWorkerPrompt(task, retry);
     },
     // Rendered into the attempt directory rather than handed over as the static skill file: it names
     // this task's id and the wrapper command bound to it, neither of which a shared file can carry.

@@ -27,5 +27,5 @@
 - [x] 5.1 Check the whole path with the real 2.1.0 on a throwaway board: ask, `--needs-feedback`, block,
   answer, relaunch prompt
 - [x] 5.2 Regenerate the template mirror and run the backlog, packager, hook and CLI suites
-- [ ] 5.3 SPEC CONFORMITY: a read-only verifier in fresh context walks every requirement and scenario
+- [x] 5.3 SPEC CONFORMITY: a read-only verifier in fresh context walks every requirement and scenario
 - [ ] 5.4 FINAL verification: one blind judge (`judgment-day`, single-judge mode), then fix what is confirmed

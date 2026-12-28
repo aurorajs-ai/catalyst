@@ -542,11 +542,13 @@ never touches it.
 
 ### Releasing a `Blocked` task
 
-1. Read the comment — it always carries the cause and the open question.
-2. Answer it (a comment, or an edit to the task body/AC while the task sits `Blocked` — the one
-   state where the description is still open).
-3. Move it: to `Queued` to retry on the SAME `task/T-nn` branch, with the prior comment
-   carried into the retry's prompt; or to `To Do` for a human to work in session.
+1. Read the comment, which carries the cause and the numbers of the unanswered questions, and the
+   questions on the task.
+2. Answer each question with `backlog task answer <id> <n> "<text>"`: a comment does not answer one, and
+   guard 2 blocks the task again. If the block came with no question, fix its cause (a comment, or an edit
+   to the task body/AC while the task sits `Blocked` — the one state where the description is still open).
+3. Move it: to `Queued` to retry on the SAME `task/T-nn` branch, with the answered questions and the
+   prior comment carried into the retry's prompt; or to `To Do` for a human to work in session.
 
 Starting over instead of retrying means deleting the remote `task/T-nn` branch first, or the next
 dispatch reuses it.

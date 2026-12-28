@@ -544,6 +544,29 @@ describe('validateWorkerEditArgs — --ask-file', () => {
   }
 });
 
+// A slot carries links to the secrets of the main checkout (`scripts/worktree-link.sh`), and what these
+// flags read ends up on the board, which is pushed.
+describe('the files that --ask-file and --desc-file read — links', () => {
+  for (const [flag, argv] of [
+    ['--ask-file', (link: string) => ['--ask-file', link]],
+    ['--desc-file', (link: string) => ['--subtask', '--title', 'x', '--labels', 'tier:medium,path:direct,mode:headless,bc:x', '--desc-file', link]],
+  ] as const) {
+    it(`refuses a link that leaves the slot in ${flag}`, () => {
+      const outside = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'worker-edit-outside-')), 'target.txt');
+      fs.writeFileSync(outside, 'NOT FOR THE BOARD\n\nTest command: pnpm test');
+      const link = `worker-edit-link-${process.pid}.md`;
+      fs.symlinkSync(outside, link);
+      try {
+        const result = validateWorkerEditArgs(['T-12', ...argv(link)], 'T-12');
+        assert.equal(result.kind, 'refused');
+        assert.match((result as { reason: string }).reason, /fuera del slot/);
+      } finally {
+        fs.rmSync(link);
+      }
+    });
+  }
+});
+
 describe('the executable itself — --ask-file', () => {
   // The child runs from the repo root, as the --desc-file test above explains, so the question file
   // is written there under a name of its own.

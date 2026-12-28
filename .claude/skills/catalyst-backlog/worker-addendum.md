@@ -145,7 +145,7 @@ task's "allowed new artifacts" field does not name, a `judgment-day` ESCALATED v
 here. Never assume the answer. Do this instead:
 
 1. Write each doubt to a file of its own with the Write tool, inside your slot, in Spanish. The first
-   line is the question itself, closed and concrete: it is all the notice shows. Below it, what you
+   line is the question itself, closed and concrete. Below it, what you
    found that raises it and your best hypothesis with its reason. The person answers from this text
    alone, so do not refer to your report.
 2. Record each file with `{{WORKER_EDIT_COMMAND}} --ask-file <path>` (relative, no `..`). The wrapper

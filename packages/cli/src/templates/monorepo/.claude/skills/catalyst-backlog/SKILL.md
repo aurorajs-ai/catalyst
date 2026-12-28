@@ -372,8 +372,8 @@ Hand-writing a title into a task's front matter fails the same way: the next `ta
 it back to the ID.
 
 **Headless** (`BACKLOG_DISPATCH_ACTIVE=1`): gates 1 and 2 cover the normal case. Reaching gate 3
-with no person to ask ends the run with `status: needs-guidance` carrying the question, exactly like
-every other gate that needs a human. Never invent a milestone, and never ship the task with an empty
+with no person to ask records the question (`--ask-file`, section 10.1) and ends the run with
+`status: needs-guidance`, exactly like every other gate that needs a human. Never invent a milestone, and never ship the task with an empty
 one to move on — "no milestone" is the developer's answer, not a default the orchestrator may take.
 
 ### 2.3 The supervised-mode floor
@@ -514,8 +514,8 @@ A request larger than one change becomes a PRD, not a single task:
    dependency-detection step of section 4.1 to find the overlaps between the pieces themselves.
 5. The human reviews the full decomposition before any piece is queued.
 
-Triage at this stage is an estimate. A dispatched worker that finds a piece's tier wrong moves it
-to `Blocked` proposing the correction (see release flow below) rather than silently reclassifying
+Triage at this stage is an estimate. A dispatched worker that finds a piece's tier wrong records
+the correction it proposes as a question and stops (see release flow below) rather than silently reclassifying
 or executing under the wrong label; in an interactive session, the orchestrator corrects the
 label with the user directly instead.
 
@@ -634,7 +634,7 @@ Every task carries an "allowed new artifacts" field, **empty by default**. Leave
 the task explicitly anticipates a new architectural artifact (new directory, new category of
 anything, new convention — see the root `CLAUDE.md`'s Architectural Artifact Gate). Anything a
 worker discovers it needs beyond what this field names is NOT a green light to create it: the
-worker stops and asks (session), or moves the task to `Blocked` describing the need (headless) —
+worker stops and asks (session), or records the need as a question and stops (headless) —
 it never creates the artifact itself.
 
 ## 8. Entrada-de-prompt gate criterion

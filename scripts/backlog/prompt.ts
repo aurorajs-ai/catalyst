@@ -50,6 +50,9 @@ function renderAnswersBlock(questions: readonly TaskQuestion[]): string | null {
   ].join('\n');
 }
 
+/** What a prompt takes from the task: its id and the questions that a person may have answered. */
+type PromptTask = Pick<Task, 'id' | 'questions'>;
+
 /** The entry, then each block that applies to this attempt, separated by a rule. */
 function composePrompt(
   entry: string,
@@ -67,12 +70,8 @@ function composePrompt(
  * nothing in the board tells it that a PREVIOUS attempt failed or why, and a retry that starts in
  * fresh context without that reliably reproduces the failure it is retrying.
  */
-export function buildWorkerPrompt(
-  taskId: string,
-  questions: readonly TaskQuestion[],
-  retry?: RetryContext,
-): string {
-  return composePrompt(`trabajemos ${taskId}`, questions, retry);
+export function buildWorkerPrompt(task: PromptTask, retry?: RetryContext): string {
+  return composePrompt(`trabajemos ${task.id}`, task.questions, retry);
 }
 
 // ── T-8, last point: the parent's one automated close attempt ─────────────────
@@ -160,8 +159,7 @@ export function isParentCloseAttempt(
  * `main` with no special-casing needed here (T-8 point 5).
  */
 export function buildParentCloseAttemptPrompt(
-  taskId: string,
-  questions: readonly TaskQuestion[],
+  { id: taskId, questions }: PromptTask,
   retry?: RetryContext,
 ): string {
   const branch = `task/${taskId}`;
