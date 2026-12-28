@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-27T10:11:26Z'
-updated_date: '2026-12-28T00:00:23Z'
+updated_date: '2026-12-28T00:38:23Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -60,7 +60,7 @@ Files to touch:
 - [ ] #5 La CI, la plantilla del monorepo y el espejo del packager fijan la 2.1.0
 - [x] #6 Con otra versión mayor de Backlog.md, el despachador se detiene con un aviso claro antes de tocar datos
 - [x] #7 Una guía dice a cada programador y a cada aplicación ya generada cuándo y cómo actualizar el backlog global y sus datos
-- [ ] #8 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #8 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #9 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #10 El grafo propio desaparece del repositorio y de la plantilla; backlog task flow lo sustituye y catalyst new no necesita backlog instalado
 <!-- AC:END -->
@@ -88,4 +88,10 @@ Pendiente:
 - #4: convertir los datos en un commit propio justo antes de fusionar y regenerar la plantilla en la misma PR.
 - #5: la CI ya no instala `backlog`, porque `catalyst new` no lo usa; la versión la exige `board-cli.ts`.
 - #8, #9 y `/code-review high` sobre el diff final.
+
+AC #8 (2026-12-28): `processes:validate`, `br:validate`, `hr:validate` y `manual:compile` en verde; `br:check --branch task/T-533` da 0 reglas afectadas. Sin cambios.
+
+AC #9, pendiente del PR: preparada la rama local `docs/backlog-md-2` del proyecto de documentación (commit c45d7f9), con 4 páginas y 2 índices en español e inglés. Se publica después de fusionar esta tarea.
+
+`/code-review high` sobre la rama: 3 hallazgos, los 3 reproducidos con la 2.1.0 y corregidos. (1) `catalyst upgrade` entregaba `backlog_data_version` y los datos 1.x quedaban sin convertir sin aviso. (2) El despachador no guardaba los documentos que la 2.1.0 nombra sin `doc-N`. (3) La skill usaba `doc create -t`, que ya no existe. Pruebas: backlog 1612, packager 617, hooks 223, CLI 5902, 0 fallos.
 <!-- SECTION:NOTES:END -->
