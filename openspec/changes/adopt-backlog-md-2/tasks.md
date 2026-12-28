@@ -32,7 +32,7 @@
 - [x] 5.2 Review with fresh context
 - [x] 5.2.1 Keep the data version out of `catalyst upgrade` and write it in `catalyst new` (test first)
 - [x] 5.2.2 Commit the documents that 2.x names without their id (test first)
-- [ ] 5.3 Right before the merge, convert the data of this repository in a commit of its own and regenerate
+- [x] 5.3 Right before the merge, convert the data of this repository in a commit of its own and regenerate
   the template mirror: the template copies `.backlog/config.yml` and `CLAUDE.md`, and an unconverted copy
   leaves a new project with modified files after its first board command
 - [ ] 5.4 With the merge: update the global CLI on every machine, following the README

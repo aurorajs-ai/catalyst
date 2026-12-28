@@ -5,7 +5,9 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-27T10:11:26Z'
-updated_date: '2026-12-28T09:40:13Z'
+updated_date: '2026-12-28T10:32:16Z'
+field_updated_at:
+  content: '2026-12-28T10:32:16.299Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -18,6 +20,9 @@ references:
 priority: medium
 type: chore
 ordinal: 405001
+workflow_history:
+  - at: '2026-12-28T10:32:16Z'
+    checked: {ac: [4]}
 ---
 
 ## Description
@@ -56,7 +61,7 @@ Files to touch:
 - [x] #1 El despachador, el grafo y el hook que adjunta la tarea leen con la 2.1.0 el estado, el título, los responsables, los criterios y la definición de hecho; las pruebas usan salidas reales de esa versión
 - [x] #2 El listado del tablero devuelve todas las tareas, también con más de 50
 - [x] #3 Cada escritura del despachador (estado, responsable, notas, comentarios, criterios y cierre) se comprueba con el programa real 2.1.0
-- [ ] #4 Los datos de .backlog están convertidos en un commit propio, sin perder tareas, y las tareas archivadas que pasan a completed siguen siendo legibles
+- [x] #4 Los datos de .backlog están convertidos en un commit propio, sin perder tareas, y las tareas archivadas que pasan a completed siguen siendo legibles
 - [x] #5 El despachador exige Backlog.md 2.1 o posterior, dentro de la versión 2, al empezar cada pasada y al instalar el daemon, también en la plantilla del monorepo y en el espejo del packager; la CI no instala Backlog.md porque ningún workflow lo usa
 - [x] #6 Con otra versión mayor de Backlog.md, el despachador se detiene con un aviso claro antes de tocar datos
 - [x] #7 Una guía dice a cada programador y a cada aplicación ya generada cuándo y cómo actualizar el backlog global y sus datos
@@ -98,4 +103,6 @@ AC #9, pendiente del PR: preparada la rama local `docs/backlog-md-2` del proyect
 Criterio #5 reescrito (2026-12-28): pedía fijar la 2.1.0 en la CI, que ya no instala Backlog.md al retirarse el grafo. La versión la comprueba `board-cli.ts`, que también está en la plantilla.
 
 PR #46 abierta en borrador (2026-12-28). Falta convertir los datos justo antes de fusionar.
+
+AC #4 (2026-12-28): datos convertidos con la 2.1.0 en un commit propio y plantilla regenerada. 542 tareas antes y después, con el mismo título, estado y contenido; 127 terminadas pasan de archive/ a completed/ y se leen con `backlog task view`. Pruebas repetidas tras convertir: backlog 1612, packager 617, hooks 223, CLI 5902, 0 fallos.
 <!-- SECTION:NOTES:END -->
