@@ -54,6 +54,18 @@ Complex task usually does — check both before assuming there is none), `path:s
 `/openspec-apply-change <name>` on your slice of that change's `tasks.md`, never a second `/openspec-propose` on top
 of a change that already exists.
 
+## The linked decisions are settled
+
+`--view` shows the ids of the decisions of your task: the `Decisions:` line, and `Project decision:` under an
+answer. Before you design, read each one from `origin/main`, because the branch of a retry can be older than the
+decision. A file is named after its title and carries its id inside:
+
+- `git show origin/main:.backlog/decisions/` lists the files.
+- `git show origin/main:.backlog/decisions/<file>` shows one.
+
+An accepted decision is not reopened: follow it. If your task cannot be done without breaking one, that is a
+doubt for a person.
+
 ## A Minor gets a review, and every Agent call names a model
 
 Nobody watches this run, so a `tier:minor` task dispatched here gets a review the interactive tier
@@ -147,7 +159,8 @@ here. Never assume the answer. Do this instead:
 1. Write each doubt to a file of its own with the Write tool, inside your slot, in Spanish. The first
    line is the question itself, closed and concrete. Below it, what you
    found that raises it and your best hypothesis with its reason. The person answers from this text
-   alone, so do not refer to your report.
+   alone, so do not refer to your report. If the answer may guide other tasks too, say so and suggest a
+   title for the decision, the whole agreement in one sentence. You never create a decision.
 2. Record each file with `{{WORKER_EDIT_COMMAND}} --ask-file <path>` (relative, no `..`). The wrapper
    stores the whole text and deletes the file. Two independent doubts are two questions.
 3. Finish with `status: needs-guidance` in your report.

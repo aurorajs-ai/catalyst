@@ -50,6 +50,11 @@ deliberately retire (DEROGATE via an architectural decision)**. They are NOT
 documented after the fact to be promoted later — they govern the work you are
 about to do.
 
+A project decision is neither: it is an agreement with its reason, taken before anything is built. The
+comparison of the three and how to choose are in
+[`docs/business-rules/README.md`](../../../docs/business-rules/README.md) → «Decisión, regla de negocio o
+regla de harness».
+
 ## Step 0 — Three entry routes
 
 First identify which **route** applies.

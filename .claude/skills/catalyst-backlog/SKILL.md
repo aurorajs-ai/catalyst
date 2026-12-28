@@ -5,8 +5,10 @@ description: >
   label taxonomy (`tier:`/`path:`/`mode:`/`bc:`), the milestone and its three gates, the
   field mapping from a triage decision to `backlog` CLI flags, the dependency-detection step at
   creation, the supervised-mode floor, the PRD planning loop, subtask
-  rules, the dependency view (`backlog task flow`), and how to release a `Blocked` task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
-  planning a PRD, archiving a document under `.backlog/docs/`, writing the «Registro de ejecución»
+  rules, the dependency view (`backlog task flow`), the project decisions (reading them before asking,
+  proposing and accepting one), and how to release a `Blocked` task. Trigger: creating a task for a
+  Medium/Complex request, queueing or releasing a task, recording a project decision («decisión del
+  equipo»), planning a PRD, archiving a document under `.backlog/docs/`, writing the «Registro de ejecución»
   block when a task moves to `Done`, or ANY
   mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea,
   milestone, `--depends-on`, grafo, supervisada, headless, `tier:` or `mode:`
@@ -42,6 +44,7 @@ metadata:
     - 'tier:'
     - 'mode:'
     - Registro de ejecución
+    - decisión del equipo
 ---
 
 ## When to Use
@@ -52,6 +55,7 @@ metadata:
 - Planning a PRD: a request larger than one change, decomposed into pieces.
 - Creating subtasks under a decomposed Complex task.
 - Releasing a `Blocked` task after answering its question.
+- Recording an agreement that guides more than one task: a project decision. Section 15.
 - Closing a task: the «Registro de ejecución» block goes into its notes — written by the orchestrator
   when it opens the PR (supervisada), or by the reconciler when the PR merges (headless). Section 12.
 - Archiving a document under `.backlog/docs/` that nothing live cites any more. Section 14.
@@ -77,6 +81,7 @@ defines fills that gap.
 | Urgency | `priority` | `--priority High\|Medium\|Low` | |
 | `tier:`/`path:`/`mode:`/`bc:` | `labels` | `-l tier:...,path:...,mode:...,bc:...` | Comma-separated or repeatable `-l` |
 | The effort this task belongs to — the norm, settled by the gates in section 2.2 | `milestone` | `-m <milestone-id>` | Pass the ID `backlog milestone list` prints (`m-3`), never a retyped title — the field does not validate. See section 2 |
+| The accepted decisions that govern the task | `decisions` | `--decision <ids>` (`task edit --add-decision`) | Read them before you ask anything (section 15.1). Only ids of the accepted list: the CLI stores an unknown or a proposed one without an error |
 | Design docs, API specs, manuals | `documentation` | `--doc <path-or-url>` (repeatable) | |
 | GitHub issues/PRs/tickets/URLs | `references` | `--ref <path-or-url>` (repeatable) | |
 | What will be true when done | `acceptanceCriteria` | `--ac <text>` (repeatable) | One atomic, testable item per criterion |
@@ -458,6 +463,8 @@ three fails, it goes to the task's notes, and it becomes a task only with an inc
 A subtask (SDD decomposition, or a PRD piece) follows the same rule as its own path once
 created.
 
+**Read the accepted decisions first (section 15.1)**, before the first question to the person.
+
 ### 4.1 Dependency detection at creation
 
 Before writing `--depends-on`, compare the new task's `Files to touch:` with every OPEN task's own
@@ -654,7 +661,8 @@ intent to work the task now**, or does it only ask about it?
 - "¿por qué está bloqueada T-12?", "¿qué hace T-12?" → a question → the task's state is
   unchanged, no session gate fires.
 
-A question of the task with no answer is resolved with the person first (section 10.1).
+A question of the task with no answer is resolved with the person first (section 10.1). The decisions of the task
+are read before designing (section 15.1).
 
 Before starting a session on a named task, check its current state: `Done` or `Blocked` warns and
 refuses to start; `In Progress` under a live lock warns about the conflict instead of starting a
@@ -716,7 +724,8 @@ task that waits for an answer.
 - The CLI reports a task with open questions as ready (`task flow`, `isReady`). It is not.
 - An answer does not queue the task. A person moves it.
 
-An agreement that guides more than this task is not a question of the task: propose it to the person.
+An answer that guides more than this task becomes a project decision, if the person says yes (section 15.2).
+When a worker's question suggests a decision, offer it as you release the task.
 
 ## 11. Scope freeze after `Queued`
 
@@ -874,6 +883,59 @@ A document written by hand needs the Backlog front matter (`id: doc-N`, `title`,
 `created_date`) to be listed at all; the file name does not register it. The dispatcher commits a document
 only when it carries that id, or a `doc-N` file name of Backlog.md 1.x. Cite a document by its PATH, never
 by its id alone: 1.x gave the id of an archived document to the next one, so an old id can name two.
+
+## 15. Project decisions
+
+A decision is an agreement that guides more than one task, with its reason. What separates it from a
+business rule and from a harness rule, and what to do when it contradicts one, is in
+[`docs/business-rules/README.md`](../../../docs/business-rules/README.md) → «Decisión, regla de negocio o
+regla de harness».
+
+The CLI reads and writes the board of the current directory. From a worktree, run every command of this section
+with `BACKLOG_CWD=<main checkout>`: the worktree misses the newer decisions, and one written there stays in that
+branch. The board synchronization takes those of the main checkout to the other clones.
+
+### 15.1 Read them before you ask
+
+```bash
+backlog decision list -s accepted --json   # every title; the plain list stops at 50
+backlog decision view decision-7           # the ones related to the task
+```
+
+Read ALL the titles and choose by meaning. Do not use `decision search`: it matches text, so a decision about
+«divisa» does not appear for «moneda», and an empty result looks like "nothing was decided".
+
+- What an accepted decision settles is not asked again. Apply it, link it (`--decision decision-7`) and tell the
+  person in one line which decision you applied.
+- A proposed decision settles nothing: do not link it, and ask.
+- If the request contradicts an accepted decision, name it and ask whether to replace the decision
+  (`backlog decision supersede`) or to change the request.
+
+Whoever works the task reads its decisions before designing. `task view` shows only their ids, in two places:
+the `Decisions:` line, and `Project decision:` under an answer that was promoted.
+
+### 15.2 Record one
+
+An answer that guides more than its task is proposed to the person as a decision. A choice for one task stays
+in its questions; what the code already meets is a rule, not a decision (the README above says which kind).
+
+```bash
+# From an answered question of a task: creates it as proposed and links it to that answer
+backlog task promote-answer T-42 1 --title "Los importes se guardan en la divisa del documento"
+# From an agreement in the conversation: also proposed
+backlog decision create "<the agreement>" --context "<why>" --decision "<what>" -s proposed
+# Only after the person says yes to THIS decision
+backlog decision accept decision-7
+```
+
+- **The title states the whole agreement in one sentence**, in Spanish like the board: it is all that a later
+  task reads before it chooses.
+- `promote-answer` leaves the context empty. Fill it with the reason (`backlog decision edit decision-7
+  --context "…"`): a decision without its reason cannot be reviewed later.
+- Never accept one on your own judgement. Silence is not a yes. A dispatched worker creates none: it suggests
+  the title in its question.
+- An agreement that changes is superseded, never rewritten: `backlog decision supersede decision-7 "<new
+  agreement>" --decision "<what>"`, also with the yes of the person.
 
 ## Commands
 

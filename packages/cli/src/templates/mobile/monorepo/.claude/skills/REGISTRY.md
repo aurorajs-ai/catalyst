@@ -57,7 +57,7 @@ Apply to the whole project, stack-agnostic.
 
 | Skill              | Trigger                                                                                                                                                                                                                                                        | Path                                          |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `catalyst-backlog` | Creating a task for a Medium/Complex request, queueing or releasing a task, planning a PRD, archiving a document under `.backlog/docs/`, writing the «Registro de ejecución» block when a task moves to `Done`, or ANY mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea, milestone, `--depends-on`, grafo, supervisada, headless, `tier:` or `mode:` | `.claude/skills/catalyst-backlog/SKILL.md`    |
+| `catalyst-backlog` | Creating a task for a Medium/Complex request, queueing or releasing a task, recording a project decision («decisión del equipo»), planning a PRD, archiving a document under `.backlog/docs/`, writing the «Registro de ejecución» block when a task moves to `Done`, or ANY mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea, milestone, `--depends-on`, grafo, supervisada, headless, `tier:` or `mode:` | `.claude/skills/catalyst-backlog/SKILL.md`    |
 
 ### Meta
 

@@ -164,7 +164,8 @@ Editar el `.md` del agregado a mano:
 
 1. Asignar un ID nuevo siguiendo el prefijo del último spec creado del agregado (no reusar
    derogados ni lápidas).
-2. Pegar la plantilla canónica (ver `format.md`).
+2. Pegar la plantilla canónica (ver `format.md`). Si la regla nace de una decisión enlazada en la
+   tarea, citarla en `Origen`.
 3. Rellenar enunciado, tabla de casos, `Implementa`, `Tests`.
 4. Marcar `[VERIFICAR]` o `[ASUNCIÓN]` solo en casos concretos que dudes.
 5. `pnpm br:generate && pnpm br:validate` (o lo hace la pre-commit hook al commitear).

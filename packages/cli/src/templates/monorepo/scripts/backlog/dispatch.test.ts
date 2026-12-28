@@ -2168,6 +2168,25 @@ describe('realGit — the board commit', () => {
     assert.equal(recorded.length, 2);
   });
 
+  // Without this, a decision stays on the machine that wrote it, and an edited one leaves the tree
+  // dirty, which makes the rebase of the board synchronization refuse to start.
+  it('commits a new, an edited and a removed decision', () => {
+    for (const record of [
+      '?? .backlog/decisions/Divisa del documento.md\0',
+      ' M .backlog/decisions/Divisa del documento.md\0',
+      ' D .backlog/decisions/Divisa del documento.md\0',
+    ]) {
+      const recorded: RunCall[] = [];
+      realGit(MAIN_CHECKOUT, {
+        run: (command, args, cwd) => recorded.push({ command, args, cwd }),
+        readBacklogStatus: () => record,
+      }).commitBacklogChanges('chore(backlog): reconcile');
+
+      assert.deepEqual(recorded[0]?.args, ['add', '--', '.backlog/decisions'], record);
+      assert.deepEqual(recorded[1]?.args.slice(-2), ['--', '.backlog/decisions'], record);
+    }
+  });
+
   // AC #4 (T-78): reproduces the 2026-09-14 incident — a stray README and a 180KB .xlsx left under
   // `.backlog/docs/biller-dataset/` (no ID prefix, hand-created) must never reach `git add`, even
   // though a genuine board file (a task edit) is dirty alongside them.
@@ -2364,6 +2383,10 @@ describe('isBoardManagedBacklogPath', () => {
 
   it('accepts a milestone file', () => {
     assert.equal(isBoardManagedBacklogPath('.backlog/milestones/m-9 - foo.md'), true);
+  });
+
+  it('accepts a decision, whose file is named after its title only', () => {
+    assert.equal(isBoardManagedBacklogPath('.backlog/decisions/Divisa del documento.md'), true);
   });
 
   it('accepts an archive entry', () => {
