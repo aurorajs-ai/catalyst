@@ -1,16 +1,16 @@
 ---
 id: T-534
 title: Las decisiones del equipo se tienen en cuenta al crear tareas
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-27T10:46:08Z'
-updated_date: '2026-12-28T18:15:04Z'
+updated_date: '2026-12-28T20:56:06Z'
 field_updated_at:
-  status: '2026-12-28T16:36:45.625Z'
+  status: '2026-12-28T20:56:06.852Z'
   assignee: '2026-12-28T15:35:02.467Z'
   labels: '2026-12-28T11:41:15.377Z'
-  content: '2026-12-28T18:15:04.975Z'
+  content: '2026-12-28T20:56:06.852Z'
 labels:
   - tier:medium
   - path:sdd
@@ -51,6 +51,9 @@ workflow_history:
     checked: {ac: [1, 2, 3, 4, 5, 7, 8]}
   - at: '2026-12-28T18:15:04Z'
     checked: {dod: [1, 2, 4]}
+  - at: '2026-12-28T20:56:06Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -143,6 +146,14 @@ created: 2026-12-28T16:36:45Z
 ---
 
 28-12-2026: el propietario aprueba incluir CLAUDE.md (una frase en el Task Gate y otra en el Intent Gate) para que «trabajemos T-nn» y las peticiones ambiguas lean las decisiones.
+
+---
+
+created: 2026-12-28T20:56:06Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
