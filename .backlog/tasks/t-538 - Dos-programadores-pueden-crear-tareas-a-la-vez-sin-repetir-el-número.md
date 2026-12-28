@@ -4,9 +4,9 @@ title: Dos programadores pueden crear tareas a la vez sin repetir el número
 status: To Do
 assignee: []
 created_date: '2026-12-28T11:52:46Z'
-updated_date: '2026-12-28T12:13:27Z'
+updated_date: '2026-12-28T12:20:01Z'
 field_updated_at:
-  content: '2026-12-28T12:13:27.217Z'
+  content: '2026-12-28T12:20:01.538Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -60,6 +60,7 @@ Files to touch:
 - [ ] #8 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #9 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [ ] #10 La skill catalyst-backlog indica a la IA que no edite una tarea asignada a otro programador, tampoco con un comentario: dice a la persona qué debe comunicar al responsable. La sección 4.1, que hoy pide comentar en la tarea en cola o en curso, sigue esa regla
+- [ ] #11 La skill catalyst-backlog indica a la IA cómo asignar al crear: si la persona dice para quién es la tarea, la crea ya asignada (-a @<id> de .backlog/team.yaml); si no lo dice, la deja sin asignar para la daily y no pregunta
 <!-- AC:END -->
 
 ## Definition of Done

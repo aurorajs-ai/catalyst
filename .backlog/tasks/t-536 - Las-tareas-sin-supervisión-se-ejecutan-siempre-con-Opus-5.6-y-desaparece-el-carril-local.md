@@ -3,15 +3,15 @@ id: T-536
 title: >-
   Las tareas sin supervisión se ejecutan siempre con Opus 5.6 y desaparece el
   carril local
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-28T00:28:15Z'
-updated_date: '2026-12-28T11:59:36Z'
+updated_date: '2026-12-28T12:18:59Z'
 field_updated_at:
-  status: '2026-12-28T11:14:00.966Z'
+  status: '2026-12-28T12:18:59.087Z'
   assignee: '2026-12-28T11:09:05.460Z'
-  content: '2026-12-28T11:59:36.542Z'
+  content: '2026-12-28T12:18:59.087Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -39,6 +39,9 @@ workflow_history:
     checked: {dod: [1, 2, 3]}
   - at: '2026-12-28T11:59:36Z'
     checked: {dod: [4]}
+  - at: '2026-12-28T12:18:59Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -119,6 +122,14 @@ created: 2026-12-28T11:14:00Z
 ---
 
 El alcance cambió antes de escribir código, por decisión del propietario: el modelo por defecto de los subagentes entra en esta tarea (criterio 9). El diseño está en openspec/changes/run-dispatched-work-on-opus.
+
+---
+
+created: 2026-12-28T12:18:59Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
