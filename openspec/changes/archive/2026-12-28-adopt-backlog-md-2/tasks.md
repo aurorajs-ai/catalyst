@@ -35,4 +35,4 @@
 - [x] 5.3 Right before the merge, convert the data of this repository in a commit of its own and regenerate
   the template mirror: the template copies `.backlog/config.yml` and `CLAUDE.md`, and an unconverted copy
   leaves a new project with modified files after its first board command
-- [ ] 5.4 With the merge: update the global CLI on every machine, following the README
+- [x] 5.4 With the merge: update the global CLI on every machine, following the README
