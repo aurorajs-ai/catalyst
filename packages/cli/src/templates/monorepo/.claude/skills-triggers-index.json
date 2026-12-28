@@ -24,7 +24,6 @@
         "milestone",
         "depends-on",
         "grafo",
-        "board:graph",
         "supervisada",
         "headless",
         "tier:",

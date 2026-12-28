@@ -6,8 +6,8 @@
  * remote before loading it". Pure over an injected git collaborator, so every branch is
  * unit-tested without a repository (`board-sync.test.ts`); `dispatch.ts` binds the real one.
  *
- * Why the rebase cannot normally conflict: every task file has one writer (the machine of its
- * assignee) and the graph holder is written only in CI. A conflict therefore means a person edited
+ * Why the rebase cannot normally conflict: every task file has one writer, the machine of its
+ * assignee. A conflict therefore means a person edited
  * another developer's task by hand: the pass aborts the rebase, names the paths and stops. There is
  * deliberately no `--autostash` and no automatic resolution — a dirty tracked file in the main
  * checkout is a visible refusal, not something to hide and restore behind the person's back.

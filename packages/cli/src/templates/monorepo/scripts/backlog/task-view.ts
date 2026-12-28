@@ -16,7 +16,6 @@
 import {
   BOARD_STATUSES,
   EXECUTION_PATH,
-  GRAPH_HOLDER_LABEL,
   LANE,
   MODE,
   TASK_STATUS,
@@ -278,9 +277,6 @@ export function toTask({ view, attempts }: ToTaskInput): Task {
     bc: labelValue('bc:'),
     // The CLI reports the text of the file, where the `@` is optional.
     assignees: view.assignees.map((id) => (id.startsWith('@') ? id : `@${id}`)),
-    // The graph-holder marker (`backlog-dependency-graph` capability) is a bare label, not a
-    // `prefix:value` pair — its presence is the whole signal.
-    isGraphHolder: labels.includes(GRAPH_HOLDER_LABEL),
     filesToTouch: parseFilesToTouch(description),
     testCommand: parseTestCommand(description),
     acceptanceCriteria: view.acceptanceCriteria.map((item) => item.text),

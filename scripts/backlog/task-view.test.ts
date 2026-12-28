@@ -55,7 +55,6 @@ describe('a real `task view --json` capture', () => {
       mode: undefined,
       bc: 'x',
       assignees: ['@ana'],
-      isGraphHolder: false,
       filesToTouch: ['scripts/backlog/close.ts', 'scripts/backlog/entry.ts'],
       testCommand: 'pnpm test:backlog',
       acceptanceCriteria: ['AC one', 'AC two'],
@@ -182,11 +181,6 @@ describe('toTask — triage labels', () => {
 
   it('keeps bc: as free text — it names a bounded context, not a closed enum', () => {
     assert.equal(taskOf({ labels: ['bc:whatever-people-name-it'] }).bc, 'whatever-people-name-it');
-  });
-
-  it('reads the graph-holder marker from its bare label', () => {
-    assert.equal(taskOf({ labels: ['bc:harness', 'board:graph'] }).isGraphHolder, true);
-    assert.equal(taskOf({ labels: ['bc:harness'] }).isGraphHolder, false);
   });
 });
 

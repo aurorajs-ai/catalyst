@@ -5,13 +5,11 @@ description: >
   label taxonomy (`tier:`/`lane:`/`path:`/`mode:`/`bc:`), the milestone and its three gates, the
   field mapping from a triage decision to `backlog` CLI flags, the dependency-detection step at
   creation, the supervised-mode floor, the PRD planning loop, subtask
-  rules, the dependency view (`pnpm backlog:graph`) and its graph-holder task, and how to release a
-  `Blocked`
-  task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
+  rules, the dependency view (`backlog task flow`), and how to release a `Blocked` task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
   planning a PRD, archiving a document under `.backlog/docs/`, writing the «Registro de ejecución»
   block when a task moves to `Done`, or ANY
   mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea,
-  milestone, `--depends-on`, grafo, `board:graph`, supervisada, headless, `tier:`, `lane:` or `mode:`
+  milestone, `--depends-on`, grafo, supervisada, headless, `tier:`, `lane:` or `mode:`
   — even if the user only says "encola esto" or "por qué está bloqueada T-12".
   The bare words "task"/"tarea" are deliberately NOT triggers: they appear in almost every prompt in
   this repo, so a trigger on them fires always and therefore says nothing.
@@ -40,7 +38,6 @@ metadata:
     - milestone
     - depends-on
     - grafo
-    - 'board:graph'
     - supervisada
     - headless
     - 'tier:'
@@ -674,7 +671,8 @@ intent to work the task now**, or does it only ask about it?
 - "trabajemos T-12", "continúa T-12", "haz T-12" → intent to work it → the task moves to
   `In Progress` directly (never through `Queued`), in ONE edit that also assigns it to this machine:
   `backlog task edit T-12 -s "In Progress" -a @<id>`, `<id>` being the line in the MAIN checkout's
-  `.backlog/.dispatch/assignee`. The merged-PR sweep acts only on tasks assigned to its machine, so
+  `.backlog/.dispatch/assignee`. Leave out `-a` when the task is already yours: the CLI refuses the
+  whole edit of an assigned task that carries it. The merged-PR sweep acts only on tasks assigned to its machine, so
   an unassigned `In Progress` task would never be closed. Without that file, or with an id absent
   from `.backlog/team.yaml`, the session stops, says to run `pnpm backlog:daemon install --assignee
   @<id>` and changes no state; a task assigned to another developer is reported and the person is
@@ -847,60 +845,16 @@ its own block, which the sentinel then preserves.
 
 ## 13. The dependency view
 
-`pnpm backlog:graph` renders every OPEN task (`To Do`, `Queued`, `In Progress`, `Blocked`) as a flat
-list, not a tree — dependencies form a DAG, and a tree would repeat a task that has two parents. Two
-sections, each task on one self-contained line: `LISTAS — sin dependencias abiertas` (no recorded
-open wait), and `EN ESPERA` (waits for at least one, naming every one it waits for). "Recorded" is
-two things merged, deduplicated: a task's declared `dependencies`, AND its own open subtasks — a
-parent waits for every open subtask exactly like an open dependency, a `Done` subtask is no wait,
-and a subtask never waits for its own parent this way. No link is ever guessed from which files two
-tasks touch. The waiting section is a topological order, so a task never appears before what it
-waits for. It reads the board fresh at call time, in the main checkout, and edits nothing — this is
-the interface an AI consumer reads, never the graph-holder task described below, which can lag it by
-one workflow run and by any board change not pushed yet. `--write` is the graph workflow's
-command and a developer never runs it locally: a local write would be committed and pushed by the
-board sync, a second writer of the holder. A developer reads the current view with
-`pnpm backlog:graph` (no flag).
+`backlog task flow` shows the open tasks in dependency steps: what can start now, what waits, and for
+which task. `--json` is the form an AI consumer reads. A person sees the same in `backlog browser`
+(Tasks → Flow) and on the terminal board (`V`). It is computed on each call; nothing stores it.
 
-**Check the exit code, not just the text.** The command reports a partial board read on stderr
-BEFORE printing the view — a task waiting on one that could not be read would otherwise render
-under "LISTAS" with no caveat in sight — and ends with a non-zero exit code whenever it has anything
-to report: an unrecognized argument (refused before anything runs), a partial board read, more than
-one `board:graph` holder, or a failed underlying read/write. `0` means "printed / refreshed /
-nothing to do" and nothing else, with or without `--write`. An AI consumer that only reads stdout can
-miss all of this — check the exit code.
+Backlog.md only draws the order. Who declares a dependency is you, at creation, with the detection step of
+section 4.1, or a person by hand. A task shown as ready has no DECLARED open dependency, which is not the
+same as having no conflict with other work in progress, and it does not authorize queueing the task.
 
-**The view shows RECORDED links only.** A task listed under "LISTAS" has no declared open dependency
-and no open subtask — that is not the same as having no conflict with other work in progress. The
-view informs about order; it does not authorize queueing any task. Section 4.1's detection step is
-what the view's accuracy actually depends on.
-
-**The graph-holder task.** One task on the board, found by the label `board:graph` (never by a task
-id — this tooling ships to scaffolded applications, whose boards number tasks differently), carries
-the rendered view as its own description, so the order is visible on the terminal board — which
-shows tasks and nothing else; neither a card nor its detail popup shows a dependency anywhere else.
-Pin it with a low `--ordinal`, label it `mode:supervised`, give it no assignee and no `Test command:`
-— it is never queued, worked or closed. A `Queued` holder is moved to `Blocked` by queue admission
-first (no assignee), and even when assigned it would be refused by guard 0 ALONE: guard evaluation is
-first-wins, so guard 1's separate "no test command" reason never even runs against it. Zero holders on a board is a valid state — the feature is simply off. Two or
-more is an ambiguity, reported by the refresh: the VIEW is written to none of them, but each holder
-that does not already show it gets a plain-text notice instead, naming every id and saying to keep
-the label on only one — removing it from all but one brings the view back on the next refresh.
-
-**The refresh REPLACES THE WHOLE DESCRIPTION, without reading it first.** Whichever text a holder's
-description carries — the view, the ambiguity notice, or anything a person wrote by hand — the next
-refresh overwrites all of it outright, on the graph workflow's `--write` run. This is accepted behaviour: `board:graph` declares that a task's description is machine-owned
-from now on, so never put the label on a task whose description is worth keeping (see
-`scripts/backlog/README.md`'s "Accepted risks").
-
-**Refresh timing.** The graph workflow (`.github/workflows/backlog-graph.yml`) is the holder's ONLY
-writer: it runs on every push to `main` that changes a file under `.backlog/tasks/` and commits the
-holder only when its rendered text differs, so a run over an unchanged board produces no commit. No
-reconciler pass and no developer machine writes it — that is what keeps its task file free of
-conflicts between clones. Consequently the holder can lag the board by one workflow run, and it does
-not show board changes that nobody has pushed yet; the board synchronization of the dispatcher pushes
-them within a pass. A failure (a partial board read, two holders, a failed write) ends the run red
-with the command's message and pushes nothing.
+The flow does not look at subtasks: it can show a parent as ready while its subtasks are open. Never start
+that parent; its state is derived from theirs (section 6).
 
 ## 14. Archiving a document
 

@@ -1626,37 +1626,6 @@ describe('recomputeParent — the parent is written only by its own assignee', (
   });
 });
 
-// ── The graph holder is written only by CI ──────────────────────────────────────
-
-describe('runMaintenance — never writes the graph holder', () => {
-  it('makes no description write over a board whose dependencies changed since the last pass', () => {
-    const collaborators = makeCollaborators({
-      slots: [],
-      locks: [],
-      tasks: [
-        makeTask({ id: 'T-112', status: TASK_STATUS.TO_DO, isGraphHolder: true, assignees: ['@ana'] }),
-        makeTask({ id: 'T-1', status: TASK_STATUS.TO_DO }),
-        makeTask({ id: 'T-2', status: TASK_STATUS.TO_DO, dependsOn: ['T-1'] }),
-      ],
-    });
-    // The collaborator no longer declares these two methods; spies stand where a reintroduced
-    // refresh step would call them, so this test fails if that step ever comes back.
-    const descriptionCalls: string[] = [];
-    Object.assign(collaborators.ctx.backlog, {
-      setDescription: (id: string) => descriptionCalls.push(`setDescription(${id})`),
-      readDescription: (id: string) => {
-        descriptionCalls.push(`readDescription(${id})`);
-        return null;
-      },
-    });
-
-    const result = runMaintenance(collaborators.ctx);
-
-    assert.deepEqual(descriptionCalls, [], 'the pass must neither read nor write the holder');
-    assert.ok(!('graphHolderRefreshed' in result), 'the holder result fields are gone');
-  });
-});
-
 // ── Step 6: commit pending .backlog/** changes ─────────────────────────────────
 
 describe('runMaintenance — board commit', () => {

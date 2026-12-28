@@ -26,4 +26,6 @@ Before you change anything, check that the task is ready:
 
 If a check stops you, change no task state and wait for my answer.
 If every check passes, follow the Task Gate in `CLAUDE.md` from "Working it": one `backlog task edit
-$ARGUMENTS -s "In Progress" -a @<id>` sets the status and the assignee together.
+$ARGUMENTS -s "In Progress" -a @<id>` sets the status and the assignee together. If the task is
+already assigned to `@<id>`, leave out `-a`. If I agreed to reassign it, the CLI refuses the first edit and
+changes nothing: repeat it with the `--take-over <revision>` it prints.

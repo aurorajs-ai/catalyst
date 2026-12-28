@@ -36,6 +36,7 @@ import {
   hasCloseAttemptBeenEnqueued,
   markCloseAttemptEnqueued,
 } from './attempt.js';
+import { unsupportedBoardCli } from './board-cli.js';
 import {
   buildAttemptCommitMessage,
   buildPrBodyArgs,
@@ -286,7 +287,7 @@ export function loadBoard(reader: BoardReader): BoardLoad {
   return { tasks, complete };
 }
 
-/** Exported for `graph.ts`'s `backlog:graph` CLI, which reuses this reader rather than a second one. */
+/** Exported for its test, which runs it over a stand-in CLI. */
 export function loadAllTasks(mainCheckoutPath: string): BoardLoad {
   const dispatchRoot = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
   return loadBoard({
@@ -701,14 +702,6 @@ export interface RealBacklogDeps {
    * `execFileSync` and is what tests assert `env.BACKLOG_DISPATCH_ACTIVE` against.
    */
   run?: (args: string[], options: { cwd: string; env: NodeJS.ProcessEnv }) => void;
-  /**
-   * Injected by tests so `readDescription` is testable without a real `backlog` CLI. The default
-   * wraps `viewTask` — the same read every other reader here goes through —
-   * and, unlike `readTask`, is NEVER wrapped in a try/catch: `readDescription` needs a failed
-   * read to be a THROW, not a swallowed `null`, so a maintenance pass or the graph CLI can tell "the
-   * board could not be read" apart from "this task's description is genuinely empty".
-   */
-  view?: (taskId: string) => BoardTask;
   /** Overrides `withBoardWriteRetry`'s defaults — tests inject a synchronous, instant `sleep`. */
   retry?: Partial<BoardWriteRetryOptions>;
 }
@@ -741,7 +734,6 @@ const defaultBacklogRun: NonNullable<RealBacklogDeps['run']> = (args, options) =
  */
 export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}) {
   const run = deps.run ?? defaultBacklogRun;
-  const view = deps.view ?? ((taskId: string) => viewTask(mainCheckoutPath, taskId));
   const retryOptions: BoardWriteRetryOptions = { ...BOARD_WRITE_RETRY_DEFAULTS, ...deps.retry };
   const ownedWrite = (args: string[]): void =>
     withBoardWriteRetry(
@@ -774,16 +766,6 @@ export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}
     },
     readNotes: (taskId: string): string | null =>
       readTask(mainCheckoutPath, taskId)?.implementationNotes?.trim() || null,
-    // T-113: the graph-holder's writer/reader, bound by `graph-cli.ts` for `pnpm backlog:graph
-    // --write` — the same `decideGraphWrite` decision the graph workflow runs in CI. Not part of
-    // `MaintenanceBacklog`: no reconciler pass writes the holder.
-    setDescription: (taskId: string, description: string): void => {
-      ownedWrite(['task', 'edit', taskId, '--desc', description]);
-    },
-    // Deliberately reads through `view` directly, never through `readTask`: a failed board read
-    // must THROW here — see `RealBacklogDeps.view`'s doc comment — so the graph CLI can tell a
-    // failed read apart from a description that is genuinely empty.
-    readDescription: (taskId: string): string | null => view(taskId).description?.trim() || null,
   };
 }
 
@@ -2313,7 +2295,7 @@ function releaseSlotUnderSingleFlight(
  * The MAIN checkout's `.git` common directory, exactly as `git rev-parse --git-common-dir` reports
  * it — absolute when run from a worktree, relative when run from the main checkout itself. The one
  * `gitCommonDir` collaborator `entry.ts`'s `resolveContext`/`resolveMainCheckout` need, real for
- * every actual trigger; `graph-cli.ts` and `watch.ts` import this same function rather than
+ * every actual trigger; `watch.ts` imports this same function rather than
  * shelling out a second way to ask git the same question.
  */
 export function realGitCommonDir(cwd: string): string {
@@ -2435,6 +2417,14 @@ async function main(): Promise<void> {
       process.exit(2);
     }
     return;
+  }
+
+  // Before queue admission, which is the first read of the board.
+  const unsupported = unsupportedBoardCli();
+  if (unsupported !== null) {
+    console.error(`dispatch.ts: ${unsupported}`);
+    notify('Backlog.md version not supported', unsupported, runOsascript);
+    process.exit(1);
   }
 
   const singleFlightFs = realSingleFlightFs(dispatchDir);

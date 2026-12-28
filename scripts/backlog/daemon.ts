@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readBoardCliVersion, unsupportedBoardCli } from './board-cli.js';
 import { resolveContext } from './entry.js';
 import {
   IDENTITY_RELATIVE_PATH,
@@ -55,6 +56,8 @@ export interface DaemonEffects {
   readTemplate(): string;
   /** Absolute path of a binary on the PATH of this shell, or `null`. */
   locateBinary(name: string): string | null;
+  /** The output of `backlog --version`; throws when it cannot run. */
+  boardCliVersion(): string;
   readFile(filePath: string): string | null;
   writeFile(filePath: string, text: string): void;
   moveFile(from: string, to: string): void;
@@ -147,6 +150,12 @@ function install(argv: readonly string[], fx: DaemonEffects): DaemonExitCode {
   const agentPath = resolveAgentPath(fx);
   if (!agentPath.ok) {
     fx.error(agentPath.reason);
+    return DAEMON_EXIT.FAILURE;
+  }
+
+  const unsupported = unsupportedBoardCli(fx.boardCliVersion);
+  if (unsupported !== null) {
+    fx.error(unsupported);
     return DAEMON_EXIT.FAILURE;
   }
 
@@ -290,6 +299,7 @@ function realEffects(mainCheckoutPath: string): DaemonEffects {
     },
     readTemplate: () => fs.readFileSync(path.join(mainCheckoutPath, TEMPLATE_RELATIVE_PATH), 'utf8'),
     locateBinary: locateOnPath,
+    boardCliVersion: readBoardCliVersion,
     readFile: (filePath) => (fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : null),
     writeFile: (filePath, text) => {
       fs.mkdirSync(path.dirname(filePath), { recursive: true });

@@ -42,6 +42,7 @@ interface Overrides {
   template?: string;
   files?: Record<string, string>;
   binaries?: Record<string, string | null>;
+  boardCliVersion?: string;
   plutil?: { ok: boolean; output: string };
   launchctl?: (args: string[]) => { status: number; output: string };
 }
@@ -71,6 +72,7 @@ function fake(overrides: Overrides = {}) {
     writeIdentity: (id) => calls.push(`writeIdentity(${id})`),
     readTemplate: () => overrides.template ?? TEMPLATE,
     locateBinary: (name) => binaries[name] ?? null,
+    boardCliVersion: () => overrides.boardCliVersion ?? '2.1.0',
     readFile: (p) => files[p] ?? null,
     writeFile: (p, text) => {
       calls.push(`writeFile(${p})`);
@@ -235,6 +237,16 @@ describe('install', () => {
     assert.equal(code, 1);
     assert.match(err.join('\n'), /openspec/);
     assert.ok(!calls.some((c) => c.startsWith('launchctl')));
+  });
+
+  it('refuses a board CLI the dispatcher does not support', () => {
+    const { fx, calls, err } = fake({ boardCliVersion: '1.57.4' });
+
+    const code = runDaemon(['install', '--assignee', '@ana'], fx);
+
+    assert.equal(code, 1);
+    assert.match(err.join('\n'), /1\.57\.4/);
+    assert.ok(!calls.some((c) => c.startsWith('launchctl') || c.startsWith('moveFile')));
   });
 
   it('refuses to overwrite the agent of another repository with the same basename', () => {

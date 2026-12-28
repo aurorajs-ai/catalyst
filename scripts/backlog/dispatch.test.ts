@@ -2968,56 +2968,6 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
     assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
   });
 
-  // T-113: the graph-holder writer `pnpm backlog:graph --write` binds — same `ownedWrite` channel
-  // and sentinel every other dispatcher-owned write goes through.
-  it('passes BACKLOG_DISPATCH_ACTIVE=1 on setDescription too', () => {
-    const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
-    realBacklog(MAIN_CHECKOUT, {
-      run: (args, options) => recorded.push({ args, env: options.env }),
-    }).setDescription('T-112', 'LISTAS — sin dependencias abiertas\n  T-1 [To Do]');
-
-    assert.equal(recorded.length, 1);
-    assert.deepEqual(recorded[0].args, [
-      'task',
-      'edit',
-      'T-112',
-      '--desc',
-      'LISTAS — sin dependencias abiertas\n  T-1 [To Do]',
-    ]);
-    assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
-  });
-});
-
-// A failed board read must be distinguishable from an empty description —
-// `graph.ts`'s `runGraphCli` treats a `null` `readDescription` as "genuinely empty, safe to
-// overwrite". `view` is injected the same way `run` already is, so the real failure mode (the CLI
-// call throwing) is reachable from a test without a live `backlog` binary.
-describe('realBacklog — readDescription tells a failed read apart from an empty one', () => {
-  it('throws when the underlying task view fails, instead of swallowing it into null', () => {
-    const backlog = realBacklog(MAIN_CHECKOUT, {
-      view: () => {
-        throw new Error('simulated backlog task view failure');
-      },
-    });
-
-    assert.throws(() => backlog.readDescription('T-112'), /simulated backlog task view failure/);
-  });
-
-  it('returns null for a genuinely empty description, once the view succeeds', () => {
-    const backlog = realBacklog(MAIN_CHECKOUT, {
-      view: () => boardTask({ id: 'T-112' }),
-    });
-
-    assert.equal(backlog.readDescription('T-112'), null);
-  });
-
-  it('returns the description text when the view succeeds with one', () => {
-    const backlog = realBacklog(MAIN_CHECKOUT, {
-      view: () => boardTask({ id: 'T-112', description: 'LISTAS — sin dependencias abiertas' }),
-    });
-
-    assert.match(backlog.readDescription('T-112') ?? '', /LISTAS/);
-  });
 });
 
 // Measured defect (T-5, 2026-09-07, real e2e): Backlog.md holds a per-task lock while
