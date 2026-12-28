@@ -11,6 +11,8 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
@@ -294,7 +296,7 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
 
   it('reads the description from the file via the injected reader', () => {
     const result = validateWorkerEditArgs(argvWithDescFile('notes/subtask-desc.txt'), 'T-10', {
-      readDescFile: (relativePath) => {
+      readSlotFile: (relativePath) => {
         assert.equal(relativePath, 'notes/subtask-desc.txt');
         return SUBTASK_DESC;
       },
@@ -307,7 +309,7 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
 
   it('refuses --desc and --desc-file together — the two are mutually exclusive', () => {
     const argv = [...validSubtaskArgv(), '--desc-file', 'notes/x.txt'];
-    const result = validateWorkerEditArgs(argv, 'T-10', { readDescFile: () => SUBTASK_DESC });
+    const result = validateWorkerEditArgs(argv, 'T-10', { readSlotFile: () => SUBTASK_DESC });
     assert.equal(result.kind, 'refused');
     if (result.kind === 'refused') {
       assert.match(result.reason, /mutuamente excluyentes/);
@@ -327,7 +329,7 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
 
   it('refuses an absolute --desc-file path', () => {
     const result = validateWorkerEditArgs(argvWithDescFile('/etc/passwd'), 'T-10', {
-      readDescFile: () => SUBTASK_DESC,
+      readSlotFile: () => SUBTASK_DESC,
     });
     assert.equal(result.kind, 'refused');
     if (result.kind === 'refused') {
@@ -337,7 +339,7 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
 
   it('refuses a --desc-file path starting with ~', () => {
     const result = validateWorkerEditArgs(argvWithDescFile('~/notes.txt'), 'T-10', {
-      readDescFile: () => SUBTASK_DESC,
+      readSlotFile: () => SUBTASK_DESC,
     });
     assert.equal(result.kind, 'refused');
     if (result.kind === 'refused') {
@@ -347,7 +349,7 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
 
   it('refuses a --desc-file path with a ".." segment', () => {
     const result = validateWorkerEditArgs(argvWithDescFile('../../etc/passwd'), 'T-10', {
-      readDescFile: () => SUBTASK_DESC,
+      readSlotFile: () => SUBTASK_DESC,
     });
     assert.equal(result.kind, 'refused');
     if (result.kind === 'refused') {
@@ -357,7 +359,7 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
 
   it('refuses when the file cannot be read, without throwing', () => {
     const result = validateWorkerEditArgs(argvWithDescFile('notes/missing.txt'), 'T-10', {
-      readDescFile: () => {
+      readSlotFile: () => {
         throw new Error('ENOENT: no such file or directory');
       },
     });
@@ -369,7 +371,7 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
 
   it('still validates the file\'s content against the Test command:/Files to touch: rules', () => {
     const result = validateWorkerEditArgs(argvWithDescFile('notes/subtask-desc.txt'), 'T-10', {
-      readDescFile: () => 'Split into IPC bridge work, no test line here.',
+      readSlotFile: () => 'Split into IPC bridge work, no test line here.',
     });
     assert.equal(result.kind, 'refused');
     if (result.kind === 'refused') {
@@ -509,4 +511,99 @@ describe('validateWorkerEditArgs — subtask lane labels', () => {
       assert.equal(validateWorkerEditArgs(withLabels(labels), 'T-10').kind, 'subtask');
     });
   }
+});
+
+describe('validateWorkerEditArgs — --ask-file', () => {
+  const ask = (argv: string[], text = 'Which columns?\n\n---\n\nThe report names `none`.\n') =>
+    validateWorkerEditArgs(['T-12', ...argv], 'T-12', { readSlotFile: () => text });
+
+  it('takes the whole text of the file as one question', () => {
+    assert.deepEqual(ask(['--ask-file', 'question.md']), {
+      kind: 'ask',
+      taskId: 'T-12',
+      file: 'question.md',
+      question: 'Which columns?\n\n---\n\nThe report names `none`.',
+    });
+  });
+
+  const refusals: Array<{ name: string; argv: string[]; text?: string; expected: RegExp }> = [
+    { name: 'no path', argv: ['--ask-file'], expected: /"--ask-file" espera/ },
+    { name: 'another flag beside it', argv: ['--ask-file', 'q.md', '--status', 'Done'], expected: /a solas/ },
+    { name: 'two questions at once', argv: ['--ask-file', 'a.md', '--ask-file', 'b.md'], expected: /a solas/ },
+    { name: 'a subtask beside it', argv: ['--subtask', '--ask-file', 'q.md'], expected: /--ask-file/ },
+    { name: 'an absolute path', argv: ['--ask-file', '/etc/hosts'], expected: /"--ask-file" no admite una ruta absoluta/ },
+    { name: 'a path out of the slot', argv: ['--ask-file', 'a/../../q.md'], expected: /"--ask-file" no admite "\.\."/ },
+    { name: 'an empty file', argv: ['--ask-file', 'q.md'], text: ' \n', expected: /vacío/ },
+  ];
+  for (const { name, argv, text, expected } of refusals) {
+    it(`refuses ${name}`, () => {
+      const result = ask(argv, text);
+      assert.equal(result.kind, 'refused');
+      assert.match(result.kind === 'refused' ? result.reason : '', expected);
+    });
+  }
+});
+
+// A slot carries links to the secrets of the main checkout (`scripts/worktree-link.sh`), and what these
+// flags read ends up on the board, which is pushed.
+describe('the files that --ask-file and --desc-file read — links', () => {
+  for (const [flag, argv] of [
+    ['--ask-file', (link: string) => ['--ask-file', link]],
+    ['--desc-file', (link: string) => ['--subtask', '--title', 'x', '--labels', 'tier:medium,path:direct,mode:headless,bc:x', '--desc-file', link]],
+  ] as const) {
+    it(`refuses a link that leaves the slot in ${flag}`, () => {
+      const outside = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'worker-edit-outside-')), 'target.txt');
+      fs.writeFileSync(outside, 'NOT FOR THE BOARD\n\nTest command: pnpm test');
+      const link = `worker-edit-link-${process.pid}.md`;
+      fs.symlinkSync(outside, link);
+      try {
+        const result = validateWorkerEditArgs(['T-12', ...argv(link)], 'T-12');
+        assert.equal(result.kind, 'refused');
+        assert.match((result as { reason: string }).reason, /fuera del slot/);
+      } finally {
+        fs.rmSync(link);
+      }
+    });
+  }
+});
+
+describe('the executable itself — --ask-file', () => {
+  // The child runs from the repo root, as the --desc-file test above explains, so the question file
+  // is written there under a name of its own.
+  const askWithFakeCli = (exitCode: number) => {
+    const binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'worker-edit-fake-backlog-'));
+    const logPath = path.join(binDir, 'argv.json');
+    fs.writeFileSync(
+      path.join(binDir, 'backlog'),
+      `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(logPath)}, JSON.stringify(process.argv.slice(2)));\nprocess.exit(${exitCode});\n`,
+      { mode: 0o755 },
+    );
+    const file = `worker-edit-question-${process.pid}-${exitCode}.md`;
+    const question = `--starts like a flag\n\n${'x'.repeat(5000)}`;
+    fs.writeFileSync(file, question);
+    const result = spawnSync(
+      process.execPath,
+      ['--import', 'tsx', path.join(import.meta.dirname, 'worker-edit.ts'), 'T-12', '--ask-file', file],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ''}`, [TASK_ID_ENV]: 'T-12', [BOARD_CWD_ENV]: binDir },
+      },
+    );
+    const fileSurvived = fs.existsSync(file);
+    fs.rmSync(file, { force: true });
+    return { status: result.status, argv: JSON.parse(fs.readFileSync(logPath, 'utf8')) as string[], question, fileSurvived };
+  };
+
+  it('records the question uncut and removes the file, so the close never commits it', () => {
+    const { status, argv, question, fileSurvived } = askWithFakeCli(0);
+    assert.equal(status, 0);
+    assert.deepEqual(argv, ['task', 'ask', 'T-12', '--author', 'worker', '--', question]);
+    assert.equal(fileSurvived, false);
+  });
+
+  it('keeps the file when the board did not take the question', () => {
+    const { status, fileSurvived } = askWithFakeCli(1);
+    assert.notEqual(status, 0);
+    assert.equal(fileSurvived, true);
+  });
 });

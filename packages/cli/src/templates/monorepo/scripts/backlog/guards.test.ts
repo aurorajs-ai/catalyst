@@ -40,6 +40,8 @@ import {
   type SlotRegistry,
   type Task,
 } from './types.js';
+import { lastComment } from './task-view.js';
+import { boardTask } from './__fixtures__/board-task.js';
 
 // ── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -56,6 +58,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   acceptanceCriteria: [],
   definitionOfDone: [],
   dependsOn: [],
+  questions: [],
   attempts: 0,
   priority: 1,
   createdAt: 0,
@@ -1340,6 +1343,68 @@ describe('evaluateGuards — guard 0: supervised mode', () => {
         assert.equal(result.reason, 'supervised-mode');
       }
     });
+  });
+});
+
+describe('evaluateGuards — guard 2: unanswered questions', () => {
+  const answered = { index: 1, body: 'Which columns?', answers: ['Order ID.'] };
+  const open = { index: 2, body: 'Which currency?\n\nThe report names none.', answers: [] };
+  const evaluate = (overrides: Partial<Task>) =>
+    evaluateGuards(
+      baseTask(overrides),
+      emptyBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      [],
+    );
+
+  it('blocks and names only the question that has no answer', () => {
+    const result = evaluate({ questions: [answered, open] });
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'open-questions');
+      assert.match(result.comment, /Q2: Which currency\?/);
+      assert.doesNotMatch(result.comment, /Q1|The report names none/);
+      assert.match(result.comment, /backlog task answer/);
+    }
+  });
+
+  // The retry prompt carries the last comment, and this one would hide why the attempt failed.
+  it('leaves the comment of the failed attempt as the context of the retry', () => {
+    const result = evaluate({ questions: [open] });
+    assert.equal(result.kind, 'block');
+    const view = boardTask({
+      comments: [
+        { index: 1, body: 'needs-guidance\nPreguntas sin responder: Q2.' },
+        { index: 2, body: result.kind === 'block' ? result.comment : '' },
+      ],
+    });
+    assert.match(lastComment(view) ?? '', /^needs-guidance/);
+  });
+
+  it('launches once every question has an answer', () => {
+    assert.deepEqual(evaluate({ questions: [answered] }), { kind: 'launch' });
+  });
+
+  it('blocks instead of waiting for an unfinished dependency', () => {
+    const board: Board = {
+      tasksById: { 'T-2': baseTask({ id: 'T-2', status: TASK_STATUS.IN_PROGRESS }) },
+    };
+    const result = evaluateGuards(
+      baseTask({ questions: [open], dependsOn: ['T-2'] }),
+      board,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      [],
+    );
+    assert.equal(result.kind, 'block');
+  });
+
+  it('reports a declaration that no answer can fix first', () => {
+    const result = evaluate({ questions: [open], filesToTouch: ['packages/core-back/src/x.ts'] });
+    assert.equal(result.kind === 'block' && result.reason, 'supervised-only-path');
   });
 });
 

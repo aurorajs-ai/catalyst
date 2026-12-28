@@ -61,6 +61,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   acceptanceCriteria: [],
   definitionOfDone: [],
   dependsOn: [],
+  questions: [],
   attempts: 0,
   priority: 0,
   createdAt: 0,

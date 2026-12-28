@@ -61,6 +61,7 @@ export interface BoardTask {
   acceptanceCriteria: ChecklistItem[];
   definitionOfDone: ChecklistItem[];
   comments: { index: number; body: string }[];
+  questions: { index: number; body: string; answers: { body: string }[] }[];
 }
 
 function parseCliJson(json: string, kind: 'task-view' | 'task-list'): unknown {
@@ -111,12 +112,24 @@ export function boardStatus(view: BoardTask | null): TaskStatus {
   return BOARD_STATUSES.find((candidate) => candidate === view?.status) ?? TASK_STATUS.UNKNOWN;
 }
 
+/** How the comment of the open-questions guard starts (`guards.ts`). */
+export const OPEN_QUESTIONS_NOTICE = 'Bloqueado: la tarea tiene preguntas sin responder.';
+
 /**
  * The most recent comment's body — the retry path's source for "the prior `Blocked` comment".
- * `null` when the task has none.
+ * `null` when the task has none. The notice of the open-questions guard does not count: no attempt
+ * ran, so it says nothing about the failure, and by the retry its questions have their answers.
  */
 export function lastComment(view: BoardTask | null): string | null {
-  return view?.comments.at(-1)?.body.trim() || null;
+  const comment = view?.comments.findLast(({ body }) => !body.startsWith(OPEN_QUESTIONS_NOTICE));
+  return comment?.body.trim() || null;
+}
+
+/** The questions still waiting for a person. The CLI reports such a task as ready, so ask here. */
+export function unansweredQuestions<T extends { answers: readonly unknown[] }>(
+  questions: readonly T[],
+): T[] {
+  return questions.filter(({ answers }) => answers.length === 0);
 }
 
 /**
@@ -293,6 +306,11 @@ export function toTask({ view, attempts }: ToTaskInput): Task {
     acceptanceCriteria: view.acceptanceCriteria.map((item) => item.text),
     definitionOfDone: view.definitionOfDone.map((item) => item.text),
     dependsOn: unfinishedDependencies(view),
+    questions: view.questions.map(({ index, body, answers }) => ({
+      index,
+      body,
+      answers: answers.map((answer) => answer.body),
+    })),
     attempts,
     parentId: view.parentTaskId ?? undefined,
     priority: PRIORITY_RANK[view.priority ?? ''] ?? 0,

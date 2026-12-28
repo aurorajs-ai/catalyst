@@ -5,7 +5,7 @@ completion, into a merge-ready PR. Three triggers fire it — a `onStatusChange`
 `launchd` timer, and a `gh` poll for merged PRs inside the maintenance pass — and every trigger
 runs the exact same idempotent pass: sweep dead locks and orphan slots, close out merged PRs,
 recompute every parent's derived status, pick the next `Queued` task by priority then age, run it
-through ten guards, acquire a worktree slot, launch a headless Claude Code orchestrator on the one
+through eleven guards, acquire a worktree slot, launch a headless Claude Code orchestrator on the one
 worker profile, and close — board integrity, a mechanical scope check, format → barrels → the task's
 declared test, the AC/DoD gate, then a PR — or, on any failure, save the work before ever releasing
 the slot. `openspec/changes/add-backlog-task-dispatch/design.md`
@@ -18,7 +18,7 @@ this file documents how the pieces fit together operationally, as they stand tod
 | --- | --- |
 | `entry.ts` | Orchestration root: resolves the MAIN checkout every other entry point reads and writes board state in (`resolveContext`/`resolveMainCheckout` — `BACKLOG_CWD` first, `git rev-parse --git-common-dir` otherwise, so a trigger fired from a worktree still lands on the main checkout), serializes concurrent invocations with a single-flight file lock, applies the anti-loop guard to a status-change trigger, checks queue admission for a task just moved to `Queued` (`checkQueueAdmission`: exactly one assignee, from the roster), selects the next `Queued` task among those assigned to this machine, orders what happens before the board is loaded (`runInvocation`: queue admission of the triggering task before the single-flight lock; `runPreflight`: roster → board sync → identity), and wires maintenance → selection → guards → slot acquisition → launch → close into one pass (`runOnce`). Releases the single-flight lock mid-pass — see "Process model" |
 | `maintenance.ts` | Runs first every pass and returns the post-sweep slot registry. The steps that read a task to act on it, or write it (merged-PR → `Done`, the hand-written `Done` revert, the orphan `In Progress` block, the parent recomputation), consider only tasks assigned to this machine's identity — the single-writer rule in "Load-bearing invariants"; the lock and slot steps are unfiltered. In order: retries a pending push (refusing once the branch's PR reads `merged`); sweeps locks with a dead PID or an expired heartbeat, saving work before releasing; releases slots with no live process; attempts the «Registro de ejecución» block THEN, regardless of whether that write succeeded, moves a task with a merged PR to `Done` (see "The «Registro de ejecución» block" below — a write that fails posts ONE board comment instead and never blocks the transition) and deletes its `task/<id>` branch once confirmed free of unmerged commits and confirmed gone on the remote; reverts a hand-written `Done` back to `In Progress` when GitHub does not report the PR merged; blocks an orphan `In Progress` task past `dispatcher.json`'s `orphanInProgressThresholdHours` (`0` disables this step); kills a manually-cancelled task's worker after saving its work; recomputes every parent's derived state — attempting the SAME block, the SAME way, for a parent this derivation itself moves to `Done` (deleting its branch the same way a leaf task's is); commits any pending `.backlog/**` change |
-| `guards.ts` | `evaluateGuards(task, board, slots, limits, permissions, remoteBranches)` — the ten dispatch guards over the selected task, in fixed order (see "The guard chain"). Also owns `resolveTestCommand` (the one allowlist for a declared `Test command:`, shared with `launch.ts` and `close.ts`), `grantCovers`/`denyWouldRevoke`/`findPermissionConflict` (the permission-rule comparison guard 1b and `launch.ts` both read), and `taskBaseBranch`/`resolveTaskBase` — the ONE place a task's base branch is named (`task/<parentId>`, or `main`), consulted by `slots.ts`'s branch resolution and by `close.ts`'s PR-base resolution |
+| `guards.ts` | `evaluateGuards(task, board, slots, limits, permissions, remoteBranches)` — the eleven dispatch guards over the selected task, in fixed order (see "The guard chain"). Also owns `resolveTestCommand` (the one allowlist for a declared `Test command:`, shared with `launch.ts` and `close.ts`), `grantCovers`/`denyWouldRevoke`/`findPermissionConflict` (the permission-rule comparison guard 1b and `launch.ts` both read), and `taskBaseBranch`/`resolveTaskBase` — the ONE place a task's base branch is named (`task/<parentId>`, or `main`), consulted by `slots.ts`'s branch resolution and by `close.ts`'s PR-base resolution |
 | `board-cli.ts` | The versions of the `backlog` CLI the dispatcher works with, checked before any board command (see "Updating Backlog.md") |
 | `slots.ts` | Acquires and releases one of the three reusable worktrees, provisions one on demand (`git worktree add --detach origin/main` → `scripts/worktree-link.sh` → `pnpm install`), and — after `prepareSlot` resets the slot onto the task's branch — installs (never builds) `packages/cli`'s own dependencies, tracked by its own `cliLockfileHash` field. Owns the dispatch-lock lifecycle (PID + heartbeat), branch resolution (reuse the existing branch on retry; otherwise `resolveTaskBase` names the base and `resolveBranch` throws if that base is missing from the remote), `slotPathForTask`, the one release procedure (`releaseSlotAndDetach`), the manual rescue behind `--release-slot` (`releaseHeldSlotEntries`), and `updateSlots` — the one mutation primitive every `slots.json` write goes through |
 | `launch.ts` | Launch preparation: loads `dispatcher.json`, composes the exact `claude` argv (the worker settings' `permissions.allow`/`deny` become `--allowedTools`/`--disallowedTools`, merged with the `worker-edit.ts` wrapper rule and the task's own validated test-command rule; the configured model and sub-agent default), settings-source loading and the allow→deny subtraction (`composeGrantedAllow`), `assertGrantsFileAccess` (the worker must be granted at least one read rule and one write rule), `dispatchLimitsFrom` (the `maxParallel`/`attempts` caps), `sanitizeInheritedEnv` (drops every inherited `ANTHROPIC_*`/`CLAUDE_CODE_*` key and every other credential-shaped one), the line-streamed `spawnWorker`, and `killProcessTree` |
@@ -100,7 +100,7 @@ never this machine's.
 - `worker-edit.ts` is the ONLY board channel a dispatched worker is granted, reading included.
 - The declared `Test command:`, `Files to touch:`, the title and the AC/DoD texts are snapshotted at
   launch; the close judges the attempt against that snapshot, never a re-read of the board.
-- The ten guards run in a fixed order and the first one that fires wins — no later guard is
+- The eleven guards run in a fixed order and the first one that fires wins — no later guard is
   evaluated once an earlier one has decided the outcome.
 - `--permission-mode dontAsk` denies any Edit/Write on a path carrying a `.claude` segment,
   regardless of what any allow rule says — no settings change can undo this.
@@ -267,7 +267,7 @@ task; two passes per invocation is the cap.
 
 ## The guard chain (`guards.ts`)
 
-`evaluateGuards` runs ten checks in this fixed order over the selected `Queued` task. The first
+`evaluateGuards` runs eleven checks in this fixed order over the selected `Queued` task. The first
 one that returns a result wins:
 
 | # | Check | Fires on | Result |
@@ -278,12 +278,13 @@ one that returns a result wins:
 | 1d | Declared `.claude` path | a `Files to touch:` entry carries a `.claude` path component at any depth | block |
 | 1e | Declared supervised-only path | a `Files to touch:` entry reaches a path on `SUPERVISED_ONLY_PATHS` | block |
 | 1b | Permission composition | a settings rule this worker's sources load is broader than what the launch would grant, or scopes a file tool the worker's allow list does not cover | block |
+| 2 | Unanswered questions | a question of the task has no answer | block |
 | 3 | Dependencies | an unresolved dependency id | block; an unfinished-but-resolvable one | wait |
 | 4b | Parent branch on remote | a subtask whose `task/<parentId>` is missing from `origin` | block |
 | 5 | Attempts exhausted | `task.attempts >= dispatcher.json`'s `attempts` cap | block |
 | 6 | Free slot | `worker.maxParallel` slots are busy | wait (`no-free-slot`); this task's own slot is held for push recovery | wait (`push-pending`) |
 
-Falling through all ten means the task is clear to launch. A `block` moves the task to `Blocked`
+Falling through all eleven means the task is clear to launch. A `block` moves the task to `Blocked`
 with a Spanish comment naming the cause; a `wait` leaves it `Queued` for the next pass. Guard 0 runs
 before every other guard, including guard 1's triage check: a `mode:supervised` task has exactly one
 true verdict, so it blocks as supervised even when it also lacks a `Test command:` (guard 1), declares
@@ -293,6 +294,10 @@ task was never dispatchable to begin with. Its `Blocked` comment names the exact
 `mode:supervised` and add `mode:headless` in the SAME `backlog task edit` (`--remove-label
 mode:supervised --add-label mode:headless` — `--add-label` alone APPENDS, it does not replace, which
 would leave both `mode:` labels on the task), then re-queue.
+
+Guard 2 runs after the guards that refuse a declaration, because no answer fixes one, and before the ones
+that wait, because a person can answer while a dependency finishes. Its comment names each question by its
+number and first line. The CLI itself reports a task with open questions as ready.
 
 Guard 3 reads the WHOLE board, whoever owns a dependency. The assignee filter decides which task a
 machine selects (`entry.ts`), never which dependency it can see: a dependency owned by another
@@ -537,11 +542,13 @@ never touches it.
 
 ### Releasing a `Blocked` task
 
-1. Read the comment — it always carries the cause and the open question.
-2. Answer it (a comment, or an edit to the task body/AC while the task sits `Blocked` — the one
-   state where the description is still open).
-3. Move it: to `Queued` to retry on the SAME `task/T-nn` branch, with the prior comment
-   carried into the retry's prompt; or to `To Do` for a human to work in session.
+1. Read the comment, which carries the cause and the numbers of the unanswered questions, and the
+   questions on the task.
+2. Answer each question with `backlog task answer <id> <n> "<text>"`: a comment does not answer one, and
+   guard 2 blocks the task again. If the block came with no question, fix its cause (a comment, or an edit
+   to the task body/AC while the task sits `Blocked` — the one state where the description is still open).
+3. Move it: to `Queued` to retry on the SAME `task/T-nn` branch, with the answered questions and the
+   prior comment carried into the retry's prompt; or to `To Do` for a human to work in session.
 
 Starting over instead of retrying means deleting the remote `task/T-nn` branch first, or the next
 dispatch reuses it.
@@ -553,8 +560,10 @@ task edit T-nn --notes:*)`-style grant also admits `--notes x --status Done` on 
 line. `worker-edit.ts` closes that gap by reading the WHOLE argv itself: exactly the dispatched task
 id (from `BACKLOG_TASK_ID` in the worker's env, never from the command line), then one or more of
 `--check-ac`, `--notes`, `--append-notes`, `--plan` — each at most once, each with a value that is
-not itself a flag — or `--view` alone (forwarding to `backlog task view <id> --plain`). Anything else
-exits `2` and writes nothing. Its second mode, `--subtask` (mutually exclusive with the above), is
+not itself a flag — or `--view` alone (forwarding to `backlog task view <id> --plain`), or `--ask-file
+<path>` alone. Anything else exits `2` and writes nothing. `--ask-file` records the text of a file in the
+slot as one question of the task (`backlog task ask`, author `worker`) and deletes the file once the board
+has it, so the close does not commit it. No flag answers a question. Its second mode, `--subtask` (mutually exclusive with the above), is
 the headless way a Complex task's SDD design phase creates the subtasks a split produces — see
 `.claude/skills/catalyst-backlog/SKILL.md` §6 for its validation rules. The wrapper is granted by
 naming the MAIN CHECKOUT's copy of the script, never the slot's, so the barrier itself is never
@@ -703,9 +712,9 @@ new evidence.
 - `sanitizeCommentBody` replaces `---` with `___` in PR bodies, a restriction inherited from
   `backlog task edit --comment`. (T-20 §2)
 - `isParentCloseAttempt` keeps a default `isChildDone` that no production caller uses. (T-20 §3)
-- A worker that reports `needs-guidance` with no `questions:` block is closed as a block, not as a
-  completion: the close obeys the reported status, not the text. One occurrence in 39 dispatches;
-  it costs one attempt. (T-54 attempt 2)
+- A worker that reports `needs-guidance` without recording a question is closed as a block, not as a
+  completion: the close obeys the reported status, and the notice says that there is no question. One
+  occurrence in 39 dispatches; it costs one attempt. (T-54 attempt 2)
 - A Complex parent whose children merged to `main` through their own PRs still gets its one
   automated close attempt on its own stale branch. The worker refuses it (measured on T-4:
   102 s, $1.36, no PR opened). An automatic rule cannot tell that branch from one with real work

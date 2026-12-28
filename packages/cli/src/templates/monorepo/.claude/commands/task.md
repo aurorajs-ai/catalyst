@@ -11,8 +11,8 @@ Before you change anything, check that the task is ready:
 2. Act on its status:
    - `To Do` → continue to step 3.
    - `Blocked` → the task was blocked; find out what happened. Follow section 10 of
-     `.claude/skills/catalyst-backlog/SKILL.md` with me: read the comment that states the cause and
-     the open question, and resolve it together before any work starts.
+     `.claude/skills/catalyst-backlog/SKILL.md` with me: read the comment that states the cause
+     and the unanswered questions, and resolve them together before any work starts.
    - `Done`, `In Progress` or `Queued` → stop and report the status. `In Progress` means another
      session may hold it; `Queued` means the dispatcher may pick it up at the same time.
 3. Every task in its dependencies must be `Done`. A task under `.backlog/completed/` still reports
@@ -21,7 +21,10 @@ Before you change anything, check that the task is ready:
 4. Read this machine's identity from `.backlog/.dispatch/assignee` in the MAIN checkout. If the file
    is missing, or its id is not in `.backlog/team.yaml`, stop and tell me how to declare it:
    `pnpm backlog:daemon install --assignee @<id>`.
-5. If the task is assigned to another developer of `.backlog/team.yaml`, report the current assignee
+5. Every question of the task must have an answer ("Questions and Answers" in the view). If one has
+   none, show it to me, resolve it with me, and record what I decide with
+   `backlog task answer $ARGUMENTS <n> "<answer>" --author @<id>` before any work starts.
+6. If the task is assigned to another developer of `.backlog/team.yaml`, report the current assignee
    and ask me before reassigning it.
 
 If a check stops you, change no task state and wait for my answer.

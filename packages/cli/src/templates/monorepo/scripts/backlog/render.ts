@@ -299,6 +299,13 @@ function lastAssistantText(events: readonly Record<string, unknown>[]): string {
   return '';
 }
 
+/**
+ * The LAST `result` event: a session emits one each time it ends a turn, also while it only waits for
+ * a sub-agent, so an earlier one is neither its outcome nor its report. Measured on 14 of 94 attempts.
+ */
+const terminalResult = (events: ReturnType<typeof parseEvents>) =>
+  events.findLast((event) => event.type === 'result');
+
 const NEEDS_GUIDANCE_PATTERN = /status:\s*needs-guidance/i;
 
 /**
@@ -308,7 +315,7 @@ const NEEDS_GUIDANCE_PATTERN = /status:\s*needs-guidance/i;
  */
 export function classifyStreamOutcome(lines: readonly string[]): StreamOutcome {
   const events = parseEvents(lines);
-  const resultEvent = events.find((event) => event.type === 'result');
+  const resultEvent = terminalResult(events);
 
   if (!resultEvent) {
     return STREAM_OUTCOME.CRASH;
@@ -346,6 +353,6 @@ export function classifyStreamOutcome(lines: readonly string[]): StreamOutcome {
  */
 export function extractResultText(lines: readonly string[]): string | undefined {
   const events = parseEvents(lines);
-  const resultEvent = events.find((event) => event.type === 'result');
+  const resultEvent = terminalResult(events);
   return resultEvent && typeof resultEvent.result === 'string' ? resultEvent.result : undefined;
 }

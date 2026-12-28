@@ -37,6 +37,7 @@ import {
   executeClose,
   findOpenPrUrl,
   formatBlockComment,
+  type BlockDetails,
   hasExecutionRecordBlock,
   HUMAN_REVIEW_SECTION_END,
   HUMAN_REVIEW_SECTION_START,
@@ -937,6 +938,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   acceptanceCriteria: [],
   definitionOfDone: [],
   dependsOn: [],
+  questions: [],
   attempts: 0,
   priority: 0,
   createdAt: 0,
@@ -3136,6 +3138,38 @@ describe('needsGuidanceQuestion', () => {
     assert.ok((question?.length ?? 0) <= 4000);
     assert.match(question ?? '', /\(truncado; ver run\.log\)$/);
     assert.ok(!/review\.md/.test(question ?? ''));
+  });
+});
+
+describe('formatBlockComment — the open questions', () => {
+  const comment = (overrides: Partial<BlockDetails>): string =>
+    formatBlockComment({
+      reason: 'needs-guidance',
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
+      whatToDo: 'Corrige y reencola.',
+      attempt: 2,
+      terminal: false,
+      ...overrides,
+    });
+
+  it('names them and says how to answer, even beside a report that fills the comment', () => {
+    const text = comment({ openQuestions: [2, 3], question: 'x'.repeat(10_000) });
+    assert.match(text, /Preguntas sin responder: Q2, Q3/);
+    assert.match(text, /backlog task answer/);
+    assert.match(text, /Corrige y reencola\./);
+  });
+
+  it('says that a needs-guidance attempt recorded none', () => {
+    assert.match(comment({ openQuestions: [] }), /sin registrar ninguna pregunta/);
+  });
+
+  it('says nothing about questions when another failure left none', () => {
+    assert.doesNotMatch(comment({ openQuestions: [], reason: 'crash' }), /pregunta/i);
+  });
+
+  it('claims nothing when the board could not be read', () => {
+    assert.doesNotMatch(comment({ openQuestions: undefined }), /pregunta/i);
   });
 });
 

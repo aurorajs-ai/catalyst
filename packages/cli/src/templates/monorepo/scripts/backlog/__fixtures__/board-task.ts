@@ -17,6 +17,7 @@ export const boardTask = (overrides: Partial<BoardTask> = {}): BoardTask => ({
   acceptanceCriteria: [],
   definitionOfDone: [],
   comments: [],
+  questions: [],
   ...overrides,
 });
 

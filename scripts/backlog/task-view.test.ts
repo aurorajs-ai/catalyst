@@ -63,6 +63,14 @@ describe('a real `task view --json` capture', () => {
       ],
       // T-2 is a dependency of T-3, not of this task.
       dependsOn: ['T-3'],
+      questions: [
+        {
+          index: 1,
+          body: 'Which columns?\n\nThe report names none.',
+          answers: ['Order ID.', 'And the total.'],
+        },
+        { index: 2, body: 'Which currency?', answers: [] },
+      ],
       attempts: 2,
       parentId: 'T-1',
       priority: 3,

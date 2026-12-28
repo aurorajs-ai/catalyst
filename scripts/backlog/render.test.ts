@@ -263,6 +263,18 @@ describe('classifyStreamOutcome — unrecognized terminal failures', () => {
     );
   });
 
+  // A session emits one `result` each time it ends a turn, also while it waits for a sub-agent.
+  // Measured on T-81: two turns that succeeded, then the usage limit — read as COMPLETED.
+  it('reads the last result, so a session that ended on a usage limit is a failure', () => {
+    assert.equal(
+      classifyStreamOutcome([
+        ...resultLine({ subtype: 'success', is_error: false, result: 'Espero al sub-agente.' }),
+        ...resultLine({ subtype: 'success', is_error: true, api_error_status: 429 }),
+      ]),
+      STREAM_OUTCOME.UNNAMED_FAILURE,
+    );
+  });
+
   it('maps every non-completed outcome to a failure plan, completed to a success one', () => {
     assert.equal(planKindForOutcome(STREAM_OUTCOME.COMPLETED), 'success');
     assert.equal(planKindForOutcome('error_max_turns'), 'failure');
@@ -282,6 +294,18 @@ describe('extractResultText', () => {
     assert.equal(
       extractResultText(resultLine({ subtype: 'success', is_error: false, result: 'status: needs-guidance (see questions)' })),
       'status: needs-guidance (see questions)',
+    );
+  });
+
+  // Measured on T-54 (attempt 1): the first of five results was a waiting message, and the report
+  // with the question never reached the board.
+  it('returns the last result, not the message of an earlier turn', () => {
+    assert.equal(
+      extractResultText([
+        ...resultLine({ subtype: 'success', result: 'Sigo a la espera del sub-agente.' }),
+        ...resultLine({ subtype: 'success', result: 'status: needs-guidance' }),
+      ]),
+      'status: needs-guidance',
     );
   });
 

@@ -87,6 +87,14 @@ export const DEFAULT_DISPATCH_LIMITS: DispatchLimits = {
 
 // ── Task (a backlog board item, as read by the dispatcher) ────────────────────
 
+/** A numbered question of a task (`backlog task ask`) with every reply it has; none means unanswered. */
+export interface TaskQuestion {
+  /** The number `backlog task answer <id> <n>` takes. */
+  index: number;
+  body: string;
+  answers: string[];
+}
+
 export interface Task {
   id: string;
   status: TaskStatus;
@@ -130,6 +138,7 @@ export interface Task {
    * the board.
    */
   dependsOn: string[];
+  questions: TaskQuestion[];
   attempts: number;
   parentId?: string;
   priority: number;
