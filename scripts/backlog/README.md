@@ -214,7 +214,9 @@ admits nothing here (the pass reports it). The next pass's board sync pushes the
    a rebase conflict it aborts the rebase and reports the paths — there is no autostash and no
    automatic resolution. **A sync failure** (not on `main`, conflict, dirty tracked file, fetch or push
    error, retries exhausted) is reported with its cause; the pass still runs maintenance but selects no
-   task, and the next pass tries again.
+   task, and the next pass tries again. The commit takes the project decisions (`.backlog/decisions/`)
+   with the tasks, whatever their status. Like a task, a decision travels only if it was written in the
+   main checkout and a pass runs on that machine; without a scheduled pass, commit and push it by hand.
 3. **Identity.** `readIdentity` reads `.backlog/.dispatch/assignee`. Missing, empty or not in the
    roster → the pass reports it and stops BEFORE maintenance: steps 3–5 of maintenance cannot be
    filtered without an identity, and running them unfiltered is the multi-writer defect. Admission and
@@ -725,3 +727,6 @@ new evidence.
   or supervised parent in a session; from `Blocked` a manual re-queue still runs the close brief.
   The alternative, exempting the close attempt from the declared-path and mode guards, waits for
   evidence that the manual path is tedious. (T-113)
+- Two clones that each create a decision before their boards synchronize give both the same id
+  (`decision-2`), and the synchronization publishes the two files with no conflict. Measured with two
+  clones, never seen on the team board. `backlog decision list` shows both; a person renumbers one. (T-534)

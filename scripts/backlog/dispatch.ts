@@ -758,15 +758,16 @@ export interface RealGitDeps {
 
 /**
  * The closed set of top-level `.backlog` entries Backlog.md's own CLI manages outright (verified
- * against a real `.backlog/` tree, T-78): every task, milestone, archived/completed record, and
- * the tool's own config file. A path under one of these is the board's own output BY WHAT IT IS,
- * never by when it appeared — see `isBoardManagedBacklogPath`.
+ * against a real `.backlog/` tree, T-78): every task, milestone, archived/completed record, project
+ * decision, and the tool's own config file. A path under one of these is the board's own output BY
+ * WHAT IT IS, never by when it appeared — see `isBoardManagedBacklogPath`.
  */
 const STRUCTURAL_BACKLOG_ENTRIES = [
   '.backlog/tasks',
   '.backlog/milestones',
   '.backlog/archive',
   '.backlog/completed',
+  '.backlog/decisions',
   '.backlog/config.yml',
 ] as const;
 
@@ -943,7 +944,7 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
         // and it always says so.
         console.error(
           `dispatch.ts: ${foreignPaths.length} file(s) under .backlog are not part of the board's ` +
-            `own schema (tasks/milestones/archive/completed/config.yml, or a docs/ entry with a ` +
+            `own schema (tasks/milestones/archive/completed/decisions/config.yml, or a docs/ entry with a ` +
             `document id); excluding them from the sync commit: ${foreignPaths.join(', ')}`,
         );
       }
