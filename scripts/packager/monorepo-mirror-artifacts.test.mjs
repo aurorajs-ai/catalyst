@@ -299,16 +299,6 @@ describe('the emitted per-worktree dev ports machinery', () => {
 });
 
 describe('the emitted multi-developer board files', () => {
-  it("ships the graph workflow byte-equal to this repository's own", () => {
-    const relative = path.join('.github', 'workflows', 'backlog-graph.yml');
-
-    assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, relative)), `${relative} must be in the template`);
-    assert.equal(
-      fs.readFileSync(path.join(TEMPLATE_DIR, relative), 'utf8'),
-      fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8'),
-    );
-  });
-
   // A project validates its catalogs on pull requests with the same workflow this repository uses;
   // without it a broken `actions.yaml` route only surfaced in the deploy build (globex PR #38).
   it("ships the catalog-check workflow byte-equal to this repository's own", () => {

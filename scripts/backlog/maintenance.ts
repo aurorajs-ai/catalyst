@@ -2,9 +2,9 @@
  * maintenance.ts — the maintenance pass that runs at the start of every reconciler invocation,
  * before any task is selected for dispatch.
  *
- * Implements `specs/backlog-task-dispatcher/spec.md` — "The maintenance pass precedes task selection on every pass"
+ * Implements `specs/backlog-task-dispatcher/spec.md` — "Maintenance runs before task selection on every pass"
  * (dead-lock sweep, orphan-slot release, merged-PR-to-Done, recompute every parent, commit pending
- * `.backlog/**` changes — and no graph-holder refresh), "Maintenance acts only on tasks assigned to
+ * `.backlog/**` changes), "Maintenance acts only on tasks assigned to
  * this machine" (the steps that read a task to act on it, or write it, skip every task whose
  * assignee is not the machine identity) and "Manual cancellation kills the worker after saving
  * work"; `specs/backlog-task-lifecycle/spec.md` — "Derived parent state" (reused verbatim from
@@ -39,9 +39,7 @@
  * T-8's last point: for a Complex parent whose children are all Done, this is also where the ONE
  * automated close attempt gets enqueued (`parent.ts`'s rules 4/5) — the write this step already
  * makes moves the parent straight to `Queued`, and the pass's own selection phase (later in this
- * SAME `runOnce`) may dispatch it before the next pass ever runs. The graph-holder task is NOT
- * refreshed here: the graph workflow in CI is its only writer (`backlog-dependency-graph`
- * capability), so its task file has a single writer;
+ * SAME `runOnce`) may dispatch it before the next pass ever runs;
  * (6) commit any pending `.backlog/**` changes with a Conventional Commit message and `--no-verify`
  * (design.md decision (l) — Backlog.md's own `auto_commit` stays `false`). `--no-verify` for the
  * same reason every other dispatcher-authored commit carries it: the hooks a commit would run are
@@ -252,8 +250,7 @@ export interface MaintenanceBacklog {
   /**
    * The task's current notes text, or `null` when it could not be read. T-68's ONLY reader: §12.3's
    * idempotence check, which only needs to know whether `close.ts`'s `EXECUTION_RECORD_HEADING`
-   * occurs anywhere in it — the full `backlog task view --plain` output is fine to pass through
-   * as-is. `null` reads as "not yet written": a pass that cannot confirm the block is already there
+   * occurs anywhere in it. `null` reads as "not yet written": a pass that cannot confirm the block is already there
    * appends it rather than silently skipping, so the heading itself stays the durable guard, never
    * this read.
    */
@@ -269,7 +266,7 @@ export interface MaintenanceGit {
   hasPendingBacklogChanges(): boolean;
   /**
    * `git add` of only the `.backlog` paths that belong to Backlog.md's own managed schema
-   * (tasks/milestones/archive/completed/config.yml, or an ID-prefixed `docs/` entry), then `git
+   * (tasks/milestones/archive/completed/config.yml, or a `docs/` entry with an id), then `git
    * commit` — a dirty path outside that schema is excluded and logged (T-78), never silently
    * swallowed nor blindly included alongside the board's own output.
    */
@@ -874,7 +871,7 @@ const executionRecordWriteFailureComment = (message: string): string =>
  * function's whole contract is "never throw", not "never fail".
  *
  * Reads the task's current notes first (§12.3's sentinel, enforced here via
- * `hasExecutionRecordBlock` over `task-view.ts`'s `notesRegion`-scoped text) so a task an earlier
+ * `hasExecutionRecordBlock` over the notes alone) so a task an earlier
  * pass already recorded — or this same task, were this ever called twice — is left untouched:
  * idempotence lives in the heading itself, not in a second, parallel marker file. A task the write
  * failed for is never revisited either, but for a DIFFERENT reason: it already left `In Progress`

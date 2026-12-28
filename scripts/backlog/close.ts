@@ -41,17 +41,12 @@ import { STREAM_OUTCOME } from './render.js';
 // so this value import creates no runtime cycle — see this section's own header comment.
 import { REVIEWER_VERDICT } from './reviewer.js';
 import {
-  ACCEPTANCE_CRITERIA_HEADING,
-  DEFINITION_OF_DONE_HEADING,
+  boardStatus,
   findOwnedDefinitionOfDone,
   findUncheckedAcceptanceCriteria,
   findUnownedUncheckedDefinitionOfDone,
-  parseChecklistItems,
-  parseFilesToTouch,
-  parseParentId,
-  parseTaskStatus,
-  parseTaskTitle,
-  parseTestCommand,
+  toTask,
+  type BoardTask,
 } from './task-view.js';
 import { DEFAULT_DISPATCH_LIMITS, LANE, TASK_STATUS, type Lane, type Task } from './types.js';
 
@@ -836,12 +831,11 @@ export interface BuildPrCreateArgsInput {
   attempt: number;
   title: string;
   /**
-   * `backlog task view <id> --plain`, re-read right before the PR is opened. When given, the body
-   * is `composePrBody`'s rich composition (T-8 point 2); omitted keeps the legacy one-line body —
-   * a caller with no board text to hand (or one not yet updated to pass it) gets exactly the same
-   * behaviour this function had before `composePrBody` existed.
+   * The board task, re-read right before the PR is opened. When given, the body is
+   * `composePrBody`'s rich composition (T-8 point 2); omitted, or `null` for a board that could not
+   * be read, keeps the one-line body.
    */
-  taskText?: string;
+  view?: BoardTask | null;
   /** `lanes.json`'s `attempts` cap, shown alongside the attempt number in the composed body. */
   maxAttempts?: number;
   /**
@@ -900,18 +894,6 @@ export function readPrBody(branch: string, runGh: (args: string[]) => string): s
 // ── PR body composition (T-8 point 2) ─────────────────────────────────────────
 
 /**
- * A `--plain` section heading followed by its dashed underline — the SAME shape
- * `task-view.ts`'s own (unexported) `SECTION_HEADING` matches. Duplicated here rather than
- * exported from there: `task-view.ts` owns the fields the dispatcher DECIDES on (status, AC/DoD,
- * the two conventions), while the description and the implementation-notes PROSE below are read
- * only for the PR body a human reads — a narrower, presentation-only concern that belongs beside
- * `buildPrCreateArgs`, not inside the board parser.
- */
-const ANY_SECTION_HEADING = /^[^\S\n]*\S[^\n]*:[^\S\n]*\n-+[^\S\n]*$/m;
-const DESCRIPTION_HEADING = /^Description:[^\S\n]*\n-+[^\S\n]*$/m;
-const IMPLEMENTATION_NOTES_HEADING = /^(?:Implementation Notes|Notes):[^\S\n]*\n-+[^\S\n]*$/m;
-
-/**
  * T-8 defect 13: the Implementation Notes section is WORKER-authored prose — written mid-run
  * through `worker-edit.ts`'s `--notes`/`--append-notes`, with no length limit of its own — spliced
  * verbatim into a PUBLIC PR body. A long report also grows the `gh pr create --body` argv with no
@@ -921,28 +903,12 @@ const IMPLEMENTATION_NOTES_HEADING = /^(?:Implementation Notes|Notes):[^\S\n]*\n
  */
 const NOTES_TRUNCATION_TAIL = '\n\n(truncado; ver las notas completas en el tablero)';
 
-/**
- * The prose under one `--plain` section heading, up to the NEXT heading (or the end of the text).
- * `null` when `headingPattern` is absent — a task that declares no description, or a worker that
- * never left any notes, is not an error here; the caller renders that as "nothing to show".
- */
-function sectionProse(taskText: string, headingPattern: RegExp): string | null {
-  const heading = headingPattern.exec(taskText);
-  if (!heading) {
-    return null;
-  }
-  const rest = taskText.slice(heading.index + heading[0].length);
-  const nextHeading = ANY_SECTION_HEADING.exec(rest);
-  const body = (nextHeading ? rest.slice(0, nextHeading.index) : rest).trim();
-  return body.length > 0 ? body : null;
-}
-
 export interface ComposePrBodyInput {
   /** The composed PR title (see `buildPrTitle`), or `null` to fall back to the bare task id. */
   title: string | null;
   taskId: string;
-  /** `backlog task view <id> --plain`, re-read right before the PR is opened. */
-  taskText: string;
+  /** The board task, re-read right before the PR is opened. */
+  view: BoardTask;
   /** The attempt this PR was opened from. */
   attempt: number;
   /** `lanes.json`'s `attempts` cap; shown alongside the attempt number when given. */
@@ -1005,7 +971,7 @@ const MAX_MARKED_PATH_CHARS = 200;
  *
  * ONE rendering for both channels, decided in T-31 round 4 rather than left implicit: the escapes
  * render back as `<` and `>` on GitHub and appear LITERALLY (`&lt;`) in a `Blocked` comment read
- * through `backlog task view --plain`, where there are no markers to protect. A second, channel-aware
+ * on the board, where there are no markers to protect. A second, channel-aware
  * renderer would mean two code paths over worker-supplied bytes — the class of thing this function
  * exists to keep to one — for a cosmetic gain: `packages/cli/x&lt;y&gt;.ts` still identifies the file
  * on a board a person is reading in order to go and look at it. So the escape is unconditional, and
@@ -1194,17 +1160,17 @@ export function composePrBody(input: ComposePrBodyInput): string {
   const heading = input.title ?? input.taskId;
   const sections: string[] = [`# ${heading}`];
 
-  const description = sectionProse(input.taskText, DESCRIPTION_HEADING);
-  sections.push(`## Resumen\n\n${description ?? '(la tarea no declara descripción)'}`);
+  const description = input.view.description?.trim();
+  sections.push(`## Resumen\n\n${description || '(la tarea no declara descripción)'}`);
 
-  const notes = sectionProse(input.taskText, IMPLEMENTATION_NOTES_HEADING);
+  const notes = input.view.implementationNotes?.trim();
   if (notes) {
     sections.push(
       `## Notas de implementación\n\n${sanitizeCommentBody(notes, NOTES_TRUNCATION_TAIL)}`,
     );
   }
 
-  const criteria = parseChecklistItems(input.taskText, ACCEPTANCE_CRITERIA_HEADING);
+  const criteria = input.view.acceptanceCriteria;
   const acBody =
     criteria.length > 0
       ? criteria.map((item) => `- [${item.checked ? 'x' : ' '}] ${item.text}`).join('\n')
@@ -1226,11 +1192,11 @@ export function composePrBody(input: ComposePrBodyInput): string {
 
 /** The exact `gh` argv for the close's PR, with `--base` resolved by `resolveBaseBranch`. */
 export function buildPrCreateArgs(input: BuildPrCreateArgsInput): string[] {
-  const body = input.taskText
+  const body = input.view
     ? composePrBody({
         title: input.title,
         taskId: input.task.id,
-        taskText: input.taskText,
+        view: input.view,
         attempt: input.attempt,
         maxAttempts: input.maxAttempts,
         humanReviewFiles: input.humanReviewFiles,
@@ -1540,8 +1506,8 @@ const NO_TEST_COMMAND_QUESTION =
  * A task with NO acceptance criteria fails: there is then nothing to verify the work against, so a
  * pass would mean "the gate approved something it could not read".
  */
-export function evaluateAcceptanceGate(taskText: string): MechanicalStepResult {
-  if (parseChecklistItems(taskText, ACCEPTANCE_CRITERIA_HEADING).length === 0) {
+export function evaluateAcceptanceGate(view: BoardTask | null): MechanicalStepResult {
+  if (view === null || view.acceptanceCriteria.length === 0) {
     return {
       ok: false,
       reason: 'ac-check-failed',
@@ -1554,13 +1520,13 @@ export function evaluateAcceptanceGate(taskText: string): MechanicalStepResult {
   // and excluding it as "dispatcher-owned" let exactly that reach a PR with the box ticked by
   // nobody. Guard 1 refuses an undeclared `Test command:` before launch; this is the second half
   // of the same rule, against the board as it stands at the gate.
-  if (findOwnedDefinitionOfDone(taskText, DOD_SCOPED_TESTS).length > 0) {
+  if (findOwnedDefinitionOfDone(view, DOD_SCOPED_TESTS).length > 0) {
     return { ok: false, reason: 'ac-check-failed', question: NO_TEST_COMMAND_QUESTION };
   }
 
   const pending = [
-    ...findUncheckedAcceptanceCriteria(taskText).map((item) => `AC #${item.index}: ${item.text}`),
-    ...findUnownedUncheckedDefinitionOfDone(taskText).map(
+    ...findUncheckedAcceptanceCriteria(view).map((item) => `AC #${item.index}: ${item.text}`),
+    ...findUnownedUncheckedDefinitionOfDone(view).map(
       (item) => `DoD #${item.index}: ${item.text}`,
     ),
   ];
@@ -1577,8 +1543,8 @@ export function evaluateAcceptanceGate(taskText: string): MechanicalStepResult {
 // ── Board integrity: the task still says what it said at launch ───────────────
 
 export interface CheckBoardIntegrityInput {
-  /** `backlog task view <id> --plain`, re-read AFTER the worker exited. */
-  taskText: string;
+  /** The board task, re-read AFTER the worker exited; `null` when it could not be read. */
+  view: BoardTask | null;
   /** The task as it was SNAPSHOTTED at launch — the contract the attempt was dispatched under. */
   task: Task;
 }
@@ -1607,11 +1573,11 @@ export interface CheckBoardIntegrityInput {
  *     task never declared; one that vanished diffs a child against `main`, reporting every file the
  *     parent already changed as this attempt's scope violation.
  *
- * An unreadable view fails closed: it is indistinguishable from a task that no longer exists.
+ * An unreadable board fails closed: it is indistinguishable from a task that no longer exists.
  */
 export function checkBoardIntegrity(input: CheckBoardIntegrityInput): MechanicalStepResult {
-  const status = parseTaskStatus(input.taskText);
-  if (status !== TASK_STATUS.IN_PROGRESS) {
+  const status = boardStatus(input.view);
+  if (input.view === null || status !== TASK_STATUS.IN_PROGRESS) {
     return {
       ok: false,
       reason: 'status-changed-by-worker',
@@ -1619,8 +1585,13 @@ export function checkBoardIntegrity(input: CheckBoardIntegrityInput): Mechanical
     };
   }
 
-  const drifted = (heading: string, snapshot: readonly string[]): string | null => {
-    const current = parseChecklistItems(input.taskText, heading).map((item) => item.text);
+  const board = toTask({ view: input.view, attempts: input.task.attempts });
+
+  const drifted = (
+    heading: string,
+    snapshot: readonly string[],
+    current: readonly string[],
+  ): string | null => {
     return current.length === snapshot.length &&
       current.every((text, index) => text === snapshot[index])
       ? null
@@ -1637,16 +1608,12 @@ export function checkBoardIntegrity(input: CheckBoardIntegrityInput): Mechanical
       : `${label}: se esperaba "${snapshot ?? ''}" y el tablero dice "${current ?? ''}"`;
 
   const differences = [
-    drifted(ACCEPTANCE_CRITERIA_HEADING, input.task.acceptanceCriteria),
-    drifted(DEFINITION_OF_DONE_HEADING, input.task.definitionOfDone),
-    changed('Title', input.task.title ?? null, parseTaskTitle(input.taskText)),
-    changed('Parent', input.task.parentId ?? null, parseParentId(input.taskText)),
-    changed(
-      'Files to touch',
-      input.task.filesToTouch.join(', '),
-      parseFilesToTouch(input.taskText).join(', '),
-    ),
-    changed('Test command', input.task.testCommand, parseTestCommand(input.taskText)),
+    drifted('Acceptance Criteria', input.task.acceptanceCriteria, board.acceptanceCriteria),
+    drifted('Definition of Done', input.task.definitionOfDone, board.definitionOfDone),
+    changed('Title', input.task.title ?? null, board.title ?? null),
+    changed('Parent', input.task.parentId ?? null, board.parentId ?? null),
+    changed('Files to touch', input.task.filesToTouch.join(', '), board.filesToTouch.join(', ')),
+    changed('Test command', input.task.testCommand, board.testCommand),
   ].filter((difference): difference is string => difference !== null);
 
   if (differences.length > 0) {
@@ -1966,10 +1933,8 @@ const EXECUTION_RECORD_HEADING_LINE = new RegExp(`^${EXECUTION_RECORD_HEADING}$`
 
 /**
  * §12.3's sentinel: `true` once `notes` already carries the heading on its OWN line — the
- * maintenance pass's own idempotence check. `notes` must already be scoped to the notes SECTION
- * (`task-view.ts`'s `notesRegion`) by the caller: this function has no way to tell a heading
- * legitimately written in the notes apart from one that merely appears in the description or a
- * comment the CLI's `--plain` view happens to also carry.
+ * maintenance pass's own idempotence check. `notes` must be the task's notes alone: this function
+ * has no way to tell a heading written there apart from one quoted in the description or a comment.
  */
 export function hasExecutionRecordBlock(notes: string | null | undefined): boolean {
   return typeof notes === 'string' && EXECUTION_RECORD_HEADING_LINE.test(notes);

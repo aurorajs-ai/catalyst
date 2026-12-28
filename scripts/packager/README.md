@@ -65,9 +65,8 @@ To regenerate, run `node scripts/packager/publish.mjs`, which runs both steps, a
 
 ## Which workflows reach a project
 
-`monorepo.mjs` copies three workflows, byte-equal, because a generated project needs them as they are:
+`monorepo.mjs` copies two workflows, byte-equal, because a generated project needs them as they are:
 
-- `.github/workflows/backlog-graph.yml` refreshes the `board:graph` holder task `catalyst new` creates.
 - `.github/workflows/business-rules-check.yml` validates the business rules, the process catalogs and
   the manual on every pull request.
 - `.github/workflows/schema-drift-check.yml` fails a pull request that changes a `*.schema.ts` without

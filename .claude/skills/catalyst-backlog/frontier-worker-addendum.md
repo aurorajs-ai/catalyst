@@ -61,17 +61,13 @@ secrets or sensitive config (SOPS, env), a new public endpoint, a file upload, a
 crypto/token/session handling), run `/security-review` in fresh context before you finish — exactly
 as the root `CLAUDE.md`'s security gate requires. Report its result in your task notes.
 
-## No MCP server loads for you
+## The Backlog.md block of `CLAUDE.md` is not for you
 
-`CLAUDE.md` carries a block that presents the Backlog.md MCP server as this project's channel for
-all task management, and tells every reader it MUST read `backlog://workflow/overview`, or call
-`backlog.get_backlog_instructions()`, before it creates or updates a task. **That block does not
-apply to you.** You launch with `--strict-mcp-config`, so no MCP server loads at all: those two
-handlers do not exist in your session. This is absence, not a denied permission — there is nothing
-to request, and no approval would bring them back. Never attempt them, and never report
-`needs-guidance` because they are missing. The block stays true for the interactive sessions it was
-written for, where the server does load, so it is not a defect to fix either. Your one board channel
-is the wrapper below.
+`CLAUDE.md` carries a block that tells every reader to manage tasks with the `backlog` CLI, or with
+its MCP server. **That block does not apply to you.** The CLI is denied in your session, and you
+launch with `--strict-mcp-config`, so no MCP server loads at all. Never attempt either, and never
+report `needs-guidance` because they are missing. The block stays true for the interactive sessions
+it was written for, so it is not a defect to fix either. Your one board channel is the wrapper below.
 
 ## Reporting on the board
 

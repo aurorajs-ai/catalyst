@@ -12,6 +12,7 @@ import { writeOAuthKeyPair } from './oauth-key-pair.ts';
 
 const BACKLOG_CONFIG_FILE = join('.backlog', 'config.yml');
 const PROJECT_NAME_LINE = /^project_name:.*$/m;
+const DATA_VERSION_LINE = /^backlog_data_version:.*\n?/m;
 
 /**
  * Names the Backlog.md board after the project: `backlog board` titles its terminal
@@ -29,6 +30,34 @@ function nameBacklogBoard(dest: string, projectName: string): void {
 
   // A JSON string is a valid double-quoted YAML scalar, whatever the name holds.
   fs.writeFileSync(file, content.replace(PROJECT_NAME_LINE, `project_name: ${JSON.stringify(projectName)}`));
+}
+
+/**
+ * Takes the data version out of a rendering. It tells Backlog.md that the board needs no conversion,
+ * which is true for a new project only: `catalyst upgrade` would deliver it to a project with 1.x
+ * data, and Backlog.md would then leave that data unconverted, with no message.
+ */
+function removeBoardDataVersion(dest: string): void {
+  const file = join(dest, BACKLOG_CONFIG_FILE);
+  if (!fs.existsSync(file)) return;
+
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(DATA_VERSION_LINE, ''));
+}
+
+/**
+ * Gives a new project the data version of the template, in a commit on `main`: outside the scaffold
+ * branch, and committed because `catalyst add` and `catalyst upgrade` refuse modified tracked files.
+ */
+export function commitBoardDataVersion(templatesDir: string, projectDir: string): void {
+  const template = join(templatesDir, 'monorepo', BACKLOG_CONFIG_FILE);
+  const line = fs.existsSync(template) ? DATA_VERSION_LINE.exec(fs.readFileSync(template, 'utf8'))?.[0] : undefined;
+  if (line === undefined) return;
+
+  fs.appendFileSync(join(projectDir, BACKLOG_CONFIG_FILE), `${line.trimEnd()}\n`);
+  execFileSync('git', ['commit', '-q', '-m', 'chore(backlog): record the board data version', '--', BACKLOG_CONFIG_FILE], {
+    cwd: projectDir,
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
 }
 
 /**
@@ -55,6 +84,7 @@ export function renderScaffold(
 
   copyDirRecursive(monorepoSrc, dest);
   nameBacklogBoard(dest, projectName);
+  removeBoardDataVersion(dest);
 
   const backAppSrc = join(templatesDir, 'backend', 'application');
   if (!fs.existsSync(backAppSrc)) {
@@ -98,52 +128,6 @@ export function bootstrapScaffoldRepository(projectDir: string): void {
   git('switch', '-q', '-c', 'main');
 }
 
-const GRAPH_HOLDER_TITLE = 'Grafo de dependencias del tablero (generado, no editar)';
-const GRAPH_HOLDER_LABELS = [
-  'tier:minor',
-  'lane:frontier',
-  'path:direct',
-  'bc:board',
-  'mode:supervised',
-  'board:graph',
-];
-
-/**
- * Creates the `board:graph` holder task and fills it with the dependency view. The graph workflow
- * of the scaffold (`.github/workflows/backlog-graph.yml`) refreshes it from then on and finds it by
- * the label, so a board with no holder would silently get no view. It runs after the install
- * because `pnpm backlog:graph --write` needs `tsx`, and it lands in the working tree of `main`,
- * outside the scaffold commit. No test command and no assignee: the holder is never queued, worked
- * or closed. A missing `backlog` binary fails with the command's own error — the harness needs it.
- */
-export function createGraphHolderTask(monorepoRoot: string): void {
-  // Without NODE_OPTIONS: options meant for this CLI process (a loader, a heap limit) must not reach the project's tools.
-  const env = { ...process.env };
-  delete env.NODE_OPTIONS;
-  const run = (command: string, args: string[]): void => {
-    execFileSync(command, args, {
-      cwd: monorepoRoot,
-      env,
-      stdio: ['ignore', 'ignore', 'inherit'],
-    });
-  };
-
-  run('backlog', [
-    'task',
-    'create',
-    GRAPH_HOLDER_TITLE,
-    '--type',
-    'chore',
-    '--ordinal',
-    '1',
-    '--labels',
-    GRAPH_HOLDER_LABELS.join(','),
-    '--description',
-    'Esta descripción está GENERADA por el workflow backlog-graph: no la edites a mano.',
-  ]);
-  run('pnpm', ['backlog:graph', '--write']);
-}
-
 export async function newMonorepo(
   appName: string,
   flags: { force?: boolean; mobile?: MobileApplication },
@@ -159,6 +143,7 @@ export async function newMonorepo(
 
   // 2. Commit it as the merge base of future upgrades, before the install adds anything
   bootstrapScaffoldRepository(appName);
+  commitBoardDataVersion(templatesDir, appName);
 
   // 3. Run pnpm install (clean env: the CLI process's NODE_OPTIONS must not reach it)
   const cleanEnv = { ...process.env };
@@ -170,20 +155,17 @@ export async function newMonorepo(
   // and it lands in the working tree of `main`, outside the scaffold commit
   regenerateBusinessRulesIndex(appName);
 
-  // 5. Create the board's graph-holder task and render the dependency view into it
-  createGraphHolderTask(appName);
-
-  // 6. Copy backend .env file
+  // 5. Copy backend .env file
   const envSrc = join(templatesDir, 'backend', 'env', '.env');
   if (fs.existsSync(envSrc)) {
     fs.copyFileSync(envSrc, join(appName, 'backend', '.env'));
   }
 
-  // 7. Generate the OAuth key pair like `catalyst keys`; `backend/.gitignore` ignores `.keys`, and
+  // 6. Generate the OAuth key pair like `catalyst keys`; `backend/.gitignore` ignores `.keys`, and
   // the scaffold commit already exists, so the keys never enter it
   writeOAuthKeyPair(join(appName, 'backend', '.keys'));
 
-  // 8. Generate GraphQL types
+  // 7. Generate GraphQL types
   execSync('pnpm --filter aurora-back graphql:types', {
     cwd: appName,
     env: cleanEnv,

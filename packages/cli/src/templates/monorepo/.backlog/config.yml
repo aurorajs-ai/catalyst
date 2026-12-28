@@ -1,26 +1,14 @@
 project_name: "catalyst"
 default_status: "To Do"
-# Order is load-bearing: Backlog.md reads the LAST entry as the terminal status, and refuses
-# `task complete` on a task that is not in it ("Task T-n is not <last>. Set status to ...").
+# Order is load-bearing: Backlog.md reads the LAST entry as the terminal status, the only one that
+# `backlog cleanup` moves to completed/ and that `task edit` refuses while a checklist item is open.
 # `Done` therefore stays last. The board renders the columns in this same order.
 statuses: ["To Do", "Queued", "In Progress", "Blocked", "Done"]
 # Suggestion list only — Backlog.md does not validate task labels against this list
 # (confirmed empirically: `backlog task create` accepts labels not listed here).
 # `bc:<context>` is free-form per bounded context and intentionally NOT enumerated:
 # there is no fixed, enumerable set of BC names to list. See scripts/backlog/README.md.
-labels:
-  [
-    "tier:minor",
-    "tier:medium",
-    "tier:complex",
-    "lane:local",
-    "lane:frontier",
-    "path:direct",
-    "path:sdd",
-    "mode:headless",
-    "mode:supervised",
-    "board:graph",
-  ]
+labels: ["tier:minor", "tier:medium", "tier:complex", "lane:local", "lane:frontier", "path:direct", "path:sdd", "mode:headless", "mode:supervised"]
 definition_of_done:
   - "Scoped tests pass with the command declared in the task"
   - "Prettier and barrels lint pass on the diff"
@@ -39,3 +27,4 @@ check_active_branches: false
 active_branch_days: 30
 task_prefix: "t"
 onStatusChange: 'mkdir -p .backlog/.dispatch; nohup npx --loglevel=error tsx scripts/backlog/dispatch.ts >> ".backlog/.dispatch/$TASK_ID.log" 2>&1 < /dev/null &'
+backlog_data_version: "v2.0.2"

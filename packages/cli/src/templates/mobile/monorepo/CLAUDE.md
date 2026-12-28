@@ -137,7 +137,7 @@ You are a COORDINATOR, not an executor. Maintain one thin conversation thread, d
 
 ### Task Gate (ZEROTH gate)
 
-Does the prompt name an existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the prompt matches the backlog prefix and the task exists; you judge the intent. Working it ("trabajemos T-12", "continúa T-12") → skip classification, the task already carries the triage: assign it and set it `In Progress` in ONE edit (`backlog task edit T-nn -s "In Progress" -a @<id>`), then go to the Worktree Gate. `<id>` is the line in `.backlog/.dispatch/assignee` of the MAIN checkout (`scripts/backlog/README.md`, "Team roster and machine identity"). No such file, or an id absent from `.backlog/team.yaml`: stop, say how to declare it (`pnpm backlog:daemon install --assignee @<id>`) and change no task state. Task already assigned to another roster developer: report the current assignee and ask before reassigning (a question means stop); change no state until the answer, and reassign only after an explicit yes. Asking about it → answer, change no state. No task named → continue to the Intent Gate. Headless: see **Headless execution** below.
+Does the prompt name an existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the prompt matches the backlog prefix and the task exists; you judge the intent. Working it ("trabajemos T-12", "continúa T-12") → skip classification, the task already carries the triage: assign it and set it `In Progress` in ONE edit (`backlog task edit T-nn -s "In Progress" -a @<id>`; leave out `-a` when the task is already yours, because the CLI refuses the whole edit of an assigned task that carries it), then go to the Worktree Gate. `<id>` is the line in `.backlog/.dispatch/assignee` of the MAIN checkout (`scripts/backlog/README.md`, "Team roster and machine identity"). No such file, or an id absent from `.backlog/team.yaml`: stop, say how to declare it (`pnpm backlog:daemon install --assignee @<id>`) and change no task state. Task already assigned to another roster developer: report the current assignee and ask before reassigning (a question means stop); change no state until the answer, and reassign only after an explicit yes. Asking about it → answer, change no state. No task named → continue to the Intent Gate. Headless: see **Headless execution** below.
 
 ### Intent Gate (FIRST gate)
 
@@ -401,32 +401,12 @@ duplicates, format).
 [Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-agent:{SKILL.md}|skills/catalyst-backlog:{SKILL.md,frontier-worker-addendum.md,worker-system-prompt.md}|skills/catalyst-business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,agent-file.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-delegation:{SKILL.md}|skills/catalyst-harness-rules-guard:{SKILL.md,audit.md,enforcement.md,format.md}|skills/catalyst-langs:{SKILL.md}|skills/catalyst-mobile:{SKILL.md}|skills/catalyst-processes-guard:{SKILL.md}|skills/catalyst-query-dsl:{SKILL.md,query-language.md}|skills/catalyst-report-creator:{SKILL.md,cube-authoring.md}|skills/catalyst-schema:{SKILL.md,front-presentation.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/catalyst-user-manual:{SKILL.md}|skills/judgment-day:{SKILL.md,prompts-and-formats.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/openspec-sync-specs:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{annotate.md,audit.md,check.md,create-schema.md,document.md,load-skill.md,polish.md,promote.md,reconcile-prd.md,review-module.md,task.md,write.md}|agents:{catalyst-schema-manager.md,jd-fix-agent.md,jd-judge-a.md,jd-judge-b.md}|rules:{route-aurora-components.md,route-backend-test.md,route-drizzle-schema.md,route-eta.md,route-module-yaml.md,route-processes.md,route-skill-md.md,scope-backend.md,scope-cli.md,scope-frontend.md}|skills:{REGISTRY.md}
 <!-- /catalyst-ai:skills-index -->
 
-<!-- BACKLOG.MD MCP GUIDELINES START -->
-<!-- backlog.md-instructions-version: 1.51.0 -->
+<!-- BACKLOG.MD GUIDELINES START -->
+<!-- backlog.md-instructions-version: 2.0.0 -->
+## Backlog.md
 
-<CRITICAL_INSTRUCTION>
+This project uses Backlog.md for tasks (plans, acceptance criteria, Q&A), drafts, milestones, docs and project decisions.
 
-## BACKLOG WORKFLOW INSTRUCTIONS
-
-This project uses Backlog.md MCP for all task and project management activities.
-
-**CRITICAL GUIDANCE**
-
-- If your client supports MCP resources, read `backlog://workflow/overview` to understand when and how to use Backlog for this project.
-- If your client only supports tools or the above request fails, call `backlog.get_backlog_instructions()` to load the tool-oriented overview. Use the `instruction` selector when you need `task-creation`, `task-execution`, or `task-finalization`.
-
-- **First time working here?** Read the overview resource IMMEDIATELY to learn the workflow
-- **Already familiar?** You should have the overview cached ("## Backlog.md Overview (MCP)")
-- **When to read it**: BEFORE creating tasks, or when you're unsure whether to track work
-
-These guides cover:
-- Decision framework for when to create tasks
-- Search-first workflow to avoid duplicates
-- Links to detailed guides for task creation, execution, and finalization
-- MCP tools reference
-
-You MUST read the overview resource to understand the complete workflow. The information is NOT summarized here.
-
-</CRITICAL_INSTRUCTION>
-
-<!-- BACKLOG.MD MCP GUIDELINES END -->
+- `backlog agent-instructions` — Start here for Backlog work.
+- `backlog <command> --help` — Commands and options (record changes via CLI only).
+<!-- BACKLOG.MD GUIDELINES END -->

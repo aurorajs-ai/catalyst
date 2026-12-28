@@ -395,9 +395,8 @@ export function buildHarnessRulesBlock(repoRoot: string, promptLower: string): s
 
 /**
  * Reads `task_prefix` from `.backlog/config.yml`. A minimal regex extraction rather than a full
- * YAML parser — matching this repo's `scripts/` convention of parsing simple config/CLI text
- * with a handful of targeted regexes (`scripts/backlog/dispatch.ts`'s board loader does the
- * same for `backlog task list/view --plain` output). Returns `null` when the file is missing,
+ * YAML parser — matching this repo's `scripts/` convention of parsing simple config text
+ * with a handful of targeted regexes. Returns `null` when the file is missing,
  * unreadable, or the key is absent; the caller treats that as "no prefix to match against".
  */
 function readTaskPrefix(repoRoot: string): string | null {

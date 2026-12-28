@@ -36,6 +36,7 @@ import {
   hasCloseAttemptBeenEnqueued,
   markCloseAttemptEnqueued,
 } from './attempt.js';
+import { unsupportedBoardCli } from './board-cli.js';
 import {
   buildAttemptCommitMessage,
   buildPrBodyArgs,
@@ -114,10 +115,6 @@ import {
   extractDelegationContract,
   isParentCloseAttempt,
   matchSkillPaths,
-  parseAcceptanceCriteria,
-  parseDefinitionOfDone,
-  parseIndexedAcceptanceCriteria,
-  parseLastComment,
   type HookRunners,
   type OperatingEnvelope,
 } from './prompt.js';
@@ -142,13 +139,13 @@ import {
   type SlotRegistryStore,
 } from './slots.js';
 import {
+  boardStatus,
   findOwnedDefinitionOfDone,
-  notesRegion,
+  lastComment,
+  parseBoardTask,
   parseBoardTaskIds,
-  parseDescription,
-  parseTaskStatus,
-  parseTaskTitle,
-  parseTaskView,
+  toTask,
+  type BoardTask,
 } from './task-view.js';
 import {
   LANE,
@@ -230,22 +227,27 @@ const DOD_PRETTIER_BARRELS = /prettier and barrels lint/i;
 const DOD_EVERY_AC = /every acceptance criterion is checked/i;
 const DOD_PR_OPENED = /pr opened to main/i;
 
-// ── Board loader: `backlog task list/view --plain` → `Task[]` ─────────────────
+// ── Board loader: `backlog task list/view --json` → `Task[]` ──────────────────
 
-function viewTask(mainCheckoutPath: string, taskId: string): string {
-  return execFileSync('backlog', ['task', 'view', taskId, '--plain'], {
+function readBacklog(mainCheckoutPath: string, args: string[]): string {
+  return execFileSync('backlog', args, {
     cwd: mainCheckoutPath,
     encoding: 'utf8',
     timeout: EXTERNAL_CALL_TIMEOUT_MS,
+    // A task with a long history passes the 1 MB default, and a whole board does so sooner.
+    maxBuffer: LARGE_OUTPUT_MAX_BUFFER,
   });
+}
+
+function viewTask(mainCheckoutPath: string, taskId: string): BoardTask {
+  return parseBoardTask(readBacklog(mainCheckoutPath, ['task', 'view', taskId, '--json']));
 }
 
 /** The board reads `loadBoard` needs, injected so the loader is testable without a real CLI. */
 export interface BoardReader {
-  /** `backlog task list --plain`. */
-  list: () => string;
-  /** `backlog task view <id> --plain`. */
-  view: (taskId: string) => string;
+  /** Every task id on the board. */
+  list: () => string[];
+  view: (taskId: string) => BoardTask;
   /** How many attempt directories this task already has. */
   attempts: (taskId: string) => number;
 }
@@ -258,9 +260,9 @@ export interface BoardReader {
  * look unmet. What the drop must NOT do is stay silent — hence `complete`.
  */
 export function loadBoard(reader: BoardReader): BoardLoad {
-  let listOutput: string;
+  let ids: string[];
   try {
-    listOutput = reader.list();
+    ids = reader.list();
   } catch (error) {
     console.error(
       'dispatch.ts: backlog task list failed; reporting an INCOMPLETE empty board:',
@@ -270,9 +272,9 @@ export function loadBoard(reader: BoardReader): BoardLoad {
   }
 
   let complete = true;
-  const tasks = parseBoardTaskIds(listOutput).flatMap((id) => {
+  const tasks = ids.flatMap((id) => {
     try {
-      return [parseTaskView({ id, output: reader.view(id), attempts: reader.attempts(id) })];
+      return [toTask({ view: reader.view(id), attempts: reader.attempts(id) })];
     } catch (error) {
       console.error(
         `dispatch.ts: backlog task view ${id} failed; dropping it from this pass:`,
@@ -285,16 +287,11 @@ export function loadBoard(reader: BoardReader): BoardLoad {
   return { tasks, complete };
 }
 
-/** Exported for `graph.ts`'s `backlog:graph` CLI, which reuses this reader rather than a second one. */
+/** Exported for its test, which runs it over a stand-in CLI. */
 export function loadAllTasks(mainCheckoutPath: string): BoardLoad {
   const dispatchRoot = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
   return loadBoard({
-    list: () =>
-      execFileSync('backlog', ['task', 'list', '--plain'], {
-        cwd: mainCheckoutPath,
-        encoding: 'utf8',
-        timeout: EXTERNAL_CALL_TIMEOUT_MS,
-      }),
+    list: () => parseBoardTaskIds(readBacklog(mainCheckoutPath, ['task', 'list', '--json'])),
     view: (taskId) => viewTask(mainCheckoutPath, taskId),
     attempts: (taskId) => countAttempts(dispatchRoot, taskId),
   });
@@ -705,14 +702,6 @@ export interface RealBacklogDeps {
    * `execFileSync` and is what tests assert `env.BACKLOG_DISPATCH_ACTIVE` against.
    */
   run?: (args: string[], options: { cwd: string; env: NodeJS.ProcessEnv }) => void;
-  /**
-   * Injected by tests so `readDescription` is testable without a real `backlog` CLI. The default
-   * wraps `viewTask` — the same `backlog task view --plain` every other reader here goes through —
-   * and, unlike `readTaskText`, is NEVER wrapped in a try/catch: `readDescription` needs a failed
-   * read to be a THROW, not a swallowed `''`, so a maintenance pass or the graph CLI can tell "the
-   * board could not be read" apart from "this task's description is genuinely empty".
-   */
-  view?: (taskId: string) => string;
   /** Overrides `withBoardWriteRetry`'s defaults — tests inject a synchronous, instant `sleep`. */
   retry?: Partial<BoardWriteRetryOptions>;
 }
@@ -745,7 +734,6 @@ const defaultBacklogRun: NonNullable<RealBacklogDeps['run']> = (args, options) =
  */
 export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}) {
   const run = deps.run ?? defaultBacklogRun;
-  const view = deps.view ?? ((taskId: string) => viewTask(mainCheckoutPath, taskId));
   const retryOptions: BoardWriteRetryOptions = { ...BOARD_WRITE_RETRY_DEFAULTS, ...deps.retry };
   const ownedWrite = (args: string[]): void =>
     withBoardWriteRetry(
@@ -758,6 +746,11 @@ export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}
   return {
     setStatus: (taskId: string, status: TaskStatus, comment?: string): void => {
       const args = ['task', 'edit', taskId, '-s', status];
+      // Backlog.md 2.x refuses the final status while a checklist item is unticked. `Done` is only
+      // written for a merged PR, which is a fact: refused, the task would stay `In Progress` forever.
+      if (status === TASK_STATUS.DONE) {
+        args.push('--force');
+      }
       if (comment) {
         args.push('--comment', comment);
       }
@@ -771,29 +764,8 @@ export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}
     appendNotes: (taskId: string, notes: string): void => {
       ownedWrite(['task', 'edit', taskId, '--append-notes', notes]);
     },
-    // T-68 fix 4: reuses the SAME `backlog task view --plain` reader every other close-time text
-    // read already goes through (`readTaskText`, hoisted below), but returns ONLY the notes
-    // section (`task-view.ts`'s `notesRegion`) — the whole view's DESCRIPTION, AC or a COMMENT can
-    // legitimately contain text that reads like the heading (a worker quoting the skill, a person
-    // pasting an example), and `close.ts`'s `hasExecutionRecordBlock` has no way to tell that apart
-    // from the real block once handed the whole text.
-    readNotes: (taskId: string): string | null => {
-      const notes = notesRegion(readTaskText(mainCheckoutPath, taskId));
-      return notes.length > 0 ? notes : null;
-    },
-    // T-113: the graph-holder's writer/reader, bound by `graph-cli.ts` for `pnpm backlog:graph
-    // --write` — the same `decideGraphWrite` decision the graph workflow runs in CI. Not part of
-    // `MaintenanceBacklog`: no reconciler pass writes the holder.
-    setDescription: (taskId: string, description: string): void => {
-      ownedWrite(['task', 'edit', taskId, '--desc', description]);
-    },
-    // Deliberately reads through `view` directly, never through `readTaskText`: a failed board read
-    // must THROW here — see `RealBacklogDeps.view`'s doc comment — so the graph CLI can tell a
-    // failed read apart from a description that is genuinely empty.
-    readDescription: (taskId: string): string | null => {
-      const description = parseDescription(view(taskId));
-      return description.length > 0 ? description : null;
-    },
+    readNotes: (taskId: string): string | null =>
+      readTask(mainCheckoutPath, taskId)?.implementationNotes?.trim() || null,
   };
 }
 
@@ -843,24 +815,50 @@ const STRUCTURAL_BACKLOG_ENTRIES = [
 ] as const;
 
 /**
- * `backlog doc create` (see `.claude/skills/catalyst-backlog/SKILL.md`) names its own output
- * `doc-<N> - <title>.md` directly under `.backlog/docs/`; a task also gets a `.backlog/docs/t-<N>/`
- * support folder, and likewise for a milestone's `m-<N>`. Matched against the FIRST path segment
+ * Backlog.md 1.x named a document `doc-<N> - <title>.md`, and those files keep their name; a task also
+ * gets a `.backlog/docs/t-<N>/` support folder, and likewise for a milestone's `m-<N>`. Matched against the FIRST path segment
  * inside `docs/` only — a `docs/` entry with no such prefix (the 2026-09-14 incident's
  * `biller-dataset/` folder, hand-created, no ID) is never the board's.
  */
 const BACKLOG_DOC_ID_PATTERN = /^(doc|t|m)-\d+/;
 
+/** Backlog.md 2.x names a document after its title only: its id lives in the front matter. */
+function hasDocumentId(content: string): boolean {
+  const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(content)?.[1] ?? '';
+  return /^id:\s*['"]?doc-\d+['"]?\s*$/m.test(frontMatter);
+}
+
+/** A file of `.backlog`, or its committed version when the board removed it (a renamed document). */
+function readBacklogFile(cwd: string, relPath: string): string | null {
+  try {
+    return fs.readFileSync(path.join(cwd, relPath), 'utf8');
+  } catch {
+    try {
+      return execFileSync('git', ['show', `HEAD:${relPath}`], {
+        cwd,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: EXTERNAL_CALL_TIMEOUT_MS,
+      });
+    } catch {
+      return null;
+    }
+  }
+}
+
 /**
  * True for a `.backlog` path Backlog.md's own schema produces — the closed set of entity
  * directories it manages outright, plus a `docs/` entry named like the tool's own `doc-N`/`t-N`/
- * `m-N` convention. Anything else under `.backlog` is content a human or another process put
+ * `m-N` convention, or a Markdown file whose front matter carries a `doc-N` id. Anything else under `.backlog` is content a human or another process put
  * there, not the board — see T-78. Deliberately STRUCTURAL, not temporal: unlike a "was this dirty
  * before the pass started" check, this never mistakes a board write left uncommitted by an earlier
  * pass (`.backlog/config.yml` has `auto_commit: false`, so an interactive/MCP write routinely sits
  * dirty until a LATER dispatcher pass sweeps it up) for something foreign.
  */
-export function isBoardManagedBacklogPath(relPath: string): boolean {
+export function isBoardManagedBacklogPath(
+  relPath: string,
+  readFile: (relPath: string) => string | null = () => null,
+): boolean {
   if (
     STRUCTURAL_BACKLOG_ENTRIES.some(
       (entry) => relPath === entry || relPath.startsWith(`${entry}/`),
@@ -869,7 +867,13 @@ export function isBoardManagedBacklogPath(relPath: string): boolean {
     return true;
   }
   const docsMatch = relPath.match(/^\.backlog\/docs\/([^/]+)/);
-  return docsMatch !== null && BACKLOG_DOC_ID_PATTERN.test(docsMatch[1]);
+  if (docsMatch === null) {
+    return false;
+  }
+  return (
+    BACKLOG_DOC_ID_PATTERN.test(docsMatch[1]) ||
+    (relPath.endsWith('.md') && hasDocumentId(readFile(relPath) ?? ''))
+  );
 }
 
 /**
@@ -902,16 +906,21 @@ export function parseBacklogStatusPorcelainZ(porcelain: string): string[] {
 
 /**
  * Real `git status --porcelain=v1 -z -- .backlog` in `cwd` — safe on a non-git directory (returns
- * '').
+ * ''). `--untracked-files=all` lists the files of a new folder one by one: collapsed into one line,
+ * the first document of a board could not be told apart from a foreign folder.
  */
 export function readBacklogStatusPorcelainZ(cwd: string): string {
   try {
-    return execFileSync('git', ['status', '--porcelain=v1', '-z', '--', '.backlog'], {
-      cwd,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-      timeout: EXTERNAL_CALL_TIMEOUT_MS,
-    });
+    return execFileSync(
+      'git',
+      ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--', '.backlog'],
+      {
+        cwd,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: EXTERNAL_CALL_TIMEOUT_MS,
+      },
+    );
   } catch {
     return '';
   }
@@ -969,15 +978,17 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
     },
     commitBacklogChanges: (message: string): void => {
       const current = parseBacklogStatusPorcelainZ(readStatus());
-      const foreignPaths = current.filter((p) => !isBoardManagedBacklogPath(p));
+      const isOwn = (p: string): boolean =>
+        isBoardManagedBacklogPath(p, (file) => readBacklogFile(mainCheckoutPath, file));
+      const foreignPaths = current.filter((p) => !isOwn(p));
       if (foreignPaths.length > 0) {
         // Design decision (T-78): ignore + log, never fail the pass — a stray file under .backlog
         // must not park the whole board. Never silent either: this is the one place that decides,
         // and it always says so.
         console.error(
           `dispatch.ts: ${foreignPaths.length} file(s) under .backlog are not part of the board's ` +
-            `own schema (tasks/milestones/archive/completed/config.yml, or an ID-prefixed docs/ ` +
-            `entry); excluding them from the sync commit: ${foreignPaths.join(', ')}`,
+            `own schema (tasks/milestones/archive/completed/config.yml, or a docs/ entry with a ` +
+            `document id); excluding them from the sync commit: ${foreignPaths.join(', ')}`,
         );
       }
       // Structural entries are added WHOLE (by directory/file, never a reconstructed individual
@@ -989,10 +1000,8 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
         current.some((p) => p === entry || p.startsWith(`${entry}/`)),
       );
       // `docs/` is not added wholesale — real board docs and foreign content share that directory
-      // (T-78), so only the individual ID-prefixed entries dirty right now are named.
-      const dirtyOwnDocs = current.filter(
-        (p) => p.startsWith('.backlog/docs/') && isBoardManagedBacklogPath(p),
-      );
+      // (T-78), so only the individual entries with an id dirty right now are named.
+      const dirtyOwnDocs = current.filter((p) => p.startsWith('.backlog/docs/') && isOwn(p));
       const addTargets = [...dirtyStructural, ...dirtyOwnDocs];
       if (addTargets.length === 0) {
         return; // nothing the board's own schema produced — a foreign file alone never triggers a commit.
@@ -1257,12 +1266,12 @@ export interface BuildCloseRunnersInput {
     cwd: string,
   ) => { status: number; output: string };
   /**
-   * Reads `backlog task view <id> --plain`. Injected so the board reads every runner makes — the
+   * Reads one board task. Injected so the board reads every runner makes — the
    * integrity gate, the pre-PR gate, the PR title, the DoD ticks, the parent recomputation — are
    * driven in tests without spawning `backlog`, which is what lets the "no runner ever operates on
    * the main checkout" suite actually exercise them instead of stopping at the four that shell out.
    */
-  viewTask?: (taskId: string) => string;
+  viewTask?: (taskId: string) => BoardTask;
   /** Injected by tests; defaults to the real `osascript` call, which would pop a real notification. */
   runOsascript?: OsascriptRunner;
 }
@@ -1305,12 +1314,12 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       }));
   const runCapturing = input.runCapturing ?? spawnCapture;
   const osascript = input.runOsascript ?? runOsascript;
-  const readTask = (): string => {
+  const readOwnTask = (): BoardTask | null => {
     try {
       return (input.viewTask ?? ((taskId: string) => viewTask(mainCheckoutPath, taskId)))(task.id);
     } catch (error) {
       console.error(`dispatch.ts: backlog task view ${task.id} failed:`, error);
-      return '';
+      return null;
     }
   };
   // The dispatcher-owned board-write channel (`BACKLOG_DISPATCH_ACTIVE='1'`, retried over
@@ -1346,7 +1355,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
   return {
     // Re-read the board and compare it against the launch snapshot BEFORE any step trusts it. The
     // worker held a `backlog task edit` grant on this task for its whole run.
-    boardCheck: () => checkBoardIntegrity({ taskText: readTask(), task }),
+    boardCheck: () => checkBoardIntegrity({ view: readOwnTask(), task }),
     // An absent lane is unreachable here (guard 1 blocks it), so the fallback only decides which
     // way to be wrong: LOCAL is the stricter check of the two.
     scopeCheck: () => {
@@ -1436,11 +1445,11 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       // ticked ONLY when a test check actually ran: ticking it because the step as a whole returned
       // green would assert a test that never existed, and the gate that follows is what turns that
       // silence into a failed attempt rather than into a PR.
-      const taskText = readTask();
+      const view = readOwnTask();
       if (plan.checks.some((check) => check.label === 'test')) {
-        tickOwnedDod(mainCheckoutPath, task.id, taskText, DOD_SCOPED_TESTS);
+        tickOwnedDod(mainCheckoutPath, task.id, view, DOD_SCOPED_TESTS);
       }
-      tickOwnedDod(mainCheckoutPath, task.id, taskText, DOD_PRETTIER_BARRELS);
+      tickOwnedDod(mainCheckoutPath, task.id, view, DOD_PRETTIER_BARRELS);
       return { ok: true };
     },
     // Regenerates the CLI scaffold mirror when the attempt touched a root the packager reads, so the
@@ -1507,7 +1516,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         taskId: task.id,
         model: input.reviewerModel,
         diff,
-        acceptanceCriteria: parseAcceptanceCriteria(readTask()),
+        acceptanceCriteria: (readOwnTask()?.acceptanceCriteria ?? []).map((item) => item.text),
         // The reviewer runs on the ACCOUNT, never on LM Studio. `reviewerEnv` drops every
         // `ANTHROPIC_*` key — the lane's LM Studio overlay so a weak local executor can never end up
         // reviewing itself (design.md's close diagram, `SR`), and the API key with it, because a
@@ -1535,9 +1544,9 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
     acCheck: () => {
       // Re-read the task: the worker ticked its acceptance criteria through the `backlog` CLI while
       // it worked, so the snapshot this pass started with is stale by definition here.
-      const result = evaluateAcceptanceGate(readTask());
+      const result = evaluateAcceptanceGate(readOwnTask());
       if (result.ok) {
-        tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_EVERY_AC);
+        tickOwnedDod(mainCheckoutPath, task.id, readOwnTask(), DOD_EVERY_AC);
       }
       return result;
     },
@@ -1652,17 +1661,16 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
           console.error(`dispatch.ts: PR existente reutilizada para ${branch}: ${existing}`);
           notify(`${task.id}: PR existente reutilizada`, existing, osascript);
           recordPrUrl(`PR existente reutilizada: ${existing}`);
-          tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
+          tickOwnedDod(mainCheckoutPath, task.id, readOwnTask(), DOD_PR_OPENED);
           applyHumanReviewBody();
           markForHumanReview();
           return { ok: true, compareUrl: existing };
         }
 
-        const title = buildPrTitle(task.id, parseTaskTitle(readTask()));
-        // T-8 point 6: the board text re-read right here (never the launch-time snapshot, which a
-        // worker's own notes/plan have moved past) becomes the PR's composed body via
-        // `buildPrCreateArgs`'s `taskText` — omitting it falls back to the legacy one-line body,
-        // which is exactly the gap this call site is closing.
+        // T-8 point 6: the board task re-read right here (never the launch-time snapshot, which a
+        // worker's own notes/plan have moved past) becomes the PR's title and composed body.
+        const view = readOwnTask();
+        const title = buildPrTitle(task.id, view?.title ?? null);
         const output = runIn(
           'gh',
           buildPrCreateArgs({
@@ -1670,7 +1678,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
             branch,
             attempt,
             title,
-            taskText: readTask(),
+            view,
             maxAttempts: input.maxAttempts,
             humanReviewFiles,
           }),
@@ -1679,7 +1687,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         const prUrl = output.trim();
         notify(`${task.id}: PR abierta`, prUrl, osascript);
         recordPrUrl(`PR abierta: ${prUrl}`);
-        tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
+        tickOwnedDod(mainCheckoutPath, task.id, readOwnTask(), DOD_PR_OPENED);
         markForHumanReview();
         return { ok: true, compareUrl: prUrl };
       } catch (error) {
@@ -1714,7 +1722,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         // derivation must see what the board now says, not what this pass read at its start.
         tasksById: {
           ...input.tasksById,
-          [task.id]: { ...task, status: parseTaskStatus(readTask()) },
+          [task.id]: { ...task, status: boardStatus(readOwnTask()) },
         },
         gh: realGh(repoRoot),
         backlog: realBacklog(mainCheckoutPath),
@@ -1843,12 +1851,22 @@ function hasLintBarrelsScript(repoRoot: string): boolean {
   }
 }
 
-function readTaskText(mainCheckoutPath: string, taskId: string): string {
+function readTask(mainCheckoutPath: string, taskId: string): BoardTask | null {
   try {
     return viewTask(mainCheckoutPath, taskId);
   } catch (error) {
     console.error(`dispatch.ts: backlog task view ${taskId} failed:`, error);
-    return '';
+    return null;
+  }
+}
+
+/** The task as a person reads it (`--plain`), for the worker's prompt. Nothing here parses it. */
+function readTaskText(mainCheckoutPath: string, taskId: string): string {
+  try {
+    return readBacklog(mainCheckoutPath, ['task', 'view', taskId, '--plain']);
+  } catch (error) {
+    console.error(`dispatch.ts: backlog task view ${taskId} failed:`, error);
+    return `Task ${taskId} (backlog task view failed)`;
   }
 }
 
@@ -1860,9 +1878,8 @@ export interface TickOwnedDodDeps {
 }
 
 /**
- * Ticks the dispatcher-owned Definition-of-Done items matching `pattern` in `taskText`, by TEXT
- * rather than by a guessed index: `--check-dod` takes the `#N` the CLI prints, and that number shifts as soon as a
- * task adds a DoD item of its own. Best-effort — a failed tick is a bookkeeping loss, never a
+ * Ticks the dispatcher-owned Definition-of-Done items matching `pattern`, by TEXT rather than by
+ * a guessed index: `--check-dod` takes the item's number, which shifts as soon as a task adds a DoD item of its own. Best-effort — a failed tick is a bookkeeping loss, never a
  * reason to fail a close that already proved the thing.
  *
  * Goes through `withBoardWriteRetry` like every other dispatcher-owned write: a `--check-dod` tick
@@ -1874,7 +1891,7 @@ export interface TickOwnedDodDeps {
 export function tickOwnedDod(
   mainCheckoutPath: string,
   taskId: string,
-  taskText: string,
+  view: BoardTask | null,
   pattern: RegExp,
   deps: TickOwnedDodDeps = {},
 ): void {
@@ -1896,7 +1913,7 @@ export function tickOwnedDod(
     });
   const retryOptions: BoardWriteRetryOptions = { ...BOARD_WRITE_RETRY_DEFAULTS, ...deps.retry };
 
-  for (const item of findOwnedDefinitionOfDone(taskText, pattern)) {
+  for (const item of view === null ? [] : findOwnedDefinitionOfDone(view, pattern)) {
     try {
       // A `task edit`, so it runs with the same dispatcher-owned-write sentinel `realBacklog` uses —
       // see `isDispatcherOwnedCallback` (entry.ts) and the measured T-5 defect this closes.
@@ -1915,8 +1932,7 @@ export function tickOwnedDod(
 }
 
 function readTaskStatus(mainCheckoutPath: string, taskId: string): TaskStatus {
-  return parseTaskView({ id: taskId, output: readTaskText(mainCheckoutPath, taskId), attempts: 0 })
-    .status;
+  return boardStatus(readTask(mainCheckoutPath, taskId));
 }
 
 // ── Executor prompt assembly (tasks.md 4.2/4.3) ───────────────────────────────
@@ -2015,11 +2031,8 @@ export function buildHookRunners(
 
 /**
  * Builds the local lane's full six-block executor prompt (design.md's "Executor prompt
- * contract"; `prompt.ts`'s `assembleExecutorPrompt`). `taskText` is the same
- * `backlog task view --plain` output the board loader already knows how to fetch; the operating
- * envelope's acceptance criteria, Definition of Done, and test command are parsed back out of that
- * same text (there is no structured CLI field for any of the three — see prompt.ts's own header),
- * and a retry (`attempt > 1`) carries the task's most recent comment plus the prior attempt's
+ * contract"; `prompt.ts`'s `assembleExecutorPrompt`). The task block is the text a person
+ * reads; the operating envelope's checklists come from the structured read, and a retry (`attempt > 1`) carries the task's most recent comment plus the prior attempt's
  * `review.md`, when one was written.
  */
 function buildLocalExecutorPrompt(
@@ -2028,8 +2041,7 @@ function buildLocalExecutorPrompt(
   task: Task,
   attempt: number,
 ): string {
-  const taskText =
-    readTaskText(mainCheckoutPath, task.id) || `Task ${task.id} (backlog task view failed)`;
+  const view = readTask(mainCheckoutPath, task.id);
 
   const declaredFiles = task.filesToTouch;
   const slotDir = findSlotPathForTask(mainCheckoutPath, task.id);
@@ -2063,12 +2075,12 @@ function buildLocalExecutorPrompt(
     // The same string `backlogRulesForTask` turned into the launch's `Bash(...)` rule, so the
     // command the prompt prints is the command the worker is actually allowed to run.
     editCommand: workerEditCommand(mainCheckoutPath, task.id),
-    acceptanceCriteria: parseIndexedAcceptanceCriteria(taskText),
-    dod: parseDefinitionOfDone(taskText),
+    acceptanceCriteria: (view?.acceptanceCriteria ?? []).map(({ index, text }) => ({ index, text })),
+    dod: (view?.definitionOfDone ?? []).map((item) => item.text),
   };
 
   return assembleExecutorPrompt({
-    task: taskText,
+    task: readTaskText(mainCheckoutPath, task.id),
     // Named in the prompt because the worker cannot infer it: the task text carries the BOARD
     // file's path, which lives in the main checkout — and the T-5 executor read that as its
     // repository root and aimed its first `Edit` there.
@@ -2095,7 +2107,7 @@ function readRetryContext(
   if (attempt <= 1) {
     return undefined;
   }
-  const blockedComment = parseLastComment(readTaskText(mainCheckoutPath, taskId));
+  const blockedComment = lastComment(readTask(mainCheckoutPath, taskId));
   if (!blockedComment) {
     return undefined;
   }
@@ -2320,7 +2332,7 @@ function releaseSlotUnderSingleFlight(
  * The MAIN checkout's `.git` common directory, exactly as `git rev-parse --git-common-dir` reports
  * it — absolute when run from a worktree, relative when run from the main checkout itself. The one
  * `gitCommonDir` collaborator `entry.ts`'s `resolveContext`/`resolveMainCheckout` need, real for
- * every actual trigger; `graph-cli.ts` and `watch.ts` import this same function rather than
+ * every actual trigger; `watch.ts` imports this same function rather than
  * shelling out a second way to ask git the same question.
  */
 export function realGitCommonDir(cwd: string): string {
@@ -2444,6 +2456,14 @@ async function main(): Promise<void> {
     return;
   }
 
+  // Before queue admission, which is the first read of the board.
+  const unsupported = unsupportedBoardCli();
+  if (unsupported !== null) {
+    console.error(`dispatch.ts: ${unsupported}`);
+    notify('Backlog.md version not supported', unsupported, runOsascript);
+    process.exit(1);
+  }
+
   const singleFlightFs = realSingleFlightFs(dispatchDir);
 
   const laneConfig = loadLaneConfig(path.join(repoRoot, 'scripts/backlog/lanes.json'));
@@ -2460,11 +2480,7 @@ async function main(): Promise<void> {
         },
         loadTeam: () => loadTeam(mainCheckoutPath),
         readTask: (taskId) =>
-          parseTaskView({
-            id: taskId,
-            output: viewTask(mainCheckoutPath, taskId),
-            attempts: 0,
-          }),
+          toTask({ view: viewTask(mainCheckoutPath, taskId), attempts: 0 }),
         blockTask: (task, admission) => {
           realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, admission.comment);
           notify(`${task.id} blocked: ${admission.reason}`, admission.comment, runOsascript);

@@ -272,8 +272,8 @@ export function checkQueueAdmission(task: Task, developers: readonly Developer[]
       reason: 'multiple-assignees',
       comment:
         `Bloqueado: la tarea tiene más de un responsable (${task.assignees.join(', ')}) y una tarea ` +
-        `tiene un solo desarrollador. Deja uno (backlog task edit ${task.id} -a @<id>) y vuelve a ` +
-        'ponerla en Queued.',
+        `tiene un solo desarrollador. Deja uno (backlog task edit ${task.id} -a @<id>, y repítelo con el ` +
+        '--take-over que indica) y vuelve a ponerla en Queued.',
     };
   }
   if (!developers.some((developer) => `@${developer.id}` === owner)) {
@@ -282,8 +282,8 @@ export function checkQueueAdmission(task: Task, developers: readonly Developer[]
       reason: 'unknown-assignee',
       comment:
         `Bloqueado: el responsable ${owner} no está en .backlog/team.yaml. Asigna un desarrollador ` +
-        `del roster (backlog task edit ${task.id} -a @<id>) o añádelo al roster, y vuelve a ponerla ` +
-        'en Queued.',
+        `del roster (backlog task edit ${task.id} -a @<id>, y repítelo con el --take-over que indica) ` +
+        'o añádelo al roster, y vuelve a ponerla en Queued.',
     };
   }
   return { kind: 'admit' };

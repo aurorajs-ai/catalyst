@@ -18,7 +18,8 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it } from 'node:test';
+import { boardTask, checklist } from './__fixtures__/board-task.js';
 import {
   BOARD_WRITE_RETRY_DEFAULTS,
   buildCloseRunners,
@@ -28,6 +29,7 @@ import {
   findSlotPathForTask,
   ghEnv,
   isBoardManagedBacklogPath,
+  loadAllTasks,
   loadBoard,
   makeGhRunner,
   parseBacklogStatusPorcelainZ,
@@ -47,6 +49,7 @@ import {
 import { type SingleFlightResult } from './entry.js';
 import { REMOTE_BRANCH_DELETE_RESULT } from './maintenance.js';
 import { computeLockfileHash } from './slots.js';
+import type { BoardTask } from './task-view.js';
 import {
   EXECUTION_PATH,
   LANE,
@@ -55,6 +58,7 @@ import {
   type DispatchLock,
   type SlotRegistry,
   type Task,
+  type TaskStatus,
 } from './types.js';
 
 /**
@@ -86,21 +90,18 @@ const task = (overrides: Partial<Task> = {}): Task => ({
 });
 
 /**
- * The board text the injected `viewTask` returns — it must MATCH the fixture task above, since the
+ * The board task the injected `viewTask` returns — it must MATCH the fixture task above, since the
  * close's integrity gate compares the view against the launch snapshot (status, checklists, title,
  * declared files and test command). A view that drifts from the snapshot short-circuits every step
  * this suite is actually about.
  */
-const boardView = (status = 'In Progress'): string =>
-  [
-    'Task T-1 - A task',
-    '',
-    `Status: ${status}`,
-    '',
-    'Files to touch: scripts/backlog/dispatch.ts',
-    'Test command: pnpm test:backlog',
-    '',
-  ].join('\n');
+const boardView = (status = 'In Progress'): BoardTask =>
+  boardTask({
+    id: 'T-1',
+    title: 'A task',
+    status,
+    description: 'Files to touch: scripts/backlog/dispatch.ts\nTest command: pnpm test:backlog',
+  });
 
 interface RunCall {
   command: string;
@@ -1146,10 +1147,10 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
     }
   });
 
-  // T-8 point 6: `buildPrCreateArgs` already composes a rich body from `taskText`/`maxAttempts`
+  // T-8 point 6: `buildPrCreateArgs` already composes a rich body from the board task and `maxAttempts`
   // when a caller passes them (tested on its own in `close.test.ts`), but the real `openPr` call
   // site never did — every real PR still opened with the legacy one-line
-  // `Dispatched attempt N for <id>.` body regardless of what the task declared. The board text this
+  // `Dispatched attempt N for <id>.` body regardless of what the task declared. The board task this
   // runner already re-reads for the PR title (`readTask`/`viewTask`) is what must reach the body
   // too, plus `laneConfig.attempts` as `maxAttempts`.
   it('opens the PR with the composed body from the re-read board text, not the legacy one-liner', () => {
@@ -1178,19 +1179,10 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       },
       runCapturing: () => ({ status: 0, output: '' }),
       viewTask: () =>
-        [
-          'Task T-1 - A task',
-          '',
-          'Status: In Progress',
-          '',
-          'Description:',
-          '--------------------------------------------------',
-          'Why this task exists.',
-          '',
-          'Files to touch: scripts/backlog/dispatch.ts',
-          'Test command: pnpm test:backlog',
-          '',
-        ].join('\n'),
+        boardTask({
+          description:
+            'Why this task exists.\n\nFiles to touch: scripts/backlog/dispatch.ts\nTest command: pnpm test:backlog',
+        }),
       runOsascript: () => {},
     }).openPr();
 
@@ -1863,11 +1855,11 @@ describe('buildCloseRunners — openPr marks the PR for human review', () => {
 // ── N3: the board load reports whether what it returned is the WHOLE board ────────────────────
 
 describe('loadBoard', () => {
-  const listOutput = 'T-1 - Queued - first\nT-2 - Queued - second\n';
-  const view = (id: string): string => `## ${id} — a task\nStatus: Queued\nCreated: 2026-09-06\n`;
+  const list = (): string[] => ['T-1', 'T-2'];
+  const view = (id: string): BoardTask => boardTask({ id, status: 'Queued' });
 
   it('reports a complete board when the list and every view succeeded', () => {
-    const result = loadBoard({ list: () => listOutput, view, attempts: () => 0 });
+    const result = loadBoard({ list, view, attempts: () => 0 });
 
     assert.equal(result.complete, true);
     assert.deepEqual(
@@ -1892,7 +1884,7 @@ describe('loadBoard', () => {
 
   it('reports incomplete when one view threw, keeping the tasks it could read', () => {
     const result = loadBoard({
-      list: () => listOutput,
+      list,
       view: (id) => {
         if (id === 'T-2') {
           throw new Error('backlog task view exited 1');
@@ -1906,6 +1898,48 @@ describe('loadBoard', () => {
     assert.deepEqual(
       result.tasks.map((task) => task.id),
       ['T-1'],
+    );
+  });
+});
+
+// The real reads, against a stand-in `backlog` that answers only the exact `--json` commands: the
+// text output is what broke with Backlog.md 2.x, and nothing else here would notice a return to it.
+describe('the board reads call the CLI with --json', () => {
+  const FIXTURES = path.join(import.meta.dirname, '__fixtures__');
+  const withFakeCli = <T>(run: () => T): T => {
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-cli-'));
+    const script = [
+      '#!/bin/sh',
+      'case "$*" in',
+      `  "task list --json") echo '{"schemaVersion":3,"kind":"task-list","tasks":[{"id":"T-1.1"}]}' ;;`,
+      `  "task view T-1.1 --json") cat "${FIXTURES}/board-task-view.json" ;;`,
+      '  *) echo "unexpected: $*" >&2; exit 1 ;;',
+      'esac',
+    ].join('\n');
+    fs.writeFileSync(path.join(bin, 'backlog'), script, { mode: 0o755 });
+    const previous = process.env.PATH;
+    process.env.PATH = `${bin}${path.delimiter}${previous}`;
+    try {
+      return run();
+    } finally {
+      process.env.PATH = previous;
+      fs.rmSync(bin, { recursive: true });
+    }
+  };
+
+  it('loads the whole board', () => {
+    const board = withFakeCli(() => loadAllTasks(MAIN_CHECKOUT));
+    assert.equal(board.complete, true);
+    assert.deepEqual(
+      board.tasks.map(({ id, dependsOn }) => ({ id, dependsOn })),
+      [{ id: 'T-1.1', dependsOn: ['T-3'] }],
+    );
+  });
+
+  it('reads the notes alone, never the description or a comment', () => {
+    assert.equal(
+      withFakeCli(() => realBacklog(MAIN_CHECKOUT).readNotes('T-1.1')),
+      'Progress note one.\n\n## Registro de ejecución\n\n- **Modo:** x',
     );
   });
 });
@@ -2381,6 +2415,55 @@ describe('realGit — the board commit', () => {
   });
 });
 
+// The same commit against a real repository, with the file names Backlog.md 2.1.0 produces.
+describe('realGit — the documents of Backlog.md 2.x', () => {
+  const DOC = (title: string): string => `---\nid: doc-1\ntitle: ${title}\n---\nbody\n`;
+  let repo: string;
+  const git = (...args: string[]): string =>
+    execFileSync('git', args, { cwd: repo, encoding: 'utf8' });
+  const write = (file: string, content: string): void => {
+    fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+    fs.writeFileSync(path.join(repo, file), content);
+  };
+
+  beforeEach(() => {
+    repo = fs.mkdtempSync(path.join(os.tmpdir(), 'board-docs-'));
+    git('init', '-q');
+    git('config', 'user.name', 'test');
+    git('config', 'user.email', 'test@example.com');
+    write('.backlog/config.yml', 'project_name: "x"\n');
+    git('add', '-A');
+    git('commit', '-qm', 'init');
+  });
+
+  afterEach(() => fs.rmSync(repo, { recursive: true, force: true }));
+
+  it('commits the first documents of a board, and leaves a foreign file out', () => {
+    write('.backlog/docs/Desktop-application.md', DOC('Desktop application'));
+    write('.backlog/docs/guides/Línea-base.md', DOC('Línea base'));
+    write('.backlog/docs/dataset/README.md', '# not a board document\n');
+
+    realGit(repo).commitBacklogChanges('chore(backlog): reconcile');
+
+    assert.equal(
+      git('status', '--porcelain', '-uall').trim(),
+      '?? .backlog/docs/dataset/README.md',
+    );
+  });
+
+  it('commits a document renamed by `doc edit --title`, the removed name included', () => {
+    write('.backlog/docs/Old-title.md', DOC('Old title'));
+    git('add', '-A');
+    git('commit', '-qm', 'doc');
+    fs.rmSync(path.join(repo, '.backlog/docs/Old-title.md'));
+    write('.backlog/docs/New-title.md', DOC('New title'));
+
+    realGit(repo).commitBacklogChanges('chore(backlog): reconcile');
+
+    assert.equal(git('status', '--porcelain').trim(), '');
+  });
+});
+
 // ── isBoardManagedBacklogPath (T-78) ─────────────────────────────────────────────────────────
 describe('isBoardManagedBacklogPath', () => {
   it('accepts a task file', () => {
@@ -2417,6 +2500,28 @@ describe('isBoardManagedBacklogPath', () => {
 
   it('rejects a docs/ file with no ID prefix', () => {
     assert.equal(isBoardManagedBacklogPath('.backlog/docs/PRD-sin-id.md'), false);
+  });
+
+  // Backlog.md 2.x names a document after its title only; the id lives in the front matter.
+  it('accepts a document whose front matter carries a doc id, in a subfolder too', () => {
+    const read = () => '---\nid: doc-1\ntitle: Desktop application\n---\nbody\n';
+    assert.equal(isBoardManagedBacklogPath('.backlog/docs/Desktop-application.md', read), true);
+    assert.equal(isBoardManagedBacklogPath('.backlog/docs/guides/Línea-base.md', read), true);
+  });
+
+  it('rejects a docs/ file whose doc id is outside the front matter, or that is not Markdown', () => {
+    const inBody = () => '---\ntitle: x\n---\nid: doc-1\n';
+    const inFrontMatter = () => '---\nid: doc-1\n---\n';
+    assert.equal(isBoardManagedBacklogPath('.backlog/docs/notes.md', inBody), false);
+    assert.equal(
+      isBoardManagedBacklogPath('.backlog/docs/notes.md', () => 'id: doc-1\n'),
+      false,
+    );
+    assert.equal(
+      isBoardManagedBacklogPath('.backlog/docs/notes.md', () => null),
+      false,
+    );
+    assert.equal(isBoardManagedBacklogPath('.backlog/docs/data.xlsx', inFrontMatter), false);
   });
 
   it('rejects a random top-level .backlog file outside the structural schema', () => {
@@ -2900,6 +3005,22 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
     assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
   });
 
+  // Backlog.md 2.x refuses the final status while any checklist item is unticked. The dispatcher sets
+  // `Done` only on a merged PR, which is a fact: without `--force` such a task would stay
+  // `In Progress` forever.
+  it('forces the final status, and only that one', () => {
+    const argsOf = (status: TaskStatus): string[] => {
+      const recorded: string[][] = [];
+      realBacklog(MAIN_CHECKOUT, { run: (args) => recorded.push(args) }).setStatus('T-5', status);
+      return recorded[0];
+    };
+
+    assert.deepEqual(argsOf(TASK_STATUS.DONE), ['task', 'edit', 'T-5', '-s', 'Done', '--force']);
+    for (const status of [TASK_STATUS.IN_PROGRESS, TASK_STATUS.BLOCKED]) {
+      assert.ok(!argsOf(status).includes('--force'), status);
+    }
+  });
+
   it('still appends --comment on setStatus when a comment is given, sentinel included', () => {
     const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
     realBacklog(MAIN_CHECKOUT, {
@@ -2918,66 +3039,6 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
     assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
   });
 
-  // T-113: the graph-holder writer `pnpm backlog:graph --write` binds — same `ownedWrite` channel
-  // and sentinel every other dispatcher-owned write goes through.
-  it('passes BACKLOG_DISPATCH_ACTIVE=1 on setDescription too', () => {
-    const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
-    realBacklog(MAIN_CHECKOUT, {
-      run: (args, options) => recorded.push({ args, env: options.env }),
-    }).setDescription('T-112', 'LISTAS — sin dependencias abiertas\n  T-1 [To Do]');
-
-    assert.equal(recorded.length, 1);
-    assert.deepEqual(recorded[0].args, [
-      'task',
-      'edit',
-      'T-112',
-      '--desc',
-      'LISTAS — sin dependencias abiertas\n  T-1 [To Do]',
-    ]);
-    assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
-  });
-});
-
-// A failed board read must be distinguishable from an empty description —
-// `graph.ts`'s `runGraphCli` treats a `null` `readDescription` as "genuinely empty, safe to
-// overwrite". `view` is injected the same way `run` already is, so the real failure mode (the CLI
-// call throwing) is reachable from a test without a live `backlog` binary.
-describe('realBacklog — readDescription tells a failed read apart from an empty one', () => {
-  it('throws when the underlying task view fails, instead of swallowing it into null', () => {
-    const backlog = realBacklog(MAIN_CHECKOUT, {
-      view: () => {
-        throw new Error('simulated backlog task view failure');
-      },
-    });
-
-    assert.throws(() => backlog.readDescription('T-112'), /simulated backlog task view failure/);
-  });
-
-  it('returns null for a genuinely empty description, once the view succeeds', () => {
-    const backlog = realBacklog(MAIN_CHECKOUT, {
-      view: () => 'Task T-112 - Holder\n\nStatus: To Do\n',
-    });
-
-    assert.equal(backlog.readDescription('T-112'), null);
-  });
-
-  it('returns the description text when the view succeeds with one', () => {
-    const backlog = realBacklog(MAIN_CHECKOUT, {
-      view: () =>
-        [
-          'Task T-112 - Holder',
-          '==================================================',
-          '',
-          'Status: ○ To Do',
-          '',
-          'Description:',
-          '--------------------------------------------------',
-          'LISTAS — sin dependencias abiertas',
-        ].join('\n'),
-    });
-
-    assert.match(backlog.readDescription('T-112') ?? '', /LISTAS/);
-  });
 });
 
 // Measured defect (T-5, 2026-09-07, real e2e): Backlog.md holds a per-task lock while
@@ -3152,23 +3213,17 @@ describe('realBacklog — retries a busy board write', () => {
 // same retry: a `--check-dod` tick racing the same lock a status edit just released is the same
 // symptom, not a different one.
 describe('tickOwnedDod — retries a busy --check-dod write', () => {
-  const dodTaskText = [
-    'Task T-5 - A task',
-    '',
-    'Status: In Progress',
-    '',
-    'Definition of Done:',
-    '--------------------------------------------------',
-    '- [ ] #1 every acceptance criterion is checked',
-    '',
-  ].join('\n');
+  const dodView = boardTask({
+    id: 'T-5',
+    definitionOfDone: checklist('- [ ] every acceptance criterion is checked'),
+  });
   const pattern = /every acceptance criterion is checked/i;
 
   it('retries the write and never throws once it succeeds', () => {
     let calls = 0;
     const sleeps: number[] = [];
     assert.doesNotThrow(() =>
-      tickOwnedDod(MAIN_CHECKOUT, 'T-5', dodTaskText, pattern, {
+      tickOwnedDod(MAIN_CHECKOUT, 'T-5', dodView, pattern, {
         run: () => {
           calls += 1;
           if (calls < 2) {
@@ -3189,7 +3244,7 @@ describe('tickOwnedDod — retries a busy --check-dod write', () => {
   it('gives up after 6 attempts and swallows the failure — best-effort, never blocks the close', () => {
     let calls = 0;
     assert.doesNotThrow(() =>
-      tickOwnedDod(MAIN_CHECKOUT, 'T-5', dodTaskText, pattern, {
+      tickOwnedDod(MAIN_CHECKOUT, 'T-5', dodView, pattern, {
         run: () => {
           calls += 1;
           throw new Error(

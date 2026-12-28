@@ -4,6 +4,7 @@ title: Las decisiones del equipo se tienen en cuenta al crear tareas
 status: To Do
 assignee: []
 created_date: '2026-12-27T10:46:08Z'
+updated_date: '2026-12-28T00:20:29Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -12,6 +13,7 @@ labels:
   - bc:harness
 dependencies:
   - T-533
+  - T-535
 priority: medium
 type: enhancement
 ordinal: 406001
@@ -24,7 +26,7 @@ Problema: al crear una tarea, la IA no consulta lo que el equipo ya acordó. Vue
 Evidencia: petición del propietario, 27-12-2026. `catalyst-backlog` no menciona las decisiones de Backlog.md y `.backlog/decisions/` no existe.
 Hecho cuando: al preparar una tarea, la IA busca las decisiones relacionadas y las enlaza, y una respuesta que vale para más tareas puede convertirse en decisión con el sí de una persona.
 
-Reparto: la decisión recoge lo que se acuerda antes de construir y por qué; la regla de negocio, lo que el código ya cumple. El catálogo de reglas no cambia de formato.
+Reparto: la decisión recoge lo que se acuerda antes de construir, por qué, y vale para más de una tarea; la elección de una sola tarea se queda en sus preguntas (T-535); la regla de negocio, lo que el código ya cumple; OpenSpec, el diseño de un cambio. El catálogo de reglas no cambia de formato.
 
 Test command: pnpm test:packager
 

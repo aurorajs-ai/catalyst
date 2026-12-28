@@ -18,8 +18,8 @@ export const TASK_STATUS = {
   DONE: 'Done',
   BLOCKED: 'Blocked',
   /**
-   * Not a board column: what the PARSER reports when `task view --plain` carries no status line, or
-   * one this dispatcher does not recognise. It exists so an unreadable status can never be mistaken
+   * Not a board column: what the PARSER reports for a task that could not be read, or whose
+   * status this dispatcher does not recognise. It exists so an unreadable status can never be mistaken
    * for a real one — `To Do` is a cancellation trigger for the maintenance sweep, so defaulting to
    * it turned a parse failure into a killed worker. Every consumer treats it as "do nothing"; the
    * dispatcher never WRITES it.
@@ -76,14 +76,6 @@ export const MODE = {
 export type Mode = (typeof MODE)[keyof typeof MODE];
 
 /**
- * The label that identifies the one board task mirroring the dependency graph view
- * (`backlog-dependency-graph` capability, `graph.ts`). Found by this label, never by a fixed task
- * id, because the same tooling ships to scaffolded applications whose boards number their tasks
- * differently (design.md decision 2).
- */
-export const GRAPH_HOLDER_LABEL = 'board:graph';
-
-/**
  * The two dispatch caps `lanes.json` declares: one concurrency cap per lane (`maxParallel`,
  * design.md — Component design, Slot pool) and the attempt ceiling (`attempts`, design.md decision
  * (k)). Threaded into the guards, the slot acquisition and the close rather than compiled in as
@@ -124,13 +116,6 @@ export interface Task {
    * it to the single owner or `null`.
    */
   assignees: string[];
-  /**
-   * Whether this task carries the `board:graph` label — the graph-holder task
-   * (`backlog-dependency-graph` capability). Never listed by `graph.ts`'s renderer, whatever its
-   * own dependency state. Defaults to `false`: every fixture and every board read that predates
-   * this field is an ordinary task, not a holder.
-   */
-  isGraphHolder?: boolean;
   filesToTouch: string[];
   /**
    * The `Test command:` line as it read at LAUNCH time, or `null` when the task declared none.
@@ -148,24 +133,27 @@ export interface Task {
    */
   acceptanceCriteria: string[];
   definitionOfDone: string[];
-  /** Ids of tasks this one depends on (`--depends-on`); may reference an id absent from the board. */
+  /**
+   * Ids of the unfinished tasks this one depends on (`--depends-on`); may reference an id absent from
+   * the board.
+   */
   dependsOn: string[];
   attempts: number;
   parentId?: string;
   priority: number;
   /**
-   * Epoch ms of the task's CREATION (`Created:` in `task view --plain`) — the available proxy for
+   * Epoch ms of the task's CREATION (`createdAt` in `task view --json`) — the available proxy for
    * queue age, since the CLI records no "entered Queued" timestamp. It is the tie-breaker after
    * priority, so a task re-queued after a block keeps its original place in the line.
    */
   createdAt: number;
   /**
-   * Epoch ms of the task's LAST EDIT (`Updated:` in `task view --plain`) — what the maintenance
+   * Epoch ms of the task's LAST EDIT (`updatedAt` in `task view --json`) — what the maintenance
    * sweep's orphan-`In Progress` check (`maintenance.ts`, T-8 point 10) ages against. It is the
    * ONLY signal that tells an orphan (a task set to `In Progress` by hand, then abandoned) apart
    * from a live interactive session: both leave no lock, no slot and no attempt directory behind,
    * but a live session refreshes this field every time it writes notes or a plan, while an
-   * abandoned one does not. Falls back to `createdAt` when the view carried no `Updated:` line
+   * abandoned one does not. Falls back to `createdAt` when the CLI reports none
    * (T-8 defect 4) — a task never edited since creation has no timestamp more recent than its own
    * creation to report, and `0` there would read as INFINITELY old to the orphan age check above,
    * blocking a fresh, correctly-triaged task on its very first pass.
