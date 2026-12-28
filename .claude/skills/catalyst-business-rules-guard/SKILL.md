@@ -40,6 +40,11 @@ Invoke this skill when:
   with rules and need to consult the "Business rules affected" section
   declared in `proposal.md`.
 
+A rule states what the code ALREADY meets. An agreement that is not built yet is a project decision, and a
+limit on how code is written is a harness rule: the comparison and how to choose are in
+[`docs/business-rules/README.md`](../../../docs/business-rules/README.md) → «Decisión, regla de negocio o
+regla de harness». A rule that comes from a decision cites it in `Origen` (`references/format.md`).
+
 ## Step 0 — Three entry routes
 
 First identify which **route** applies. Each one has its own workflow.

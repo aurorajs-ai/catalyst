@@ -4,6 +4,39 @@
 > humanos y para la IA. Fuente de verdad **complementaria** al código, no sustituta: memoria
 > institucional y detector de incoherencias. El catálogo se cristaliza post-implementación.
 
+## Decisión, regla de negocio o regla de harness
+
+Son tres registros con responsabilidades distintas:
+
+|                    | Decisión                                          | Regla de negocio (BR)                                   | Regla de harness (HR)                                 |
+| ------------------ | ------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------- |
+| **Responde a**     | Qué acordamos y por qué                           | Qué cumple siempre el sistema para el negocio           | Cómo se construye el código de este proyecto          |
+| **Momento**        | Antes de construir                                | Después: el código ya la cumple                         | Mientras se escribe cualquier código                  |
+| **Ejemplo**        | «Los importes se guardan en la divisa del documento, porque el proveedor reclama en ella» | «Una factura en otra divisa guarda el importe original y el cambio aplicado» | «El código entre bounded contexts vive en `@bridges/`» |
+| **Cuándo se usa**  | Al crear o diseñar una tarea                      | Al tocar el código de ese agregado                      | Al escribir un fichero de las rutas que gobierna      |
+| **Cómo cambia**    | Una persona la acepta o la sustituye por otra     | Se deroga y se crea otra                                | Se deroga y se crea otra, en un cambio propio         |
+| **Dónde vive**     | `.backlog/decisions/`                             | `blueprint/<bc>/business-rules/`                        | `blueprint/harness-rules/` y `blueprint/<bc>/harness-rules/` |
+
+**Para elegir**, responde en este orden:
+
+1. ¿Solo afecta a una tarea? Es una pregunta con su respuesta en esa tarea, no una decisión.
+2. ¿El código ya lo cumple y una persona del negocio lo reconocería? Es una regla de negocio.
+3. ¿Limita cómo se escribe el código, sea cual sea la función? Es una regla de harness.
+4. ¿Es un acuerdo, con su porqué, que guía trabajo futuro? Es una decisión.
+
+**Un mismo acuerdo puede dar una decisión y, después, una regla.** La decisión guarda el porqué. Cuando
+el código ya la cumple, la regla guarda el invariante y sus casos, y cita la decisión en `Origen` sin
+copiarla.
+
+**Si una decisión contradice una regla activa**, la regla sigue en vigor: aceptar la decisión no la
+cambia.
+
+- **Regla de negocio**: la tarea que aplica la decisión en el código deroga o sustituye la regla.
+- **Regla de harness**: se deroga antes, en un cambio de arquitectura propio, no dentro de otra tarea.
+
+Cómo se consulta, se propone y se acepta una decisión →
+[`.claude/skills/catalyst-backlog/SKILL.md`](../../.claude/skills/catalyst-backlog/SKILL.md), sección 15.
+
 ## Dónde vive cada pieza
 
 | Archivo / directorio                          | Qué es                                                                       |

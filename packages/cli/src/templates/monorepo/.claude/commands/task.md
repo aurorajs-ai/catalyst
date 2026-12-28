@@ -24,7 +24,9 @@ Before you change anything, check that the task is ready:
 5. Every question of the task must have an answer ("Questions and Answers" in the view). If one has
    none, show it to me, resolve it with me, and record what I decide with
    `backlog task answer $ARGUMENTS <n> "<answer>" --author @<id>` before any work starts.
-6. If the task is assigned to another developer of `.backlog/team.yaml`, report the current assignee
+6. Read every decision of the task ("Decisions", and "Project decision" under an answer, in the view)
+   with `backlog decision view <id>` in the MAIN checkout before you design anything. An accepted one is settled: do not ask me about it again.
+7. If the task is assigned to another developer of `.backlog/team.yaml`, report the current assignee
    and ask me before reassigning it.
 
 If a check stops you, change no task state and wait for my answer.

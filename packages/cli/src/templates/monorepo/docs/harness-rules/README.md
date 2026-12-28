@@ -5,6 +5,10 @@
 > [Business Rules (BR)](../business-rules/README.md): BR documenta invariantes de negocio, HR
 > documenta cómo se estructura el código. Un developer debería descubrir ambos.
 
+¿No sabes si lo que tienes es una decisión, una regla de negocio o una regla de harness? La comparación
+está en el
+[README de Business Rules](../business-rules/README.md#decisión-regla-de-negocio-o-regla-de-harness).
+
 ## Dónde vive cada pieza
 
 | Archivo / directorio                        | Qué es                                                              |

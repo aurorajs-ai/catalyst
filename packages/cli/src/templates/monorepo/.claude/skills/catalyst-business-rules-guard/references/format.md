@@ -236,6 +236,9 @@ formada. Un proyecto con reglas derogadas dentro de sus archivos las mueve una s
 - **Tabla de metadatos**: las dos primeras filas son cabecera (`| Campo | Valor |`)
   y separador. Los valores enum van entre backticks (`` `active` ``); los
   textos libres (`Origen`, `Trigger en`, `Efecto en`) van sin backticks.
+- **Regla que nace de una decisión del equipo**: `Origen` añade su id detrás del cambio o de la
+  tarea que la implementó: `openspec/changes/archive/<archive-name>/proposal.md; decision-7`. El
+  porqué se queda en la decisión; la regla no lo copia.
 - **Tablas de casos**: una columna por dimensión que cambia. La última
   columna debe ser `Resultado` o equivalente. **No aceptar tablas con menos
   de dos casos**.

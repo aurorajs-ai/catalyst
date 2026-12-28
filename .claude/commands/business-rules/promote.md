@@ -62,6 +62,7 @@ This is the bridge between OpenSpec (where the change describes what rules are t
    c. Adjust the metadata table:
       - Change `Estado` from `proposed` to `active` (the code is already implemented because we are post-archive).
       - Adjust `Severidad` to `informational` if appropriate (default scaffold is `blocking`).
+      - If the rule comes from a project decision, add its id to `Origen` after the archive path (`; decision-7`). The decisions of the change are the ones linked to its Backlog task (`Decisions`, and `Project decision` under an answer, in `backlog task view <id>` in the MAIN checkout; the proposal names the task). Cite only the one the rule comes from.
 
    d. **Confirm with the user** before writing each rule body. Do not write to the file silently; show the user the proposed body and ask for confirmation or amendments.
 
