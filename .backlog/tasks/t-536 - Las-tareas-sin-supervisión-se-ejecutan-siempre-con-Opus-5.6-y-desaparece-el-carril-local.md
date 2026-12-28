@@ -3,9 +3,14 @@ id: T-536
 title: >-
   Las tareas sin supervisión se ejecutan siempre con Opus 5.6 y desaparece el
   carril local
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-28T00:28:15Z'
+updated_date: '2026-12-28T11:09:05Z'
+field_updated_at:
+  status: '2026-12-28T11:09:05.460Z'
+  assignee: '2026-12-28T11:09:05.460Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -17,6 +22,10 @@ dependencies:
 priority: medium
 type: enhancement
 ordinal: 408001
+workflow_history:
+  - at: '2026-12-28T11:09:05Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
