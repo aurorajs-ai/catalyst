@@ -5,12 +5,12 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-27T10:46:08Z'
-updated_date: '2026-12-28T15:45:37Z'
+updated_date: '2026-12-28T15:47:38Z'
 field_updated_at:
-  status: '2026-12-28T15:45:37.387Z'
+  status: '2026-12-28T15:47:38.912Z'
   assignee: '2026-12-28T15:35:02.467Z'
   labels: '2026-12-28T11:41:15.377Z'
-  content: '2026-12-28T15:45:37.387Z'
+  content: '2026-12-28T15:47:38.803Z'
 labels:
   - tier:medium
   - path:sdd
@@ -19,6 +19,8 @@ labels:
 dependencies:
   - T-533
   - T-535
+references:
+  - openspec/changes/apply-team-decisions-to-tasks
 priority: medium
 type: enhancement
 ordinal: 406001
@@ -30,6 +32,12 @@ workflow_history:
     from: In Progress
     status: To Do
   - at: '2026-12-28T15:45:37Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-28T15:47:38Z'
+    from: In Progress
+    status: To Do
+  - at: '2026-12-28T15:47:38Z'
     from: To Do
     status: In Progress
 ---
@@ -52,6 +60,7 @@ Files to touch:
 - .claude/commands/task.md
 - .claude/commands/business-rules/promote.md
 - docs/business-rules/README.md
+- docs/harness-rules/README.md
 - scripts/backlog/
 - openspec/
 - packages/cli/src/templates/
