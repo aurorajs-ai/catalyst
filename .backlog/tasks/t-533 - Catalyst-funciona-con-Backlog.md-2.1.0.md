@@ -1,13 +1,14 @@
 ---
 id: T-533
 title: Catalyst funciona con Backlog.md 2.1.0
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-27T10:11:26Z'
-updated_date: '2026-12-28T10:32:16Z'
+updated_date: '2026-12-28T10:48:57Z'
 field_updated_at:
-  content: '2026-12-28T10:32:16.299Z'
+  content: '2026-12-28T10:48:57.900Z'
+  status: '2026-12-28T10:48:57.900Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -23,6 +24,9 @@ ordinal: 405001
 workflow_history:
   - at: '2026-12-28T10:32:16Z'
     checked: {ac: [4]}
+  - at: '2026-12-28T10:48:57Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -105,4 +109,27 @@ Criterio #5 reescrito (2026-12-28): pedía fijar la 2.1.0 en la CI, que ya no in
 PR #46 abierta en borrador (2026-12-28). Falta convertir los datos justo antes de fusionar.
 
 AC #4 (2026-12-28): datos convertidos con la 2.1.0 en un commit propio y plantilla regenerada. 542 tareas antes y después, con el mismo título, estado y contenido; 127 terminadas pasan de archive/ a completed/ y se leen con `backlog task view`. Pruebas repetidas tras convertir: backlog 1612, packager 617, hooks 223, CLI 5902, 0 fallos.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #46
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-28T10:48:57Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
