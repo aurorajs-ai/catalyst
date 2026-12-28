@@ -5,12 +5,12 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-27T10:46:08Z'
-updated_date: '2026-12-28T15:47:38Z'
+updated_date: '2026-12-28T16:36:45Z'
 field_updated_at:
-  status: '2026-12-28T15:47:38.912Z'
+  status: '2026-12-28T16:36:45.625Z'
   assignee: '2026-12-28T15:35:02.467Z'
   labels: '2026-12-28T11:41:15.377Z'
-  content: '2026-12-28T15:47:38.803Z'
+  content: '2026-12-28T16:36:45.625Z'
 labels:
   - tier:medium
   - path:sdd
@@ -40,6 +40,12 @@ workflow_history:
   - at: '2026-12-28T15:47:38Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-28T16:36:45Z'
+    from: In Progress
+    status: To Do
+  - at: '2026-12-28T16:36:45Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -54,6 +60,7 @@ Reparto: la decisión recoge lo que se acuerda antes de construir, por qué, y v
 Test command: pnpm test:backlog
 
 Files to touch:
+- CLAUDE.md
 - .claude/skills/catalyst-backlog/
 - .claude/skills/catalyst-business-rules-guard/
 - .claude/skills/catalyst-harness-rules-guard/
@@ -94,6 +101,14 @@ created: 2026-12-28T15:45:37Z
 ---
 
 28-12-2026: el propietario aprueba el diseño y amplía el alcance. Entran la sincronización de .backlog/decisions/, los comandos /task y /business-rules:promote, y la separación entre decisión, regla de negocio y regla de harness en la documentación. El comando de test pasa a pnpm test:backlog porque test:packager no prueba la sincronización.
+
+---
+
+created: 2026-12-28T16:36:45Z
+
+---
+
+28-12-2026: el propietario aprueba incluir CLAUDE.md (una frase en el Task Gate y otra en el Intent Gate) para que «trabajemos T-nn» y las peticiones ambiguas lean las decisiones.
 
 ---
 <!-- COMMENTS:END -->
