@@ -5,12 +5,12 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-27T10:46:08Z'
-updated_date: '2026-12-28T16:48:00Z'
+updated_date: '2026-12-28T18:15:04Z'
 field_updated_at:
   status: '2026-12-28T16:36:45.625Z'
   assignee: '2026-12-28T15:35:02.467Z'
   labels: '2026-12-28T11:41:15.377Z'
-  content: '2026-12-28T16:48:00.498Z'
+  content: '2026-12-28T18:15:04.975Z'
 labels:
   - tier:medium
   - path:sdd
@@ -20,7 +20,8 @@ dependencies:
   - T-533
   - T-535
 references:
-  - openspec/changes/apply-team-decisions-to-tasks
+  - openspec/changes/archive/2026-12-28-apply-team-decisions-to-tasks
+  - https://github.com/aurorajs-ai/catalyst/pull/49
 priority: medium
 type: enhancement
 ordinal: 406001
@@ -48,6 +49,8 @@ workflow_history:
     status: In Progress
   - at: '2026-12-28T16:47:51Z'
     checked: {ac: [1, 2, 3, 4, 5, 7, 8]}
+  - at: '2026-12-28T18:15:04Z'
+    checked: {dod: [1, 2, 4]}
 ---
 
 ## Description
@@ -89,10 +92,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -109,6 +112,19 @@ Files to touch:
 - #6: pendiente hasta después de fusionar la PR.
 
 Precisión sobre #1 y #4: otras dos sesiones sin el cambio, con la petición del correo mensual, sí encontraron la decisión, porque su texto salió al buscar en el repositorio. Sin el cambio el acierto depende de que coincidan las palabras.
+
+Prettier no se aplica a este cambio: ningún fichero está en las carpetas que formatea el proyecto (`PRETTIER_WORKSPACES`, `scripts/backlog/close.ts`). `hr:lint-barrels` no avisa de nada en los ficheros tocados. Reglas de negocio tras el archivo: sin cambios.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `CLAUDE.md`, `.claude/` y `scripts/backlog/`, que el despachador no puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #49
 <!-- SECTION:NOTES:END -->
 
 ## Comments
