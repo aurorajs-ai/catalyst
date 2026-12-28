@@ -722,14 +722,14 @@ An agreement that guides more than this task is not a question of the task: prop
 
 A task's scope is a contract the moment it enters `Queued`: the dispatcher snapshots description,
 AC and DoD at launch and the close fails the attempt if the board says something else (`board-check`),
-and a worker can only tick AC, write notes and plan, and create subtasks. The same discipline binds
+and a worker can only tick AC, write notes and plan, ask questions, and create subtasks. The same discipline binds
 the orchestrator and the person in a session — T-1 accumulated thirteen follow-ups as notes before
 they became tasks, which is exactly the drift this rule prevents.
 
 | State | Frozen (never edit) | Still open |
 | --- | --- | --- |
 | `To Do` | nothing | everything — this is where scope is shaped |
-| `Queued`, `In Progress`, `Done` | title, description (incl. `Test command:` / `Files to touch:`), AC add/remove, DoD, labels, parent, dependencies | `--notes` / `--append-notes`, `--comment`, `--check-ac`, `--plan`, the status |
+| `Queued`, `In Progress`, `Done` | title, description (incl. `Test command:` / `Files to touch:`), AC add/remove, DoD, labels, parent, dependencies | `--notes` / `--append-notes`, `--comment`, `--check-ac`, `--plan`, questions and their answers, the status |
 | `Blocked` | nothing while the person answers its question: correcting a mislabeled tier or a wrong path is the release flow of section 10 | everything |
 
 Anything new that the work uncovers — a defect, a gap, an improvement, a measurement worth acting on —

@@ -111,6 +111,11 @@ carry each question of the task that has an answer, whole, with all its answers.
 - **THEN** the next dispatch checks out the existing `task/<id>` branch and includes the prior
   Blocked comment and reviewer findings in the new worker's prompt
 
+#### Scenario: The task was queued once without an answer
+
+- **WHEN** an attempt fails, the task returns to `Queued` with an open question, and a person then answers it
+- **THEN** the prompt of the retry carries the comment of the failed attempt, not the notice of the guard
+
 #### Scenario: A retry receives the answers
 
 - **WHEN** a person answers the two questions of a `Blocked` task and re-queues it

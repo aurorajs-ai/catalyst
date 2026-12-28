@@ -40,6 +40,8 @@ import {
   type SlotRegistry,
   type Task,
 } from './types.js';
+import { lastComment } from './task-view.js';
+import { boardTask } from './__fixtures__/board-task.js';
 
 // ── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -1344,8 +1346,6 @@ describe('evaluateGuards — guard 0: supervised mode', () => {
   });
 });
 
-// ── Guard 3: dependencies (wait vs block) ─────────────────────────────────────
-
 describe('evaluateGuards — guard 2: unanswered questions', () => {
   const answered = { index: 1, body: 'Which columns?', answers: ['Order ID.'] };
   const open = { index: 2, body: 'Which currency?\n\nThe report names none.', answers: [] };
@@ -1368,6 +1368,19 @@ describe('evaluateGuards — guard 2: unanswered questions', () => {
       assert.doesNotMatch(result.comment, /Q1|The report names none/);
       assert.match(result.comment, /backlog task answer/);
     }
+  });
+
+  // The retry prompt carries the last comment, and this one would hide why the attempt failed.
+  it('leaves the comment of the failed attempt as the context of the retry', () => {
+    const result = evaluate({ questions: [open] });
+    assert.equal(result.kind, 'block');
+    const view = boardTask({
+      comments: [
+        { index: 1, body: 'needs-guidance\nPreguntas sin responder: Q2.' },
+        { index: 2, body: result.kind === 'block' ? result.comment : '' },
+      ],
+    });
+    assert.match(lastComment(view) ?? '', /^needs-guidance/);
   });
 
   it('launches once every question has an answer', () => {
@@ -1394,6 +1407,8 @@ describe('evaluateGuards — guard 2: unanswered questions', () => {
     assert.equal(result.kind === 'block' && result.reason, 'supervised-only-path');
   });
 });
+
+// ── Guard 3: dependencies (wait vs block) ─────────────────────────────────────
 
 describe('evaluateGuards — guard 3: dependencies', () => {
   it('waits (requeues) when a known dependency is not yet Done', () => {

@@ -40,7 +40,7 @@ import {
   type SlotRegistry,
   type Task,
 } from './types.js';
-import { unansweredQuestions } from './task-view.js';
+import { OPEN_QUESTIONS_NOTICE, unansweredQuestions } from './task-view.js';
 
 // ── The split path criteria (T-31, 2026-09-09) ────────────────────────────────
 //
@@ -1136,7 +1136,7 @@ function checkOpenQuestions(task: Task): GuardResult | null {
   );
   return block(
     GUARD_BLOCK_REASON.OPEN_QUESTIONS,
-    `Bloqueado: la tarea tiene preguntas sin responder.\n${headlines.join('\n')}\n` +
+    `${OPEN_QUESTIONS_NOTICE}\n${headlines.join('\n')}\n` +
       `Responde cada una con \`backlog task answer ${task.id} <número> "<respuesta>"\` o en el navegador, ` +
       'y vuelve a encolar la tarea.',
   );
