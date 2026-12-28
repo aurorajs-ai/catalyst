@@ -46,7 +46,7 @@ function asRecord(value: unknown, path_: string): Record<string, unknown> {
 }
 
 function asString(value: unknown, path_: string): string {
-  if (typeof value !== 'string') {
+  if (typeof value !== 'string' || value.trim() === '') {
     throw new Error(`dispatcher.json: expected a string at "${path_}"`);
   }
   return value;

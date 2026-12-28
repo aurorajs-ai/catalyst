@@ -112,8 +112,8 @@ export function boardStatus(view: BoardTask | null): TaskStatus {
 }
 
 /**
- * The most recent comment's body — the retry path's source for "the prior `Blocked` comment"
- * (design.md's Executor prompt contract, block 5). `null` when the task has none.
+ * The most recent comment's body — the retry path's source for "the prior `Blocked` comment".
+ * `null` when the task has none.
  */
 export function lastComment(view: BoardTask | null): string | null {
   return view?.comments.at(-1)?.body.trim() || null;

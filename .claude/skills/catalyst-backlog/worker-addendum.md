@@ -58,8 +58,9 @@ of a change that already exists.
 
 Nobody watches this run, so a `tier:minor` task dispatched here gets a review the interactive tier
 table does not ask for: run ONE blind judge (`judgment-day`, single-judge mode) in fresh context,
-with the task's acceptance criteria as its checklist. Fix the confirmed findings before you tick the
-last criterion.
+with the task's acceptance criteria as its checklist. The judge has no shell, so its prompt carries
+the output of `git status` and `git diff`; a new file is not in the diff, so name it for the judge to
+read. Fix the confirmed findings before you tick the last criterion.
 
 Name a `model` in every Agent call. In particular, `Explore` and `Plan` do not take the Sonnet
 sub-agent default: a call that names no model runs them on Opus.
@@ -137,7 +138,7 @@ the question for the person who reads it. Never assume the answer.
 
 ## The dispatcher owns git, the PR, and the environment
 
-Never run `git`, `gh`, or a package install command. The close commits, pushes and opens the PR
+Never run a `git` command that writes, `gh`, or a package install command. The close commits, pushes and opens the PR
 itself once the mechanical checks and the acceptance gate pass; a worker that pushed would put work
 on the remote nothing verified. The worktree slot is already provisioned and installed — except
 `packages/cli`: its dependencies are installed, but its `dist/` is removed on every provision

@@ -64,7 +64,8 @@ it applies in any tier when the task changes the behavior of hand-written code.
 The system SHALL run a sub-agent that declares no model on the default sub-agent model of `dispatcher.json`,
 Sonnet as shipped, and SHALL keep the model that an agent definition or an agent call declares. The built-in
 `Explore` and `Plan` agents inherit the model of the worker when the call names none, so the instructions of
-the worker SHALL ask for a model in those calls.
+the worker SHALL ask for a model in those calls. Sub-agents launched inside a
+worker SHALL share that worker's process server.
 
 #### Scenario: An undeclared sub-agent runs on the default
 

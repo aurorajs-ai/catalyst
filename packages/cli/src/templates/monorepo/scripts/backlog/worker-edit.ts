@@ -389,7 +389,7 @@ const WORKER_EDIT_SCRIPT = 'scripts/backlog/worker-edit.ts';
 
 /**
  * The exact command the worker is granted and told to run. `launch.ts` turns it into a
- * `Bash(<command>:*)` rule and the executor prompt prints it verbatim, so both come from here.
+ * `Bash(<command>:*)` rule and the worker addendum prints it verbatim, so both come from here.
  */
 export function workerEditCommand(mainCheckoutPath: string, taskId: string): string {
   return `npx --loglevel=error tsx ${path.join(mainCheckoutPath, WORKER_EDIT_SCRIPT)} ${taskId}`;

@@ -198,6 +198,17 @@ describe('loadDispatcherConfig', () => {
     );
   });
 
+  // An empty `subagentModel` would reach the worker as an unset variable, and its sub-agents would
+  // run on Opus with nothing to say so.
+  it('refuses an empty model instead of launching without one', () => {
+    for (const field of ['model', 'subagentModel']) {
+      assert.throws(
+        () => loadDispatcherConfig(writeConfig({}, { [field]: ' ' })),
+        new RegExp(`expected a string at "worker\\.${field}"`),
+      );
+    }
+  });
+
   // T-31, design.md decision 8: an optional top-level handle for the human-review mark's reviewer
   // half. Ships UNSET — `gh pr create --reviewer <self>` fails when the reviewer is the pull
   // request's own author, and the dispatcher opens every PR as the same account.

@@ -4,8 +4,8 @@
  *
  * Builds the REAL collaborators (real fs under `.backlog/.dispatch/`, real `git`/`gh`/`backlog`
  * CLI shell-outs, a real `claude` spawn) and calls `runOnce` from `entry.ts` — every actual
- * decision (maintenance order, the anti-loop guard, task selection, the six guards, the model
- * readiness gate, the close ordering, the scope diff, the AC/DoD gate) lives
+ * decision (maintenance order, the anti-loop guard, task selection, the guards, the close ordering,
+ * the scope diff, the AC/DoD gate) lives
  * in the pure/injectable modules this file only wires together. See those modules' own tests for
  * the decisions themselves; this file has no test of its own beyond the manual smoke run recorded
  * in tasks.md 9.
@@ -1821,8 +1821,8 @@ function readTaskStatus(mainCheckoutPath: string, taskId: string): TaskStatus {
   return boardStatus(readTask(mainCheckoutPath, taskId));
 }
 
-// ── Executor prompt assembly (tasks.md 4.2/4.3) ───────────────────────────────
-//
+// ── Retry context ─────────────────────────────────────────────────────────────
+
 /**
  * The prior attempt's `Blocked` comment, or `undefined` on a first attempt: nothing on the board
  * tells the orchestrator that a previous attempt failed, so it is appended to its entry prompt.

@@ -277,6 +277,20 @@ describe('the shipped worker addendum template', () => {
     assert.ok(!/\{\{/.test(rendered), 'a leftover placeholder reaches the worker as literal text');
   });
 
+  // Prose is the only thing that enforces these two: the close runs no reviewer, and Claude Code runs
+  // `Explore` and `Plan` on the worker's own model unless the call names one.
+  it('asks for one blind judge on a tier:minor task and for a model in every Agent call', () => {
+    assert.match(rendered, /`tier:minor`[^.]*run ONE blind judge/s);
+    assert.match(rendered, /Name a `model` in every Agent call/);
+    assert.match(rendered, /`Explore` and `Plan`/);
+  });
+
+  // The judge has no shell, so a worker told never to run `git` at all could not hand it the diff.
+  it('forbids the git commands that write, not the read-only ones the worker is granted', () => {
+    assert.ok(!rendered.includes('Never run `git`,'));
+    assert.match(rendered, /`git status` and `git diff`/);
+  });
+
   it('carries the wrapper command bound to this task, and its four flags', () => {
     for (const flag of ['--check-ac', '--append-notes', '--plan', '--view']) {
       assert.ok(

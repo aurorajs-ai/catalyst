@@ -64,6 +64,41 @@ prompt.
 - **THEN** the next dispatch checks out the existing `task/<id>` branch and includes the prior
   Blocked comment in the new worker's prompt
 
+### Requirement: Slot acquisition and branch resolution
+
+The system SHALL acquire a worktree slot by resetting and cleaning it, then check out the task's
+`task/<id>` branch if it already exists on the remote, or otherwise branch it from `main` or from
+the task's parent branch if it has a parent; SHALL write a lock file with the worker's PID and a
+timestamp; and SHALL set the task to `In Progress` once the slot is acquired.
+
+A subtask's parent branch missing from the remote is never silently substituted with `main`. Guard
+4b above already refuses that dispatch before any slot is taken, so slot acquisition itself SHALL
+throw rather than fall back if it is ever reached with a missing parent branch — naming the branch
+it tried and any remote branch that mentions the parent's id — because reaching this point means
+guard 4b already failed to do its job, and a silent substitution here previously let a whole
+run finish correctly and then fail at the close, which diffs and opens its PR against the
+branch guard 4b's own naming names, not whatever this step happened to fall back to.
+
+#### Scenario: A retry reuses its existing remote branch
+
+- **WHEN** a task being dispatched already has a `task/<id>` branch on the remote from a prior
+  attempt
+- **THEN** the slot checks out that existing branch instead of branching fresh from `main`
+
+#### Scenario: A subtask branches from its parent
+
+- **WHEN** a task with a parent is dispatched for the first time and its `task/<id>` branch does
+  not yet exist on the remote
+- **THEN** the slot branches from the parent task's branch, not from `main`
+
+#### Scenario: Slot acquisition throws if a subtask's parent branch is missing (should never happen)
+
+- **WHEN** slot acquisition resolves a subtask's base branch and the parent's `task/<parentId>`
+  branch is absent from the remote
+- **THEN** it throws rather than falling back to `main`, naming the missing branch and any remote
+  branch that mentions the parent's id, since guard 4b should already have blocked this dispatch
+  before any slot was taken
+
 ## ADDED Requirements
 
 ### Requirement: One worker profile
@@ -191,10 +226,8 @@ dependency owned by another developer therefore reads with the status its owner 
 board synchronization at the start of the pass brought it in; once its `Done` arrives that way, the
 waiting task passes guard 3 on the same pass, with no person relaying it.
 
-Guard 4b runs after guard 4 (security) and before guard 5: a subtask's parent `task/<parentId>`
-branch must already exist on the remote before a slot is ever taken. Placed after guard 4 so the
-security refusal — which a person cannot work around — is never masked by an actionable-looking
-"push the branch" message, and before guard 5/6 so a `push-pending` wait from guard 6 stays
+Guard 4b runs after guard 3 and before guard 5: a subtask's parent `task/<parentId>`
+branch must already exist on the remote before a slot is ever taken. Placed before guard 5/6 so a `push-pending` wait from guard 6 stays
 reachable as a wait rather than becoming unreachable under an earlier terminal block. See "Slot
 acquisition and branch resolution" below for why a missing parent branch is never silently routed
 around instead.
