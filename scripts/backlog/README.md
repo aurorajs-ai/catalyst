@@ -640,7 +640,7 @@ From 1.x to 2.1, on one machine and with no worker running:
 1. In every project with a dispatcher, run `pnpm backlog:daemon uninstall`. It keeps the identity.
 2. Bring this version of the dispatcher to every project: merge it, or, in a generated one, update the
    catalyst CLI and run `catalyst upgrade`. An older catalyst CLI answers that the project is up to date.
-3. Run `npm install --global backlog.md@2.1.0`.
+3. Run `npm install --global backlog.md@2.1.1`.
 4. In every project, from the main checkout and with a clean tree, run `backlog task list --plain`, and
    commit what it changed (`.backlog/` and `CLAUDE.md`) on its own. Archived tasks that were finished
    move to `.backlog/completed/`. The command says that it upgraded the data. If it does not, look for
