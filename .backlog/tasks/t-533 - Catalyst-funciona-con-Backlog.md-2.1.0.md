@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-27T10:11:26Z'
-updated_date: '2026-12-28T09:39:21Z'
+updated_date: '2026-12-28T09:40:13Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -67,10 +67,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
+- [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -96,4 +96,6 @@ AC #9, pendiente del PR: preparada la rama local `docs/backlog-md-2` del proyect
 `/code-review high` sobre la rama: 3 hallazgos, los 3 reproducidos con la 2.1.0 y corregidos. (1) `catalyst upgrade` entregaba `backlog_data_version` y los datos 1.x quedaban sin convertir sin aviso. (2) El despachador no guardaba los documentos que la 2.1.0 nombra sin `doc-N`. (3) La skill usaba `doc create -t`, que ya no existe. Pruebas: backlog 1612, packager 617, hooks 223, CLI 5902, 0 fallos.
 
 Criterio #5 reescrito (2026-12-28): pedía fijar la 2.1.0 en la CI, que ya no instala Backlog.md al retirarse el grafo. La versión la comprueba `board-cli.ts`, que también está en la plantilla.
+
+PR #46 abierta en borrador (2026-12-28). Falta convertir los datos justo antes de fusionar.
 <!-- SECTION:NOTES:END -->
