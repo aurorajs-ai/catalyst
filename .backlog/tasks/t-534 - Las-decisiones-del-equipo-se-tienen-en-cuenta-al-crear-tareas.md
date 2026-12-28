@@ -1,12 +1,15 @@
 ---
 id: T-534
 title: Las decisiones del equipo se tienen en cuenta al crear tareas
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-27T10:46:08Z'
-updated_date: '2026-12-28T11:41:15Z'
+updated_date: '2026-12-28T15:35:02Z'
 field_updated_at:
   labels: '2026-12-28T11:41:15.377Z'
+  status: '2026-12-28T15:35:02.467Z'
+  assignee: '2026-12-28T15:35:02.467Z'
 labels:
   - tier:medium
   - path:sdd
@@ -18,6 +21,10 @@ dependencies:
 priority: medium
 type: enhancement
 ordinal: 406001
+workflow_history:
+  - at: '2026-12-28T15:35:02Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
