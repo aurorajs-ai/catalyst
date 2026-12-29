@@ -1,15 +1,15 @@
 ---
 id: T-538
 title: Dos programadores pueden crear tareas a la vez sin repetir el número
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-28T11:52:46Z'
-updated_date: '2026-12-29T00:31:24Z'
+updated_date: '2026-12-29T00:46:09Z'
 field_updated_at:
-  status: '2026-12-29T00:12:06.668Z'
+  status: '2026-12-29T00:46:09.336Z'
   assignee: '2026-12-29T00:12:06.668Z'
-  content: '2026-12-29T00:31:24.671Z'
+  content: '2026-12-29T00:46:09.336Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -33,6 +33,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-29T00:31:24Z'
     checked: {ac: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], dod: [1, 2, 3, 4]}
+  - at: '2026-12-29T00:46:09Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -112,6 +115,14 @@ created: 2026-12-28T11:53:05Z
 ---
 
 Depende de T-536 porque su rama ya cambia scripts/backlog/worker-edit.ts y la skill catalyst-backlog, los mismos ficheros. Caso real visto al crear esta tarea: T-537 se creó dentro del worktree de T-536 y solo existe en esa rama, así que otro clon podría repetir ese número hasta que se fusione.
+
+---
+
+created: 2026-12-29T00:46:09Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
