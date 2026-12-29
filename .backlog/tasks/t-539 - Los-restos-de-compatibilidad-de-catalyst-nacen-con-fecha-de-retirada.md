@@ -5,10 +5,11 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-28T11:59:00Z'
-updated_date: '2026-12-29T14:26:35Z'
+updated_date: '2026-12-29T14:53:23Z'
 field_updated_at:
   status: '2026-12-29T14:26:35.441Z'
   assignee: '2026-12-29T14:26:35.441Z'
+  content: '2026-12-29T14:53:23.263Z'
 labels:
   - tier:medium
   - path:direct
@@ -29,6 +30,10 @@ workflow_history:
   - at: '2026-12-29T14:26:35Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-29T14:53:15Z'
+    checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-29T14:53:23Z'
+    checked: {dod: [1, 2, 4]}
 ---
 
 ## Description
@@ -54,17 +59,40 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La regla está escrita en un documento existente que se lee al cambiar el CLI, con la forma exacta de anotar la condición de retirada
-- [ ] #2 Hay un inventario de los restos actuales en código, README y guías, cada uno con su condición de retirada
-- [ ] #3 Comprobada la versión de cada proyecto existente en su aurora.lock.yaml, se borran los restos que ninguno necesita, con las pruebas en verde
-- [ ] #4 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 La regla está escrita en un documento existente que se lee al cambiar el CLI, con la forma exacta de anotar la condición de retirada
+- [x] #2 Hay un inventario de los restos actuales en código, README y guías, cada uno con su condición de retirada
+- [x] #3 Comprobada la versión de cada proyecto existente en su aurora.lock.yaml, se borran los restos que ninguno necesita, con las pruebas en verde
+- [x] #4 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (2026-12-29):
+- #1: regla y forma exacta en `packages/cli/CLAUDE.md`, sección «Compatibility leftovers» (`COMPAT: remove when <condición>. <a qué sirve>`), con la tabla de cómo comprobar cada condición.
+- #2: el inventario es el comando de esa sección. Restos fechados: guía «Upgrade to the browser session» del README del CLI y limpieza de credenciales antiguas en `session-store.service.ts` (todos los entornos por encima de 7.0.0); columnas antiguas de las hojas en `packages/cli/src/sheets/` (ninguna hoja con esos nombres en la fila 1); ficheros `doc-N` del tablero en `dispatch.ts`; campo `lane` de `slots.json` y etiqueta `lane:` de las tareas.
+- #3: los dos proyectos instalados tienen `cliVersion: 10.0.0` en `main`; un entorno desplegado sigue en 6.3.2, por eso se conserva la guía de la sesión de navegador. Borrado: reescritura del import de los resolvers, error de `hasAuditing`, alias `readonly`, guías de adopción, migración de tombstones, script snake_case, barrel antiguo de composables, pasos de Backlog.md 1.x y de `lanes.json`, limpieza heredada de `worktree-link.sh`. Pruebas en verde: CLI 5879, tablero 1491, empaquetador 437, reglas de negocio 31, specs 244.
+- #4: sin cambios. `pnpm br:check --branch task/T-539`: 0 reglas impactadas; `pnpm processes:validate`: 9 ficheros válidos; no existe un BC `harness` en `blueprint/`.
+- #5: pendiente; se cierra después de fusionar la PR.
+Riesgo aceptado a la vista: el esquema publicado `aurora-3.0.json` aún admite `readonly`, y el generador ya no avisa de esa clave. Ningún YAML la usa. Se corrige en el repositorio del esquema.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — la etiqueta de la tarea; decide qué guías se borran según el estado de cada proyecto
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #52
+<!-- SECTION:NOTES:END -->
