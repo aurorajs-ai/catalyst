@@ -35,6 +35,7 @@
     "hr:validate": "tsx scripts/harness-rules/validate-catalog.ts",
     "hr:check": "tsx scripts/harness-rules/check.ts",
     "hr:lint-barrels": "tsx scripts/harness-rules/lint-barrels.ts",
+    "backlog:create": "tsx scripts/backlog/create.ts",
     "backlog:dispatch": "tsx scripts/backlog/dispatch.ts",
     "backlog:watch": "tsx scripts/backlog/watch.ts",
     "backlog:daemon": "tsx scripts/backlog/daemon.ts",

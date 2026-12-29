@@ -325,13 +325,13 @@ function validateSubtaskArgs(rest: readonly string[], parentId: string, deps: Wo
 }
 
 /**
- * The `backlog task create` argv for a validated subtask, in one fixed order: the launch spawns
- * this directly (never through a shell), so the order only has to match what a person reading
- * `run.log` expects — the SKILL.md command examples' own order (title, `-p`, `--desc`, `-l`, then
+ * The arguments of `pnpm backlog:create` for a validated subtask, in one fixed order: they reach it
+ * directly (never through a shell), so the order only has to match what a person reading `run.log`
+ * expects — the SKILL.md command examples' own order (title, `-p`, `--desc`, `-l`, then
  * the repeatable/optional fields).
  */
 export function buildSubtaskCreateArgs(fields: SubtaskFields): string[] {
-  const args = ['task', 'create', fields.title, '-p', fields.parentId, '--desc', fields.desc, '-l', fields.labels];
+  const args = [fields.title, '-p', fields.parentId, '--desc', fields.desc, '-l', fields.labels];
   for (const criterion of fields.ac) {
     args.push('--ac', criterion);
   }
@@ -435,6 +435,9 @@ export function validateWorkerEditArgs(
 /** Where this script lives inside a checkout — one string, so the rule and the prompt cannot drift. */
 const WORKER_EDIT_SCRIPT = 'scripts/backlog/worker-edit.ts';
 
+/** `pnpm backlog:create`, the one way a task is created: it publishes the task with its final number. */
+const CREATE_SCRIPT_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'create.ts');
+
 /**
  * The exact command the worker is granted and told to run. `launch.ts` turns it into a
  * `Bash(<command>:*)` rule and the worker addendum prints it verbatim, so both come from here.
@@ -478,6 +481,16 @@ function main(argv: string[]): void {
     console.error(`worker-edit: ${result.reason}`);
     process.exit(REFUSED_EXIT_CODE);
   }
+  if (result.kind === 'subtask') {
+    // As a process, not an import: `create.ts` imports `dispatch.ts`, which imports this module
+    // through `launch.ts`. It finds the board through `BOARD_CWD_ENV`.
+    execFileSync(
+      process.execPath,
+      [...process.execArgv, CREATE_SCRIPT_PATH, ...buildSubtaskCreateArgs(result.fields)],
+      { stdio: 'inherit' },
+    );
+    return;
+  }
   execFileSync('backlog', backlogArgs(result), {
     cwd: boardCwd,
     stdio: 'inherit',
@@ -490,12 +503,12 @@ function main(argv: string[]): void {
 }
 
 /** The `backlog` argv for a validated invocation. */
-function backlogArgs(result: Exclude<WorkerEditValidation, Refused>): string[] {
+function backlogArgs(
+  result: Exclude<WorkerEditValidation, Refused | { kind: 'subtask' }>,
+): string[] {
   switch (result.kind) {
     case 'view':
       return ['task', 'view', result.taskId, '--plain'];
-    case 'subtask':
-      return buildSubtaskCreateArgs(result.fields);
     case 'ask':
       // `--` first: a question may start with a dash.
       return ['task', 'ask', result.taskId, '--author', QUESTION_AUTHOR, '--', result.question];

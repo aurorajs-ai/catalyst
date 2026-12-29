@@ -2071,10 +2071,10 @@ export function realGitCommonDir(cwd: string): string {
 
 /**
  * The single-flight lock file, as one PID a process writes and reads back. Built here rather than
- * inline in `main` because the `--release-slot` rescue serializes on the SAME file: two callers of
- * one lock must not be two spellings of its path.
+ * inline in `main` because the `--release-slot` rescue and the task creation (`create.ts`) serialize
+ * on the SAME file: the callers of one lock must not be several spellings of its path.
  */
-function realSingleFlightFs(dispatchDir: string): SingleFlightFs {
+export function realSingleFlightFs(dispatchDir: string): SingleFlightFs {
   const singleFlightFile = path.join(dispatchDir, 'dispatch.lock');
   return {
     readLockPid: () => {
@@ -2091,6 +2091,7 @@ function realSingleFlightFs(dispatchDir: string): SingleFlightFs {
         fs.rmSync(singleFlightFile);
       }
     },
+    exclusively: createRegistryLock(`${singleFlightFile}.guard`),
   };
 }
 

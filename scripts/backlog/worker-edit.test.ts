@@ -22,6 +22,7 @@ import {
   workerEditCommand,
   WORKER_EDIT_FLAGS,
 } from './worker-edit.js';
+import { git, setupBoardClones, type BoardClones } from './__fixtures__/board-clones.js';
 
 describe('validateWorkerEditArgs — accepted shapes', () => {
   it('accepts the task own id followed by one allowed flag and its value', () => {
@@ -381,19 +382,21 @@ describe('validateWorkerEditArgs — subtask --desc-file', () => {
 });
 
 describe('the executable itself — --subtask', () => {
-  it('runs the exact "backlog task create" argv, with -p binding the parent', async () => {
-    const fs = await import('node:fs');
-    const os = await import('node:os');
-
-    const binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'worker-edit-fake-backlog-'));
-    const logPath = path.join(binDir, 'backlog-argv.json');
-    fs.writeFileSync(
-      path.join(binDir, 'backlog'),
-      `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(logPath)}, JSON.stringify(process.argv.slice(2)));\n`,
-      { mode: 0o755 },
+  // The cwd stays the test runner's (the repo root), as a worker's stays its slot: `tsx` resolves
+  // from there, and the board is reached through `BOARD_CWD_ENV`.
+  const runSubtask = (clones: BoardClones, argv: string[]) =>
+    spawnSync(
+      process.execPath,
+      ['--import', 'tsx', path.join(import.meta.dirname, 'worker-edit.ts'), ...argv],
+      { encoding: 'utf8', env: { ...clones.env, [TASK_ID_ENV]: 'T-10', [BOARD_CWD_ENV]: clones.a } },
     );
+  const publishedArgv = (clones: BoardClones): string[] =>
+    JSON.parse(git(clones.remote, 'show', 'main:.backlog/tasks/t-2 - IPC-bridge.md'));
 
-    const argv = [
+  it('publishes the subtask with the exact "backlog task create" argv, -p binding the parent', () => {
+    const clones = setupBoardClones();
+
+    const result = runSubtask(clones, [
       ...validSubtaskArgv(),
       '--ac',
       'Renderer can invoke a main-process handler and receive its result',
@@ -403,19 +406,11 @@ describe('the executable itself — --subtask', () => {
       'feature',
       '--depends-on',
       'T-9',
-    ];
-    const result = spawnSync(process.execPath, ['--import', 'tsx', path.join(import.meta.dirname, 'worker-edit.ts'), ...argv], {
-      encoding: 'utf8',
-      // Unlike the refusal-path tests above, this one actually reaches `execFileSync`, so
-      // `BOARD_CWD_ENV` must name a directory that really exists — a nonexistent `cwd` fails
-      // `spawnSync` with an ENOENT that Node reports against the executable name, not the cwd,
-      // which would misreport this as "fake backlog not found" instead of "bad fixture cwd".
-      env: { ...process.env, PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ''}`, [TASK_ID_ENV]: 'T-10', [BOARD_CWD_ENV]: binDir },
-    });
+    ]);
 
     assert.equal(result.status, 0, result.stderr);
-    const loggedArgv = JSON.parse(fs.readFileSync(logPath, 'utf8'));
-    assert.deepEqual(loggedArgv, [
+    assert.match(result.stdout, /Created task T-2/);
+    assert.deepEqual(publishedArgv(clones), [
       'task',
       'create',
       'IPC bridge',
@@ -436,28 +431,27 @@ describe('the executable itself — --subtask', () => {
     ]);
   });
 
-  // End to end, with NO injected reader: the real `fs.readFileSync` path, resolved against the
-  // spawned process's own cwd. `spawnSync` inherits the test runner's cwd (the repo root) when no
-  // `cwd` override is given — the worker's real slot has its own `node_modules`, which a scratch
-  // temp directory does not, and `tsx` needs to resolve from wherever the child's cwd lands.
-  it('reads --desc-file relative to the process cwd with the real filesystem, end to end', async () => {
-    const fs = await import('node:fs');
-    const os = await import('node:os');
+  it('fails when the subtask cannot be published, and leaves none', () => {
+    const clones = setupBoardClones();
+    fs.renameSync(clones.remote, `${clones.remote}.gone`);
 
+    const result = runSubtask(clones, validSubtaskArgv());
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /la tarea no se ha creado/);
+    assert.equal(git(clones.a, 'status', '--porcelain'), '');
+  });
+
+  // End to end, with NO injected reader: the real `fs.readFileSync` path, resolved against the
+  // spawned process's own cwd.
+  it('reads --desc-file relative to the process cwd with the real filesystem, end to end', () => {
     const descFileRelativePath = path.join('scripts', 'backlog', '__fixtures__', '.desc-file-test.txt');
     const descFileAbsolutePath = path.join(import.meta.dirname, '__fixtures__', '.desc-file-test.txt');
     fs.writeFileSync(descFileAbsolutePath, SUBTASK_DESC, 'utf8');
-
-    const binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'worker-edit-fake-backlog-'));
-    const logPath = path.join(binDir, 'backlog-argv.json');
-    fs.writeFileSync(
-      path.join(binDir, 'backlog'),
-      `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(logPath)}, JSON.stringify(process.argv.slice(2)));\n`,
-      { mode: 0o755 },
-    );
+    const clones = setupBoardClones();
 
     try {
-      const argv = [
+      const result = runSubtask(clones, [
         'T-10',
         '--subtask',
         '--title',
@@ -466,26 +460,12 @@ describe('the executable itself — --subtask', () => {
         descFileRelativePath,
         '--labels',
         SUBTASK_LABELS,
-      ];
-      const result = spawnSync(
-        process.execPath,
-        ['--import', 'tsx', path.join(import.meta.dirname, 'worker-edit.ts'), ...argv],
-        {
-          encoding: 'utf8',
-          env: {
-            ...process.env,
-            PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ''}`,
-            [TASK_ID_ENV]: 'T-10',
-            [BOARD_CWD_ENV]: binDir,
-          },
-        },
-      );
+      ]);
 
       assert.equal(result.status, 0, result.stderr);
-      const loggedArgv = JSON.parse(fs.readFileSync(logPath, 'utf8'));
       assert.ok(
-        loggedArgv.includes(SUBTASK_DESC),
-        'the logged backlog argv must carry the file content as --desc',
+        publishedArgv(clones).includes(SUBTASK_DESC),
+        'the published argv must carry the file content as --desc',
       );
     } finally {
       fs.rmSync(descFileAbsolutePath, { force: true });

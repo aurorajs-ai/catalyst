@@ -122,6 +122,8 @@ export interface SingleFlightFs {
   readLockPid(): number | null;
   writeLockPid(pid: number): void;
   removeLock(): void;
+  /** Runs `body` while no other process is inside a section of this same lock. */
+  exclusively<T>(body: () => T): T;
 }
 
 export type SingleFlightResult = { kind: 'acquired' } | { kind: 'already-running'; pid: number };
@@ -131,22 +133,22 @@ export type SingleFlightResult = { kind: 'acquired' } | { kind: 'already-running
  * process backs off. A stale lock (dead PID — a prior run that crashed without cleaning up) is
  * replaced rather than treated as a live invocation.
  *
- * Best-effort, and deliberately so: read-then-write is not atomic, so two passes starting in the
- * same instant can both acquire. It serializes SELECTION, nothing more — the real mutex over the
- * shared state is `slots.ts`'s registry lock, which re-reads `slots.json` under an exclusive file
- * lock on every write, so a double acquisition here cannot hand the same slot to two tasks.
+ * The read and the write are one exclusive section: a task creation commits and pushes under this
+ * lock, so two processes that both read "free" would publish over each other.
  */
 export function acquireSingleFlight(
   fs: SingleFlightFs,
   currentPid: number,
   isPidAlive: (pid: number) => boolean,
 ): SingleFlightResult {
-  const existing = fs.readLockPid();
-  if (existing !== null && isPidAlive(existing)) {
-    return { kind: 'already-running', pid: existing };
-  }
-  fs.writeLockPid(currentPid);
-  return { kind: 'acquired' };
+  return fs.exclusively(() => {
+    const existing = fs.readLockPid();
+    if (existing !== null && isPidAlive(existing)) {
+      return { kind: 'already-running', pid: existing };
+    }
+    fs.writeLockPid(currentPid);
+    return { kind: 'acquired' };
+  });
 }
 
 /**
