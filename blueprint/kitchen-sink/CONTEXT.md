@@ -30,7 +30,7 @@ Demonstration and testing bounded context showcasing Aurora framework capabiliti
 
 ## Technical Notes
 
-- **Web Components**: Demonstrates various UI components: grid-elements-manager for fields, multiple-select for tags, async-search-multiple-select for roles.
+- **Web Components**: Demonstrates various UI components: grid-elements-manager for fields, multiple-select for tags, async-multiple-search-select for roles.
 - **Pivot Table**: my-module-role pivot demonstrates many-to-many with custom aggregate.
 - **Missing Modules**: References to other-module, field, and role exist but may not have .module.yaml files (partial demo setup).
 - **Excluded Files**: Some resolver files excluded demonstrating file exclusion patterns.

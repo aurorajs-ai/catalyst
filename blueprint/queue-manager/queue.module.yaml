@@ -6,9 +6,7 @@ aggregateName: QueueManagerQueue
 hasOAuth: true
 hasTenant: false
 front:
-  outlineFontSetIcon: material-symbols-outlined
   outlineIcon: chat_paste_go
-  solidFontSetIcon: material-symbols-outlined
   solidIcon: chat_paste_go
 description: >
   Message queues in the system. Each queue is uniquely identified by prefix and

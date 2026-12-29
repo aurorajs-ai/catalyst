@@ -35,7 +35,6 @@ The `category` varchar field was replaced by a `categoryId` column (`type: id`,
 relationship:
   type: many-to-one
   field: category
-  relationshipName: reports
   aggregateName: ReportingReportCategory
   modulePath: reporting/report-category
   key: id

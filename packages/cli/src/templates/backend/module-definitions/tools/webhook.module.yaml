@@ -10,9 +10,7 @@ auditing:
   maskedFields:
     - secret
 front:
-  outlineFontSetIcon: material-symbols-outlined
   outlineIcon: webhook
-  solidFontSetIcon: material-symbols-outlined
   solidIcon: webhook
 description: >
   Module for managing outbound webhook configurations. Enables event-driven
