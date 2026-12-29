@@ -1356,23 +1356,6 @@ A module definition and a pivot definition SHALL accept an optional `auditing` b
 - **WHEN** it is generated
 - **THEN** the output is byte-identical to the same module declaring `auditing: { isActive: false }`
 
-### Requirement: The legacy `hasAuditing` key is rejected
-
-Loading a module or pivot definition that declares `hasAuditing` SHALL fail before any file is written, with a message naming the file, the module and the replacement shape `auditing: { isActive: <boolean> }`.
-
-#### Scenario: A legacy module is generated
-
-- **GIVEN** a module YAML declaring `hasAuditing: true`
-- **WHEN** `catalyst generate` loads it
-- **THEN** the command fails naming the YAML path, the module and `auditing: { isActive: true }`
-- **AND** no file is written
-
-#### Scenario: A legacy pivot is generated
-
-- **GIVEN** a pivot definition declaring `hasAuditing: false`
-- **WHEN** the owning module is loaded
-- **THEN** the load fails naming the pivot and the replacement shape
-
 ### Requirement: The auditing field lists name existing column properties
 
 Every entry of `excludedFields` and `maskedFields` SHALL name a property of the same definition's `aggregateProperties` that maps to a column (not a `relationship` navigation property). A property SHALL NOT appear in both lists. A violation SHALL fail the load naming the module, the list and the offending entry.

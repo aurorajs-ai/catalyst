@@ -776,6 +776,9 @@ const STRUCTURAL_BACKLOG_ENTRIES = [
  * gets a `.backlog/docs/t-<N>/` support folder, and likewise for a milestone's `m-<N>`. Matched against the FIRST path segment
  * inside `docs/` only — a `docs/` entry with no such prefix (the 2026-09-14 incident's
  * `biller-dataset/` folder, hand-created, no ID) is never the board's.
+ *
+ * COMPAT: remove when no board has a `.backlog/docs/doc-<N> - <title>.md` file. Only the `doc` prefix
+ * and its mention in `catalyst-backlog`, section 14: the `t-` and `m-` folders are current.
  */
 const BACKLOG_DOC_ID_PATTERN = /^(doc|t|m)-\d+/;
 

@@ -18,7 +18,7 @@ A skill SHALL exist at `frontend/.claude/skills/catalyst-data-layer/SKILL.md` wi
 
 ### Requirement: Skill uses discovery protocol instead of manual catalog
 
-The body of `SKILL.md` SHALL NOT hardcode the list of composables or fetchers. Instead, it MUST direct the AI to read `frontend/src/@aurora/modules/graphql/composables/index.ts` and `frontend/src/@aurora/modules/graphql/fetchers/index.ts`, and to open the individual files of each export when it needs the signature. The conceptual hierarchy (fetchers vs composables) is described in prose; the concrete list is not copied.
+The body of `SKILL.md` SHALL NOT hardcode the list of composables or fetchers. Instead, it MUST direct the AI to read `frontend/src/@aurora/composables/atoms/graphql/index.ts`, `frontend/src/@aurora/composables/presets/index.ts` and `frontend/src/@aurora/modules/graphql/fetchers/index.ts`, and to open the individual files of each export when it needs the signature. The conceptual hierarchy (fetchers vs composables) is described in prose; the concrete list is not copied.
 
 #### Scenario: New composable or fetcher added
 

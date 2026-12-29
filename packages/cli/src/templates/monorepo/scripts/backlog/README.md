@@ -360,12 +360,6 @@ declares a model keeps it, and the built-in `Explore` and `Plan` agents run on t
 the call names none. This holds from Claude Code 2.1.251: an older version lets
 `CLAUDE_CODE_SUBAGENT_MODEL` REPLACE the declared models too.
 
-**A project that edited `lanes.json`** moves its values by hand: `slotsRoot`, `slots`, `attempts`,
-`orphanInProgressThresholdHours` and `harnessReviewer` keep their names in `dispatcher.json`; the
-edits of `lanes.frontier` go to `worker` (the per-path `model` map becomes the single `model`), and
-edits of `lanes/frontier.settings.json` go to `worker.settings.json`. Everything under `lanes.local`
-and `lanes/local.settings.json` has no replacement. A `lane:` label left on a task is ignored.
-
 The settings file's `env` carries `DATABASE_MIGRATE_ON_BOOT: "false"`: a slot's backend boot (a
 task's own `test:e2e` `Test command:`) would otherwise apply an unreviewed branch's pending
 migrations straight to the shared dev database, so applying migrations stays a human step.
@@ -649,36 +643,12 @@ The one manual prerequisite is `gh auth login` on the machine that runs the disp
 calls run with `GITHUB_TOKEN`/`GH_TOKEN` stripped, so the keyring login is the only credential they
 get. `uninstall` keeps the identity file, since the interactive Task Gate still reads it.
 
-**Migration from the unsuffixed agent.** A machine that installed the old
-`dev.aurora.backlog-dispatch` agent by hand removes it once:
-`launchctl bootout gui/$(id -u)/dev.aurora.backlog-dispatch`, then delete
-`~/Library/LaunchAgents/dev.aurora.backlog-dispatch.plist`, then run `install`.
-
 ### Updating Backlog.md
 
 The dispatcher needs Backlog.md 2.1 or a later 2.x, and stops with a message on any other version. The
 CLI is global: one update reaches every project of the machine. The first project command of a new major
 version converts the board data, so one person converts each project, and everyone else pulls the result
 before running any `backlog` command.
-
-From 1.x to 2.1, on one machine and with no worker running:
-
-1. In every project with a dispatcher, run `pnpm backlog:daemon uninstall`. It keeps the identity.
-2. Bring this version of the dispatcher to every project: merge it, or, in a generated one, update the
-   catalyst CLI and run `catalyst upgrade`. An older catalyst CLI answers that the project is up to date.
-3. Run `npm install --global backlog.md@2.1.1`.
-4. In every project, from the main checkout and with a clean tree, run `backlog task list --plain`, and
-   commit what it changed (`.backlog/` and `CLAUDE.md`) on its own. Archived tasks that were finished
-   move to `.backlog/completed/`. The command says that it upgraded the data. If it does not, look for
-   `backlog_data_version` in `.backlog/config.yml`: with that line, Backlog.md takes the data as converted.
-5. If the board has a task labelled `board:graph`, archive it (`backlog task archive <id>`) and remove
-   the label from `.backlog/config.yml`. `backlog task flow` shows the dependency order now.
-6. Remove the `backlog` MCP server from the Claude configuration, if it is there: 2.x has none.
-7. Push, and run `pnpm backlog:daemon install --assignee @<id>` in every project.
-
-Every other developer does step 1, waits until that person has pushed step 7, pulls every project, and only
-then does step 3, step 6 and the `install` of step 7. The pull goes before the new CLI: with 2.1 installed,
-naming a task in a Claude prompt is enough to convert a project that has not been pulled.
 
 ### Branch protection
 

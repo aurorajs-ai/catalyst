@@ -422,7 +422,7 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
       git(project, 'commit', '-qam', 'chore: lock a package the CLI does not ship');
       const tip = git(project, 'rev-parse', 'aurora/scaffold');
 
-      expect(() => upgrade()).to.throw(/"production-planning".*no longer ships.*Install a framework solution from its repository.*Leave a package the CLI no longer ships/s);
+      expect(() => upgrade()).to.throw(/"production-planning".*no longer ships.*A framework solution.*Leave a package the CLI no longer ships/s);
 
       expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
     });

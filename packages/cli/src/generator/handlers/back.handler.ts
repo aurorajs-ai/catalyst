@@ -508,9 +508,9 @@ async function generateAppPivotFiles(
     // excludes pivots), so this is always an exclusion for pivot generation.
     // readonly is DIFFERENT: it is a PER-PROPERTY flag, and a pivot's own
     // properties CAN declare it (add-create-only-property-semantics taught
-    // the loader to validate/normalize readOnly/createOnly inside a pivot's
+    // the loader to validate readOnly/createOnly inside a pivot's
     // aggregateProperties too — schema-loader.ts's
-    // validateAndNormalizePropertyFlags recursion). So
+    // validatePropertyFlags recursion). So
     // getReadonlyPayloadTypesExcludedFiles(pivotSchema) is NOT always an
     // exclusion here — it reads pivotSchema.aggregateProperties itself and
     // only excludes the file when none of them declare readOnly.

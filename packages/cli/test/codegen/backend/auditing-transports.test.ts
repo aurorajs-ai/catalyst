@@ -32,8 +32,6 @@ function schemaWith(auditing: ModuleDefinitionSchema['auditing']): ModuleDefinit
       { maxLength: 120, name: 'name', nullable: false, type: 'varchar' },
     ],
     auditing,
-    // The removed key: a template still reading it would emit `@Auditing()` for an audited module.
-    ...({ hasAuditing: auditing?.isActive } as object),
     boundedContextName: 'iam',
     front: { detailMode: 'view' },
     hasOAuth: false,

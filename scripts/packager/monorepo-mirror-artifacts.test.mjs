@@ -67,7 +67,6 @@ const SPEC_ANCHORS = {
     'generate-index.ts',
     'validate-catalog.ts',
     'tombstones.ts',
-    'migrate-tombstones.ts',
     'promote.ts',
   ],
   [path.join('scripts', 'harness-rules')]: [

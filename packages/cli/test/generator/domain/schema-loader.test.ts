@@ -1427,22 +1427,14 @@ describe('schema-loader', () => {
 
   describe('readOnly / createOnly property flags (add-create-only-property-semantics)', () => {
     let tempDir: string;
-    let originalWarn: typeof console.warn;
-    let warnCalls: unknown[][];
 
     beforeEach(() => {
       tempDir = join(tmpdir(), `aurora-schema-${Date.now()}-${Math.random()}`);
       mkdirSync(tempDir, { recursive: true });
-      originalWarn = console.warn;
-      warnCalls = [];
-      console.warn = (...args: unknown[]) => {
-        warnCalls.push(args);
-      };
     });
 
     afterEach(() => {
       rmSync(tempDir, { force: true, recursive: true });
-      console.warn = originalWarn;
     });
 
     function writeAndLoad(
@@ -1463,50 +1455,10 @@ describe('schema-loader', () => {
       return loadSchema('iam', 'user', tempDir);
     }
 
-    it('normalizes a deprecated "readonly: true" property to "readOnly" and warns once naming file and property', () => {
-      const result = writeAndLoad([
-        { name: 'status', nullable: false, readonly: true, type: 'varchar' },
-      ]);
+    it('loads a "readOnly: true" property with its flag', () => {
+      const result = writeAndLoad([{ name: 'status', nullable: false, readOnly: true, type: 'varchar' }]);
 
-      const status = result.aggregateProperties[0] as unknown as Record<string, unknown>;
-      expect(status.readOnly).to.equal(true);
-      expect(status.readonly).to.be.undefined;
-      expect(warnCalls).to.have.lengthOf(1);
-      const [message] = warnCalls[0] as [string];
-      expect(message).to.include('user.module.yaml');
-      expect(message).to.include('status');
-      expect(message).to.include('readOnly');
-    });
-
-    it('loads a "readOnly: true" property with no warning at all', () => {
-      writeAndLoad([{ name: 'status', nullable: false, readOnly: true, type: 'varchar' }]);
-
-      expect(warnCalls).to.have.lengthOf(0);
-    });
-
-    // `loadSchema` runs repeatedly for the same module during one `catalyst
-    // generate` invocation (cross-schema resolution re-reads related
-    // modules) — without dedup, a single run prints the identical migration
-    // line once per re-read.
-    it('warns only ONCE for the same file+property across repeated loadSchema calls', () => {
-      const schemaDir = join(tempDir, 'blueprint', 'iam');
-      mkdirSync(schemaDir, { recursive: true });
-      writeFileSync(
-        join(schemaDir, 'user.module.yaml'),
-        YAML.stringify({
-          ...validSchema,
-          aggregateProperties: [
-            { name: 'status', nullable: false, readonly: true, type: 'varchar' },
-          ],
-        }),
-        'utf8',
-      );
-
-      loadSchema('iam', 'user', tempDir);
-      loadSchema('iam', 'user', tempDir);
-      loadSchema('iam', 'user', tempDir);
-
-      expect(warnCalls).to.have.lengthOf(1);
+      expect(result.aggregateProperties[0].readOnly).to.equal(true);
     });
 
     // YAML 1.1 habit: `createOnly: yes` parses under the `yaml` package's
@@ -1542,33 +1494,6 @@ describe('schema-loader', () => {
         expect(message).to.include('status');
         expect(message).to.include('readOnly');
         expect(message).to.include('yes');
-      }
-    });
-
-    it('fails to load when the deprecated "readonly" is declared with a non-boolean value, naming the aggregate, the property and the value found', () => {
-      try {
-        writeAndLoad([
-          { name: 'status', nullable: false, readonly: 'yes', type: 'varchar' },
-        ]);
-        expect.fail('expected writeAndLoad to throw');
-      } catch (error) {
-        const { message } = error as Error;
-        expect(message).to.include(validSchema.aggregateName);
-        expect(message).to.include('status');
-        expect(message).to.include('readonly');
-        expect(message).to.include('yes');
-      }
-    });
-
-    it('fails to load when a property declares BOTH "readOnly" and "readonly", naming file and property, writing nothing', () => {
-      try {
-        writeAndLoad([
-          { name: 'status', nullable: false, readOnly: true, readonly: true, type: 'varchar' },
-        ]);
-        expect.fail('expected writeAndLoad to throw');
-      } catch (error) {
-        expect((error as Error).message).to.include('user.module.yaml');
-        expect((error as Error).message).to.include('status');
       }
     });
 

@@ -107,13 +107,12 @@ describe('generate', () => {
       rmSync(cwd, { force: true, recursive: true });
     });
 
-    it('refuses without aurora.lock.yaml, with the adoption pointer, and writes nothing', async () => {
+    it('refuses without aurora.lock.yaml, naming the lockfile, and writes nothing', async () => {
       mkdirSync(join(cwd, 'blueprint'));
 
       const { error } = await runCommand('generate back module --name=sales/order');
 
       expect(error?.message).to.contain(PROJECT_LOCKFILE_NOT_FOUND);
-      expect(error?.message).to.contain('Adopt an installed project');
       expect(existsSync(join(cwd, 'backend'))).to.equal(false);
     });
   });

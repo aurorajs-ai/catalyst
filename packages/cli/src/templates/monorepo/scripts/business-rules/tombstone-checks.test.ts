@@ -88,7 +88,7 @@ test('a rule section that takes a tombstone id names both files', () => {
   assert.match(issues[0].message, /blueprint\/hub\/business-rules\/app\.md/);
 });
 
-test('a derogated rule section in an aggregate file names the migration script', () => {
+test('a derogated rule section in an aggregate file names the tombstone file', () => {
   const root = repoWith({});
   const parsed = [
     aggregate('blueprint/hub/business-rules/app.md', [{ id: 'BR-HUB-APP-001', state: 'derogated' }]),
@@ -98,7 +98,7 @@ test('a derogated rule section in an aggregate file names the migration script',
 
   assert.equal(issues.length, 1);
   assert.equal(issues[0].ruleId, 'BR-HUB-APP-001');
-  assert.match(issues[0].message, /scripts\/business-rules\/migrate-tombstones\.ts/);
+  assert.match(issues[0].message, /_tombstones\.md/);
 });
 
 test('active and proposed rules in an aggregate file raise nothing', () => {

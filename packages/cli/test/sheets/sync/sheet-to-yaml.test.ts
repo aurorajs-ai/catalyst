@@ -7,7 +7,6 @@ import { join } from 'node:path';
 import type { ExcludedOperationEntry } from '../../../src/generator/domain/excluded-operations.ts';
 import type { AuroraProperty } from '../../../src/sheets/domain/types.ts';
 
-import { validatePropertyFlags } from '../../../src/generator/domain/schema-loader.ts';
 import {
   CHECKMARK,
   sheetControlledHeaders,
@@ -20,10 +19,7 @@ import {
   splitSheetRows,
 } from '../../../src/sheets/sync/sheet-to-yaml.ts';
 import { createPivotSeparator } from '../../../src/sheets/transformers/pivot-transformer.ts';
-import {
-  normalizeDeprecatedReadonlyKey,
-  sheetRowToProperty,
-} from '../../../src/sheets/transformers/property-transformer.ts';
+import { sheetRowToProperty } from '../../../src/sheets/transformers/property-transformer.ts';
 
 function fromSheet(cells: Record<string, string>): AuroraProperty {
   return sheetRowToProperty(
@@ -74,113 +70,6 @@ describe('sheet-to-yaml', () => {
       );
       expect(merged.readOnly).to.equal(undefined);
       expect(merged.unsigned).to.equal(undefined);
-    });
-
-    // PULL direction (add-create-only-property-semantics): `readModuleSheet`
-    // loads the existing YAML with `jsYaml.load` and never calls `loadSchema`
-    // — the one place that normalizes the deprecated `readonly` spelling.
-    // Without normalizing `existing` FIRST, a property that still carries the
-    // legacy key survives the `{ ...existing }` spread inside `mergeProperties`
-    // alongside a freshly written `readOnly`, so the merged property (and the
-    // YAML written from it) declares BOTH spellings — which the next
-    // `catalyst generate` rejects at load time.
-    it('pull composition: normalizing a legacy-spelled existing property before merge yields ONLY the canonical key, never both', () => {
-      const legacyExisting = {
-        name: 'code',
-        readonly: true,
-        type: 'varchar',
-      } as unknown as AuroraProperty;
-
-      normalizeDeprecatedReadonlyKey([legacyExisting]);
-
-      const merged = mergeProperties(
-        legacyExisting,
-        fromSheet({ name: 'code', readonly: CHECKMARK, type: 'varchar' }),
-        ['name', 'type', 'readonly'],
-      );
-
-      expect(merged.readOnly).to.equal(true);
-      expect((merged as unknown as Record<string, unknown>).readonly).to.equal(undefined);
-    });
-
-    // PULL direction, DISAGREEING spellings: a hand-authored
-    // property declaring BOTH `readOnly: false` and the deprecated
-    // `readonly: true` must not silently lose its write guard. Before this
-    // fix the canonical (here, more permissive) key won unconditionally —
-    // and on the PULL path the deprecated key is then written OUT of the
-    // YAML entirely (`sheet-to-yaml.ts` persists the normalized schema), so
-    // the load-time "both spellings" rejection has nothing left on disk to
-    // catch on the next `catalyst generate`. The stricter value must win
-    // instead, same as the runtime's own `sanitizeRecord`.
-    //
-    // The sheet deliberately has NO "readonly" column here ("the sheet
-    // cannot speak about a column it does not have" — see "preserves keys
-    // whose column the sheet lacks" below): that isolates the assertion to
-    // `normalizeDeprecatedReadonlyKey`'s own resolution of `existing`, not
-    // to `mergeProperties` overwriting it from a sheet-controlled column.
-    it('pull composition: a disagreeing legacy-spelled existing property fails CLOSED (stricter value wins) before the deprecated key is dropped from disk', () => {
-      const legacyExisting = {
-        name: 'code',
-        readOnly: false,
-        readonly: true,
-        type: 'varchar',
-      } as unknown as AuroraProperty;
-
-      normalizeDeprecatedReadonlyKey([legacyExisting]);
-
-      const merged = mergeProperties(
-        legacyExisting,
-        fromSheet({ name: 'code', type: 'varchar' }),
-        ['name', 'type'],
-      );
-
-      expect(merged.readOnly).to.equal(true);
-      expect((merged as unknown as Record<string, unknown>).readonly).to.equal(undefined);
-    });
-
-    // PULL direction, PIVOT property: `normalizeDeprecatedReadonlyKey` runs
-    // on `existingSchema.aggregateProperties` BEFORE `mergePivotsIntoProperties`
-    // ever runs (`sheet-to-yaml.ts` ~line 114) — and `mergePivotsIntoProperties`
-    // itself only ASSIGNS `relationship.pivot` when the property does not
-    // already carry one (it never replaces an existing pivot; see the
-    // `mergeProperties` pivot-preservation tests above). So this recursion
-    // into `relationship.pivot.aggregateProperties` is the ONLY place an
-    // existing pivot's own properties get normalized before the pull writes
-    // them back out. Without it, an existing pivot property still carrying
-    // the legacy `readonly` key would survive untouched, ending up with BOTH
-    // spellings in the pulled YAML once `mergeProperties`'s spread carries it
-    // forward.
-    it('pull composition: normalizing recurses into an existing many-to-many pivot property', () => {
-      const legacyExisting = {
-        name: 'tags',
-        relationship: {
-          aggregateName: 'Tag',
-          modulePath: 'common/tag',
-          pivot: {
-            aggregateName: 'IamUserTag',
-            aggregateProperties: [
-              {
-                name: 'assignedBy',
-                readonly: true,
-                type: 'varchar',
-              } as unknown as AuroraProperty,
-            ],
-            boundedContextName: 'iam',
-            moduleName: 'userTag',
-            moduleNames: 'usersTag',
-          },
-          type: 'many-to-many',
-        },
-        type: 'relationship',
-      } as unknown as AuroraProperty;
-
-      normalizeDeprecatedReadonlyKey([legacyExisting]);
-
-      const pivotProperty = legacyExisting.relationship!.pivot!.aggregateProperties[0];
-      expect(pivotProperty.readOnly).to.equal(true);
-      expect((pivotProperty as unknown as Record<string, unknown>).readonly).to.equal(
-        undefined,
-      );
     });
 
     it('drops an indexName the sheet cleared', () => {
@@ -782,32 +671,6 @@ describe('sheet-to-yaml', () => {
         expect(message).to.include('upsert');
       }
     });
-
-    // `validatePropertyFlags` IS `validateAndNormalizePropertyFlags` run
-    // against a `structuredClone` of its input (schema-loader.ts ~line 456),
-    // specifically so a consumer like this pull can check a schema without
-    // mutating the caller's own array/objects in place. A property with the
-    // deprecated `readonly` key (and no other violation) exercises the
-    // function's own normalization step; asserting the ORIGINAL object still
-    // carries `readonly` afterwards proves the clone, not just that the
-    // function returns without throwing.
-    it('does not mutate the properties it validates (clones before normalizing)', () => {
-      const properties = [
-        { name: 'code', readonly: true, type: 'varchar' },
-      ] as unknown as Record<string, unknown>[];
-
-      validatePropertyFlags(
-        properties,
-        'Widget',
-        'shop',
-        'widget',
-        [],
-        'widget.module.yaml',
-      );
-
-      expect(properties[0].readonly).to.equal(true);
-      expect(properties[0].readOnly).to.equal(undefined);
-    });
   });
 
   describe('splitSheetRows', () => {
@@ -944,7 +807,6 @@ describe('sheet-to-yaml', () => {
 
       const written = readFileSync(join(root, 'blueprint', 'iam', 'widget.module.yaml'), 'utf8');
       expect(written).to.match(/^auditing:\n\s+isActive: true\n\s+maskedFields:\n\s+- code$/m);
-      expect(written).to.not.include('hasAuditing');
     });
 
     it('keeps the module-level and the property-level hasAssistant of the existing YAML', async () => {

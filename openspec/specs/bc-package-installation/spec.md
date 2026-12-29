@@ -140,7 +140,7 @@ For a package-owned bounded context, `catalyst generate` SHALL register nothing 
 #### Scenario: No lockfile
 
 - **WHEN** `catalyst generate` runs in a project without `aurora.lock.yaml`
-- **THEN** it refuses with the shared message that names the adoption guide, and writes nothing
+- **THEN** it refuses with the shared message that names the lockfile, and writes nothing
 
 #### Scenario: A project route claims the landing path
 

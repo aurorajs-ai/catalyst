@@ -53,8 +53,7 @@ semantics, filtering, frontend wiring) — see `backend/.claude/skills/catalyst-
 the full contract before setting it.
 
 `auditing: { isActive: true, excludedFields, maskedFields }` (module and pivot level) opts an entity
-into transactional data auditing; it replaces the legacy `hasAuditing` boolean, which the loader
-rejects. It applies to the entity that declares it and nothing else — see "Module and pivot flag:
+into transactional data auditing. It applies to the entity that declares it and nothing else — see "Module and pivot flag:
 `auditing`" in [`types-reference.md`](types-reference.md).
 
 `hasAssistant: true` (module level) opts a module in to the assistant filling its creation form: the

@@ -94,30 +94,6 @@ export function parseBoundedContextModule(input: string): {
   return { boundedContextName, moduleName };
 }
 
-/**
- * Field paths for which the deprecated `readonly` -> `readOnly` migration
- * warning has already been printed once (add-create-only-property-semantics).
- * `loadSchema` runs repeatedly for the same module during one
- * `catalyst generate` invocation (cross-schema resolution re-reads related
- * modules), so without this dedup a single run prints the identical
- * migration line once per re-read — the same shape of fix already applied on
- * the runtime side (`sanitize-record.function.ts`'s `deprecatedAliasWarned`).
- * Keyed by `${yamlPath}:${propertyPath}`, so two different files declaring a
- * property with the same name still warn independently.
- *
- * KNOWN LIMITATION, same shape as `deprecatedAliasWarned`'s own doc comment:
- * this `Set` is MODULE-level, so it persists for the lifetime of the process
- * (or, in tests, for the whole Mocha run — the module is loaded once). A spec
- * that loads a FIXED fixture `yamlPath` twice (across two `it()`s, or across
- * two spec files) shares ONE dedup key: only the FIRST load ever warns, so a
- * second spec asserting "warns exactly once" against that same fixed path
- * would see the warning already consumed and get a vacuous pass (or a
- * confusing zero-warnings failure) depending on run order. Today's specs
- * dodge this by luck — each one writes its fixture YAML into a fresh, unique
- * `tmpdir()` path per test — not by a guarantee this `Set` provides.
- */
-const deprecatedReadonlyWarned = new Set<string>();
-
 /** `hasMcp` must be a literal boolean, or the load fails naming the module. */
 function validateHasMcp(obj: Record<string, unknown>, yamlPath: string): void {
   if (obj.hasMcp !== undefined && typeof obj.hasMcp !== 'boolean') {
@@ -154,8 +130,7 @@ const AUDITING_LIST_KEYS = ['excludedFields', 'maskedFields'] as const;
 
 /**
  * Validates the `auditing` block of a module and, recursively, of every many-to-many pivot it
- * declares. `hasAuditing` is rejected, not translated: the YAML declares, the loader never infers.
- * Every failure names the file, the module (or pivot) and the fix.
+ * declares. Every failure names the file, the module (or pivot) and the fix.
  */
 function validateAuditingBlock(
   definition: Record<string, unknown>,
@@ -163,15 +138,6 @@ function validateAuditingBlock(
   yamlPath: string,
 ): void {
   const where = `YAML schema error in "${yamlPath}": module "${label}"`;
-
-  if ('hasAuditing' in definition) {
-    throw new TypeError(
-      `${where} declares the legacy "hasAuditing" key. Remedy: replace it with ` +
-        `auditing: { isActive: ${definition.hasAuditing === true} }` +
-        (definition.hasAuditing === true ? '' : ' (or remove the key: an absent block means not audited)') +
-        '.',
-    );
-  }
 
   const properties = Array.isArray(definition.aggregateProperties)
     ? (definition.aggregateProperties as Record<string, unknown>[])
@@ -294,35 +260,33 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
     obj.boundedContextName as string,
     obj.moduleName as string,
   );
-  validateAndNormalizePropertyFlags(
+  validatePropertyFlags(
     obj.aggregateProperties as Record<string, unknown>[] | undefined,
     obj.aggregateName as string,
     obj.boundedContextName as string,
     obj.moduleName as string,
     obj.excludedOperations,
-    obj.i18nStrategy as 'embedded' | 'table' | undefined,
     yamlPath,
+    obj.i18nStrategy as 'embedded' | 'table' | undefined,
   );
 }
 
 /**
- * Validates and NORMALIZES the `readOnly` / `createOnly` property flags
- * in-place on the raw parsed YAML object, before it is cast to
- * `ModuleDefinitionSchema` (add-create-only-property-semantics):
+ * Validates the `readOnly` / `createOnly` property flags on the raw parsed
+ * YAML object, before it is cast to `ModuleDefinitionSchema`
+ * (add-create-only-property-semantics). The sheets pull
+ * (`src/sheets/sync/sheet-to-yaml.ts`) runs it too, so it never writes a YAML
+ * that `catalyst generate` refuses:
  *
- * - a property declaring `createOnly`, `readOnly`, or the deprecated
- *   `readonly` with a value that is not a literal boolean fails the load
- *   naming the aggregate, the property and the value found. This
+ * - a property declaring `createOnly` or `readOnly` with a value that is not
+ *   a literal boolean fails the load naming the aggregate, the property and
+ *   the value found. This
  *   runs BEFORE every other check below, which all test truthiness and
  *   would otherwise silently accept a YAML-1.1 string like `"yes"` — the
  *   `yaml` package's default 1.2 core schema does not coerce it to `true`;
- * - a property declaring the deprecated `readonly` spelling and not the
- *   canonical `readOnly` is normalized to `readOnly` in-memory, and emits
- *   exactly ONE deprecation warning naming the file, the property and the
- *   remedy — downstream of this function nothing reads `readonly`;
- * - a property declaring BOTH spellings, or both `readOnly` and `createOnly`,
- *   fails the load naming the file and the property (guessing a winner would
- *   silently change the author's declared contract — design D5);
+ * - a property declaring both `readOnly` and `createOnly` fails the load
+ *   naming the file and the property (guessing a winner would silently
+ *   change the author's declared contract — design D5);
  * - a property declaring `createOnly` on a `type: 'relationship'` property
  *   (many-to-many, or a one-to-many/one-to-one navigation property — NOT a
  *   many-to-one FK, which is `type: 'id'` with a `relationship` block and is
@@ -413,14 +377,16 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  * it always validates the pivot as `'embedded'`, matching what the pivot's
  * own codegen actually does.
  */
-function validateAndNormalizePropertyFlags(
+export function validatePropertyFlags(
   properties: Record<string, unknown>[] | undefined,
   aggregateName: string,
   boundedContextName: string,
   moduleName: string,
   excludedOperations: unknown,
-  i18nStrategy: 'embedded' | 'table' | undefined,
   yamlPath: string,
+  // Absent means `'embedded'`: a pivot has no `i18nStrategy`, and neither has
+  // the sheets sync's `AuroraSchema`.
+  i18nStrategy?: 'embedded' | 'table',
 ): void {
   // Rejects a malformed or unsupported layer-qualified entry for this scope
   // (the module, or the pivot this function recurses into) before any rule below.
@@ -440,7 +406,7 @@ function validateAndNormalizePropertyFlags(
     // the key from update contracts, `makeScalarEntry` emits the flag on
     // the field-schema entry) — refuse it here, by TYPE, so every gate past
     // this point can trust it received an actual boolean.
-    for (const flagName of ['createOnly', 'readOnly', 'readonly', 'hasAssistant'] as const) {
+    for (const flagName of ['createOnly', 'readOnly', 'hasAssistant'] as const) {
       const value = raw[flagName];
       if (value !== undefined && typeof value !== 'boolean') {
         throw new TypeError(
@@ -449,29 +415,6 @@ function validateAndNormalizePropertyFlags(
             `must be a literal boolean — a quoted or YAML-1.1 string (e.g. "yes"/"no") is silently truthy ` +
             `to every downstream consumer and bypasses every "${flagName}" rejection. Remedy: use ` +
             `${flagName}: true or ${flagName}: false.`,
-        );
-      }
-    }
-
-    const hasCanonicalReadOnly = raw.readOnly !== undefined;
-    const hasDeprecatedReadonly = raw.readonly !== undefined;
-
-    if (hasCanonicalReadOnly && hasDeprecatedReadonly) {
-      throw new Error(
-        `YAML schema error in "${yamlPath}": property "${propertyPath}" declares BOTH "readOnly" and the deprecated "readonly". Declare only "readOnly".`,
-      );
-    }
-
-    if (hasDeprecatedReadonly && !hasCanonicalReadOnly) {
-      raw.readOnly = raw.readonly;
-      delete raw.readonly;
-
-      const dedupKey = `${yamlPath}:${propertyPath}`;
-      if (!deprecatedReadonlyWarned.has(dedupKey)) {
-        deprecatedReadonlyWarned.add(dedupKey);
-        console.warn(
-          `${yamlPath}: property "${propertyPath}" uses the deprecated "readonly" key — rename it to ` +
-            `"readOnly" in the YAML. "readonly" is removed in the next major of @aurorajs.dev/catalyst.`,
         );
       }
     }
@@ -497,7 +440,7 @@ function validateAndNormalizePropertyFlags(
     }
 
     // `primaryKey` has no load-time type gate of its own (unlike createOnly/
-    // readOnly/readonly above) — it is a pre-existing key that may already
+    // readOnly above) — it is a pre-existing key that may already
     // carry a non-boolean value in a schema in the wild, so adding a strict
     // gate here would refuse YAML that loads and works today. Truthiness
     // matches every downstream consumer instead, so a YAML-1.1 "yes" habit
@@ -579,73 +522,21 @@ function validateAndNormalizePropertyFlags(
     const relationship = raw.relationship as Record<string, unknown> | undefined;
     const pivot = relationship?.pivot as Record<string, unknown> | undefined;
     if (Array.isArray(pivot?.aggregateProperties)) {
-      validateAndNormalizePropertyFlags(
+      validatePropertyFlags(
         pivot.aggregateProperties as Record<string, unknown>[],
         String(pivot.aggregateName ?? aggregateName),
         String(pivot.boundedContextName ?? boundedContextName),
         String(pivot.moduleName ?? moduleName),
         pivot.excludedOperations,
+        yamlPath,
         // A pivot never carries its own `i18nStrategy` (`RelationshipPivot`
         // has no such field, and `buildPivotSchema` never copies one in), so
         // its own generated module always renders under the embedded
         // default downstream — NOT the owning aggregate's `i18nStrategy`.
         // Deliberately not forwarding `i18nStrategy` here, unconditionally.
-        undefined,
-        yamlPath,
       );
     }
   }
-}
-
-/**
- * Pure-validation entry point onto the seven `createOnly`/`readOnly` rules
- * above, for a consumer that must CHECK a schema without normalizing it
- * in-place (`packages/cli/src/sheets/sync/sheet-to-yaml.ts`'s pull path,
- * add-create-only-property-semantics).
- *
- * This function IS `validateAndNormalizePropertyFlags` — run against a deep
- * clone of `properties`, so it can never mutate the caller's schema in place
- * and can never re-emit the deprecated-`readonly` `console.warn` for a key
- * the caller already normalized through its own dedicated step
- * (`normalizeDeprecatedReadonlyKey`, called before the pull ever reaches this
- * point). Every one of the seven rules therefore has exactly ONE
- * implementation shared with the loader.
- *
- * Clone-over-split was chosen over splitting `validateAndNormalizePropertyFlags`
- * into a separate "pure validation" function and a separate "normalize the
- * deprecated key" function: the seven rules read `raw.readOnly` after the
- * function's OWN normalization step has already run in the same pass, so
- * splitting them apart would require either duplicating the normalization
- * step in both halves or threading an already-normalized flag through every
- * call site — more surface for the two halves to drift apart than a single
- * clone call costs at pull time (a handful of properties, once per module).
- */
-export function validatePropertyFlags(
-  properties: Record<string, unknown>[] | undefined,
-  aggregateName: string,
-  boundedContextName: string,
-  moduleName: string,
-  excludedOperations: unknown,
-  yamlPath: string,
-  // Optional, default-absent (treated as `'embedded'` by the isI18n+readOnly
-  // rule): the sheets sync's `AuroraSchema` (`src/sheets/domain/types.ts`)
-  // has no `i18nStrategy` field of its own, so its one caller
-  // (`sheet-to-yaml.ts`) has nothing to pass here today — embedded is also
-  // the conservative choice, since it is the strategy every sheets-pulled
-  // module renders under regardless.
-  i18nStrategy?: 'embedded' | 'table',
-): void {
-  if (!Array.isArray(properties)) return;
-
-  validateAndNormalizePropertyFlags(
-    structuredClone(properties),
-    aggregateName,
-    boundedContextName,
-    moduleName,
-    excludedOperations,
-    i18nStrategy,
-    yamlPath,
-  );
 }
 
 /** Actionable, load-time rejection of an unrecognized `type` value — see `VALID_PROPERTY_TYPES`. */

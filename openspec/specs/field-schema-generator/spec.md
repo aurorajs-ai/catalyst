@@ -26,12 +26,6 @@ El motivo de emitirlos es que el `FieldSchema` es la ÚNICA declaración que el 
 - **WHEN** un YAML declara `{ name: 'status', type: 'enum', nullable: false, enumOptions: ['PENDING', 'DONE'], defaultValue: 'PENDING', readOnly: true }`
 - **THEN** la entry scalar generada declara `readOnly: true` además de `name`, `type`, `nullable` y `enumOptions`
 
-#### Scenario: The deprecated YAML spelling still emits the canonical key
-
-- **WHEN** un YAML declara la misma property con el alias deprecado `readonly: true`
-- **THEN** la entry scalar generada declara `readOnly: true`
-- **AND** NO declara `readonly`
-
 #### Scenario: CreateOnly property emits the flag in its scalar entry
 
 - **WHEN** un YAML declara `{ name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true }`

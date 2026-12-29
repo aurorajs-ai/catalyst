@@ -241,8 +241,7 @@ The mirror output stays refused either way (checked first, ahead of either list 
 
 ### 2.1 Labels
 
-Every task carries all four labels, no exceptions. An old task may still carry a `lane:` label; it is
-ignored.
+Every task carries all four labels, no exceptions.
 
 | Label | Legal values | Notes |
 | --- | --- | --- |

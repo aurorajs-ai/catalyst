@@ -33,15 +33,16 @@ metadata:
 BEFORE writing any code that calls `@aurora/modules/graphql`, follow this protocol. It keeps you in
 sync with the actual code instead of memorizing a list that ages.
 
-1. **Read the two index files to learn what exists**
+1. **Read the index files to learn what exists**
    - `Read frontend/src/@aurora/modules/graphql/fetchers/index.ts` — the pure call layer.
-   - `Read frontend/src/@aurora/modules/graphql/composables/index.ts` — the stateful layer.
+   - `Read frontend/src/@aurora/composables/atoms/graphql/index.ts` and
+     `Read frontend/src/@aurora/composables/presets/index.ts` — the stateful layer.
 2. **Open the specific file you need**
    - If you need a fetcher (one-shot):
      `Read frontend/src/@aurora/modules/graphql/fetchers/<name>.ts` for the signature, parameter
      names, and return type.
    - If you need a composable (component-scoped):
-     `Read frontend/src/@aurora/modules/graphql/composables/<name>.ts` for the returned shape
+     `Read frontend/src/@aurora/composables/{atoms/graphql,presets}/<name>.ts` for the returned shape
      (signals, methods, loading flag).
 3. **Consume, do NOT re-derive**
    - Lift the signature from the file you opened. Do not guess parameter order or keys from memory.
@@ -52,7 +53,8 @@ does not need to be updated, the indexes are the catalog.
 
 ## Conceptual Hierarchy
 
-The data-access layer is split in two sibling folders under `@aurora/modules/graphql/`:
+The data-access layer is split in two: `@aurora/modules/graphql/fetchers/` and `@aurora/composables/`
+(`atoms/graphql/` and `presets/`):
 
 ```
 fetchers/                  "how" — the call to the GraphQL server
@@ -209,7 +211,7 @@ prescribed alternative:
 
 Use Apollo. The project is exclusively GraphQL. If you reach for `HttpClient`, you are bypassing the
 caching, typing, and error-handling that the Apollo layer provides. The composable / fetcher you
-want probably already exists; re-check `fetchers/index.ts` and `composables/index.ts`.
+want probably already exists; re-check the indexes of the discovery protocol.
 
 ### ❌ `BehaviorSubject` (or any RxJS Subject) for state
 
