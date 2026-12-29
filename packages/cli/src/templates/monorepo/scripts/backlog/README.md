@@ -244,7 +244,8 @@ creates. It takes the arguments of `backlog task create` and, under the single-f
    of arrival at the remote decides who keeps the number; nothing is renumbered.
 
 Only then it shows the number. Any other failure also undoes the creation, and the command exits `1`. If a
-person committed on top meanwhile, it does not undo that commit: it names what is left and stops.
+person committed on top meanwhile, it does not undo that commit: it names what is left and stops. Remove what
+it names before the next synchronization, which would publish it, perhaps with a repeated number.
 
 A creation waits for the lock, up to 5 minutes; a pass that finds a creation holding it exits, and the timer
 runs the next one. The subtasks of a worker go through the same command.
@@ -753,6 +754,11 @@ new evidence.
   or supervised parent in a session; from `Blocked` a manual re-queue still runs the close brief.
   The alternative, exempting the close attempt from the declared-path and mode guards, waits for
   evidence that the manual path is tedious. (T-113)
+- `pnpm backlog:create` takes three rare failures at face value: a push that the remote accepted but whose
+  answer was lost counts as not published, so a second run duplicates the task under another number; a CLI
+  answer that it does not recognize leaves the file on the disk; and a board write of a worker between the
+  commit and the rebase of `syncBoard` stops the creation, which a second run solves. None has happened
+  outside a forced test, and all are visible. (T-538)
 - Two clones that each create a decision before their boards synchronize give both the same id
   (`decision-2`), and the synchronization publishes the two files with no conflict. Measured with two
   clones, never seen on the team board. `backlog decision list` shows both; a person renumbers one. (T-534)

@@ -46,8 +46,8 @@ prepared a slot, and that can include an installation of dependencies.
 imports `worker-edit.ts`: an import of the creation module there closes a cycle. The wrapper already runs
 `backlog` as a process, so it runs `create.ts` instead.
 
-**D6. Five attempts.** In each round one clone wins, so the bound is reached only with more than five
-simultaneous rounds lost in a row. `syncBoard` keeps its own bound.
+**D6. Five attempts.** In each round one clone wins, so the bound is reached only after five rounds
+lost in a row. `syncBoard` keeps its own bound.
 
 **D7. A draft is refused.** It has no number to publish. The check looks at where the file was written, so it
 covers both ways to ask for one.

@@ -11,7 +11,7 @@ Runner: `pnpm test:backlog`. Test first for every change of behaviour.
 
 - [x] 2.1 Tests with fakes: order, retry after a rejection, bound, failure of each step, wait for the lock
 - [x] 2.2 Tests over real git: publication, rejected push with two clones, undo with no file or commit, a
-  file staged by a person stays out, a commit made meanwhile survives, run from a worktree
+  file of a person stays out, a commit made meanwhile survives, run from a worktree
 - [x] 2.3 `scripts/backlog/create.ts` and the `backlog:create` script
 
 ## 3. Subtasks of a worker
@@ -29,5 +29,5 @@ Runner: `pnpm test:backlog`. Test first for every change of behaviour.
 
 - [x] 5.1 Regenerate the template mirror; run the backlog and packager suites
 - [x] 5.2 Measure with the real CLI: two clones that create at once, and several creations on one machine
-- [ ] 5.3 Spec conformity, in fresh context
-- [ ] 5.4 Final verification in fresh context: `judgment-day`, single-judge mode
+- [x] 5.3 Spec conformity, in fresh context
+- [x] 5.4 Final verification in fresh context: `judgment-day`, single-judge mode

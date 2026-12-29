@@ -55,6 +55,17 @@ gives the cause, and SHALL leave neither the file nor the commit of the task.
 - **THEN** the command exits with an error that says that the task was not created, and the main checkout has
   neither its file nor its commit
 
+### Requirement: A creation never drops the commit of a person
+
+When a creation is undone, the command SHALL NOT drop a commit that a person made on top of its own. In that
+case it SHALL exit with an error that names the commit and the file that are left, and SHALL NOT say that the
+task was not created.
+
+#### Scenario: A person commits while the push fails
+
+- **WHEN** a person commits in the main checkout during the push of a creation, and that push fails
+- **THEN** the commit of the person stays, and the command exits with an error that names what is left
+
 ### Requirement: A new task is assigned only when the person says to whom
 
 The orchestrator SHALL create the task already assigned when the person says who it is for, with the id of

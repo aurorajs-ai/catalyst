@@ -481,8 +481,12 @@ Two developers who create at once with the plain command get the same number, an
 board unreadable. So:
 
 - Use the number only after the command shows it. Never predict the next one.
-- An error says that the task was not created, and nothing is left behind. Correct the cause that it names
-  and run it again. Do not fall back to `backlog task create`.
+- «la tarea no se ha creado» means that you can correct the cause and run it again. Do not fall back to
+  `backlog task create`. If the cause is a timeout or a lost connection, look for the task on `origin/main`
+  first.
+- «no se ha podido deshacer» means that the commit and the file are still in the main checkout. Do NOT run
+  the command again: the next synchronization would publish them, perhaps with a repeated number. Show the
+  message to the person and remove what it names together.
 - It can wait some minutes for a pass of the dispatcher to end, and it says so.
 - It has no drafts: a draft has no number to publish.
 
@@ -646,7 +650,7 @@ wrapper refuses it before anything is created instead. The description must also
 `Test command:` line the same allowlist (`resolveTestCommand`) accepts. A subtask that fails any of
 that is refused before anything is created, exit code 2, same as every other refusal
 this wrapper reports. A valid one is published like any other task (section 4), and exit code 1 means
-that it was not created.
+that it was not published; the message says why.
 
 If the task's `References:` or description names an EXISTING OpenSpec change under
 `openspec/changes/<name>` — the usual case for a subtask of a split Complex task — `path:sdd` on

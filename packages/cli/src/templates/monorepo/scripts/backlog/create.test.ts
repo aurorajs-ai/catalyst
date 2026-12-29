@@ -222,6 +222,10 @@ describe('pnpm backlog:create over real repositories', () => {
   it('publishes the task with all its arguments in a commit of its own, and shows its number', async () => {
     const { remote, a, env } = setupBoardClones();
     fs.writeFileSync(path.join(a, 'notes.txt'), 'of a person\n');
+    // A board commit runs no repository hook, so these must not stop it.
+    for (const hook of ['pre-commit', 'commit-msg']) {
+      fs.writeFileSync(path.join(a, '.git', 'hooks', hook), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    }
 
     const run = await runCreate(a, env, 'Año [x]', '--desc', 'línea 1\n`$HOME`', '--ac', 'uno');
 
