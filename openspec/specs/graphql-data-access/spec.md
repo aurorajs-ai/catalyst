@@ -133,7 +133,7 @@ Los composables `useGraphqlX` SHALL vivir bajo `@aurora/composables/` siguiendo 
   - `useGraphqlDetail` → compone `useGraphqlFindById` + `useGraphqlCreate` + `useGraphqlUpdate`
   - `useAggregateShell` → compone `useGraphqlList` + `useGraphqlDetail` (movido desde `@aurora/lib/`)
 
-`@aurora/modules/graphql/composables/` SHALL quedar VACÍO de archivos `.ts` propios tras la migración. SHALL mantener un `index.ts` de compatibilidad transitoria que re-exporta desde `@aurora/composables/atoms/graphql/` y `@aurora/composables/presets/`, marcado con un comentario "deprecated: import from `@aurora` directly".
+`@aurora/modules/graphql/composables/` SHALL NOT existir: los composables se importan desde `@aurora` (alias root).
 
 #### Scenario: Atom is importable from the alias root
 
@@ -149,10 +149,4 @@ Los composables `useGraphqlX` SHALL vivir bajo `@aurora/composables/` siguiendo 
 
 - **WHEN** se inspecciona el código de cualquier atom graphql
 - **THEN** el cuerpo del atom solo: (a) crea signals (`loading`), (b) llama al fetcher correspondiente con `runInInjectionContext`, (c) `tap` para apagar `loading`. NO contiene `apollo.query` ni `apollo.mutate` directamente.
-
-#### Scenario: Existing imports continue to work via transitional barrel
-
-- **WHEN** un consumer interno del repo tenía `import { useGraphqlList } from '@aurora/modules/graphql/composables';` (path interno, no alias)
-- **THEN** la import sigue resolviendo via el `index.ts` de compatibilidad
-- **AND** el comentario en ese barrel marca el path como deprecated en favor de `@aurora` (alias root)
 

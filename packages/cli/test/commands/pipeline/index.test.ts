@@ -146,7 +146,7 @@ describe('pipeline', () => {
       expect(added).to.deep.equal(COOLIFY_FILES);
     });
 
-    it('refuses without a lockfile, naming the adoption guide, and writes nothing', async () => {
+    it('refuses without a lockfile, naming it, and writes nothing', async () => {
       createProject();
       git(project, 'rm', '-q', 'aurora.lock.yaml');
       git(project, 'commit', '-qm', 'chore: drop lockfile');
@@ -155,7 +155,7 @@ describe('pipeline', () => {
 
       const { error } = await pipeline([], 'coolify');
 
-      expect(error?.message).to.contain('Adopt an installed project');
+      expect(error?.message).to.contain('aurora.lock.yaml not found at the project root');
       expect(git(project, 'rev-parse', 'HEAD')).to.equal(head);
       expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
       expect(existsSync(join(project, 'backend/Dockerfile'))).to.equal(false);

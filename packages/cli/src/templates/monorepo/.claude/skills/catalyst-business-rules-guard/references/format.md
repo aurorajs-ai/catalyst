@@ -223,8 +223,7 @@ Un carácter barra vertical dentro del título se escribe `\|`.
 `br:generate` indexa cada fila en `byId` con `state: derogated` y un objeto `tombstone`; `br:check <ID>`
 y `br:validate:citations` la resuelven. `br:validate` falla si una sección de un archivo de agregado
 toma un ID de lápida, si una regla del archivo está en `Estado: derogated`, o si una fila está mal
-formada. Un proyecto con reglas derogadas dentro de sus archivos las mueve una sola vez con
-`npx tsx scripts/business-rules/migrate-tombstones.ts`.
+formada.
 
 ---
 

@@ -61,7 +61,7 @@ describe('bounded-context ownership', () => {
     it('refuses a lockfile that locks a package this CLI does not ship', () => {
       expect(() =>
         resolvePackageOwnedBoundedContexts(catalog, { cliVersion: '0.0.0', packages: [{ name: 'nonexistent' }] }),
-      ).to.throw(/"nonexistent".*Install a framework solution from its repository.*Leave a package the CLI no longer ships/s);
+      ).to.throw(/"nonexistent".*A framework solution.*Leave a package the CLI no longer ships/s);
     });
   });
 
@@ -76,7 +76,7 @@ describe('bounded-context ownership', () => {
       rmSync(project, { force: true, recursive: true });
     });
 
-    it('refuses a project without aurora.lock.yaml with the add/upgrade adoption message', () => {
+    it('refuses a project without aurora.lock.yaml with the message of add and upgrade', () => {
       expect(() => loadPackageOwnedBoundedContexts(project, TEMPLATES)).to.throw(PROJECT_LOCKFILE_NOT_FOUND);
     });
 

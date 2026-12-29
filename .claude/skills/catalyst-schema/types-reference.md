@@ -267,24 +267,11 @@ before shipping a `readOnly: true` + `nullable: false` property.
 form — the property still lives in the model/payload) and to `type: 'secret'` / `type: 'password'`
 (which mask a value on read, not block a write).
 
-### `readOnly` is the only spelling `core-back` accepts
+### `readOnly` is the only spelling
 
-`readOnly` is the canonical, and only, spelling `sanitizeRecord` reads. The two places the flag
-travels through disagree on which spellings they accept, and that asymmetry is deliberate:
-
-- **YAML / CLI loader.** A property declaring `readonly: true` in `*.module.yaml` still loads
-  normally: the loader normalizes it to `readOnly` in memory and emits ONE deprecation warning
-  naming the file and the property before generating the `*.field-schema.ts`. Declaring BOTH
-  spellings on one property is a load-time error.
-- **`core-back` runtime.** `FieldSchemaScalar` has no `readonly` member at all — a hand-authored or
-  un-regenerated `*.field-schema.ts` that still carries the old key fails to compile as
-  `FieldSchema[]` (excess-property check), and if it reaches `sanitizeRecord` anyway (through a cast
-  or an unchecked consumer), the key is simply not read: the field is treated as writable, with no
-  warning.
-
-So a schema authored by hand or through the CLI's YAML normalization always ends up with the
-canonical `readOnly` key by the time it reaches the runtime — the compatibility surface lives
-entirely in the loader, not in `core-back`.
+The generator and `core-back` read `readOnly` and nothing else. `readonly` is a retired alias that the
+published grammar still accepts: neither the editor nor the generator reports it, and the property stays
+writable by the client. Never write it.
 
 ## Module and pivot flag: `auditing`
 
@@ -295,9 +282,7 @@ auditing:
   maskedFields: [token]   # optional: property names recorded as "[masked]" instead of their value
 ```
 
-The block goes at module level and inside a many-to-many `relationship.pivot`. It replaces the legacy
-`hasAuditing` boolean, which the loader rejects with an error naming the file, the module and the new
-shape (it never translates it). An absent block means the entity is not audited.
+The block goes at module level and inside a many-to-many `relationship.pivot`. An absent block means the entity is not audited.
 
 - **What it does.** An audited repository writes one `data-change` record per affected row, in the same
   transaction as the write. The generated repository carries the configuration
@@ -307,7 +292,7 @@ shape (it never translates it). An absent block means the entity is not audited.
   `createdAt`, `updatedAt` and `deletedAt` are always excluded.
 - **Validation errors (load time).** `isActive` missing or not a boolean; a list that is not a list of
   strings; a name that is not a property of the module; a name that is a `relationship` (no column); a name
-  in both lists; an unknown key under `auditing`; the legacy `hasAuditing` key.
+  in both lists; an unknown key under `auditing`.
 - **Per entity.** The block applies to the entity that declares it. A parent never audits its pivot
   and a pivot never audits its parent: a many-to-many pivot is audited only when its own
   `auditing.isActive` is `true`, and then the parent records the link inserts and deletes

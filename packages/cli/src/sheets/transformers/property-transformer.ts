@@ -73,67 +73,8 @@ function getLengthValue(property: AuroraProperty): string {
   return '';
 }
 
-/**
- * Normalizes the deprecated `readonly` YAML key to the canonical `readOnly`,
- * in place, on every property — the sheets-sync equivalent of what
- * `schema-loader.ts`'s `validateAndNormalizePropertyFlags` does for
- * `catalyst generate` (add-create-only-property-semantics, design D8). The
- * sheets sync parses YAML directly with `jsYaml.load` and never calls
- * `loadSchema`, so without this normalization it is the one consumer surface
- * where the deprecated spelling silently stops working:
- *
- * - **push** — `propertyToSheetRow` only reads `property.readOnly`, so a
- *   property still declared `readonly: true` renders an EMPTY cell, reporting
- *   a read-only field as writable with no warning;
- * - **pull** — a property spread from a YAML that still carries `readonly`
- *   survives `mergeProperties`'s `{ ...existing }` spread alongside a freshly
- *   written `readOnly`, so the property ends up declaring BOTH spellings —
- *   which the next `catalyst generate` rejects at load time.
- *
- * Fails CLOSED where both spellings are present and disagree (mirroring the
- * runtime's own `sanitizeRecord`, `sanitize-record.function.ts`
- * "Effective readOnly value"): the STRICTER value wins — `true` if EITHER
- * spelling says `true` — never the canonical spelling unconditionally, which
- * would let the canonical key win even when it is the more permissive
- * `false`, silently dropping the write guard the author declared under the
- * deprecated spelling. Relying instead on "the load-time contract gate
- * rejects the combination the next time `catalyst generate` loads the YAML"
- * does not hold on the PULL path: `sheet-to-yaml.ts` writes the normalized
- * schema back to the YAML file, so after a pull the deprecated key is
- * already gone from disk and that gate has nothing left to catch.
- *
- * Recurses into a many-to-many property's pivot `aggregateProperties` — a
- * pivot is its own generated module and carries the deprecated spelling the
- * same way a top-level property does (the CLI loader's own
- * `validateAndNormalizePropertyFlags` recurses into pivots for the same
- * reason). Without this recursion, a pivot property still spelled
- * `readonly: true` renders an EMPTY sheet cell on push (a frozen column
- * reported as writable) — the same defect `propertyToSheetRow` has for a
- * top-level property, just one level deeper.
- */
-export function normalizeDeprecatedReadonlyKey(
-  properties?: AuroraProperty[],
-): void {
-  if (!Array.isArray(properties)) return;
-
-  for (const property of properties) {
-    const raw = property as unknown as Record<string, unknown>;
-    if (raw.readonly !== undefined) {
-      // Both present and disagreeing: the STRICTER value wins (true if
-      // EITHER says true) — see the fail-closed rationale in the function
-      // doc above. Only "readonly" present: adopt it as-is.
-      property.readOnly =
-        raw.readOnly === undefined
-          ? (raw.readonly as boolean)
-          : raw.readOnly === true || raw.readonly === true;
-
-      delete raw.readonly;
-    }
-
-    normalizeDeprecatedReadonlyKey(property.relationship?.pivot?.aggregateProperties);
-  }
-}
-
+// COMPAT: removed with `REMOVED_PROPERTY_COLUMNS` (the cells of those columns, written here and read in
+// `sheetRowToProperty`).
 export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
   return {
     'arrayOptions.enumOptions': formatEnumOptions(
@@ -156,6 +97,7 @@ export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
     isI18n: boolToString(property.isI18n),
     length: getLengthValue(property),
     // Written too, so a sheet not yet renamed keeps showing the value.
+    // COMPAT: removed with `RENAMED_PROPERTY_COLUMNS`.
     'maxLength/length': getLengthValue(property),
     name: property.name || '',
     nullable: boolToString(property.nullable),
@@ -171,6 +113,7 @@ export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
     'rel.singularName': property.relationship?.singularName || '',
     // `rel.type` IS the renamed `relationship` column: short form (`N:1`).
     'rel.type': relationshipTypeToSheet(property.relationship?.type),
+    // COMPAT: removed with `RENAMED_PROPERTY_COLUMNS`.
     relationship: relationshipTypeToSheet(property.relationship?.type),
     subtype:
       property.type === 'array' ? property.arrayOptions?.type || '' : '',
@@ -199,7 +142,7 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
   if (parseBooleanValue(row.unsigned)) property.unsigned = true;
 
   // `length` is the column; `maxLength/length` is its old name, still read from a
-  // sheet the push has not renamed yet.
+  // sheet the push has not renamed yet. COMPAT: removed with `RENAMED_PROPERTY_COLUMNS`.
   // `row.length` is the CELL named `length`, not the length of anything — the
   // rule cannot tell, and `dot-notation` rejects the bracketed form.
   // eslint-disable-next-line unicorn/explicit-length-check
@@ -266,6 +209,7 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
   // Either column, either form: `sheetToRelationshipType` maps `N:1` and passes
   // an already-long `many-to-one` straight through, so a sheet mid-migration and
   // a renamed one both read correctly.
+  // COMPAT: removed with `RENAMED_PROPERTY_COLUMNS` (`row.relationship` and the long form).
   const relType = sheetToRelationshipType(
     row.relationship || row['rel.type'],
   );

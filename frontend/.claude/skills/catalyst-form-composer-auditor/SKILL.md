@@ -215,7 +215,7 @@ disagree with the id the control actually renders.
 - Timestamps: `createdAt`, `updatedAt`, `deletedAt`
 - Internal: `rowId`, `meta` (jsonb)
 - Hidden flag: `widget.isDetailHidden: true`
-- Readonly flag: `readonly: true` — unlike `isDetailHidden`, ALSO absent from the FormGroup model,
+- Readonly flag: `readOnly: true` — unlike `isDetailHidden`, ALSO absent from the FormGroup model,
   default and validators (client can never instantiate or modify it)
 - Excluded types: non-enum `array`, `jsonb`
 - Relationships: `one-to-many` (rendered elsewhere)

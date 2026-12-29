@@ -62,11 +62,8 @@ export interface FieldSchemaScalar {
    * never carries this flag; relationship membership is governed by its own
    * write-key sibling entry and `rules`.
    *
-   * `readOnly` is the only spelling this runtime honors — there is no
-   * dual-spelling resolution here. The YAML/CLI loader (`packages/cli`) is a
-   * separate surface: it still accepts a `readonly:` key in `*.module.yaml`
-   * and normalizes it to `readOnly` before emitting the `*.field-schema.ts`
-   * file.
+   * `readOnly` is the only spelling that this runtime and the generator
+   * (`packages/cli`) read: a `readonly` key leaves the property writable.
    */
   readOnly?: boolean;
   /**

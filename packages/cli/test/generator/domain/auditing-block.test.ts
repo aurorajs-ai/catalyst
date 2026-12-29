@@ -115,29 +115,6 @@ describe('auditing block (loader)', () => {
     });
   });
 
-  describe('legacy hasAuditing', () => {
-    it('rejects it on a module naming file, module and the new shape', () => {
-      const message = messageOf(() => load({ hasAuditing: true }));
-
-      expect(message).to.include('user.module.yaml');
-      expect(message).to.include('iam/user');
-      expect(message).to.include('hasAuditing');
-      expect(message).to.include('auditing: { isActive: true }');
-    });
-
-    it('rejects hasAuditing false too', () => {
-      expect(messageOf(() => load({ hasAuditing: false }))).to.include('auditing: { isActive: false }');
-    });
-
-    it('rejects it on a pivot naming the pivot and the new shape', () => {
-      const message = messageOf(() => load({}, { hasAuditing: false }));
-
-      expect(message).to.include('user.module.yaml');
-      expect(message).to.include('iam/role-user');
-      expect(message).to.include('auditing: { isActive: false }');
-    });
-  });
-
   describe('block validation', () => {
     it('rejects a non-boolean isActive naming the key and type', () => {
       const message = messageOf(() => load({ auditing: { isActive: 'yes' } }));

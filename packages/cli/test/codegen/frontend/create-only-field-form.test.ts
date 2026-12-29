@@ -290,7 +290,7 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
   // through a fixture (`iam/create-only-one-to-many`) that declared
   // `createOnly: true` on a one-to-many relationship property.
   // add-create-only-property-semantics closes that exact shape at
-  // the SOURCE instead: `schema-loader.ts`'s `validateAndNormalizePropertyFlags`
+  // the SOURCE instead: `schema-loader.ts`'s `validatePropertyFlags`
   // now refuses `createOnly` on any property whose `type` is `"relationship"`
   // (many-to-many, or a one-to-many/one-to-one navigation property) at load
   // time — see `schema-loader.test.ts`, "fails to load when a MANY-TO-MANY

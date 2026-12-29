@@ -92,7 +92,7 @@ carried the wanted `payload-types` import AND the barrel rewrite in the same fil
 | Contains any (?) | **Stop. Ask the user.** Do not guess. | Same: stop and ask. |
 
 > **Why the (D) column exists — measured, 2026-08-24.** Regenerating
-> `production-planning/production-order-position` after making four fields `readonly` produced 45
+> `production-planning/production-order-position` after making four fields `readOnly` produced 45
 > `.origin` files. Twenty-seven of them were all-(C) with no user code, so the old single-axis
 > matrix said "adopt outright", and `catalyst origin accept backend/` did exactly that. Alongside
 > the wanted change (three `payload-types` imports) it adopted a rewrite of every intra-module

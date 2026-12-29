@@ -594,18 +594,12 @@ caught at compile time instead of failing silently at runtime.
 `field.readOnly` and nothing else — there is no alternate key, no dual-spelling resolution, and no
 deprecation warning to watch for at this layer.
 
-The YAML loader (`packages/cli`) is a separate surface with a separate contract: it still accepts a
-`readonly:` key in `*.module.yaml` and normalizes it to `readOnly` before emitting the
-`*.field-schema.ts` file, warning once per property. That normalization is a CLI-authoring
-convenience, not a runtime compatibility path — a `*.field-schema.ts` that reaches `sanitizeRecord`
-carrying only the old `readonly` key (hand-authored or vendored — the CLI's YAML loader normalizes
-every `readonly:` key to `readOnly` on emission regardless of its own version, so no CLI-generated
-`*.field-schema.ts` carries the bare key) is simply not treated as read-only: the field is
+A `*.field-schema.ts` that carries the key `readonly` is not treated as read-only: the field is
 validated, sanitized, and written like any other. `FieldSchemaScalar` has no index signature, so an
-annotated `const schema: FieldSchema[] = [...]` literal that still carries the dropped key fails to
-compile (`TS2561`) rather than silently losing its write guard; only a schema that reaches the
-runtime through an unchecked path (a cast, a `.js` consumer, `JSON.parse`) can carry the stale key
-at all, and there it is inert.
+annotated `const schema: FieldSchema[] = [...]` literal with that key fails to compile (`TS2561`)
+rather than silently losing its write guard; only a schema that reaches the runtime through an
+unchecked path (a cast, a `.js` consumer, `JSON.parse`) can carry it at all, and there it is inert.
+The YAML generator (`packages/cli`) ignores `readonly` too, with no message.
 
 ### Two exemptions, both verified, neither incidental
 

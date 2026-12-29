@@ -34,8 +34,8 @@ function nameBacklogBoard(dest: string, projectName: string): void {
 
 /**
  * Takes the data version out of a rendering. It tells Backlog.md that the board needs no conversion,
- * which is true for a new project only: `catalyst upgrade` would deliver it to a project with 1.x
- * data, and Backlog.md would then leave that data unconverted, with no message.
+ * which is true for a new project only: `catalyst upgrade` would deliver it to a project whose data
+ * is older, and Backlog.md would then leave that data unconverted, with no message.
  */
 function removeBoardDataVersion(dest: string): void {
   const file = join(dest, BACKLOG_CONFIG_FILE);

@@ -280,7 +280,7 @@ export function assertLockedPackagesShipped(
 
   if (unshipped.length > 0) {
     throw new Error(
-      `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which catalyst-cli ${cliVersion} no longer ships: nothing was changed. See "Install a framework solution from its repository" in the catalyst-cli README for a framework solution, or "Leave a package the CLI no longer ships" for a package the project takes over.`,
+      `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which catalyst-cli ${cliVersion} no longer ships: nothing was changed. See "A framework solution" in the catalyst-cli README for a framework solution, which is locked with its "source", or "Leave a package the CLI no longer ships" for a package the project takes over.`,
     );
   }
 }

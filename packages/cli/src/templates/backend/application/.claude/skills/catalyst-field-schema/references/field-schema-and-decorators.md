@@ -173,10 +173,9 @@ This is what makes FieldSchema the **validation + modification layer that replac
 domain-specific behavior (bcrypt, masking) is declarative via `type: 'password'`, not imperative via
 a `Password` VO you construct in the handler.
 
-Note — this protection extends to relations loaded via the DSL's `relations` block since
-`@aurorajs.dev/core-back@1.1.0`: the pipeline recurses through `relation` entries in the generated
+Note — this protection extends to relations loaded via the DSL's `relations` block: the pipeline recurses through `relation` entries in the generated
 schema and applies `PasswordTypeHandler.format()` to every nested password field. See the "Relation
-formatting" section in [`query-statement.md`](query-statement.md) for the contract and requirements.
+formatting" section in [`query-statement.md`](query-statement.md) for the contract.
 
 ### Encrypted spotlight (reversible, unlike `password` and `secret`)
 

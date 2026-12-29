@@ -31,6 +31,30 @@ Active deferrals (a widget temporarily disabled at codegen pending a future chan
 
 Migration notes from past changes do NOT live in `CLAUDE.md` — look in the relevant archive memo under `openspec/changes/archive/`.
 
+## Compatibility leftovers
+
+A compatibility leftover is code, a comment or a guide that serves only projects, environments or data of an older version. It is born with the condition that removes it: the change that adds it writes the condition beside it, in this form.
+
+- Code: `// COMPAT: remove when <condition>. <what it serves>`
+- Markdown: `<!-- COMPAT: remove when <condition>. <what it serves> -->`, under the heading or before the paragraph.
+- Several parts: one part carries the condition, and each other part says `COMPAT: removed with <symbol or file>`.
+
+| `<condition>` | Use it for | How to check it |
+| --- | --- | --- |
+| `every project is on catalyst-cli > X` | What a project needs to upgrade or generate | `cliVersion` in the `aurora.lock.yaml` of the `main` branch of each project |
+| `every environment is on catalyst-cli > X` | What a deployment needs | `git show "origin/environments/<env>:aurora.lock.yaml"` for each environment of each project |
+| Any other fact that a person can look up | Data that no version describes, such as a spreadsheet | The comment names where to look |
+
+`X` is the `version` of `packages/cli/package.json` when you write the comment: the next version has no number yet. The `aurora.lock.yaml` of this monorepo does not count, because `catalyst upgrade` does not run here.
+
+The inventory, without the generated scaffold mirror, is this command:
+
+```bash
+git grep -nE 'COMPAT: remove(d with| when)' -- ':!packages/cli/src/templates/'{backend,frontend,mobile,monorepo}
+```
+
+At the end of each round of project upgrades, check every condition and delete what no project, environment or data needs, with its tests, specs and guides.
+
 ## Common Commands
 
 Package manager: **pnpm**. `packages/cli` is deliberately NOT a member of the root pnpm workspace (see `openspec/changes/consolidate-cli-into-monorepo/specs/cli-workspace-package/spec.md`, promoted to `openspec/specs/cli-workspace-package/` once the change is archived) — it installs and tests itself independently via its own `pnpm-workspace.yaml`/`pnpm-lock.yaml`. From the monorepo root: `pnpm cli:build` / `pnpm cli:test` (or `pnpm --dir packages/cli <script>`); `pnpm --filter` does not reach it. From inside this directory, plain `pnpm install`/`pnpm test` work as usual.
@@ -301,7 +325,7 @@ The full contract (scenarios, argument order, exclusion) lives in `openspec/spec
 
 ## Packages: manifest, lockfile and vendor-branch install
 
-An installable package is declared by one hand-written manifest, `blueprint/packages/<package>.yaml`, validated by `src/generator/domain/package-manifest.ts` (`parsePackageManifests`). What belongs in a manifest and what does not (no hooks, no free text, no versions per package, no files inside another bounded context) is in `src/generator/domain/README.md`; the packager that publishes it is described in `scripts/packager/README.md`. The package catalog is the set of manifests; `PACKAGES` (`generator/domain/config.ts`) must name the same packages and halves (`package-manifest-catalog.test.ts`). Every manifest declares a `kind`: `framework` ships in the CLI tarball, `framework-solution` ships from its own private repository (`repository`) and never from the CLI; `PACKAGES` lists framework packages only. The kinds, the lifecycle of a solution and the two one-time migrations (leaving a package the CLI no longer ships, installing a framework solution from its repository) are in `README.md` (`# Package kinds and solutions`, `# Leave a package the CLI no longer ships`, `# Install a framework solution from its repository`).
+An installable package is declared by one hand-written manifest, `blueprint/packages/<package>.yaml`, validated by `src/generator/domain/package-manifest.ts` (`parsePackageManifests`). What belongs in a manifest and what does not (no hooks, no free text, no versions per package, no files inside another bounded context) is in `src/generator/domain/README.md`; the packager that publishes it is described in `scripts/packager/README.md`. The package catalog is the set of manifests; `PACKAGES` (`generator/domain/config.ts`) must name the same packages and halves (`package-manifest-catalog.test.ts`). Every manifest declares a `kind`: `framework` ships in the CLI tarball, `framework-solution` ships from its own private repository (`repository`) and never from the CLI; `PACKAGES` lists framework packages only. The kinds, the lifecycle of a solution and the procedure to leave a package the CLI no longer ships are in `README.md` (`# Package kinds and solutions`, `# Leave a package the CLI no longer ships`).
 
 **Lockfile.** `aurora.lock.yaml` at the project root (`project-lockfile.ts`) holds the installed packages, `cliVersion`, the CLI version that rendered the tip of `aurora/scaffold`, and optionally `pipeline: <ci-platform>/<hosting-platform>`, the pipeline set the project installed (absent means none; the CLI never infers it from the files present), and `mobile: { id, name }`, the mobile application chosen with `catalyst new --mobile` (absent means none, also when a `mobile/` folder exists); there is no per-package version. An entry is a bare name for a package the CLI ships, or `{ name, source }` for a framework solution, where `source` is the git URL the project declares (the CLI names no repository itself). `ProjectLockfile.packages` is a list of `{ name, source? }`: read `.name` for the package name. `catalyst new` commits an empty lockfile. The CLI reads installed state only from it, never from folders.
 
@@ -314,7 +338,7 @@ An installable package is declared by one hand-written manifest, `blueprint/pack
 | `catalyst add <package>` | Resolves `requires` transitively against the lockfile, prints the plan without asking, renders the whole resulting set and merges it in one step. Refuses without `aurora.lock.yaml`, and when the running CLI differs from `cliVersion` (it names `catalyst upgrade`). A package already installed is a no-op. `--from <url>` (requires the package argument, which must not be one the CLI ships) fetches a framework solution at the tag `cliVersion` and locks it as `{ name, source }` |
 | `catalyst upgrade` | Renders the scaffold plus the locked packages with the running CLI, fetching every `source` entry at the running version. Refuses without `aurora.lock.yaml`, and when the lockfile locks by bare name a package the CLI no longer ships |
 
-`catalyst add` has no `--force`. To restore a pristine file: `git checkout aurora/scaffold -- <path>`. To undo: `git merge --abort` during a conflict, `git reset --hard ORIG_HEAD` after a completed merge. A project without a lockfile is adopted by hand once, following the adoption guide in `README.md` (`# Adopt an installed project`).
+`catalyst add` has no `--force`. To restore a pristine file: `git checkout aurora/scaffold -- <path>`. To undo: `git merge --abort` during a conflict, `git reset --hard ORIG_HEAD` after a completed merge.
 
 **Post-merge steps** (`post-merge.handler.ts`) run only after a merge without conflict, because they live outside the branch: `pnpm install`, the `.env` keys with a declared value that `backend/.env` lacks (written only for the packages `add` installed, appended and never overwritten), `pnpm back:graphql:types` and `pnpm br:generate`. The banner then names `pnpm db:generate --name <package>` for each package whose backend changed, the required (`null`) `env` keys still missing and the tools SQL scripts the merge added. The CLI never generates or applies a schema migration. After a conflict it prints the steps without running them.
 

@@ -766,9 +766,6 @@ function makeScalarEntry(
   // compile-time-only exclusion from the write contract was MEASURED not to
   // stop a write (design.md, measurements 8-10). Emitted only when `true`,
   // so a property without the flag keeps its entry byte-for-byte identical.
-  // Canonical key ONLY (add-create-only-property-semantics): the loader
-  // already normalized a deprecated `readonly:` YAML spelling into
-  // `prop.readOnly`, so newly generated code never emits the old key.
   // An auto-increment column (e.g. `rowId`) is database-assigned: it is listed so the
   // FieldSchema covers every queryable column, and readOnly so a write payload carrying it is
   // rejected by `sanitizeRecord`.

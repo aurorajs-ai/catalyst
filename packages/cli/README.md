@@ -12,13 +12,9 @@ Command-line tool that creates, generates and deploys Aurora Catalyst projects.
 * [Commands](#commands)
 * [Command Topics](#command-topics)
 * [Create a project with the mobile application](#create-a-project-with-the-mobile-application)
-* [Adopt an installed project](#adopt-an-installed-project)
-* [Adopt existing pipeline files](#adopt-existing-pipeline-files)
 * [Package kinds and solutions](#package-kinds-and-solutions)
 * [Leave a package the CLI no longer ships](#leave-a-package-the-cli-no-longer-ships)
-* [Retirement of the authorization-code package](#retirement-of-the-authorization-code-package)
 * [Upgrade to the browser session](#upgrade-to-the-browser-session)
-* [Install a framework solution from its repository](#install-a-framework-solution-from-its-repository)
 * [Sheets (Google Sheets Sync)](#sheets-google-sheets-sync)
 * [List configured bounded contexts](#list-configured-bounded-contexts)
 * [Validate connection to a spreadsheet](#validate-connection-to-a-spreadsheet)
@@ -114,108 +110,6 @@ Every render of `catalyst upgrade`, `catalyst add` and `catalyst pipeline` carri
 
 The option belongs to `catalyst new`: there is no command that adds the mobile application to an existing project. The application generates its GraphQL types from the project backend, so run `catalyst add identity` before `pnpm mobile:build` or `pnpm mobile:test`.
 
-# Adopt an installed project
-
-`catalyst add` and `catalyst upgrade` read the installed packages only from `aurora.lock.yaml` at the project root, and merge through the `aurora/scaffold` branch. A project created before the lockfile has no `aurora.lock.yaml`, so both commands refuse with `aurora.lock.yaml not found at the project root`. Adopt it once, by hand; there is no adoption command. Pick the path by what the project has installed:
-
-| The project has | Path | Example |
-| --- | --- | --- |
-| No package installed (`backend/src/@app` holds only `.gitkeep`) | A: empty lockfile | `acme-business-partner-portal` |
-| Packages installed by an older CLI | B: `git merge -s ours` | `globex-pp-aurora` |
-
-Both paths need `aurora/scaffold` to exist locally (`git branch --list aurora/scaffold`; a fresh clone gets it with `git fetch origin aurora/scaffold:aurora/scaffold`), `main` checked out with no changes other than install and codegen output (such as `pnpm-lock.yaml` or `backend/src/@api/graphql.ts`, tracked or not; the post-merge steps rewrite it, so commit it after the upgrade), and the current CLI installed (`npm install -g @aurorajs.dev/catalyst-cli`).
-
-## Path A: empty lockfile
-
-1. Read the CLI version: `catalyst --version` prints `@aurorajs.dev/catalyst-cli/<version> ...`.
-2. Write `aurora.lock.yaml` at the project root with exactly this content, `<version>` being the number from step 1:
-
-   ```yaml
-   cliVersion: <version>
-   packages: []
-   ```
-
-   The next render writes the same bytes, so the merge adds the file once, without a conflict.
-3. Commit it: `git add aurora.lock.yaml && git commit -m "chore(scaffold): add the package lockfile"`.
-4. Run `catalyst upgrade`. It renders the scaffold of the running CLI, commits it on `aurora/scaffold` and runs `git merge --no-edit aurora/scaffold`. After a clean merge it runs the post-merge steps itself: dependency install, GraphQL types and the business-rules index. Their output (`pnpm-lock.yaml`, `backend/src/@api/graphql.ts`, `blueprint/business-rules-index.json`, `docs/business-rules/INDEX.md`) is never part of the scaffold commit.
-5. On conflicts the command exits non-zero and leaves the merge in progress. The composition files (the ones whose header says `@aurora-catalyst-generated`, such as `backend/src/app.module.ts`) are now generated, so a conflict there means the project edited them: take the generated side and move your lines into `project.composition.ts` (`backend/src/project.composition.ts`, `frontend/src/app/project.composition.ts`), which a render never rewrites. Then `git add`, `git commit` and run the post-merge steps the command printed. To discard the attempt: `git merge --abort`.
-6. Push both branches: `git push origin main aurora/scaffold`.
-
-## Path B: `git merge -s ours`
-
-The project already holds package files that `aurora/scaffold` does not. Git cannot compute a three-way merge without a base that contains them, so you build that base by hand and mark it as merged without taking its content.
-
-> **Warning: render the base with the CLI version that installed the packages.** The base is what the next `catalyst upgrade` diffs against. A base rendered with another version makes that diff wrong: content the project never received is treated as already merged, or the project's own code is treated as new. Find the version before step 1: it is the one that ran `catalyst add` for each package (`git log --format='%h %ad %s' --date=short -- backend/src/@app/<package>` gives the date; the `chore(scaffold): catalyst-cli <version>` commits on `aurora/scaffold` give the versions in use). If the packages were installed by different versions, stop: this guide does not cover that case.
-
-Below, `V` is that version. Use the package names `catalyst add` accepted in `V`: a package pulls in its requirements (`identity` brings `tools`).
-
-1. Render the base outside the project, with the CLI at version `V`:
-
-   ```sh
-   cd ..
-   npx -y @aurorajs.dev/catalyst-cli@V new base
-   cd base
-   npx -y @aurorajs.dev/catalyst-cli@V add <package>   # once per installed package
-   ```
-
-2. Write `aurora.lock.yaml` in `base/`: `cliVersion` is `V` and `packages` lists every installed package, requirements included, one per line, sorted alphabetically (the CLI writes it that way). For `globex-pp-aurora`:
-
-   ```yaml
-   cliVersion: 2.1.0
-   packages:
-     - identity
-     - reporting
-     - tools
-   ```
-
-3. Commit the base as a child of the `aurora/scaffold` tip, from the project root, through a temporary index so `main` and its working tree stay untouched. Install and codegen output that the scaffold never holds stays out:
-
-   ```sh
-   cd ../<project>
-   PREV=$(git rev-parse aurora/scaffold) && echo "previous tip: $PREV"
-   export GIT_INDEX_FILE=$(mktemp -u)
-   git --work-tree=../base add -A
-   git rm -q -f --cached --ignore-unmatch pnpm-lock.yaml backend/src/@api/graphql.ts \
-     blueprint/business-rules-index.json docs/business-rules/INDEX.md
-   COMMIT=$(git commit-tree "$(git write-tree)" -p aurora/scaffold -m "chore(scaffold): catalyst-cli V with its packages")
-   git update-ref refs/heads/aurora/scaffold "$COMMIT" "$PREV"
-   unset GIT_INDEX_FILE
-   ```
-
-   Keep `$PREV`: `git update-ref refs/heads/aurora/scaffold <previous tip>` restores the branch.
-
-4. Check that the package trees are identical on `main` and on the base. The package trees are the paths each locked package declares under `backend.paths` and `frontend.paths` in its `package.yaml`. Read them from the CLI you run `catalyst upgrade` with (a CLI older than the lockfile ships none); `M` below assumes a global npm install:
-
-   ```sh
-   M="$(npm root -g)/@aurorajs.dev/catalyst-cli/dist/templates/backend/packages"
-   for p in identity reporting tools; do   # the lockfile's packages
-     awk '/^backend:/{h="backend"} /^frontend:/{h="frontend"} /^    - (src|test|public)\//{print h"/"$2}' "$M/$p/package.yaml"
-   done | xargs git diff --stat main aurora/scaffold --
-   ```
-
-   **The output must be empty.** If it is not, do not merge. Read each hunk:
-
-   - The base holds older or newer package content than `main`: the base was rendered with the wrong version. Restore the branch (`git update-ref refs/heads/aurora/scaffold <previous tip>`), find the right `V` and repeat from step 1.
-   - The hunk is an edit the project made on purpose to a package file: it is not a base error and `-s ours` keeps it. Continue only after confirming that every remaining hunk is such an edit; the next upgrade reports them as local changes.
-
-5. Merge the base without taking its content: `git merge -s ours --no-edit aurora/scaffold`. `main` keeps its tree and `aurora/scaffold` becomes an ancestor of it.
-6. Commit the lockfile on `main`, with the bytes the base holds: `git show aurora/scaffold:aurora.lock.yaml > aurora.lock.yaml && git add aurora.lock.yaml && git commit -m "chore(scaffold): add the package lockfile"`.
-7. Run `catalyst upgrade` with the current CLI. It renders the scaffold plus the locked packages at the current version and merges. Every composition file is rewritten as generated, so expect conflicts on the files the project edited.
-8. Resolve each conflict taking the generated side, and move the project's own registrations (modules, providers, routes, navigation) into `project.composition.ts` of each stack. Then `git add`, `git commit` and run the post-merge steps the command printed (on conflict it names them without running them), and commit the tracked output they change. The order of entries inside a generated file is not a registration: a reordering the project made there is lost. To discard the attempt: `git merge --abort`.
-9. Push both branches: `git push origin main aurora/scaffold`.
-10. Remove the scratch project: `rm -rf ../base`.
-
-# Adopt existing pipeline files
-
-A project that already holds the files of a pipeline set (`.github/workflows/deploy.yml`, the Dockerfiles) has no `pipeline` field in `aurora.lock.yaml`, so `catalyst upgrade` renders none of them and a template fix never reaches it. The CLI never infers the set from the files present: the lockfile declares it. Adopt it once:
-
-1. If the lockfile is behind, run `catalyst upgrade` first: `catalyst pipeline` refuses when the running CLI differs from `cliVersion`.
-2. Run `catalyst pipeline` and choose the set. It records `pipeline: github/coolify` in the lockfile, commits the set on `aurora/scaffold` and merges it. `aurora/scaffold` has no base for these files yet, so git merges them as two additions of the same path: a file identical to the set merges cleanly, a file that differs conflicts once.
-3. On conflicts the command exits non-zero and leaves the merge in progress. Resolve each file (keep the project's edits where they are intended), then `git add` and `git commit`. To discard the attempt: `git merge --abort`.
-4. Push both branches: `git push origin main aurora/scaffold`.
-
-From then on `catalyst upgrade` merges the set's changes three-way. To restore a file to the set's rendering: `git checkout aurora/scaffold -- <path>`.
-
 # Package kinds and solutions
 
 A package is one of three kinds. "Solution" here names a package kind; it is not the "solution" of the `framework-solution-boundary` spec, which means the application in `backend/src/@app/` that consumes `packages/core-back`.
@@ -258,11 +152,11 @@ packages:
     source: <repository-url>
 ```
 
-From then on `catalyst upgrade` and `catalyst add` fetch every `source` entry at the version they render with, so the repository must carry a tag for each CLI release a project upgrades to. A package the project locks by bare name that the CLI no longer ships is migrated once, by hand: "Install a framework solution from its repository" below.
+From then on `catalyst upgrade` and `catalyst add` fetch every `source` entry at the version they render with, so the repository must carry a tag for each CLI release a project upgrades to. A framework solution is always locked with its `source`: a bare name the CLI does not ship is refused.
 
 # Leave a package the CLI no longer ships
 
-A package the CLI stopped shipping leaves its files in the project, but the new CLI refuses to upgrade a lockfile that still locks it, and a render without it drops its registrations from the generated composition files. Taking it over as project-owned code is a one-time manual procedure. The example is `production-planning` in `globex-pp-aurora`. `authorization-code` needs none of this: see "Retirement of the authorization-code package" below.
+A package the CLI stopped shipping leaves its files in the project, but the new CLI refuses to upgrade a lockfile that still locks it, and a render without it drops its registrations from the generated composition files. Taking it over as project-owned code is a one-time manual procedure. The example is `production-planning` in `globex-pp-aurora`.
 
 1. In the monorepo, before the release that removes the package: copy to the project whatever the monorepo holds for the package and the project lacks. For `production-planning` that is the four business-rule files, the ten `*.module.yaml` and `blueprint/production-planning/.locks/`. While the CLI ships a package, the render writes its `*.module.yaml` to `blueprint/<bc>/` (the module-definitions sidecar); the release that removes it stops delivering them, so copy them too, and copy by hand only what the render never delivers, such as `blueprint/<bc>/.locks/`.
 2. In the project, on a clean `main`: remove the package from `aurora.lock.yaml` and commit.
@@ -279,22 +173,15 @@ A package the CLI stopped shipping leaves its files in the project, but the new 
 
 From then on the package is project-owned: nothing in the CLI mentions it, and `catalyst generate` registers its bounded contexts in `project.composition.ts` like any other bounded context of the project.
 
-# Retirement of the authorization-code package
-
-The CLI ships no `authorization-code` package: its code, and the `/auth/*` routes, arrive with `identity`. A project whose `aurora.lock.yaml` contains `authorization-code` is refused by `catalyst upgrade`, `catalyst add` and `catalyst generate` until that line is gone.
-
-1. On a clean `main`, remove `- authorization-code` from `aurora.lock.yaml` and commit.
-2. Run `catalyst upgrade`.
-
-Nothing is restored or taken over. The merge moves the controller and the PKCE files into `o-auth`, keeping the changes the project made to them, and deletes `backend/src/@api/authorization-code/`. A project that changed `authorization-code.module.ts` gets a modify/delete conflict on it: move what the project added to `backend/src/@api/o-auth/o-auth.module.ts`, run `git rm` on the old file and commit.
-
 # Upgrade to the browser session
+
+<!-- COMPAT: remove when every environment is on catalyst-cli > 7.0.0. The steps to deploy the browser session over an older version. -->
 
 The web application holds no token any more: its own backend keeps them and the browser holds one `HttpOnly` cookie. The mobile application, MCP and integrations keep sending Bearer. `POST /auth/refresh` no longer exists. For an installed project with `identity`, in this order:
 
 1. Set the variables of the backend. In `local-provider` mode the boot now stops without `OAUTH_APPLICATION_CODE` (`aurora`) or `OAUTH_APPLICATION_SECRET` (a value of your own, for example `openssl rand -hex 32`). A satellite keeps the code and the secret that the hub gave it. `APP_CORS_ORIGIN` must list the origin of the frontend: a request with the session cookie from another origin is refused with 403. If the project is served over plain HTTP (case 3 of "Domains and DNS"), set `OAUTH_BROWSER_SESSION_COOKIE_SECURE=false`: a browser drops the `Secure` cookie and nobody can sign in. Set the variables in every environment, the encrypted files of the deployments included. Check that the frontend and its own backend are same-site; the hub may be on any site.
 2. With a mobile application: register the public application `aurora-mobile` and publish that version of the application first.
-3. Run `catalyst upgrade` (for a lockfile with `authorization-code`, see "Retirement of the authorization-code package" above).
+3. Run `catalyst upgrade`.
 4. Generate the migration of the new table: `pnpm db:generate --name identity`.
 5. In `local-provider` mode, make the application `aurora` a confidential client. The CLI ships no migrations, so write it once: `pnpm db:generate --name confidential-aurora --custom`, and put this in the empty file that it creates:
 
@@ -309,23 +196,6 @@ The web application holds no token any more: its own backend keeps them and the 
 7. Deploy the backend and the frontend together. Every user signs in again.
 
 **Rollback**: deploy the previous version and set `aurora` back to `NONE` with a null secret. The new table can stay. Every user signs in again.
-
-# Install a framework solution from its repository
-
-A project that locks a framework solution by bare name (`- business-partner-portal`, as ACME does) is in a deadlock once the CLI stops shipping it: `catalyst upgrade` refuses the plain name, and `catalyst add <package> --from <url>` refuses because the lockfile `cliVersion` differs from the running CLI. Break it once by editing the lockfile by hand.
-
-1. On a clean `main` with `aurora/scaffold` present, replace the bare entry of `aurora.lock.yaml` with a `source` entry (the URL is the `repository` of the package's manifest):
-
-   ```yaml
-   packages:
-     - name: business-partner-portal
-       source: <repository-url>
-   ```
-
-2. Commit it: `git commit -am "chore(scaffold): lock business-partner-portal with its source"`.
-3. Run `catalyst upgrade`. It fetches the repository at the tag equal to the running CLI version, renders the package from that clone like a shipped one, writes `blueprint/packages/<name>.yaml` and merges; the merge carries the ordinary upgrade delta. If the tag does not exist, the command stops before changing anything and names the entry, the URL and the tag.
-4. Resolve conflicts, if any, as in "Path A" step 5, then run the post-merge steps the command prints.
-5. Push both branches: `git push origin main aurora/scaffold`.
 
 # Sheets (Google Sheets Sync)
 
@@ -488,7 +358,7 @@ The key the deploy step uses can only start a deployment (see "The deploy trigge
 
 ### The self-hosted runner
 
-With `runner: true`, `provision` installs the official `actions/runner` release (a version the CLI pins and verifies by checksum) for the deploy identity `<project>.<env>`, registers it in `project.repo` with the name and label `<project>-<env>`, and runs it as a systemd service that starts at boot. It then sets the GitHub variable `<ENV>_DEPLOY_RUNNER` to `["self-hosted","<project>-<env>"]`. Switching `runner` off (or removing it) and running `provision` again stops the service, removes its account and directory from the server, deregisters it from GitHub and deletes the variable: the next deploy job runs on `ubuntu-latest` again. Environments outside the run are never touched. The runner updates itself from GitHub: the version the CLI pins is only the install version. After declaring or removing `runner`, run `catalyst upgrade` to receive the current workflow if the project declares the pipeline set in `aurora.lock.yaml` (an earlier single-job-per-half workflow ignores `<ENV>_DEPLOY_RUNNER`); a project that holds the files without declaring the set adopts it first, as in "Adopt existing pipeline files".
+With `runner: true`, `provision` installs the official `actions/runner` release (a version the CLI pins and verifies by checksum) for the deploy identity `<project>.<env>`, registers it in `project.repo` with the name and label `<project>-<env>`, and runs it as a systemd service that starts at boot. It then sets the GitHub variable `<ENV>_DEPLOY_RUNNER` to `["self-hosted","<project>-<env>"]`. Switching `runner` off (or removing it) and running `provision` again stops the service, removes its account and directory from the server, deregisters it from GitHub and deletes the variable: the next deploy job runs on `ubuntu-latest` again. Environments outside the run are never touched. The runner updates itself from GitHub: the version the CLI pins is only the install version. After declaring or removing `runner`, run `catalyst upgrade` to receive the current workflow. The project must declare the pipeline set in `aurora.lock.yaml`; `catalyst pipeline` declares it.
 
 Each half of the workflow is two jobs. The build job (checkout, install, tests, image build and push) always runs on a hosted runner. The deploy job holds only the SSH deploy step, takes no repository permission, and runs on the runners that `<ENV>_DEPLOY_RUNNER` names, or on `ubuntu-latest` when the variable is absent. The runner therefore runs no third-party code.
 
@@ -614,9 +484,9 @@ Each environment has its own pair in `<back.dir>/.keys/`, beside the age key: `o
 
 To create the pair of a new environment before its first `provision`, for example to keep a copy in a safe place, run `catalyst keys --env <env>` (`-c ../aurora.yaml` from another directory). It writes the two files above and never overwrites one. Do not run it for an environment that already uses a pair: `provision` would upload the new one over it.
 
-#### Moving a project to these names
+#### Identify the pair of an environment
 
-A project provisioned by a version that read `<back.dir>/oauth-private.key` and `<back.dir>/oauth-public.key` must move its pair once, into `<back.dir>/.keys/` with the name of its environment. Do not guess which environment a pair belongs to; compare its `kid`, the identifier of the key:
+If `provision` stops because the files of an environment are missing, find its pair and copy it to the two names above. Do not guess which environment a pair belongs to; compare its `kid`, the identifier of the key:
 
 1. Read the `kid` that the environment uses now. It needs `OAUTH_STRATEGY=local-provider`; with any other value the list of keys is empty.
 
@@ -624,21 +494,15 @@ A project provisioned by a version that read `<back.dir>/oauth-private.key` and 
    curl -s https://<backend-domain>/.well-known/jwks.json
    ```
 
-2. Compute the `kid` of the pair on your laptop, from its public key:
+2. Compute the `kid` of a pair from its public key:
 
    ```bash
-   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createHash("sha256").update(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"pem",type:"spki"})).digest("hex").slice(0,16))' backend/oauth-public.key
+   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createHash("sha256").update(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"pem",type:"spki"})).digest("hex").slice(0,16))' <public key file>
    ```
 
-3. If both are equal, the pair is the one of that environment. Copy it to the new names:
+3. If both are equal, the pair is the one of that environment.
 
-   ```bash
-   cp -p backend/oauth-private.key backend/.keys/oauth-private.<env>.key
-   cp -p backend/oauth-public.key backend/.keys/oauth-public.<env>.key
-   ```
-
-4. Repeat the steps for every environment. Two environments that return the same `kid` share the pair: copy it to the names of both. When no pair on any laptop matches, the running backend container still holds it, in `/app/backend/.keys/` unless the encrypted file overrides the paths. Copy it from there **before the next deployment**, which replaces the container.
-5. When every environment has its pair, delete `backend/oauth-private.key` and `backend/oauth-public.key`. Keep the files of the same names in `backend/.keys/`: they are the pair of your local backend.
+When no pair on any laptop matches, the running backend container still holds it, in `/app/backend/.keys/` unless the encrypted file overrides the paths. Copy it from there.
 
 ### A mailer for testing
 

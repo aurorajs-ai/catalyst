@@ -165,8 +165,6 @@ const ARCHIVE_CHANGE = /^openspec\/changes\/archive\/[A-Za-z0-9._-]+\/$/;
 const TASK_CHANGE = /^T-\d+$/;
 const COMMIT_CHANGE = /^[0-9a-f]{7,40}$/;
 
-const MIGRATION_SCRIPT = 'scripts/business-rules/migrate-tombstones.ts';
-
 function isValidDate(value: string): boolean {
   return ISO_DATE.test(value) && !Number.isNaN(Date.parse(value));
 }
@@ -244,7 +242,7 @@ export function checkTombstones(parsed: ParsedFile[], repoRoot: string): Issue[]
         issues.push({
           file: file.relativePath,
           ruleId: rule.id,
-          message: `una regla derogada vive como lápida, no como sección; muévela con \`npx tsx ${MIGRATION_SCRIPT}\``,
+          message: `una regla derogada vive como lápida, no como sección; muévela a ${TOMBSTONE_FILE_NAME}`,
         });
       }
     }

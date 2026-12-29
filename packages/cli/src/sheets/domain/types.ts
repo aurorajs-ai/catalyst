@@ -144,7 +144,7 @@ export interface SheetPropertyRow {
   indexUsing: string;
   isI18n: string;
   length: string;
-  /** Legacy name of the `length` column, still read from sheets not yet renamed. */
+  /** Old name of the `length` column. COMPAT: removed with `RENAMED_PROPERTY_COLUMNS`. */
   'maxLength/length': string;
   name: string;
   nullable: string;
@@ -283,6 +283,9 @@ export function toA1Column(count: number): string {
  * feeds the pull keyed it as plain `maxLength`, which matched no header. `length`
  * says what the column holds: the length of the value, whatever the type — a
  * varchar's `maxLength`, a char's `length`, an array element's `maxLength`.
+ *
+ * COMPAT: remove when row 1 of no module sheet has one of these old names, in the spreadsheets that
+ * `sheets.bounded_contexts` of each `aurora.yaml` declares. A sheet that no push has renamed yet.
  */
 export const RENAMED_PROPERTY_COLUMNS: Record<string, string> = {
   'maxLength/length': 'length',
@@ -349,6 +352,9 @@ export function renamedHeaders(headers: string[]): HeaderRename[] {
  *
  * `diff-engine.ts` is blind to the two the sheet can no longer state, or every
  * one of them would read as a permanent difference.
+ *
+ * COMPAT: remove when row 1 of no module sheet has one of these columns, in the spreadsheets that
+ * `sheets.bounded_contexts` of each `aurora.yaml` declares. A sheet that no push has cleaned yet.
  */
 export const REMOVED_PROPERTY_COLUMNS: readonly string[] = [
   'primaryKey',
