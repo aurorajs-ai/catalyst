@@ -395,7 +395,7 @@ any declared `decimals`.
 | `select`                        | `<brn-select>` with observable data source | 2     |
 | `multiple-select`               | `<brn-select multiple>`                    | 2     |
 | `async-search-select`           | Composable `useAsyncSearch` + select       | 3     |
-| `async-search-multiple-select`  | Composable `useAsyncSearch` + multi-select | 3     |
+| `async-multiple-search-select`  | Composable `useAsyncSearch` + multi-select | 3     |
 | `grid-select-element`           | Composable `useGridSelect` + dialog        | 3     |
 | `grid-select-multiple-elements` | Composable `useGridSelect` + pivot table   | 3     |
 | `grid-elements-manager`         | Composable `useGridManager` + inline CRUD  | 3     |

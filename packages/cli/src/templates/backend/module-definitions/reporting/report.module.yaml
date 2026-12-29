@@ -70,7 +70,6 @@ aggregateProperties:
     relationship:
       type: many-to-one
       field: category
-      relationshipName: reports
       aggregateName: ReportingReportCategory
       modulePath: reporting/report-category
       key: id

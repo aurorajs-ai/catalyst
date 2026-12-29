@@ -33,7 +33,7 @@ aggregateProperties:
     nullable: false
     index: unique
     widget:
-      detailSort: 0
+      detailSort: 1
     description: |
       Free label of the host row.
   - name: selectItemId
@@ -41,7 +41,7 @@ aggregateProperties:
     nullable: true
     widget:
       type: select
-      detailSort: 1
+      detailSort: 2
     relationship:
       type: many-to-one
       aggregateName: FixtureSmallCatalogItem
@@ -56,7 +56,7 @@ aggregateProperties:
     nullable: true
     widget:
       type: search-select
-      detailSort: 2
+      detailSort: 3
     relationship:
       type: many-to-one
       aggregateName: FixtureLargeCatalogItem
@@ -71,7 +71,7 @@ aggregateProperties:
     nullable: true
     widget:
       type: async-search-select
-      detailSort: 3
+      detailSort: 4
     relationship:
       type: many-to-one
       aggregateName: FixtureLargeCatalogItem
@@ -86,7 +86,7 @@ aggregateProperties:
     nullable: true
     widget:
       type: grid-select-element
-      detailSort: 4
+      detailSort: 5
     relationship:
       type: many-to-one
       aggregateName: FixtureLargeCatalogItem
@@ -101,7 +101,7 @@ aggregateProperties:
     nullable: true
     widget:
       type: multiple-select
-      detailSort: 5
+      detailSort: 6
     relationship:
       type: many-to-many
       singularName: multipleSelectItem
@@ -162,7 +162,7 @@ aggregateProperties:
     nullable: true
     widget:
       type: multiple-search-select
-      detailSort: 6
+      detailSort: 7
     relationship:
       type: many-to-many
       singularName: multipleSearchItem
@@ -223,7 +223,7 @@ aggregateProperties:
     nullable: true
     widget:
       type: async-multiple-search-select
-      detailSort: 7
+      detailSort: 8
     relationship:
       type: many-to-many
       singularName: asyncMultipleItem
@@ -284,7 +284,7 @@ aggregateProperties:
     nullable: true
     widget:
       type: grid-select-multiple-elements
-      detailSort: 8
+      detailSort: 9
     relationship:
       type: many-to-many
       singularName: gridMultipleItem

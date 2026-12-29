@@ -6,9 +6,7 @@ aggregateName: QueueManagerJobRegistry
 hasOAuth: true
 hasTenant: false
 front:
-  outlineFontSetIcon: material-symbols-outlined
   outlineIcon: engineering
-  solidFontSetIcon: material-symbols-outlined
   solidIcon: engineering
 description: >
   Tracks all jobs within queues. Records lifecycle state (waiting, active,

@@ -8,9 +8,7 @@ hasTenant: true
 auditing:
   isActive: true
 front:
-  solidFontSetIcon: material-symbols-outlined
   solidIcon: notification_multiple
-  outlineFontSetIcon: material-symbols-outlined
   outlineIcon: notification_multiple
 description: >
   Core module for the messaging system. Contains messages sent by administrators

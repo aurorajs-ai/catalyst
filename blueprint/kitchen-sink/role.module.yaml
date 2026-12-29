@@ -5,7 +5,7 @@ moduleNames: roles
 aggregateName: KitchenSinkRole
 description: >
   Stub target for kitchen-sink/my-module's many-to-many relationship example
-  (async-search-multiple-select widget showcase, pivot
+  (async-multiple-search-select widget showcase, pivot
   KitchenSinkMyModuleRole). Exists only so the grammar showcase resolves
   under the modulePath authoring gate — not a generatable module.
 hasOAuth: false

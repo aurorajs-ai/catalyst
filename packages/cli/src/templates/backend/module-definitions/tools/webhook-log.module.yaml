@@ -6,9 +6,7 @@ aggregateName: ToolsWebhookLog
 hasOAuth: true
 hasTenant: false
 front:
-  outlineFontSetIcon: material-symbols-outlined
   outlineIcon: library_books
-  solidFontSetIcon: material-symbols-outlined
   solidIcon: library_books
 description: >
   Audit log module for tracking all incoming webhook requests. Records the URL,

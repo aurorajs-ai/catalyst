@@ -6,9 +6,7 @@ aggregateName: KitchenSinkMyModule
 hasOAuth: false
 hasTenant: false
 front:
-  solidFontSetIcon: material-symbols-outlined
   solidIcon: description
-  outlineFontSetIcon: material-symbols-outlined
   outlineIcon: description
 aggregateProperties:
   - name: id
@@ -112,7 +110,7 @@ aggregateProperties:
           - updateAndIncrement
           - upsert
     widget:
-      type: async-search-multiple-select
+      type: async-multiple-search-select
   - name: meta
     type: jsonb
     nullable: true
