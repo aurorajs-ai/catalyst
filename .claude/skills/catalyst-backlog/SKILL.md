@@ -69,7 +69,7 @@ This SKILL.md is for the orchestrator CREATING and MANAGING tasks on the board.
 
 ## 1. Field mapping table
 
-Triage output → `backlog task create`/`task edit` fields. There is no CLI field for "files to
+Triage output → `pnpm backlog:create`/`backlog task edit` fields. There is no CLI field for "files to
 touch" or "a scoped test command" (see the Note below the table) — the convention this skill
 defines fills that gap.
 
@@ -78,6 +78,7 @@ defines fills that gap.
 | Outcome, one line, no implementation detail | `title` | positional argument | |
 | The WHY: problem, trigger, user value; **and** the `Test command:` / `Files to touch:` lines | `description` | `-d`/`--desc` | See the Note below |
 | feature / bug / chore / docs / spike / enhancement | `type` | `--type` | |
+| Who will do it, only when the person says it | `assignee` | `-a @<id>` | An id of `.backlog/team.yaml`. Section 2.4 |
 | Urgency | `priority` | `--priority High\|Medium\|Low` | |
 | `tier:`/`path:`/`mode:`/`bc:` | `labels` | `-l tier:...,path:...,mode:...,bc:...` | Comma-separated or repeatable `-l` |
 | The effort this task belongs to — the norm, settled by the gates in section 2.2 | `milestone` | `-m <milestone-id>` | Pass the ID `backlog milestone list` prints (`m-3`), never a retyped title — the field does not validate. See section 2 |
@@ -420,6 +421,15 @@ A task's assignee is `@<id>` of an entry in `.backlog/team.yaml`; the id of the 
 machine is the one line in `.backlog/.dispatch/assignee`. What each file holds, and what never goes
 in them, is in `scripts/backlog/README.md` → "Team roster and machine identity".
 
+**Assigning at creation.** When the person says who the task is for, create it already assigned
+(`-a @<id>`). When the person does not say it, leave it unassigned and do not ask: the team assigns it in
+the daily meeting.
+
+**Never edit a task assigned to another developer, not even with a comment.** Each task file has one
+writer, the machine of its assignee, and a second one ends in a conflict that stops the board
+synchronization of both. Tell the person what to say to the assignee, with the task id and the exact text.
+The only exception is a reassignment that the person approved (section 8).
+
 ## 3. The task rule
 
 - **Minor**: execute now, no task. Create one only if the user explicitly asks to defer it.
@@ -465,6 +475,17 @@ created.
 
 **Read the accepted decisions first (section 15.1)**, before the first question to the person.
 
+**Always create with `pnpm backlog:create`**, never with `backlog task create` or a board tool. It takes the
+same fields, from any checkout or worktree, and publishes the task on `main` before it shows the number.
+Two developers who create at once with the plain command get the same number, and a duplicate leaves the
+board unreadable. So:
+
+- Use the number only after the command shows it. Never predict the next one.
+- An error says that the task was not created, and nothing is left behind. Correct the cause that it names
+  and run it again. Do not fall back to `backlog task create`.
+- It can wait some minutes for a pass of the dispatcher to end, and it says so.
+- It has no drafts: a draft has no number to publish.
+
 ### 4.1 Dependency detection at creation
 
 Before writing `--depends-on`, compare the new task's `Files to touch:` with every OPEN task's own
@@ -479,7 +500,9 @@ directory-and-file pair.
 **Direction follows what can still be edited.** A task in `Queued` or `In Progress` has its
 dependencies frozen (section 11), so the dependency goes on the NEW task, never on the frozen one.
 When the order has to be the other way — the frozen task should run after the new one — record the
-need as a `--comment` on the frozen task instead of trying to edit its dependencies.
+need as a `--comment` on the frozen task instead of trying to edit its dependencies. If that task is
+assigned to another developer, write nothing on it: tell the person what to say to its assignee
+(section 2.4).
 
 **Listing command.** Reads only, no board write; run it against the MAIN checkout regardless of
 where the session is working. It survives file names with spaces and accents (the board's task
@@ -580,7 +603,7 @@ label with the user directly instead.
   migration (see `scripts/backlog/README.md`'s "Worker profile" — a dispatched slot never migrates
   the shared database on boot).
 
-**Headless decomposition** (no person present) does not go through `backlog task create` at all —
+**Headless decomposition** (no person present) does not run `pnpm backlog:create` directly —
 that command is denied to a dispatched worker. Its only board write is the same wrapper it uses to
 report progress, `scripts/backlog/worker-edit.ts`, in a second mode.
 
@@ -619,10 +642,11 @@ exactly one of `--desc`/`--desc-file`; `--labels` must carry exactly one each of
 `tier:`/`path:`/`mode:`/`bc:` with legal values. `mode:` is checked for exactly one value like the
 other three: a headless split that mints a subtask with no `mode`, or two, would otherwise reach the
 board and let guard 1 block it as an incomplete triage later, after the split already happened — the
-wrapper refuses it before `backlog task create` ever runs instead. The description must also carry a
+wrapper refuses it before anything is created instead. The description must also carry a
 `Test command:` line the same allowlist (`resolveTestCommand`) accepts. A subtask that fails any of
-that is refused before `backlog task create` ever runs, exit code 2, same as every other refusal
-this wrapper reports.
+that is refused before anything is created, exit code 2, same as every other refusal
+this wrapper reports. A valid one is published like any other task (section 4), and exit code 1 means
+that it was not created.
 
 If the task's `References:` or description names an EXISTING OpenSpec change under
 `openspec/changes/<name>` — the usual case for a subtask of a split Complex task — `path:sdd` on
@@ -941,7 +965,7 @@ backlog decision accept decision-7
 
 ```bash
 # Create a Medium direct task, To Do, before the first code change
-backlog task create "Fix session expiry redirect" \
+pnpm backlog:create "Fix session expiry redirect" \
   --desc $'Users are bounced to /login with no message when the session token expires mid-request.\n\nTest command: pnpm --filter aurora-back test src/@app/o-auth/session/\n\nFiles to touch:\n- backend/src/@app/o-auth/session/application/refresh.handler.ts\n- backend/src/@app/o-auth/session/application/refresh.handler.spec.ts' \
   --type bug --priority High \
   -l tier:medium,path:direct,mode:headless,bc:o-auth \
@@ -963,7 +987,7 @@ backlog milestone add "Desktop application" -d "Electron shell, IPC bridge, UI a
 # -> prints: Created milestone "Desktop application" (m-4).  Use THAT id below, not the title:
 # an inexact title is stored verbatim as a phantom milestone, silently (section 2.2).
 # "Test command:" is a guard-1 blocker; "Files to touch:" is what the path guards inspect.
-backlog task create "Electron shell setup" -m m-4 \
+pnpm backlog:create "Electron shell setup" -m m-4 \
   -l tier:minor,path:direct,mode:headless,bc:desktop \
   --desc $'Bootstrap the Electron main process so the renderer can be loaded.\n\nTest command: pnpm --filter aurora-desktop test\n\nFiles to touch:\n- desktop/src/main.ts\n- desktop/src/window.factory.ts' \
   --ac "App window opens and loads the renderer"
@@ -973,7 +997,7 @@ backlog task edit T-12 --depends-on T-11
 
 # Create a subtask under a decomposed Complex task
 # A subtask inherits the parent's milestone — same id, no question asked
-backlog task create "IPC bridge" -p T-10 -m m-4 \
+pnpm backlog:create "IPC bridge" -p T-10 -m m-4 \
   -l tier:medium,path:direct,mode:headless,bc:desktop \
   --ac "Renderer can invoke a main-process handler and receive its result"
 

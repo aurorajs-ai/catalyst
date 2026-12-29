@@ -131,6 +131,7 @@ function makeSingleFlightFs(initialPid: number | null): {
         stored = null;
         removed += 1;
       },
+      exclusively: (body) => body(),
     },
     written: written,
     get removed() {
@@ -158,6 +159,28 @@ describe('acquireSingleFlight', () => {
     const result = acquireSingleFlight(fs, 555, (pid) => pid !== 999);
     assert.deepEqual(result, { kind: 'acquired' });
     assert.deepEqual(written, [555]);
+  });
+
+  // Without the section, two processes that both read "free" before either writes both acquire.
+  it('reads the holder and writes its own pid inside one exclusive section', () => {
+    const calls: string[] = [];
+    const fs: SingleFlightFs = {
+      readLockPid: () => {
+        calls.push('read');
+        return null;
+      },
+      writeLockPid: () => calls.push('write'),
+      removeLock: () => calls.push('remove'),
+      exclusively: (body) => {
+        calls.push('enter');
+        const result = body();
+        calls.push('leave');
+        return result;
+      },
+    };
+
+    assert.deepEqual(acquireSingleFlight(fs, 555, () => true), { kind: 'acquired' });
+    assert.deepEqual(calls, ['enter', 'read', 'write', 'leave']);
   });
 
   it('releaseSingleFlight removes the lock', () => {
@@ -1878,6 +1901,7 @@ describe('runInvocation', () => {
         calls.push('removeLock');
         lockPid = null;
       },
+      exclusively: (body) => body(),
     };
     const ctx: InvocationContext = {
       admitTriggeringTask: () => calls.push('admit'),

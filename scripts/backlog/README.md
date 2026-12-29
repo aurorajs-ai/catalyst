@@ -28,6 +28,7 @@ this file documents how the pieces fit together operationally, as they stand tod
 | `watch.ts` | `pnpm backlog:watch <id>` tails that attempt's rendered `run.log` live; with no id, lists busy slots from `slots.json`. Stops once the task's lock file disappears (the close removes it as its last step). Read-only — never writes board state, a lock, or a slot |
 | `notify.ts` | Fires a macOS notification (`osascript`) on `Blocked` and on PR-opened; a no-op on any non-`darwin` platform |
 | `board-sync.ts` | `syncBoard`: the per-pass synchronization of the main checkout's `main` with `origin/main` — see "Process model" (pass order). Pure over an injected git collaborator (`BoardSyncGit`); `dispatch.ts`'s `realBoardSyncGit` is the real one and reuses `realGit`'s `commitBacklogChanges` |
+| `create.ts` | `pnpm backlog:create`: creates a task and publishes it on `main` before it shows its number — see "Creating a task" |
 | `daemon.ts` | `pnpm backlog:daemon install --assignee @<id> \| status \| uninstall`: the per-repository `launchd` agent (label from the folder name, working directory the main checkout), over injected effects — see "Installing the daemon" |
 | `team.ts` | The team roster and the machine identity — see "Team roster and machine identity": `loadTeam` (strict `id`/`name`/`email` entries, typed error naming the entry), `readIdentity` (the declared id of this machine, checked against the roster; no other source), `isOwnedBy` (one task, one developer) |
 | `attempt.ts` | The per-attempt record under `.backlog/.dispatch/<TASK_ID>/intento-<N>/`: `countAttempts`, `createAttemptDir` (opened before the worker starts, so `backlog:watch` can tail it live), and `createAttemptSink` (appends `stream.jsonl` line by line, renders `run.log` once on `finish`, and refreshes the lock heartbeat every 30 s until `stopHeartbeat`) |
@@ -229,6 +230,29 @@ admits nothing here (the pass reports it). The next pass's board sync pushes the
 
 The main checkout must have `main` checked out: the sync rebases and pushes that branch, and the
 Worktree Gate keeps every change out of the main checkout, so this is the normal state.
+
+### Creating a task
+
+Backlog.md takes the next number from the files of the clone, so two clones that create at once get the
+same one. Git sees no conflict in two files with different names, and a duplicate makes `backlog task list`
+fail: the dispatcher then reads an empty board. `pnpm backlog:create` closes that gap for every task that it
+creates. It takes the arguments of `backlog task create` and, under the single-flight lock:
+
+1. Runs `syncBoard`, the same synchronization of a pass. Any failure of it stops the creation.
+2. Creates the task, commits only its file (`chore(backlog): create T-nn`) and pushes.
+3. If another clone pushed first, removes its commit and its file and starts again, up to 5 times. The order
+   of arrival at the remote decides who keeps the number; nothing is renumbered.
+
+Only then it shows the number. Any other failure also undoes the creation, and the command exits `1`. If a
+person committed on top meanwhile, it does not undo that commit: it names what is left and stops.
+
+A creation waits for the lock, up to 5 minutes; a pass that finds a creation holding it exits, and the timer
+runs the next one. The subtasks of a worker go through the same command.
+
+What it does not cover: a task created in the browser or with `backlog task create`, and the numbers of
+milestones, documents and decisions.
+
+### The lifetime of a pass
 
 One reconciler process handles at most one dispatch, but it does NOT hold the single-flight lock for
 the worker's lifetime:
@@ -567,7 +591,8 @@ not itself a flag — or `--view` alone (forwarding to `backlog task view <id> -
 slot as one question of the task (`backlog task ask`, author `worker`) and deletes the file once the board
 has it, so the close does not commit it. No flag answers a question. Its second mode, `--subtask` (mutually exclusive with the above), is
 the headless way a Complex task's SDD design phase creates the subtasks a split produces — see
-`.claude/skills/catalyst-backlog/SKILL.md` §6 for its validation rules. The wrapper is granted by
+`.claude/skills/catalyst-backlog/SKILL.md` §6 for its validation rules. It publishes the subtask through
+`create.ts` (see "Creating a task"). The wrapper is granted by
 naming the MAIN CHECKOUT's copy of the script, never the slot's, so the barrier itself is never
 inside the tree under test.
 
@@ -666,6 +691,7 @@ owns that risk.
 
 | Script | Command | Use |
 | --- | --- | --- |
+| `backlog:create "<title>" [fields]` | `tsx scripts/backlog/create.ts` | Create a task and publish it with its final number (see "Creating a task") |
 | `backlog:dispatch` | `tsx scripts/backlog/dispatch.ts` | Run one reconciler pass manually |
 | `backlog:dispatch -- --release-slot <name> [--force]` | same script, one flag | Detach a slot, drop its lock and clear a push-recovery hold. Takes the single-flight lock and refuses (exit 2) a running pass, or a slot with a live worker unless `--force` |
 | `backlog:daemon install --assignee @<id>` / `status` / `uninstall` | `tsx scripts/backlog/daemon.ts` | Install, inspect or remove this repository's dispatcher daemon (see "Installing the daemon") |
