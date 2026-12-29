@@ -746,8 +746,8 @@ importers:
         specifier: ^22.3.4
         version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@aparajita/capacitor-secure-storage':
-        specifier: 8.0.1
-        version: 8.0.1
+        specifier: 9.0.0
+        version: 9.0.0(@capacitor/core@9.2.0)
       '@apollo/client':
         specifier: ^4.3.12
         version: 4.3.12(graphql-ws@6.5.0(graphql@16.15.0)(ws@8.23.3))(graphql@16.15.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.15.0))
@@ -1214,9 +1214,11 @@ packages:
       zod:
         optional: true
 
-  '@aparajita/capacitor-secure-storage@8.0.1':
-    resolution: {integrity: sha512-NSYIQtH6TyBgL3myumQGcCE3iecq2PtGNFlGxl1fJKEU37Dv5DudzDlwg42cgbVxCm1ay72g4X7rTSAvKULsVg==}
-    engines: {node: '>=20.0.0'}
+  '@aparajita/capacitor-secure-storage@9.0.0':
+    resolution: {integrity: sha512-xHF3llt1hAonagmo72eSa2rBRwb8mcZmIstCLzUG5M55uCmjjMhmjcqY3mO0egMiX6jM3qIOGiwLiwdeCELLpg==}
+    engines: {node: '>=24.0.0'}
+    peerDependencies:
+      '@capacitor/core': ^9.2.0
 
   '@apollo/cache-control-types@1.0.3':
     resolution: {integrity: sha512-F17/vCp7QVwom9eG7ToauIKdAxpSoadsJnqIfyryLFSkLSOEqu+eC5Z3N8OXcUVStuOMcNHlyraRsA6rRICu4g==}
@@ -1776,11 +1778,6 @@ packages:
     resolution: {integrity: sha512-sX3RhBCYgggdPcHUkj/hmR23u47spBHZBOCUWDVKtJiFtLMvFye4aOBqx9rraeRcobfzn35Sr98QobsHA1aHqw==}
     peerDependencies:
       '@capacitor/core': ^9.2.0
-
-  '@capacitor/keyboard@9.0.0':
-    resolution: {integrity: sha512-A/JPuJgqAlBVvcN6e/xVcblVMmzq7GWyPE3/bd4SrnpOs9w+M22MHPV0qMuv61+xQRLcm17bQDWh0rXShvnpTw==}
-    peerDependencies:
-      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/preferences@9.0.2':
     resolution: {integrity: sha512-erygUSk9qOgDEmaKlxPGCtKjbVDnaO+EOBeNJCIycS5ohGKMipMz2pfCqPNQwqFT+DUVMVIZU11nq9t/h+k9pQ==}
@@ -11187,13 +11184,9 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@aparajita/capacitor-secure-storage@8.0.1':
+  '@aparajita/capacitor-secure-storage@9.0.0(@capacitor/core@9.2.0)':
     dependencies:
-      '@capacitor/android': 9.2.0(@capacitor/core@9.2.0)
-      '@capacitor/app': 9.0.2(@capacitor/core@9.2.0)
       '@capacitor/core': 9.2.0
-      '@capacitor/ios': 9.2.0(@capacitor/core@9.2.0)
-      '@capacitor/keyboard': 9.0.0(@capacitor/core@9.2.0)
 
   '@apollo/cache-control-types@1.0.3(graphql@16.15.0)':
     dependencies:
@@ -11992,10 +11985,6 @@ snapshots:
       tslib: 2.9.1
 
   '@capacitor/ios@9.2.0(@capacitor/core@9.2.0)':
-    dependencies:
-      '@capacitor/core': 9.2.0
-
-  '@capacitor/keyboard@9.0.0(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
 
