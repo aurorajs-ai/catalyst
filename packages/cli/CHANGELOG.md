@@ -11,10 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **BREAKING: the generator no longer knows two old YAML keys.** A property that declares `readonly`
   gets no warning and stays writable: declare `readOnly`. A module that declares `hasAuditing` loads with
-  no error and is not audited: declare `auditing: { isActive: true }`. The published grammar rejects
-  `hasAuditing`, but it still accepts `readonly`, so the editor does not report that key. `catalyst generate` also stops the rewrite of a resolver import that points at
-  `data-access/<module>.resolvers` in a `*.routes.ts` file. The README drops the guides that only served
-  projects older than 10.0.0. A major version bump is required.
+  no error and is not audited: declare `auditing: { isActive: true }`. The published grammar
+  rejects both keys, so only the editor reports them. `catalyst generate` also stops the rewrite of a
+  resolver import that points at `data-access/<module>.resolvers` in a `*.routes.ts` file. The README
+  drops the guides that only served projects older than 10.0.0. A major version bump is required.
 
 - **BREAKING: the two auditing switches carry the name of their module.** In the `tools` package,
   `AUDITING_ENABLED` becomes `AUDITING_DATA_CHANGE_ENABLED` and `HTTP_MONITORING_ENABLED` becomes
