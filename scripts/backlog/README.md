@@ -148,6 +148,7 @@ Everything the dispatcher writes at RUNTIME lives under `.backlog/.dispatch/`, w
 
 There is no `meta.json` file: the per-attempt record is `stream.jsonl` + `run.log` + `test.log` only.
 `slots.json` and lock files written by an earlier version may carry a `lane` field; it is ignored.
+<!-- COMPAT: remove when no `.backlog/.dispatch/slots.json` has a `lane` field. The sentence above. -->
 
 A lock is dead when `process.kill(pid, 0)` throws, or when `heartbeatAt` is older than the TTL
 (10 minutes) even with a live PID. `attempt.ts` refreshes `heartbeatAt` on a 30 s timer, deliberately

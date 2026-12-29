@@ -13,7 +13,10 @@ export interface BrowserSessionState {
 /** The header that carries the identity key of the session to the own backend. */
 export const SESSION_KEY_HEADER = 'X-Aurora-Session';
 
-/** Where earlier versions stored the active and the stashed credentials. */
+/**
+ * Where earlier versions stored the active and the stashed credentials.
+ * COMPAT: remove when every environment is on catalyst-cli > 7.0.0. The constructor deletes them.
+ */
 const LEGACY_CREDENTIAL_KEYS = ['credentials', 'originCredentials'] as const;
 
 const ANONYMOUS_STATE: BrowserSessionState = {

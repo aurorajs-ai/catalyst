@@ -73,6 +73,8 @@ function getLengthValue(property: AuroraProperty): string {
   return '';
 }
 
+// COMPAT: removed with `REMOVED_PROPERTY_COLUMNS` (the cells of those columns, written here and read in
+// `sheetRowToProperty`).
 export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
   return {
     'arrayOptions.enumOptions': formatEnumOptions(
@@ -111,6 +113,7 @@ export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
     'rel.singularName': property.relationship?.singularName || '',
     // `rel.type` IS the renamed `relationship` column: short form (`N:1`).
     'rel.type': relationshipTypeToSheet(property.relationship?.type),
+    // COMPAT: removed with `RENAMED_PROPERTY_COLUMNS`.
     relationship: relationshipTypeToSheet(property.relationship?.type),
     subtype:
       property.type === 'array' ? property.arrayOptions?.type || '' : '',
@@ -205,8 +208,8 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
 
   // Either column, either form: `sheetToRelationshipType` maps `N:1` and passes
   // an already-long `many-to-one` straight through, so a sheet mid-migration and
-  // a renamed one both read correctly. COMPAT: `row.relationship` and the long form are
-  // removed with `RENAMED_PROPERTY_COLUMNS`.
+  // a renamed one both read correctly.
+  // COMPAT: removed with `RENAMED_PROPERTY_COLUMNS` (`row.relationship` and the long form).
   const relType = sheetToRelationshipType(
     row.relationship || row['rel.type'],
   );

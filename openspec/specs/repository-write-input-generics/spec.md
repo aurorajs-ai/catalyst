@@ -53,7 +53,7 @@ A generated repository that overrides a post-write hook with a write-input type 
 
 Every generated write-side service MUST type its repository-bound payload parameter with the corresponding Create or Update input type instead of `any`. The single-record create and upsert services MUST use `<Bc>Create<Module>Input`; the bulk create service MUST use `<Bc>Create<Module>Input[]`; the update-by-id service MUST use `<Bc>Update<Module>ByIdInput`; the bulk update and update-and-increment services MUST use `<Bc>Update<Modules>Input`. The declared parameter type MUST match the variable actually passed into the repository call.
 
-For an aggregate that declares at least one property with `readonly: true`, each of those types is replaced by the internal service payload type derived from it — the same input intersected with the readonly properties as optional members, per `readonly-property-semantics`: `<Bc>Create<Module>Payload` for the create and upsert services (and `<Bc>Create<Module>Payload[]` for the bulk create service), `<Bc>Update<Module>ByIdPayload` for the update-by-id service, and `<Bc>Update<Modules>Payload` for the bulk update and update-and-increment services. The substitution is type-only and widening: the public input remains assignable to it, so handlers, resolvers and controllers are unaffected. For an aggregate with no readonly property nothing changes — no internal type is emitted and the services keep the public input types listed above.
+For an aggregate that declares at least one property with `readOnly: true`, each of those types is replaced by the internal service payload type derived from it — the same input intersected with the readonly properties as optional members, per `readonly-property-semantics`: `<Bc>Create<Module>Payload` for the create and upsert services (and `<Bc>Create<Module>Payload[]` for the bulk create service), `<Bc>Update<Module>ByIdPayload` for the update-by-id service, and `<Bc>Update<Modules>Payload` for the bulk update and update-and-increment services. The substitution is type-only and widening: the public input remains assignable to it, so handlers, resolvers and controllers are unaffected. For an aggregate with no readonly property nothing changes — no internal type is emitted and the services keep the public input types listed above.
 
 #### Scenario: Create service replaces `payload: any`
 
@@ -75,13 +75,13 @@ For an aggregate that declares at least one property with `readonly: true`, each
 
 #### Scenario: Aggregate with readonly properties types its services with the internal payload type
 
-- **WHEN** the write service templates are regenerated for a module declaring at least one `readonly: true` property
+- **WHEN** the write service templates are regenerated for a module declaring at least one `readOnly: true` property
 - **THEN** the update-by-id service types its payload as `<Bc>Update<Module>ByIdPayload` and the create and upsert services as `<Bc>Create<Module>Payload`
 - **AND** a call site passing an object literal that includes a readonly field alongside other fields type-checks.
 
 #### Scenario: Aggregate without readonly properties keeps the public input types
 
-- **WHEN** the write service templates are regenerated for a module with no `readonly: true` property
+- **WHEN** the write service templates are regenerated for a module with no `readOnly: true` property
 - **THEN** every service keeps typing its payload with the public Create or Update input
 - **AND** no internal payload type is emitted for that module.
 

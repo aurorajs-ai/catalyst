@@ -269,8 +269,9 @@ form — the property still lives in the model/payload) and to `type: 'secret'` 
 
 ### `readOnly` is the only spelling
 
-The generator and `core-back` read `readOnly` and nothing else. `readonly` is not a key of the grammar:
-the editor reports it as unknown, the generator ignores it, and the property stays writable.
+The generator and `core-back` read `readOnly` and nothing else. `readonly` is a retired alias that the
+published grammar still accepts: neither the editor nor the generator reports it, and the property stays
+writable by the client. Never write it.
 
 ## Module and pivot flag: `auditing`
 

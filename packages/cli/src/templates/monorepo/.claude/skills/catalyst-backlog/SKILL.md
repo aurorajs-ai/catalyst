@@ -241,7 +241,9 @@ The mirror output stays refused either way (checked first, ahead of either list 
 
 ### 2.1 Labels
 
-Every task carries all four labels, no exceptions.
+Every task carries all four labels, no exceptions. An old task may still carry a `lane:` label; it is
+ignored.
+<!-- COMPAT: remove when no task of `.backlog/tasks/` has a `lane:` label. The sentence above. -->
 
 | Label | Legal values | Notes |
 | --- | --- | --- |
@@ -910,6 +912,7 @@ A document written by hand needs the Backlog front matter (`id: doc-N`, `title`,
 `created_date`) to be listed at all; the file name does not register it. The dispatcher commits a document
 only when it carries that id, or a `doc-N` file name of Backlog.md 1.x. Cite a document by its PATH, never
 by its id alone: 1.x gave the id of an archived document to the next one, so an old id can name two.
+<!-- COMPAT: removed with `BACKLOG_DOC_ID_PATTERN` (the two mentions of 1.x above). -->
 
 ## 15. Project decisions
 

@@ -47,7 +47,13 @@ A compatibility leftover is code, a comment or a guide that serves only projects
 
 `X` is the `version` of `packages/cli/package.json` when you write the comment: the next version has no number yet. The `aurora.lock.yaml` of this monorepo does not count, because `catalyst upgrade` does not run here.
 
-The inventory is `git grep -nE 'COMPAT: remove(d with| when)' -- ':!packages/cli/src/templates'`. At the end of each round of project upgrades, check every condition and delete what no project, environment or data needs, with its tests, specs and guides.
+The inventory, without the generated scaffold mirror, is this command:
+
+```bash
+git grep -nE 'COMPAT: remove(d with| when)' -- ':!packages/cli/src/templates/'{backend,frontend,mobile,monorepo}
+```
+
+At the end of each round of project upgrades, check every condition and delete what no project, environment or data needs, with its tests, specs and guides.
 
 ## Common Commands
 

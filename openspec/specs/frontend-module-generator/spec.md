@@ -3639,7 +3639,7 @@ The span SHALL carry the attribute `aria-hidden="true"` so assistive technologie
 
 #### Scenario: Readonly property does NOT get the asterisk even when non-nullable
 
-- **WHEN** the label partial is rendered for a property with `nullable: false` and `readonly: true`
+- **WHEN** the label partial is rendered for a property with `nullable: false` and `readOnly: true`
 - **THEN** the emitted output SHALL NOT contain an asterisk span
 
 ### Requirement: Aurora wrapper partials pass `[inputId]` to connect label and focusable input
@@ -3708,7 +3708,7 @@ The control receiving the attribute SHALL be:
 - the `<hlm-select-trigger>` inside `<hlm-select-multiple>` for multi-value `enum-field` and the relationship `multiple-select` partial;
 - the Aurora wrapper host element (`<au-search-select>`, `<au-multiple-search-select>`, `<au-async-search-select>`, `<au-async-multiple-search-select>`, `<au-grid-select-element>`) for the corresponding relationship partials.
 
-The ARIA attribute SHALL NOT be emitted on boolean fields (`<hlm-switch>`), and SHALL NOT be emitted for a property declaring `readonly: true` (which, per `readonly-property-semantics`, is not rendered at all and carries no validators).
+The ARIA attribute SHALL NOT be emitted on boolean fields (`<hlm-switch>`), and SHALL NOT be emitted for a property declaring `readOnly: true` (which, per `readonly-property-semantics`, is not rendered at all and carries no validators).
 
 #### Scenario: Required text input declares ARIA semantics
 
@@ -3742,7 +3742,7 @@ The ARIA attribute SHALL NOT be emitted on boolean fields (`<hlm-switch>`), and 
 
 #### Scenario: Readonly field omits the ARIA attribute
 
-- **WHEN** the `enum-field.eta` partial is rendered for a property with `nullable: false` and `readonly: true`
+- **WHEN** the `enum-field.eta` partial is rendered for a property with `nullable: false` and `readOnly: true`
 - **THEN** the emitted output SHALL NOT carry `aria-required="true"`
 
 ### Requirement: Required-marker predicate mirrors the validator predicate
@@ -3765,7 +3765,7 @@ The `!property.readonly` term entered the predicate with `readonly-property-sema
 
 #### Scenario: Predicate excludes readonly properties in all three copies
 
-- **WHEN** a property declares `nullable: false` and `readonly: true`
+- **WHEN** a property declares `nullable: false` and `readOnly: true`
 - **THEN** no `required` validator SHALL be emitted for it
 - **AND** no asterisk span SHALL be emitted for it
 - **AND** no `aria-required="true"` SHALL be emitted for it

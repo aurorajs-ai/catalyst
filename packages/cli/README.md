@@ -358,7 +358,7 @@ The key the deploy step uses can only start a deployment (see "The deploy trigge
 
 ### The self-hosted runner
 
-With `runner: true`, `provision` installs the official `actions/runner` release (a version the CLI pins and verifies by checksum) for the deploy identity `<project>.<env>`, registers it in `project.repo` with the name and label `<project>-<env>`, and runs it as a systemd service that starts at boot. It then sets the GitHub variable `<ENV>_DEPLOY_RUNNER` to `["self-hosted","<project>-<env>"]`. Switching `runner` off (or removing it) and running `provision` again stops the service, removes its account and directory from the server, deregisters it from GitHub and deletes the variable: the next deploy job runs on `ubuntu-latest` again. Environments outside the run are never touched. The runner updates itself from GitHub: the version the CLI pins is only the install version. After declaring or removing `runner`, run `catalyst upgrade` to receive the current workflow if the project declares the pipeline set in `aurora.lock.yaml` (an earlier single-job-per-half workflow ignores `<ENV>_DEPLOY_RUNNER`); a project that holds the files without declaring the set adopts it first, as in "Adopt existing pipeline files".
+With `runner: true`, `provision` installs the official `actions/runner` release (a version the CLI pins and verifies by checksum) for the deploy identity `<project>.<env>`, registers it in `project.repo` with the name and label `<project>-<env>`, and runs it as a systemd service that starts at boot. It then sets the GitHub variable `<ENV>_DEPLOY_RUNNER` to `["self-hosted","<project>-<env>"]`. Switching `runner` off (or removing it) and running `provision` again stops the service, removes its account and directory from the server, deregisters it from GitHub and deletes the variable: the next deploy job runs on `ubuntu-latest` again. Environments outside the run are never touched. The runner updates itself from GitHub: the version the CLI pins is only the install version. After declaring or removing `runner`, run `catalyst upgrade` to receive the current workflow. The project must declare the pipeline set in `aurora.lock.yaml`; `catalyst pipeline` declares it.
 
 Each half of the workflow is two jobs. The build job (checkout, install, tests, image build and push) always runs on a hosted runner. The deploy job holds only the SSH deploy step, takes no repository permission, and runs on the runners that `<ENV>_DEPLOY_RUNNER` names, or on `ubuntu-latest` when the variable is absent. The runner therefore runs no third-party code.
 
@@ -483,6 +483,26 @@ Each environment has its own pair in `<back.dir>/.keys/`, beside the age key: `o
 | Only one is missing | No | Stops: the file that exists would end up beside a key it does not match |
 
 To create the pair of a new environment before its first `provision`, for example to keep a copy in a safe place, run `catalyst keys --env <env>` (`-c ../aurora.yaml` from another directory). It writes the two files above and never overwrites one. Do not run it for an environment that already uses a pair: `provision` would upload the new one over it.
+
+#### Identify the pair of an environment
+
+If `provision` stops because the files of an environment are missing, find its pair and copy it to the two names above. Do not guess which environment a pair belongs to; compare its `kid`, the identifier of the key:
+
+1. Read the `kid` that the environment uses now. It needs `OAUTH_STRATEGY=local-provider`; with any other value the list of keys is empty.
+
+   ```bash
+   curl -s https://<backend-domain>/.well-known/jwks.json
+   ```
+
+2. Compute the `kid` of a pair from its public key:
+
+   ```bash
+   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createHash("sha256").update(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"pem",type:"spki"})).digest("hex").slice(0,16))' <public key file>
+   ```
+
+3. If both are equal, the pair is the one of that environment.
+
+When no pair on any laptop matches, the running backend container still holds it, in `/app/backend/.keys/` unless the encrypted file overrides the paths. Copy it from there.
 
 ### A mailer for testing
 
