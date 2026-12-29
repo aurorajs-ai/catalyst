@@ -1,9 +1,14 @@
 ---
 id: T-539
 title: Los restos de compatibilidad de catalyst nacen con fecha de retirada
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-28T11:59:00Z'
+updated_date: '2026-12-29T14:26:35Z'
+field_updated_at:
+  status: '2026-12-29T14:26:35.441Z'
+  assignee: '2026-12-29T14:26:35.441Z'
 labels:
   - tier:medium
   - path:direct
@@ -21,6 +26,9 @@ ordinal: 410001
 workflow_history:
   - at: '2026-12-28T11:59:02Z'
     status: To Do
+  - at: '2026-12-29T14:26:35Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
