@@ -1,15 +1,15 @@
 ---
 id: T-539
 title: Los restos de compatibilidad de catalyst nacen con fecha de retirada
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-28T11:59:00Z'
-updated_date: '2026-12-29T14:53:23Z'
+updated_date: '2026-12-29T15:08:22Z'
 field_updated_at:
-  status: '2026-12-29T14:26:35.441Z'
+  status: '2026-12-29T15:07:20.938Z'
   assignee: '2026-12-29T14:26:35.441Z'
-  content: '2026-12-29T14:53:23.263Z'
+  content: '2026-12-29T15:08:22.144Z'
 labels:
   - tier:medium
   - path:direct
@@ -34,6 +34,11 @@ workflow_history:
     checked: {ac: [1, 2, 3, 4]}
   - at: '2026-12-29T14:53:23Z'
     checked: {dod: [1, 2, 4]}
+  - at: '2026-12-29T15:07:20Z'
+    from: In Progress
+    status: Done
+  - at: '2026-12-29T15:08:22Z'
+    checked: {ac: [5], dod: [3]}
 ---
 
 ## Description
@@ -63,14 +68,14 @@ Files to touch:
 - [x] #2 Hay un inventario de los restos actuales en código, README y guías, cada uno con su condición de retirada
 - [x] #3 Comprobada la versión de cada proyecto existente en su aurora.lock.yaml, se borran los restos que ninguno necesita, con las pruebas en verde
 - [x] #4 Procesos y reglas de negocio de `harness` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -95,4 +100,18 @@ Riesgo aceptado a la vista: el esquema publicado `aurora-3.0.json` aún admite `
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #52
+
+- #5 cerrado tras la fusión de la PR #52: documentación actualizada en https://github.com/aurorajs-ai/docs/pull/75 (abierta). Compilación, enlaces y pruebas del sitio correctos.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-29T15:07:20Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
