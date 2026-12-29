@@ -113,7 +113,7 @@ Omitting the key is normative, not cosmetic. The backend's `@ApplySchema` skips 
 
 The generator MUST NOT emit any validator for a property declaring `readOnly: true` — not `required`, not `maxLength`, not `minLength`, not the many-to-many minimum-length rule, none. This holds for both validator dialects the generator emits (the Signal Forms schema-callback statements and the classic `Validators.*` list).
 
-The two derived markers of requiredness SHALL exclude readonly properties as well, so predicate and markers stay in lockstep: the visual asterisk on the label and the `aria-required="true"` attribute on the control. The effective predicate for "this field is required" becomes `property.nullable === false && property.type !== 'boolean' && !property.readonly`.
+The two derived markers of requiredness SHALL exclude readonly properties as well, so predicate and markers stay in lockstep: the visual asterisk on the label and the `aria-required="true"` attribute on the control. The effective predicate for "this field is required" becomes `property.nullable === false && property.type !== 'boolean' && !property.readOnly`.
 
 #### Scenario: Non-nullable readonly property emits no required validator
 

@@ -3608,9 +3608,9 @@ Aurora wrapper relationship partials (`search-select.eta`, `multiple-search-sele
 
 ### Requirement: Visual required marker on labels
 
-The `field-label.eta` partial SHALL append a visible asterisk after the translated label text when the host property satisfies `property.nullable === false && property.type !== 'boolean' && !property.readonly`.
+The `field-label.eta` partial SHALL append a visible asterisk after the translated label text when the host property satisfies `property.nullable === false && property.type !== 'boolean' && !property.readOnly`.
 
-The `!property.readonly` term keeps this predicate in lockstep with the validator predicate, which excludes readonly properties (see `readonly-property-semantics`). In practice a readonly property never reaches a label at all, because it is filtered out of the form field set before dispatch; the term is stated here so the three copies of the predicate (validators, asterisk, `aria-required`) cannot drift apart.
+The `!property.readOnly` term keeps this predicate in lockstep with the validator predicate, which excludes readonly properties (see `readonly-property-semantics`). In practice a readonly property never reaches a label at all, because it is filtered out of the form field set before dispatch; the term is stated here so the three copies of the predicate (validators, asterisk, `aria-required`) cannot drift apart.
 
 The asterisk SHALL be the ASCII character `*` (U+002A) wrapped in a `<span>` element. The span SHALL carry the class string `text-muted-foreground/70 align-top text-xs` to render the asterisk in the muted foreground color at 70% opacity, raised to the top of the line height, in a smaller font size.
 
@@ -3697,7 +3697,7 @@ The `hasDateField` detection in both `*-form.component.ts` and `*-form-embed.com
 
 ### Requirement: ARIA semantics for required form controls
 
-For each form field whose property satisfies `property.nullable === false && property.type !== 'boolean' && !property.readonly`, the generator SHALL emit the attribute `aria-required="true"` on the underlying form control.
+For each form field whose property satisfies `property.nullable === false && property.type !== 'boolean' && !property.readOnly`, the generator SHALL emit the attribute `aria-required="true"` on the underlying form control.
 
 The control receiving the attribute SHALL be:
 
@@ -3747,9 +3747,9 @@ The ARIA attribute SHALL NOT be emitted on boolean fields (`<hlm-switch>`), and 
 
 ### Requirement: Required-marker predicate mirrors the validator predicate
 
-The visual marker and the ARIA attribute SHALL be governed by the same predicate used by `src/generator/domain/property-validators.ts::getValidators` when deciding whether to emit `Validators.required`: namely, `property.nullable === false && property.type !== 'boolean' && !property.readonly` (and, by inheritance from that helper, primary-key ids without a widget remain excluded because they never reach the form).
+The visual marker and the ARIA attribute SHALL be governed by the same predicate used by `src/generator/domain/property-validators.ts::getValidators` when deciding whether to emit `Validators.required`: namely, `property.nullable === false && property.type !== 'boolean' && !property.readOnly` (and, by inheritance from that helper, primary-key ids without a widget remain excluded because they never reach the form).
 
-The `!property.readonly` term entered the predicate with `readonly-property-semantics`, which removes readonly properties from the form model and therefore from validator emission. Whenever that helper's predicate changes, the asterisk partial and the `aria-required` emission MUST change with it: three copies of one predicate is the standing debt this requirement guards.
+The `!property.readOnly` term entered the predicate with `readonly-property-semantics`, which removes readonly properties from the form model and therefore from validator emission. Whenever that helper's predicate changes, the asterisk partial and the `aria-required` emission MUST change with it: three copies of one predicate is the standing debt this requirement guards.
 
 #### Scenario: Predicate stays in lockstep with the validator
 
