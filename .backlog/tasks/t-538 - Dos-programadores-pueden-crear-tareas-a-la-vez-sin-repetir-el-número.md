@@ -1,12 +1,15 @@
 ---
 id: T-538
 title: Dos programadores pueden crear tareas a la vez sin repetir el número
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-28T11:52:46Z'
-updated_date: '2026-12-28T12:20:01Z'
+updated_date: '2026-12-29T00:12:06Z'
 field_updated_at:
   content: '2026-12-28T12:20:01.538Z'
+  status: '2026-12-29T00:12:06.668Z'
+  assignee: '2026-12-29T00:12:06.668Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -25,6 +28,9 @@ ordinal: 409001
 workflow_history:
   - at: '2026-12-28T11:52:46Z'
     status: To Do
+  - at: '2026-12-29T00:12:06Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
