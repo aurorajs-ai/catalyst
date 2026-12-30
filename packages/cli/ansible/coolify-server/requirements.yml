@@ -1,3 +1,6 @@
 collections:
-  - name: community.general
-    version: 12.6.6
+  # community.general 12.6.6, by commit. From GitHub and not from Ansible Galaxy: the playbook needs
+  # GitHub anyway, and a Galaxy outage stopped `catalyst provision`.
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: 6b4ae7cd555631a17173ca7a30db463692f92a53

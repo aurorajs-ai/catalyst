@@ -23,7 +23,7 @@ playbook, a molecule harness or provider code for another platform to this direc
 
 - Target: Ubuntu 24.04 or 26.04 LTS, at least 2 CPU, 2 GB RAM and 10 GB free disk on `/`. The preflight
   stops the run before any change when a check fails.
-- The target needs outbound internet (apt, PyPI, Ansible Galaxy, `get.docker.com`, GitHub, the
+- The target needs outbound internet (apt, PyPI, `get.docker.com`, GitHub, the
   Coolify registry).
 - The laptop needs the OpenSSH client (`ssh`, `scp`) on `PATH`.
 - `server.ssh.private_key` must be an OpenSSH private key. A PuTTY `.ppk` file is rejected before
@@ -324,7 +324,7 @@ admin account.
 | Pin | File |
 | --- | --- |
 | `ansible-core` | `coolify-server/requirements.txt` |
-| Ansible collections | `coolify-server/requirements.yml` |
+| Ansible collections, by commit of their GitHub repository | `coolify-server/requirements.yml` |
 | `ufw-docker` tag and sha256 | `coolify-server/vars/pins.yml` |
 | rclone version, `.deb` sha256 for `amd64` and `arm64` | `coolify-server/vars/pins.yml` (`rclone_version`, `rclone_sha256`) |
 | GNU tar helper image, by index digest | `helper_image` in `coolify-server/roles/backup/files/catalyst-backup` |
@@ -339,6 +339,9 @@ To bump:
    on Ubuntu 24.04) and that the collection's `requires_ansible` accepts it.
 2. Edit the file. For `ufw-docker`, take the checksum of the file at the new tag:
    `curl -fsSL https://raw.githubusercontent.com/chaifeng/ufw-docker/<tag>/ufw-docker | shasum -a 256`.
+   For a collection, take the commit of its tag (the line that ends in `^{}`), and update the version in
+   the comment:
+   `git ls-remote --tags https://github.com/ansible-collections/community.general.git '<version>*'`.
 3. Syntax-check with the new versions in a throwaway virtualenv:
    `ANSIBLE_COLLECTIONS_PATH=<collections dir> ansible-playbook --syntax-check -i localhost, site.yml`.
 4. Verify on a VM (below).
