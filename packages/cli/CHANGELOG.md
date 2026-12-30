@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`catalyst provision` no longer needs Ansible Galaxy.** The server takes the `community.general`
+  collection from its GitHub repository, pinned by commit, at the same version (12.6.6). An outage of
+  `galaxy.ansible.com` stopped every `provision` that had to build the Ansible environment of a server.
+  The next `provision` builds that environment again and installs `git` if the server does not have it.
+
 ### Changed
 
 - **BREAKING: the generator no longer knows two old YAML keys.** A property that declares `readonly`

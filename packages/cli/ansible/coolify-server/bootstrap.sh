@@ -13,10 +13,10 @@ if [ -f "$venv/.complete" ]; then
   exit 0
 fi
 
-# python3-venv is missing from stock Ubuntu cloud images.
-if ! dpkg -s python3-venv > /dev/null 2>&1; then
+# python3-venv is missing from stock Ubuntu cloud images. ansible-galaxy clones the collection with git.
+if ! dpkg -s python3-venv git > /dev/null 2>&1; then
   apt-get update -qq
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-venv
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-venv git
 fi
 
 rm -rf "$venv"
