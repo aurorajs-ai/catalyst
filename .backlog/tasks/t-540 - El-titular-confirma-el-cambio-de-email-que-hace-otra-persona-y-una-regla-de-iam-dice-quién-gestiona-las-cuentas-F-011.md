@@ -3,9 +3,14 @@ id: T-540
 title: >-
   El titular confirma el cambio de email que hace otra persona, y una regla de
   iam dice quién gestiona las cuentas (F-011)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-29T21:24:08Z'
+updated_date: '2026-12-30T08:38:11Z'
+field_updated_at:
+  status: '2026-12-30T08:38:11.888Z'
+  assignee: '2026-12-30T08:38:11.888Z'
 labels:
   - tier:complex
   - path:sdd
@@ -21,6 +26,9 @@ ordinal: 411001
 workflow_history:
   - at: '2026-12-29T21:24:08Z'
     status: To Do
+  - at: '2026-12-30T08:38:11Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
