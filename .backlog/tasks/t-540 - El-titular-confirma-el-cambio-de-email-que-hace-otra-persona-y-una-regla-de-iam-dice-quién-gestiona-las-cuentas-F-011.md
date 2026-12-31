@@ -3,14 +3,15 @@ id: T-540
 title: >-
   El titular confirma el cambio de email que hace otra persona, y una regla de
   iam dice quién gestiona las cuentas (F-011)
-status: In Progress
+status: Blocked
 assignee:
   - '@carlos'
 created_date: '2026-12-29T21:24:08Z'
-updated_date: '2026-12-30T08:38:11Z'
+updated_date: '2026-12-31T08:41:44Z'
 field_updated_at:
-  status: '2026-12-30T08:38:11.888Z'
+  status: '2026-12-31T08:41:44.432Z'
   assignee: '2026-12-30T08:38:11.888Z'
+  content: '2026-12-31T08:41:44.432Z'
 labels:
   - tier:complex
   - path:sdd
@@ -29,6 +30,9 @@ workflow_history:
   - at: '2026-12-30T08:38:11Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-31T08:41:44Z'
+    from: In Progress
+    status: Blocked
 ---
 
 ## Description
@@ -63,3 +67,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-31T08:41:44Z
+
+---
+
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-540/, y con updated_date de hace 24.0h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+<!-- COMMENTS:END -->
